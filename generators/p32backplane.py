@@ -40,8 +40,9 @@ card_backplane.py's (every socket pin on p32bus.busnet()).
     PWROK's row, and the power entry (D78): two pairs of M4 bolts, +5V and
     GND, with a 1000 uF beside each pair.
   * At the front edge (D99): the +5V LED and its resistor, where they can be
-    seen; the board's name, revision and cottageworker.com, large, up the
-    edge (bottom to top), and FRONT; every other text reads as drawn (D155).
+    seen; the board's name, revision and cottageworker.com, large, along the
+    edge reading top to bottom (Ken's choice), and FRONT; every other text
+    reads as drawn (D155).
   * The board is 14 mm taller than the cards at the top and at the bottom
     (D99, as a standard backplane is): the frame's rails bolt to those two
     strips, outside the cards' ends.
@@ -455,7 +456,7 @@ def label(board, card, fps, BW, gap1, gap2, XF):
     def silk(s, x, y, size=1.2, thick=0.2):
         t = pcbnew.PCB_TEXT(board); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(pcbnew.F_SilkS)
         t.SetTextThickness(mm(thick)); t.SetTextSize(VECTOR2I(mm(size), mm(size))); t.SetHorizJustify(C_); board.Add(t)
-    def vsilk(s_, x, y, size, angle):            # a large text: 0 reads as drawn, 90 up the front edge
+    def vsilk(s_, x, y, size, angle):            # a large text: 0 reads as drawn, 270 down the front edge
         t = pcbnew.PCB_TEXT(board); t.SetText(s_); t.SetPosition(P(x, y)); t.SetLayer(pcbnew.F_SilkS)
         t.SetTextThickness(mm(0.14 * size)); t.SetTextSize(VECTOR2I(mm(size), mm(size))); t.SetHorizJustify(C_)
         t.SetTextAngleDegrees(angle); board.Add(t)
@@ -509,10 +510,11 @@ def label(board, card, fps, BW, gap1, gap2, XF):
         for k, line in enumerate(what.get(s, ["GENERAL", "PURPOSE"])):
             silk(line, x, gap1[0] + 24.0 + 3.6 * k, 2.5, 0.38)
     # Every text reads as drawn, the board flat with the front at the left (Ken, 2026-11-30: "Turn the
-    # silk"), but the name line, which Ken lets run up a side edge (bottom to top): the board's name,
-    # revision and cottageworker.com, large, up the front edge. FRONT and how the cards go in at the
+    # silk"), but the name line: the board's name, revision and cottageworker.com, large, along the front
+    # edge reading top to bottom (270), as Ken chose for this board (2026-11-30: "the P32W ....
+    # cottageworker.com, need to rotate 180 degrees"). FRONT and how the cards go in at the
     # front's lower corner, below the name and under slot 0's sockets; BACK at the back edge.
-    vsilk("%s   REV %s   cottageworker.com" % (card.title, getattr(card, "rev", "1")), 15.5, BH / 2, 7.0, 90)
+    vsilk("%s   REV %s   cottageworker.com" % (card.title, getattr(card, "rev", "1")), 15.5, BH / 2, 7.0, 270)
     vsilk("FRONT", 17.0, BH - 44.0, 4.0, 0)
     for k, line in enumerate(("CARDS GO IN WITH THEIR COMPONENTS", "FACING THE FRONT (SLOT 0)")):
         t = pcbnew.PCB_TEXT(board); t.SetText(line); t.SetPosition(P(10.5, BH - 11.0 + 3.4 * k))
