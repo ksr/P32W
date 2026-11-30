@@ -40,8 +40,8 @@ card_backplane.py's (every socket pin on p32bus.busnet()).
     PWROK's row, and the power entry (D78): two pairs of M4 bolts, +5V and
     GND, with a 1000 uF beside each pair.
   * At the front edge (D99): the +5V LED and its resistor, where they can be
-    seen, and along the edge, large, FRONT and the board's name, revision
-    and cottageworker.com, reading from the front.
+    seen; the board's name, revision and cottageworker.com, large, up the
+    edge (bottom to top), and FRONT; every other text reads as drawn (D155).
   * The board is 14 mm taller than the cards at the top and at the bottom
     (D99, as a standard backplane is): the frame's rails bolt to those two
     strips, outside the cards' ends.
@@ -455,7 +455,7 @@ def label(board, card, fps, BW, gap1, gap2, XF):
     def silk(s, x, y, size=1.2, thick=0.2):
         t = pcbnew.PCB_TEXT(board); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(pcbnew.F_SilkS)
         t.SetTextThickness(mm(thick)); t.SetTextSize(VECTOR2I(mm(size), mm(size))); t.SetHorizJustify(C_); board.Add(t)
-    def vsilk(s_, x, y, size, angle):            # text along an edge: 270 reads from the front, 90 from the back
+    def vsilk(s_, x, y, size, angle):            # a large text: 0 reads as drawn, 90 up the front edge
         t = pcbnew.PCB_TEXT(board); t.SetText(s_); t.SetPosition(P(x, y)); t.SetLayer(pcbnew.F_SilkS)
         t.SetTextThickness(mm(0.14 * size)); t.SetTextSize(VECTOR2I(mm(size), mm(size))); t.SetHorizJustify(C_)
         t.SetTextAngleDegrees(angle); board.Add(t)
@@ -466,9 +466,14 @@ def label(board, card, fps, BW, gap1, gap2, XF):
         cx, cy = (crt.GetLeft() + crt.GetRight()) // 2, (crt.GetTop() + crt.GetBottom()) // 2
         fp.Value().SetVisible(False)
         v = K.short_value(dev, fp.GetValue())
-        if dev == "DIN96F":                           # beside the socket, along it
-            txt(fp.Reference(), crt.GetRight() + mm(1.2), cy - mm(6), 1.0, 90)
-            free(v, crt.GetRight() + mm(1.2), cy + mm(6), 0.8, C_, 90)
+        if dev == "DIN96F":                           # beside the socket, at its bypass capacitor's end, on the
+            # capacitor's label line, reading as drawn (Ken, 2026-11-30: "Turn the silk"): J1's and J2's
+            # capacitors are below them, J3's above, so the line sits just past the socket's corner
+            j3 = ref.endswith("J3")
+            y = crt.GetTop() - mm(3.8) if j3 else crt.GetBottom() + mm(4.2)
+            x = max(crt.GetRight(), fp.GetBoundingBox(False, False).GetRight()) + mm(0.7)
+            txt(fp.Reference(), x, y, 1.0, 0, L_)
+            free(v, x + mm(5.4), y, 0.8, L_)
         elif pkg == "SIP9":                           # above it, the reference over the value
             txt(fp.Reference(), cx, crt.GetTop() - mm(2.1), 0.8)
             free(v, cx, crt.GetTop() - mm(0.9))
@@ -481,9 +486,9 @@ def label(board, card, fps, BW, gap1, gap2, XF):
             txt(fp.Reference(), cx, crt.GetBottom() + mm(1.4), 0.9)
             free("M4", cx, crt.GetBottom() + mm(2.6))
             silk("+5V" if "+5V" in fn else "GND", pcbnew.ToMM(cx), pcbnew.ToMM(crt.GetTop()) - 1.6, 1.5)
-        elif dev == "LED":                            # +5V beside it along the edge, reading from the front
+        elif dev == "LED":                            # +5V above it
             txt(fp.Reference(), cx, crt.GetTop() - mm(1.0), 0.8)
-            vsilk("+5V", pcbnew.ToMM(cx), pcbnew.ToMM(crt.GetTop()) - 6.5, 2.5, 270)
+            vsilk("+5V", pcbnew.ToMM(cx) + 0.8, pcbnew.ToMM(crt.GetTop()) - 6.5, 2.5, 0)
         else:                                         # resistors, caps: one line below the body
             txt(fp.Reference(), cx - mm(0.3), crt.GetBottom() + mm(0.9), 0.8, 0, R_)
             free(v, cx + mm(0.3), crt.GetBottom() + mm(0.9), 0.8, L_)
@@ -503,13 +508,17 @@ def label(board, card, fps, BW, gap1, gap2, XF):
         silk("SLOT %d" % s, x, gap1[0] + 19.0, 3.0, 0.45)
         for k, line in enumerate(what.get(s, ["GENERAL", "PURPOSE"])):
             silk(line, x, gap1[0] + 24.0 + 3.6 * k, 2.5, 0.38)
-    # Along the front edge (slot 0's end), reading from the front (D99, Ken):
-    # FRONT; the board's name, revision and cottageworker.com, large; how the
-    # cards go in. BACK along the back edge, reading from the back.
-    vsilk("FRONT", 6.0, BH / 2, 4.0, 270)
-    vsilk("%s   REV %s   cottageworker.com" % (card.title, getattr(card, "rev", "1")), 15.5, BH / 2, 7.0, 270)
-    vsilk("CARDS GO IN WITH THEIR COMPONENTS FACING THE FRONT (SLOT 0)", 25.0, BH / 2, 2.0, 270)
-    vsilk("BACK", BW - 5.0, BH / 2, 4.0, 90)
+    # Every text reads as drawn, the board flat with the front at the left (Ken, 2026-11-30: "Turn the
+    # silk"), but the name line, which Ken lets run up a side edge (bottom to top): the board's name,
+    # revision and cottageworker.com, large, up the front edge. FRONT and how the cards go in at the
+    # front's lower corner, below the name and under slot 0's sockets; BACK at the back edge.
+    vsilk("%s   REV %s   cottageworker.com" % (card.title, getattr(card, "rev", "1")), 15.5, BH / 2, 7.0, 90)
+    vsilk("FRONT", 17.0, BH - 44.0, 4.0, 0)
+    for k, line in enumerate(("CARDS GO IN WITH THEIR COMPONENTS", "FACING THE FRONT (SLOT 0)")):
+        t = pcbnew.PCB_TEXT(board); t.SetText(line); t.SetPosition(P(10.5, BH - 11.0 + 3.4 * k))
+        t.SetLayer(pcbnew.F_SilkS); t.SetTextThickness(mm(0.28)); t.SetTextSize(VECTOR2I(mm(2.0), mm(2.0)))
+        t.SetHorizJustify(L_); board.Add(t)
+    vsilk("BACK", BW - 9.5, BH / 2, 4.0, 0)
 
 if __name__ == "__main__":
     out, BW, nt, nv = build()
