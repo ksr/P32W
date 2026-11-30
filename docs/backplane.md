@@ -270,10 +270,15 @@ placement drawing and the DRC.
   the corners, one in line with every second gap between slots (1–2, 3–4,
   5–6 and 7–8: 76.2 mm apart) and one over the field. Four are mid-board,
   in the same four gaps, between the socket rows.
-- **Silkscreen:** along the front edge, reading from the front: FRONT,
-  **the board's name, revision and `cottageworker.com`, 7 mm tall**, and
-  "CARDS GO IN WITH THEIR COMPONENTS FACING THE FRONT (SLOT 0)"; BACK
-  along the back edge; **each slot's number
+- **Silkscreen** (D155): every text reads as drawn, the board flat with
+  the front at the left, but **the board's name, revision and
+  `cottageworker.com`, 7 mm tall**, which runs along the front edge
+  reading top to bottom (KiCad 270): Ken's choice for this board
+  ("need to rotate 180 degrees"), against the rule's bottom to top, so
+  pcb-check warns LABELS on that one text. FRONT and "CARDS GO IN WITH THEIR COMPONENTS / FACING THE FRONT
+  (SLOT 0)" at the front's lower corner; BACK at the back edge; each
+  socket's reference and type (S0J1 DIN41612) on its bypass capacitor's
+  line, past the socket's corner, clear of the fitted socket; **each slot's number
   and what it is for, 3 mm and 2.5 mm tall**, between its J1 and J2
   sockets: SLOT 0 DEBUG, SLOT 1 CPU, SLOT 2 MMU/DATA, SLOT 3–9 GENERAL
   PURPOSE (D99); **"a1" beside pin a1 of every socket**, outside the
