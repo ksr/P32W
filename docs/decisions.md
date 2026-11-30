@@ -6413,3 +6413,22 @@ first clock edge (with CLOCK at STEP, the first STEP press).
   (`out_of_reset`). No board change.
 - `make test`: 195 pass, 0 fail; starts 0 to 10 all pass. The CPU card stays
   held; nothing on the order changes.
+
+## D155 — The backplane's silk reads as drawn (2026-11-30; Ken: "Turn the silk", to the Product Manager)
+
+QA's pcb-check of the backplane (2026-11-29, at 4b4775f) warned LABELS: 65 silk
+texts not at 0, the reading angle of a board with no bus edge. The 30 sockets'
+references and DIN41612 values stood at 90 beside each socket; FRONT, the name
+line, the cards note and the LED's +5V at 270; BACK at 90.
+
+- **Everything at 0** but the name, revision and `cottageworker.com` line, which
+  Ken's rule lets run up a side edge: it is turned to 90, bottom to top, up the
+  front edge where it was.
+- **Each socket's reference and type** (`S0J1 DIN41612`) is on its bypass
+  capacitor's label line (below J1 and J2, above J3), just past the socket's
+  corner: clear of the fitted socket.
+- FRONT and the cards note (two lines) at the front's lower corner, below the
+  name and under slot 0's sockets; BACK at the back edge, mid-height.
+- **Silk only:** tracks, vias, pads, parts, planes and outline compared with the
+  board at 4b4775f: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
+  The backplane is not built or ordered (on the next order).
