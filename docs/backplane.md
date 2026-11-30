@@ -272,8 +272,10 @@ placement drawing and the DRC.
   in the same four gaps, between the socket rows.
 - **Silkscreen** (D155): every text reads as drawn, the board flat with
   the front at the left, but **the board's name, revision and
-  `cottageworker.com`, 7 mm tall**, which runs up the front edge, bottom
-  to top. FRONT and "CARDS GO IN WITH THEIR COMPONENTS / FACING THE FRONT
+  `cottageworker.com`, 7 mm tall**, which runs along the front edge
+  reading top to bottom (KiCad 270): Ken's choice for this board
+  ("need to rotate 180 degrees"), against the rule's bottom to top, so
+  pcb-check warns LABELS on that one text. FRONT and "CARDS GO IN WITH THEIR COMPONENTS / FACING THE FRONT
   (SLOT 0)" at the front's lower corner; BACK at the back edge; each
   socket's reference and type (S0J1 DIN41612) on its bypass capacitor's
   line, past the socket's corner, clear of the fitted socket; **each slot's number

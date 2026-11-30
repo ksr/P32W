@@ -6422,8 +6422,14 @@ references and DIN41612 values stood at 90 beside each socket; FRONT, the name
 line, the cards note and the LED's +5V at 270; BACK at 90.
 
 - **Everything at 0** but the name, revision and `cottageworker.com` line, which
-  Ken's rule lets run up a side edge: it is turned to 90, bottom to top, up the
-  front edge where it was.
+  stays at 270, along the front edge reading top to bottom, where it was. It was
+  first turned to 90 (bottom to top, as the rule lets the name line run); Ken,
+  seeing it, chose otherwise for this board (2026-11-30, to the Product
+  Manager: "the P32W .... cottageworker.com, need to rotate 180 degrees"). The
+  rule allows that ("unless he specifies otherwise for a board or a text").
+  pcb-check accepts the name line only at the reading angle + 90, and its
+  exempt_labels names parts, not free texts, so its LABELS check warns on this
+  one text; `pcb-check.ini` records why.
 - **Each socket's reference and type** (`S0J1 DIN41612`) is on its bypass
   capacitor's label line (below J1 and J2, above J3), just past the socket's
   corner: clear of the fitted socket.
