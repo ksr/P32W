@@ -86,6 +86,16 @@ One microcycle is eight phases of 41.7 ns, which is **333 ns at 3 MHz**.
   writes the same value to the same register again.
 - **`CLK`**, the backplane's bus clock, is high in phases 0–3. Every card
   on the bus works from it ([the bus](bus.md)).
+- **At power-up** a 22V10 clears every register (Q = 0). CLKGEN's `-CLK`,
+  `WPH_N` and `-WSTB` are stored inverted (`reset_high`, D154), so they come
+  up high: CLK and `-CLK` apart, WPH low and `WPH_N` high, no write strobe.
+  Until D154 WPH and `WPH_N` both woke low, and the register file's
+  CY7C199s and their 74ACT574 write latches drove the same 64 lines until
+  the first oscillator edge (or, with CLOCK at STEP, the first STEP press).
+  The late-write latch U48 has no clear and may wake with `WEL_N` low, so
+  the first `-WSTB` may write one register with random data in each copy:
+  harmless, as a CY7C199 wakes random anyway and the reset microcode sets
+  r0 (D4).
 
 ## 4. The control store and the microword
 

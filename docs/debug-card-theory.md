@@ -12,7 +12,14 @@ SRAMs written in the sample clock's high half (the write race gone);
 `CRESN` clearing GO, ARM, STEP and the two state machines; `-BREQ0`
 released at once in LISTEN; DRIVE reaching `-BGNT3–10`, `-FAST` and
 `-IRQ0–7`; the buffer's wrap readable. **D128 (2026-11-16):** the three
-open-drain chips are 7406s (§9).
+open-drain chips are 7406s (§9). **D135 (2026-11-18):** the Pico's firmware
+and the Mac's tool written and run against this netlist (§12, §14).
+**D136 (2026-11-18):** R3 4.7k; the card's 5 V read by the Pico (R8, R9);
+the machine's reset from the card; J3 held idle on the MMU / data card
+(§3, §9). **D150 (2026-11-23):** the silkscreen turned to read upright with
+the card standing. **D151 (2026-11-25):** the firmware watches the card's
+5 V while it waits (§3). **D153 (2026-11-25):** the card started at 0, 1
+and at random in the gate-level simulation (§14).
 
 ## 1. What the card does
 
@@ -35,12 +42,16 @@ its front edge, never both at once (D64):
 In either mode it can **clock the CPU card** over its own two bus lines,
 `XCLK` and `-XCLKEN` (D76). A **Raspberry Pi Pico 2** is the host link: USB
 to the Mac, an 8-bit local bus to the registers. **Its firmware, USB
-command set and Mac-side tools are not written yet**: this chapter gives
-the register interface, and §12 walks a host through it.
+command set and Mac-side tool are written** (D135:
+`hardware/debug-card/firmware/`, `tools/dbgcard.py`) and run against the
+card's gate-level netlist in `make test` (`generators/sim_dbgfw.py`); this
+chapter gives the register interface they use, and §12 walks a host
+through it.
 
 ## 2. Slot 0
 
-Slot 0 is an eleventh backplane position beside slot 1 (D64). It carries
+Slot 0 is the backplane's first position, at the front, beside slot 1
+(D64; the eleventh of eleven then, the first of ten since D99). It carries
 169 signals (`p32bus.busnet()`): J1's 70 (the bus cycle); J2's 35 (`CLK`,
 `-CLK`, `-RES`, `PWROK`, `-LOCK`, `-IRQ0–7`, `-IACK`, `-FAST`, `XCLK`,
 `-XCLKEN`, every requester's `-BREQ3–10` / `-BGNT3–10` as the arbiter in
