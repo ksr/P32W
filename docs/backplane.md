@@ -141,8 +141,9 @@ breaks the rule either way:
   (on `-CLK`); it must be high at the next CLK edge, half a clock later,
   less the card's GAL and gate delays and the master's setup: about 60 ns
   at 5 MHz, 130 ns at 3 MHz. The line is about 200 pF (ten sockets,
-  their cards' inputs, 35 cm of track); reaching HCT's 2.0 V takes
-  0.5 RC. **`-WAIT` 680 Ω**: 70 ns, with 7.4 mA into a 74HC05 at about
+  their cards' inputs, 40 cm of track: `-WAIT` measures 395 mm on In2.Cu
+  in the board file, from slot 0 to its resistor at the back; `-ACK` the
+  same, `-LOCK` 393 mm on F.Cu); reaching HCT's 2.0 V takes 0.5 RC. **`-WAIT` 680 Ω**: 70 ns, with 7.4 mA into a 74HC05 at about
   0.45 V (HCT reads up to 0.8 V as low). **`-ACK`** and **`-LOCK`** have a
   whole clock: **1k**. **`-IRQ0–7`** are levels: **2.2k**, as P32's.
 - **`-FAST`** (D74): a static level, the CPU card's clock jumper, which

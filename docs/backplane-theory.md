@@ -123,8 +123,9 @@ rule either way.
 | `-IACK` | J2 A18 | R11 | 1k | three-state: the MMU / data, debug cards |
 
 - **The open-drain lines** rise only through their resistor, so it is sized
-  for speed: about 200 pF of line (ten sockets, the cards' inputs, 45 cm
-  of track) and 0.5 RC to reach HCT's 2.0 V (backplane.md §2.2). **`-WAIT`**
+  for speed: about 200 pF of line (ten sockets, the cards' inputs, 40 cm
+  of track: `-WAIT` 395 mm on In2.Cu, slot 0 to its resistor; backplane.md
+  §2.2) and 0.5 RC to reach HCT's 2.0 V (backplane.md §2.2). **`-WAIT`**
   is let go at mid-cycle (on `-CLK`) and must be high by the next `CLK`
   edge: 680 Ω, about 70 ns, 7.4 mA into a 74HC05 at about 0.45 V. **`-ACK`**
   and **`-LOCK`** have a whole clock: 1k. **`-IRQ0–7`** are levels: 2.2k.
@@ -309,7 +310,8 @@ VCC, B.Cu; D99). **The bus runs on three of them with a plane between any
 two** (D128): column a's tracks on F.Cu, column b's on In2, column c's on
 B.Cu; In3 has only the request lines' risers and a few short links. (Column
 c was on In3, so that in every channel a row's b track on In2 lay straight
-over its c track on In3, for the whole 36 cm of the bus: 14 pairs, `-MWR`
+over its c track on In3, for the whole length of the bus, about 37 cm (in the board file `D0`
+runs 365 mm on F.Cu and `A21` 375 mm on B.Cu, slot 0 to its network): 14 pairs, `-MWR`
 over A21 and `-ACK` over A23 among them, on the two layers a 6-layer board
 presses closest together, about 0.1 mm against the 0.55 mm from each to
 its plane. Measured on the board file after the change: no track on In2
