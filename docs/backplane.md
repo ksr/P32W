@@ -140,9 +140,10 @@ breaks the rule either way:
   resistor, so it is sized for speed. A card lets `-WAIT` go at mid-cycle
   (on `-CLK`); it must be high at the next CLK edge, half a clock later,
   less the card's GAL and gate delays and the master's setup: about 60 ns
-  at 5 MHz, 130 ns at 3 MHz. The line is about 200 pF (eleven sockets,
-  their cards' inputs, 30 cm of track); reaching HCT's 2.0 V takes
-  0.5 RC. **`-WAIT` 680 Ω**: 70 ns, with 7.4 mA into a 74HC05 at about
+  at 5 MHz, 130 ns at 3 MHz. The line is about 200 pF (ten sockets,
+  their cards' inputs, 40 cm of track: `-WAIT` measures 395 mm on In2.Cu
+  in the board file, from slot 0 to its resistor at the back; `-ACK` the
+  same, `-LOCK` 393 mm on F.Cu); reaching HCT's 2.0 V takes 0.5 RC. **`-WAIT` 680 Ω**: 70 ns, with 7.4 mA into a 74HC05 at about
   0.45 V (HCT reads up to 0.8 V as low). **`-ACK`** and **`-LOCK`** have a
   whole clock: **1k**. **`-IRQ0–7`** are levels: **2.2k**, as P32's.
 - **`-FAST`** (D74): a static level, the CPU card's clock jumper, which
@@ -181,7 +182,7 @@ series with 150 pF to ground** (AC termination, as P32's terminator card,
 D56 there): it damps the reflection from the open end while an edge
 passes, and draws no current in the steady state, so it is no load on a
 74HCT or GAL driver. Values to settle on the bench (scope CLK at slots 0,
-1 and 10, with every card in). The other lines change while the clock is
+1 and 9, with every card in). The other lines change while the clock is
 steady, and are taken at its edges.
 
 ### 2.4 Bypass

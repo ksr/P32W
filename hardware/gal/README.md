@@ -18,7 +18,10 @@ with the clock stepping (CKSEL, D76), all 101. On 2026-11-12 the video
 card's 18 gave way to revision 2's 5 (VSEL, VDEC, VWT, VRD, VINT: D106):
 88. **Those five have not been compared with GALasm's yet** (it is not on
 the Mac they were made on); they are checked through the fuse map, as all
-are.
+are. **Nor has the CPU card's CLKGEN since 2026-11-27** (D154: CLKN, WPHN
+and WSTBN stored inverted, `reset_high`, so they come up high at power-up;
+150 fuses changed): checked through the fuse map and in the gate-level
+simulation from power-up.
 
 ## Programming (TL866II+ or T48, minipro)
 

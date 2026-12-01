@@ -27,8 +27,9 @@ first step, which reads YACC1's microcode: that step is YACC1's bus side,
 not kept.
 
 The copies are here so that the checks run wherever P32W is checked out.
-If YACC1-D's netlist changes, the check's line in `make test` says so (on
-a machine that has both repositories); taking the change is then a
-decision, since the kept part's margins belong to the parts wired this way.
+YACC1-D removed its V3 design on 2026-11-18 (its commit `4f9950f`; the two
+files are in its history before that), so there is nothing there to
+compare against any more: these copies are the reference now, and the
+kept part's margins belong to the parts wired as they say.
 
 YACC1-D's V3 is not being built for the YACC1 (D103).

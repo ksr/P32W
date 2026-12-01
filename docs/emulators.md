@@ -1481,6 +1481,22 @@ with the results sampled when the bus needs them (skipped without
 with `p32emu`'s and its cycle count with `p32uemu`'s; `generators/sim_sys.py`
 adds the MMU / data card as wired, the same way.
 
+**The start state** (D153, D154). The gate-level simulator
+(`generators/p32sim.py`) starts every register and SRAM cell at 0 and reads a
+floating input as 0 or as inactive, unless environment variables say
+otherwise, so that any of these tests can be run from another start without
+being changed:
+
+| Variable | What it does |
+|---|---|
+| `P32SIM_START` | 0 (the default), 1, or a seed (2 and up): what every flip-flop, counter and register (the GALs' too) holds when the run begins |
+| `P32SIM_RAM` | the same for the SRAMs' cells |
+| `P32SIM_ONLY` | START and RAM for the chips of these cards alone (`"DBG."` or `"DBG. MEM."`) |
+| `P32SIM_STRICT` | `report` or `error`: a floating clear, preset, clock, enable, select or direction, a floating input taken by a register or written to an SRAM, a floating GAL input that decides an output; listed at the end, or the run stopped |
+| `P32SIM_CLKGEN` | `asis`: the CPU card's clock GAL starts as the seed says too. Without it, CLKGEN starts as the chip powers up, every register 0 (D154) |
+
+`make test` runs the power-up starts of D153 for the boards on the order.
+
 ## 15. Limits and differences from the hardware
 
 **Timing**

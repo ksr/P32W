@@ -14,7 +14,10 @@ through-hole (D21). D50, D52, D60, D63. The netlist is
 
 How it works, block by block: [the theory of operation](mem-card-theory.md).
 
-**48 ICs, 3 GALs** (`python3 generators/card_mem.py --bom`).
+**48 ICs, 3 GALs** (`python3 generators/card_mem.py --bom`); besides them
+the six jumpers (JP1–JP6) and their 10k pull-up network (RN1, 10k × 8
+bussed), the POWER LED (D1, green) with its 1k (R1), 49 capacitors and the
+three DIN 41612 connectors: 109 parts.
 
 ## 1. What it holds
 

@@ -70,7 +70,8 @@ A Pico 2 is the **host link**: USB to the Mac, a small command set
 
 ## 2. Slot 0 (D64)
 
-An eleventh backplane position beside slot 1, wired to:
+The backplane's first position, at the front, beside slot 1 (an eleventh
+position when D64 added it; the first of ten since D99), wired to:
 - **J1**: the whole bus cycle (70 lines);
 - **J2**: the system lines (`CLK`, `-CLK`, `-RES`, `PWROK`, `-LOCK`,
   `-IRQ0–7`, `-IACK`), the eight radial `-BREQ3–10` / `-BGNT3–10` pairs as
@@ -83,7 +84,7 @@ An eleventh backplane position beside slot 1, wired to:
 **169 signals in all** (167 sampled: `XCLK` and `-XCLKEN` are the card's
 own). This needed two changes elsewhere, on cards still
 netlist-only (none built or ordered):
-- **the backplane** (its generator): the eleventh position, J3 and the
+- **the backplane** (its generator): slot 0's position, J3 and the
   fan-in carried to it;
 - **the MMU / data card's arbiter**: a ninth requester, slot 0, at the
   highest priority. GAL ARB grows from 9 outputs to 10, its limit.
@@ -200,8 +201,8 @@ every other card testable.
    mode beside the normal one: one sample per bus cycle by default (about
    11 ms of machine time), or four per microcycle for timing work (12 MHz:
    D73 halved the 24 MHz first decided).
-2. **Both changes on the not-yet-built cards:** the backplane's eleventh
-   position (slot 0: J1, J2 with the request / grant fan-in, J3), and the
+2. **Both changes on the not-yet-built cards:** the backplane's slot 0
+   position (J1, J2 with the request / grant fan-in, J3), and the
    MMU / data card's arbiter taking slot 0 as a ninth requester at the
    highest priority.
 
