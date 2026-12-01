@@ -2,8 +2,8 @@
 
 **Status:** ACCEPTED (2026-10-24, D50). The frame is decided (D49: 9U × 340 mm
 cards, three bus connectors); the choices below are the recommendations Ken
-accepted the same day (D50). Numbers marked *estimate* are to be confirmed
-by the netlists.
+accepted the same day (D50). The IC counts in §3 are the netlists' (they
+were estimates until the netlists were done).
 
 The software — the ISA, the compilers, P32W Unix, Python, BASIC — runs on
 the microarchitecture of [microarch.md](microarch.md) (the microcode and its
@@ -12,14 +12,14 @@ single internal bus); this document is the machine around it.
 ## 1. The shape of the machine
 
 ```
- slot:  1          2            3..9 (any order)
-     ┌───────┐ ┌──────────┐ ┌────────┐ ┌──────┐ ┌──────┐ ┌───────┐ ┌───────┐
-     │  CPU  │ │MMU / data│ │ MEMORY │ │ DISK │ │ I/O  │ │ VIDEO │ │ DEBUG │
-     │       │ │ arbiter  │ │ ×1–4   │ │      │ │      │ │       │ │       │
-     └─┬───┬─┘ └─┬─────┬──┘ └───┬────┘ └──┬───┘ └──┬───┘ └───┬───┘ └───┬───┘
-       │   └─J3──┘     │        │         │        │         │         │
-       │  local link   │        │         │        │         │         │
-  ═════╧═══════════════╧════════╧═════════╧════════╧═════════╧═════════╧═══
+ slot:  0         1           2            3..9 (any order)
+     ┌───────┐ ┌───────┐ ┌──────────┐ ┌────────┐ ┌──────┐ ┌──────┐ ┌───────┐
+     │ DEBUG │ │  CPU  │ │MMU / data│ │ MEMORY │ │ DISK │ │ I/O  │ │ VIDEO │
+     │       │ │       │ │ arbiter  │ │  ×1–4  │ │      │ │      │ │       │
+     └─┬───┬─┘ └─┬───┬─┘ └─┬─────┬──┘ └───┬────┘ └──┬───┘ └──┬───┘ └───┬───┘
+       │   └─────┼───┴─J3──┘     │        │         │        │         │
+       │         │ local link    │        │         │        │         │
+  ═════╧═════════╧═══════════════╧════════╧═════════╧════════╧═════════╧════
        J1 + J2: the system bus — physical cycles, interrupts, arbitration
 ```
 
@@ -30,7 +30,7 @@ single internal bus); this document is the machine around it.
   never leave its card.
 - **The CPU's internals stay on the CPU card.** The one private path is
   **J3 in slots 1 and 2**: the local link between the CPU card and the MMU /
-  data card, carrying the CPU's result bus R and the memory-cycle fields
+  data card (slot 0's J3 is a third drop on it, for the debug card, D64), carrying the CPU's result bus R and the memory-cycle fields
   every microcycle ([microarch.md](microarch.md)), so they never touch the
   system bus.
 - **The MMU / data card is the CPU's master interface**: it translates,
@@ -54,13 +54,13 @@ single internal bus); this document is the machine around it.
 
 ## 3. The cards
 
-| Slot | Card | Contents | ICs (*estimate*) |
+| Slot | Card | Contents | ICs |
 |---|---|---|---|
-| 1 | **CPU** | the sequencer and control store (microcode flash, pipeline register), the instruction register and decode, immediates, the condition mux, STATUS / interrupts, the 32 × 32 register file, the PC counter, the ALU (the Tang Nano 20K FPGA module, D21), the clock (24 and 32 MHz oscillators, the CLOCK jumper: 3 or 4 MHz, D74). Front edge: RUN / HALT LEDs, RESET, STEP, the RUN / STEP switch, the probe header | ~125 |
-| 2 | **MMU / data** | MAR, the split I/D TLB, the fault checks, the MDR and its byte steering, BADADDR; the system-bus master interface (drivers, `-ACK` timeout = BUSERROR, `-WAIT` → `STALL`), the **arbiter** and `-LOCK` | ~100 |
-| 3+ | **Memory** (1–4) | **16 MiB** of SRAM (32 × AS6C4008, 512K × 8, 55 ns, DIP-32: eight 2 MiB banks of four byte lanes) and the boot ROM (4 × SST39SF0x0 flash). Jumpers: the card's **16 MiB window** and **ROM enable** (only one card answers for the ROM). 4 cards = 64 MiB | ~50 |
-| any | **Disk** | 2 **CompactFlash** sockets (front edge, removable) and 2 **IDE** 40-pin drive ports (2 channels, master + slave each), 16-bit PIO; a DMA engine later (`-BREQ`) | ~30 |
-| any | **I/O** | 4 serial ports (16C550, DIP-40; DB9 at the front), the timer (IRQ0), the RTC (DS12C887, D23), 2 USB-A (2 × CH376S, D43), Ethernet + Wi-Fi (Pico 2 W + W5500, D45; RJ45 at the front), an 8-bit input and output port | ~50 |
+| 1 | **CPU** | the sequencer and control store (microcode flash, pipeline register), the instruction register and decode, immediates, the condition mux, STATUS / interrupts, the 32 × 32 register file, the PC counter, the ALU (the Tang Nano 20K FPGA module, D21), the clock (24 and 32 MHz oscillators, the CLOCK jumper: 3 or 4 MHz, D74). Front edge: RUN / HALT LEDs, RESET, STEP, the RUN / STEP switch, the probe header | 195 |
+| 2 | **MMU / data** | MAR, the split I/D TLB, the fault checks, the MDR and its byte steering, BADADDR; the system-bus master interface (drivers, `-ACK` timeout = BUSERROR, `-WAIT` → `STALL`), the **arbiter** and `-LOCK` | 130 |
+| 3+ | **Memory** (1–4) | **16 MiB** of SRAM (32 × AS6C4008, 512K × 8, 55 ns, DIP-32: eight 2 MiB banks of four byte lanes) and the boot ROM (4 × SST39SF0x0 flash). Jumpers: the card's **16 MiB window** and **ROM enable** (only one card answers for the ROM). 4 cards = 64 MiB | 48 |
+| any | **Disk** | 2 **CompactFlash** sockets (front edge, removable) and 2 **IDE** 40-pin drive ports (2 channels, master + slave each), 16-bit PIO; a DMA engine (D75, `-BREQ`) | 80 |
+| any | **I/O** | 4 serial ports (16C550, DIP-40; DB9 at the front), the timer (IRQ0), the RTC (DS12C887, D23), 2 USB-A (2 × CH376S, D43), Ethernet + Wi-Fi (Pico 2 W + W5500, D45; RJ45 at the front), an 8-bit input and output port | 86 |
 | any | **Video** | VGA, 640 × 480 × 1, drawn by an HD63484 ACRTC in its own 128K words of memory, none of it on the bus: the CPU sends commands (D103, D104; docs/video-card-acrtc.md, from YACC1-D's V3 design). The console is 80 × 25 characters of 8 × 16 dots on 400 of the 480 lines (Ken chose 25 rows over 30), copied by the chip from a font picture. **PS/2 keyboard and mouse** through an ATmega328P (mini-DIN at the front). Netlist done (D106): 58 ICs, 5 GALs, of which 35 ICs are YACC1-D's V3 card's, checked equal to its netlist; 50 with the character screen's sockets empty. Simulated and timed (D107). Laid out on six layers, its timing checked again with the board's tracks as delays (D108); not ordered. (Revision 0, D67: 88 ICs, 18 GALs, laid out and never built) | 58 |
 | 0 | **Debug** (D64, docs/debug-card.md) | in its own slot, which every signal reaches (J3 included): **listen** (a logic analyzer: 32 K samples of all 167 lines, at the bus clock or 12 MHz) or **drive** (the bus master, by DMA at the highest priority; with the CPU and MMU / data cards pulled, the clock, reset and the CPU's side of J3, to test every other card alone), never both, and never driving a line of a CPU or MMU / data card that is in (`-CPUIN`, `-MMUIN`, D102); a two-digit status display (D100); the host link (a Pico 2) | 144 |
 

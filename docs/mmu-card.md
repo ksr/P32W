@@ -20,7 +20,7 @@ the bus cycle's lines and the grants to this card, whose address drivers,
 strobes and arbiter drive them (debug-card-theory §9). Nothing on this
 card reads it; J3 B28, the CPU card's `-CPUIN`, is not connected here.
 
-**130 ICs, 8 of them GALs**; 269 parts (`python3 generators/card_mmu.py --bom`).
+**130 ICs, 8 of them GALs**; 270 parts (`python3 generators/card_mmu.py --bom`).
 
 It has no clock of its own: `CCLK` (the commit), `CLK` (the bus) and
 `-WSTB` (the CPU card's write strobe, phase 1) come from the CPU card.

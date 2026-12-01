@@ -101,8 +101,8 @@ powers the board: about 50 mA in all. Its reset line resets the expanders too.
   that out. It is not needed: nothing can be harmed (the board under test is bare, and every other expander
   pin is an input), and **the sketch sets every expander up afresh before each test, whatever state it is in**
   (its registers in the other arrangement, a pin left an output and high, a port read upside down: the
-  simulation of §6 starts two expanders so). So the board has a place for it, RN1's part between the socket
-  and the Nano, and the sketch is the same whether it is fitted or not (Ken: "i can decide later to populate").
+  simulation of §6 starts two expanders so). So the board has a place for it, RN2 (the same part as RN1), between the
+  socket and the Nano, and the sketch is the same whether it is fitted or not (Ken: "i can decide later to populate").
 
 **The plug's place on the edge.** A right-angle DIN 41612 plug hangs over the board's edge and its shroud comes
 down in front of it, so the board must stop short: X1's row a is **5.08 mm** from the edge, as on YACC1's

@@ -4,7 +4,9 @@
 MMU / data, memory and I/O cards (§5); the board routed (D81, D82: 0
 unconnected, 0 DRC violations; `backlog.md`, "The board layouts"). Any slot from 3 to 9 (the bus has a slot 10, the backplane none, D99),
 9U × 340 mm (D49), through-hole (D21). D26, D50, D52, D57, D66. The
-netlist is `generators/card_disk.py`.
+netlist is `generators/card_disk.py`. **Held:** since 2026-11-23 `pcb-check` fails it on purpose (`hold =` in
+its `pcb-check.ini`, D150) until its silkscreen reads upright with the
+card standing.
 
 **80 ICs, 15 of them GALs**; 205 parts (`python3 generators/card_disk.py --bom`).
 41 of the ICs and 6 of the GALs are the **DMA engine** (D75, §4.1).
