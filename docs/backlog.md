@@ -295,7 +295,8 @@ debug cards' open-drain gates). Still open, Ken's decisions:
   random) both drove `D` at the first settle. Not followed further.
 - **The emulator and a timer:** TRELOAD never written (0), the timer stopped
   and acknowledged by one write to TCTRL: p32uemu -C takes a second
-  interrupt, the gates do not.
+  interrupt, the gates do not (found while D152's tests were written, and
+  recorded there; docs/emulators.md §15).
 
 ### The DIN 96 shorts tester (D129, 2026-11-16): to do
 

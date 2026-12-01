@@ -6,7 +6,9 @@ unconnected, 0 DRC violations; `backlog.md`, "The board layouts"). Slot 1,
 layout rules of D48 and D55. The design: D56 (the three-bus datapath), D58
 (its choices), D59 (the address adder), D61 (this card). The
 netlist is `generators/card_cpu.py`; the card runs in the gate-level
-simulator through `generators/sim_cpu.py`.
+simulator through `generators/sim_cpu.py`. **Held:** since 2026-11-23 `pcb-check` fails it on purpose (`hold =` in
+its `pcb-check.ini`, D150) until its silkscreen reads upright with the
+card standing.
 
 How it works, block by block: [the theory of operation](cpu-card-theory.md).
 
@@ -26,7 +28,11 @@ Same pinouts as the 74HCT parts they replace.
 
 A 24 MHz oscillator; the GAL **CLKGEN** counts **eight phases** a microcycle
 (3 MHz). Every clock on the card is a register output of CLKGEN on the same
-oscillator edge, so none can glitch.
+oscillator edge, so none can glitch. At power-up a 22V10 clears every
+register; CLKGEN keeps `-CLK`, `WPH_N` and `-WSTB` inverted inside the chip
+(`reset_high`, D154), so they come up high, CLK and `-CLK` and WPH and
+`WPH_N` apart: the register file and its write latches never drive the
+same lines before the first clock edge.
 
 **The clock jumper (D74).** A second oscillator, 32 MHz, in a socket; GAL
 **CKSEL** puts one of the two on OSC (D76, below). The **CLOCK** jumper (JP1, at a
@@ -148,9 +154,9 @@ operand halves over its 16-bit `FD` bus (one latch pair's outputs at a time,
 `SELAL_N` … `SELBH_N`), computes, and writes the result halves into the
 result latches (`CKLO`, `CKHI`), which drive R when RSRC = ALU — well
 inside the next microcycle at 3 MHz (a division, 18 fclk = 167 ns, D21).
-The module's 34 GPIOs: 29 used. **Which module pin is which GPIO is to
-verify against Sipeed's pin diagram before layout** (the netlist's pads are
-provisional); the FPGA's side of this protocol is still to be written
+The module's 34 GPIOs: 29 used. **The module's pins are as Sipeed's
+datasheet v1.3 shows them** (D70; cpu-card-theory.md §3), and which FPGA
+pin carries which signal is in `fpga/alu/p32alu_nano.cst`; the FPGA's side of this protocol is still to be written
 (`fpga/alu`: the core exists).
 
 ## 4. Verification
