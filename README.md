@@ -36,9 +36,11 @@ the cards, the address map) and
 
 ## The cards
 
-Every card's netlist is designed and every board routed; none is ordered
-yet. The first order is the backplane, the debug card, the memory card and
-the DIN 96 tester ([docs/backlog.md](docs/backlog.md)). Each card's
+Every card's netlist is designed and every board routed; no card of the
+machine is ordered yet. The DIN 96 tester was ordered on 2026-12-02 (JLCPCB,
+order Y69-2000765A, 5 pcs; not built yet). The backplane, the debug card and
+the memory card, which were to go with it, are held, not ordered (Ken,
+2026-12-02) ([docs/backlog.md](docs/backlog.md)). Each card's
 schematic and placement PDFs, gerbers and renders are in
 `hardware/<card>/kicad/`; the emulators model the cards
 (`emulator/p32io.h`, `emulator/p32uemu.c`).

@@ -9,6 +9,8 @@ FAIL (red). What it is, how to use it and how it works:
 - `kicad/`: the schematic, the board and its order files, made by `generators/card_din96.py` (the netlist) and
   `generators/p32din96.py` (the board): `sh generators/build_schematics.sh din96-tester`, then
   `sh generators/build_board.sh din96-tester`. Generators are canon: do not edit the board by hand.
+- `kicad/order-2026-12-02-rev1/`: what was sent to JLCPCB for Rev 1, ordered 2026-12-02 (order Y69-2000765A,
+  5 pcs; not built yet), recorded in `kicad/FABRICATED.md`. Left as it is.
 - `firmware/din96_tester/`: the Arduino sketch. `profiles.h` is written by `python3 generators/card_din96.py
   --firmware`; the other two files are edited by hand. `make test` (in `emulator/`) runs its logic on made-up
   boards (`emulator/test/din96_test.c`) and the sketch itself against a model of this board

@@ -75,7 +75,7 @@ documentation.
 -   ![DIN 96 shorts tester, KiCad render](hardware/din96-tester/kicad/din96-tester-render-top.png)
 
     **[DIN 96 tester](docs/din96-tester.md)** — a bench tool, not a card of the machine: plugged onto one 96-pin
-    connector of a bare board, it finds every pin joined to another (not ordered yet).
+    connector of a bare board, it finds every pin joined to another (ordered 2026-12-02, not built yet).
 
 </div>
 

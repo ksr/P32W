@@ -81,7 +81,7 @@ for b in BOARDS:
             "The %s as laid out in KiCad, from the netlist in `generators/` (`build_board.sh`: placed, autorouted, "
             "checked). The renders show the parts without markings%s." % (
                 name if b == "din96-tester" else name.lower(), "" if b == "backplane" else
-            ", turned so the plug is at the bottom, as it stands in a backplane. Not ordered, not built" if b == "din96-tester" else
+            ", turned so the plug is at the bottom, as it stands in a backplane. Ordered 2026-12-02 (JLCPCB, Y69-2000765A), not built" if b == "din96-tester" else
             ", turned so the bus connectors are at the bottom"), ""]
     for view, title in VIEWS:
         src = os.path.join(kicad, "%s-render-%s.png" % (b, view))
