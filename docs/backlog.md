@@ -3,10 +3,12 @@
 Work Ken has asked for that is not yet scheduled, and smaller follow-ons.
 The software's milestones are done: the last, **M7, the native toolchain**
 (D24, [os-design.md](os-design.md)), made P32W self-hosting on 2026-10-14.
-The hardware's next step is **the first order**: the backplane, the debug
-card, the memory card and the DIN 96 tester, with every card's netlist
-designed and every board routed (`pcb-check`'s `orders/next-order.md` holds
-the order). Items move into a design document (and a decision, D-number)
+The hardware's first order was to be the backplane, the debug card, the
+memory card and the DIN 96 tester, with every card's netlist designed and
+every board routed. **The DIN 96 tester was ordered on 2026-12-02** (JLCPCB,
+order Y69-2000765A, 5 pcs; not built yet: `hardware/din96-tester/kicad/FABRICATED.md`);
+**the backplane, the debug card and the memory card are held, not ordered**
+(Ken, 2026-12-02). `pcb-check`'s `orders/next-order.md` keeps the orders. Items move into a design document (and a decision, D-number)
 when they are taken up.
 
 ## Hardware still to design
@@ -209,7 +211,8 @@ debug cards' open-drain gates). Still open, Ken's decisions:
    D140):
    - **The SST39SF0x0 flash in the 32-pin DIP**, in all three sizes, and
      **the debug card's 24 CY7C199-15PC**: obsolete at Digi-Key and Mouser.
-     **Settled for this order (D140):** Ken found suppliers for the
+     **Settled for this order (D140; the two cards held, not ordered,
+     Ken, 2026-12-02):** Ken found suppliers for the
      CY7C199-15PC in DIP-28 and the SST39SF020A-70 in DIP-32, so the debug
      card and the memory card stay as designed, in DIP sockets. D139's
      PLCC-32 sockets for the boot ROMs were taken out again.
@@ -302,7 +305,8 @@ debug cards' open-drain gates). Still open, Ken's decisions:
 
 Designed, laid out and checked in full (D130, 2026-11-17), its labels turned
 upright for a board standing on its plug (D137, D138, 2026-11-18, the copper
-as it was); not ordered, and nothing has run on a real one.
+as it was). **Ordered 2026-12-02** (JLCPCB, order Y69-2000765A, 5 pcs); not
+built yet, and nothing has run on a real one.
 - On the first one built: that it works; the 5 ms wait on the biggest bare
   board; which way the TYPE switch's ON is; pin a1 of a real plug and a
   real socket against the footprints; foil across the plug's pins, and all
