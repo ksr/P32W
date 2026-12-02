@@ -1,0 +1,52 @@
+PASS  LAYERS      ordering 4, board has 4 copper layers ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'], zip has 4 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 3 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 122 of 122; RESULT: MATCH
+PASS  PLANES      
+              PASS In1.Cu plane GND: 1 piece(s), 46 GND pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+              PASS In2.Cu plane VCC: 1 piece(s), 17 VCC pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+PASS  PICTURES    look at each by eye: check-din96-tester-B_Cu.png, check-din96-tester-F_Cu.png, check-din96-tester-In1_Cu.png, check-din96-tester-In2_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 4 layers
+PASS  COPPER       4 layers, 477 plated holes and 454 pads rebuilt from the gerbers: 122 nets, no shorts or opens, against the schematic
+PASS  DESIGN       26 parts, 142 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 6 caps for 6 ICs
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'DIN 96 SHORTS TESTER   REV 1   cottageworker.com', 1.50 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    D1 through R1
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+NOTE  LABELS       5 parts labelled by function, without their reference or value, as pcb-check.ini allows: D1, SW2, D2, D3, SW1 (Ken 2026-11-18, the LEDs labelled by their function alone (POWER, PASS, FAIL) (D138); Ken 2026-11-18, the TEST button and the TYPE switch labelled by their function alone (TEST; TYPE, its levers 1-8 and their table) (D137))
+NOTE  LABELS       1 marks printed inside their own part, hidden once it is fitted: A1 'USB'
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.200, hole 0.300, ring 0.150
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, 94f8eb6
+PASS  ONE REV      1, in pcb-check.ini
+PASS  PARTS LIST   26 parts of 14 kinds, and 6 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          106.2 x 112.2 mm, 0 mounting holes
+PASS  PLUG EDGE    X1: row a 5.08 mm from the left edge (4.90 to 5.35)
+PASS  SOURCING     no part in the table of 12 obsolete or hard-to-find kinds (as of 2026-11-22)
+PASS  LAYOUT       no bus connector along one edge, so no front edge to check
+PASS  DRAWING      portrait sheet, as the board
+PASS  BUS PINS     no bus connector to check
+PASS  LAYER ORDER  4 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 106.0 x 112.0 mm
+PASS  DRILL FILES  477 plated holes, 4 not plated, in a file of their own, all on the board
+PASS  INDEPENDENT  4 layers, 477 plated and 4 unplated holes, 454 pads, 122 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       16 faults in copies of the zip: the independent check noticed 16 of 16, COPPER 12 of the 12 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 4 not applicable: open-In1_Cu, open-In2_Cu, plane-short-F_Cu, plane-short-B_Cu; 68 s
+NOTE  DAMAGE       not applicable: a track cut on In1.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: a track cut on In2.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: the copper area on F.Cu shorted at an antipad: no copper area on this layer
+NOTE  DAMAGE       not applicable: the copper area on B.Cu shorted at an antipad: no copper area on this layer
+
+RESULT: no failures, 0 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-yx9vaeuq
