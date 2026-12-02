@@ -1495,7 +1495,9 @@ being changed:
 | `P32SIM_STRICT` | `report` or `error`: a floating clear, preset, clock, enable, select or direction, a floating input taken by a register or written to an SRAM, a floating GAL input that decides an output; listed at the end, or the run stopped |
 | `P32SIM_CLKGEN` | `asis`: the CPU card's clock GAL starts as the seed says too. Without it, CLKGEN starts as the chip powers up, every register 0 (D154) |
 
-`make test` runs the power-up starts of D153 for the boards on the order.
+`make test` runs the power-up starts of D153 for the four boards of the first order as planned: the DIN 96
+tester (ordered 2026-12-02) and the backplane, the debug card and the memory card (held, not ordered: Ken,
+2026-12-02).
 
 ## 15. Limits and differences from the hardware
 

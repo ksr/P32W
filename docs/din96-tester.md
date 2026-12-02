@@ -4,7 +4,9 @@
 connector for P32W or YACC1 and detect shorts"): the netlist `generators/card_din96.py`, the board
 `generators/p32din96.py` (4 layers, routed), the firmware `hardware/din96-tester/firmware/`. **Checked in full
 before its order (D130, 2026-11-17: §6).** Its logic is tested on the Mac, the sketch itself runs there against
-a model of the board, and it builds for the Nano; **nothing has run on a real one.** Not ordered.
+a model of the board, and it builds for the Nano; **nothing has run on a real one.** **Ordered 2026-12-02 at JLCPCB, order Y69-2000765A (5 pcs); not built
+yet.** What was sent is in `hardware/din96-tester/kicad/order-2026-12-02-rev1/`, recorded in
+`hardware/din96-tester/kicad/FABRICATED.md`.
 
 A bench tool, not a card of the machine: it is here because P32W's generators make it, and YACC1 and any other
 system on 96-pin DIN 41612 connectors can use it.
@@ -135,7 +137,8 @@ name on the board is then out of date until the board is made again: write it on
 
 All through-hole. The board: 106 × 112 mm, 4 layers (signals outside, ground and +5 V inside). How it looks:
 [the top](../hardware/din96-tester/kicad/din96-tester-render-top.png), in `hardware/din96-tester/kicad/` with
-the schematic, the placement drawing and the order files.
+the schematic, the placement drawing and the order files (the files ordered on 2026-12-02 in
+`order-2026-12-02-rev1/`).
 
 **Its labels read upright with the tester standing on its plug in a backplane**, as a card's do (D137; KiCad's
 picture shows it lying, the plug at the left, so there they read down the page; the website turns it to stand). Only the board's name runs up

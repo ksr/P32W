@@ -9,7 +9,7 @@ the top and at the bottom with the edge mounting holes there, the slots
 labelled.** **Changed 2026-11-16 (D128, after the review before building):
 the strobes `-MRD`, `-MWR` and `-IACK` are pulled up through 1k, not held
 through 10k (§2.2), and column c's tracks run on the bottom layer, so that
-a plane lies between any two layers the bus runs along (§4).** Not ordered. The netlist is `generators/card_backplane.py`, the board
+a plane lies between any two layers the bus runs along (§4).** Held, not ordered (Ken, 2026-12-02). The netlist is `generators/card_backplane.py`, the board
 `generators/p32backplane.py`; the bus
 itself, pin by pin, is [bus.md](bus.md) (`generators/p32bus.py`).
 
