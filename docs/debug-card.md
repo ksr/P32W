@@ -31,7 +31,8 @@ and run against the card's gate-level netlist in `make test`: every
 function of the card's, playing the CPU card to an MMU / data card alone
 included. Writing it found five things for Ken to weigh (theory §15,
 items 5–9).
-Before an order, by hand: which end of S1 is LISTEN (a meter on the
+**Held, not ordered (Ken, 2026-12-02).**
+Before its order, by hand: which end of S1 is LISTEN (a meter on the
 part), that the TIL311s' digits stand upright with the front edge up,
 the fab's gerber viewer. D50 (the
 host link, DMA with the CPU halted, a fast clock), D64 (listen or drive,
