@@ -6438,3 +6438,20 @@ line, the cards note and the LED's +5V at 270; BACK at 90.
 - **Silk only:** tracks, vias, pads, parts, planes and outline compared with the
   board at 4b4775f: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
   The backplane is not built or ordered (on the next order).
+
+## D156 — A front panel: its own slot, slot 3; HALT into console mode (2026-12-03; Ken: "It is ok to modify bus, have a special slot for panel"; "keep 10 slots, reduce number of general purpose by 1 slot, and HALT into console")
+
+The design: [front-panel-design.md](front-panel-design.md), a proposal whose
+other questions (its §10) are still open. Decided so far:
+- **The panel interface card has its own slot: slot 3 becomes slot P.** The
+  backplane keeps its size and its ten positions; J3, the local link, runs
+  on to slot 3 as a fourth drop, so the panel can see R and has private
+  lines to the CPU card on J3's spare pins. Six general slots remain, 4–9:
+  four memory cards, disk and I/O; or three memory cards, disk, I/O and
+  video. Cards are still placed by jumpers (D52), so no software changes.
+- **HALT enters console mode** when a panel card is in (`-PANELIN`); with
+  none, it stops the clock as before. The registers can then be examined
+  after any halt.
+- **Nothing is built or changed yet.** The backplane (held at JLCPCB, not
+  bought) is regenerated only when the rest is decided. The DIN 96 tester
+  (Y69, ordered) is not affected.

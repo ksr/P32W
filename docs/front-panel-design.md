@@ -1,7 +1,9 @@
 # A front panel for P32W: design note
 
-**Status:** PROPOSAL, for Ken to decide (2026-12-03). No board, no netlist,
-nothing changed in the machine. Ken, 2026-12-03: "Remember no cards are
+**Status:** PROPOSAL, partly decided (2026-12-03). No board, no netlist,
+nothing changed in the machine. **Decided by Ken, 2026-12-03 (D156):** the
+panel takes slot 3, so the backplane keeps its 10 positions (§5.3); HALT
+enters console mode (§3.3). The rest of §10 is still open. Ken, 2026-12-03: "Remember no cards are
 ordered so bus changes are possible, I do want to create a card to interface
 to a classic minicomuter front panel". Asked by the Product Manager:
 - the panel is **our own new panel**, a classic lights-and-switches panel
@@ -37,14 +39,16 @@ The design has two boards joined by one ribbon cable:
   analyser does, and the lamps show the latest one. In console mode the
   lamps show what the console program puts there.
 - **The panel has a slot of its own, slot P** (Ken, 2026-12-03: "It is ok
-  to modify bus, have a special slot for panel"). It is a fourth drop on J3,
-  the CPU's local link, beside slots 0, 1 and 2.
+  to modify bus, have a special slot for panel"). **Slot 3 becomes slot P**
+  (Ken: "keep 10 slots, reduce number of general purpose by 1 slot"). It is
+  a fourth drop on J3, the CPU's local link, beside slots 0, 1 and 2.
   - Four private lines run there on J3's spare pins: `-CONREQ`, `-CONMODE`,
     `-CPUHOLD` and `-PANELIN`. J2's 19 spare pins stay free.
   - From J3 the panel can also show R, the CPU's internal result bus, every
     microcycle: the PDP-11/70's DATA PATHS display.
-  - The backplane changes: one more position. It is held, not bought. The
-    DIN 96 tester (Y69) is not affected (§5).
+  - The backplane keeps its size and 10 positions; J3 reaches one more of
+    them. It is held, not bought. Six general slots remain (4–9). The DIN 96
+    tester (Y69) is not affected (§5).
 - **RESET from the panel pulls `PWROK` low**, the way the debug card's MRES
   does (D136): no new line.
 - **The panel has 72 lamps and 43 switches**, and is driven over a 16-way
@@ -152,7 +156,7 @@ The console program runs entirely from ROM. If the machine's RAM is
 broken, the console still works, and EXAMINE and DEPOSIT can be used to
 find out what is wrong.
 
-### 3.3 The HALT instruction (a choice for Ken)
+### 3.3 The HALT instruction: into console mode (Ken, 2026-12-03)
 
 Today `HALT` latches HALTED on the CPU card and stops the clock until
 RESET (cpu-card-theory §16). The monitor's `q` and the kernel's `halt`
@@ -164,9 +168,9 @@ end with it, and the emulators end a run on it. There are two options:
   crash. With no panel in, HALT stops the clock as today, by wiring. The emulators keep ending a run on HALT, since they have no
   panel.
 
-**Recommended: (b).** Examining the registers after a program halts is the
-main thing a panel is for. The cost is one more check in the console
-program and a microcode word.
+**Decided: (b)** (Ken, 2026-12-03: "HALT into console"). Examining the
+registers after a program halts is the main thing a panel is for. The cost
+is a microcode word and the `-PANELIN` test in GAL PANEL.
 
 ## 4. What the panel does
 
@@ -218,7 +222,7 @@ a steady glow over the bits it uses.
 
 Ken, 2026-12-03: "It is ok to modify bus, have a special slot for panel".
 
-**Slot P** is a new backplane position. It carries:
+**Slot P** is slot 3 (§5.3). It carries:
 - **J1 and J2** as every slot does: the bus cycle, for the listener and the
   console RAM, and `PWROK` for RESET;
 - **J3**, the local link, as a **fourth drop** beside slots 0, 1 and 2.
@@ -226,7 +230,7 @@ Ken, 2026-12-03: "It is ok to modify bus, have a special slot for panel".
 ### 5.1 The private lines, on J3's spare pins
 
 J3 has six spare pins, C25–C30 (B28 and B30 are already `-CPUIN` and
-`-MMUIN`, D102). They join slots 0, 1, 2 and now P. Four of them are used,
+`-MMUIN`, D102). They join slots 0, 1, 2 and now 3. Four of them are used,
 two stay spare:
 
 | Pin | Line | Driven by | Read by | Pull-up |
@@ -254,25 +258,39 @@ LISTEN, through one 74HCT load per line:
   R in every microcycle, what passes between the register file, the ALU,
   MAR and MDR. Classic panels such as the PDP-11/70 had it.
 
-### 5.3 Where slot P goes
+### 5.3 Where slot P goes: slot 3 (Ken, 2026-12-03)
 
-J3 must stay short (D99, backplane.md §2.2), so slot P belongs beside
-slots 0–2. The backplane is 477 × 394.7 mm, with 10 positions 38.1 mm
-apart.
+Ken, 2026-12-03: "keep 10 slots, reduce number of general purpose by 1
+slot". J3 must stay short (D99, backplane.md §2.2), so slot P belongs
+beside slots 0–2. The backplane is 477 × 394.7 mm, with 10 positions
+38.1 mm apart. The two ways that were weighed:
 
 | Way | The backplane | The machine |
 |---|---|---|
 | **(i) An eleventh position**, between slot 2 and slot 3; slots 3–9 move one pitch further back | 38.1 mm wider: about 515 × 394.7 mm. JLCPCB's largest 6-layer board must be checked for this. The cage needs 11 card guides | still 7 general slots: four memory cards, disk, I/O and video all fit |
 | **(ii) Slot 3 becomes slot P** | the same size; J3 extended by one pitch | 6 general slots: one memory card fewer (48 MiB), or no video card |
 
-**Recommended: (i)**, if the fab's size limit allows it. With (ii) a full
-machine no longer fits.
+**Decided: (ii).** The backplane keeps its size, and slot 3 is the
+panel's. What follows:
+- **Six general slots, 4–9.** Seven cards no longer fit at once: four
+  memory cards, disk and I/O (no video); or three memory cards (48 MiB),
+  disk, I/O and video. The kernel and the address map do not change:
+  cards are placed by jumpers, not slots (D52).
+- **J3 reaches slot 3:** one pitch (38.1 mm) more of the local link.
+- **The radial pair `-BREQ3` / `-BGNT3`** reaches only the panel, which
+  makes no requests; the arbiter keeps it, so a panel with DMA could use
+  it later (§5.5). The general slots' priorities are 4 (highest) to 9.
+- **Slot 3 is the panel's,** and the backplane's silk marks it PANEL.
+  The general cards use J3 for power only (bus.md), so another card in
+  slot 3 should meet the local link on pins it leaves unconnected: a
+  machine without a panel would then keep seven general slots. To check
+  on each card's netlist before saying so on the silk.
 
 ### 5.4 What the change costs
 
-- **The backplane is redesigned.** It is held at JLCPCB (uploaded
-  2026-12-01, not bought), so it would be generated again, routed again
-  and checked again (pcb-check, the timing with its tracks). The order
+- **The backplane is regenerated.** Its size and positions stay; J3's
+  tracks run on to slot 3. It is held at JLCPCB (uploaded 2026-12-01, not
+  bought), so it would be generated again, routed again and checked again (pcb-check, the timing with its tracks). The order
   files already uploaded would be replaced.
 - **J3's fourth load.** R and the J3 control lines carry one more HCT
   input and a longer track to slot P. The timing analysis (D71) must run
@@ -299,9 +317,9 @@ machine no longer fits.
   jumpered, because the ROM's console program must find the panel's RAM
   before it has a free register to search with.
 - **It needs no bus request.** Memory is examined by the CPU in console
-  mode, so the card is never a master, and slot P needs no radial
-  `-BREQ` / `-BGNT` pair. A later DMA EXAMINE while running would need
-  one, and the arbiter's GAL ARB is already at its 10 outputs (D64).
+  mode, so the card is never a master. Slot 3's radial pair `-BREQ3` /
+  `-BGNT3` stays wired, so a later DMA EXAMINE while running needs no
+  arbiter change.
 
 ## 6. The panel interface card
 
@@ -410,10 +428,10 @@ cards"). The panel adds to them and replaces none.
 | Board | Change | State |
 |---|---|---|
 | **CPU card** (Rev as held) | Inputs: `-CONREQ` into the boundary logic (GAL EVENTS and NEXT: the CONSOLE sequence, before interrupts; a WAIT wake), synchronised in a spare register bit. GAL STATUS: CON, CS, CIE, CSTEP and the MODE codes CONENTER and CONEXIT. Outputs: `-CONMODE` and `-CPUHOLD`. Input `-PANELIN`. Four J3 pins (C25–C28) and two 10k. **To check when built:** pins on those GALs; if one is full, one more GAL (196 ICs) | held, being reworked for D150's silk; a re-route of these few nets |
-| **Microcode and ISA** | ISEQ CONSOLE (4 words); `CRET` (privileged, format N; an unused opcode from `p32isa.py`); CRs CPC and CR1 in the CR table; for option (b), HALT's word | software: `p32isa.py`, the assembler, both emulators, the gate-level sim, `make test` |
+| **Microcode and ISA** | ISEQ CONSOLE (4 words); `CRET` (privileged, format N; an unused opcode from `p32isa.py`); CRs CPC and CR1 in the CR table; HALT's word into console mode when `-PANELIN` is low | software: `p32isa.py`, the assembler, both emulators, the gate-level sim, `make test` |
 | **Boot ROM** | the console program beside the monitor | software |
 | **Bus generator** | `p32bus.py`: slot P; J3 C25–C28 named | — |
-| **Backplane** | slot P (§5.3): one more position (or slot 3 given over), J3 to it, generated, routed and checked again | held: the uploaded files replaced |
+| **Backplane** | slot 3 becomes slot P (§5.3): J3 to it, its silk PANEL; generated, routed and checked again; size and 10 positions kept | held: the uploaded files replaced |
 | **MMU / data, memory, I/O, disk, video** | none | — |
 | **Debug card** | none (optional: capture J3 C25–C28 if it does not already) | held |
 | **DIN 96 tester (Y69)** | none | ordered |
@@ -430,9 +448,9 @@ you click.
 
 1. **Way C** (console mode in microcode and a ROM console program) as
    recommended, rather than a hardware register path?
-2. **HALT:** (a) as today, or (b) into console mode when a panel is
-   fitted? Recommended: (b).
-3. **Slot P:** (i) an eleventh backplane position beside slot 2 (about 515 mm wide, if the fab allows), or (ii) slot 3 given over (one general slot fewer)? Recommended: (i). And the four J3 lines C25–C28?
+2. ~~**HALT**~~ **Decided:** into console mode (Ken, 2026-12-03).
+3. ~~**Slot P**~~ **Decided:** slot 3, 10 positions kept (Ken, 2026-12-03).
+   Still open: the four J3 lines on C25–C28?
 4. **The panel board's silkscreen:** it does not stand in the bus. Should
    its labels read upright as the panel hangs in the rack (KiCad angle 0)?
    And is the board itself the visible face (black mask, white legend), or
