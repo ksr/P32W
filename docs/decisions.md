@@ -6455,3 +6455,23 @@ other questions (its §10) are still open. Decided so far:
 - **Nothing is built or changed yet.** The backplane (held at JLCPCB, not
   bought) is regenerated only when the rest is decided. The DIN 96 tester
   (Y69, ordered) is not affected.
+- **Ken's answers to the rest (2026-12-03)**, after "I do want to be sure
+  system will be able to operate without panel card installed. Ask me all
+  the questions you need answered":
+  - **The machine works without the panel card**: the CPU card's pull-ups
+    hold `-CONREQ` and `-PANELIN` high, so there is no console mode and HALT
+    stops the clock as before; **slot 3 then takes a general card**, so a
+    machine without a panel keeps seven general slots. Every general card
+    must leave J3's signal pins unconnected (a test keeps this).
+  - Registers by **console mode in the microcode and a ROM console
+    program**; the private lines on **J3 C25–C28** (`-CONREQ`, `-CONMODE`,
+    `-CPUHOLD`, `-PANELIN`).
+  - The panel board: a **3U 19-inch rack panel**, about 437 × 120 mm; **the
+    PCB is the face** (black mask, white legend, text at angle 0 as
+    mounted); **2 layers**, an exception to D77 for this board only.
+  - **Hexadecimal** groups of 4; **RESET works only at HALT**; red ADDRESS
+    and DATA lamps, green POWER and RUN, amber the rest; **miniature bat
+    toggles**.
+  - Both extras: **the debug card captures the four lines**, and **the panel
+    card is a DMA master** on slot 3's `-BREQ3` / `-BGNT3`, to examine and
+    deposit memory while the machine runs.
