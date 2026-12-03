@@ -1,9 +1,9 @@
 # A front panel for P32W: design note
 
-**Status:** PROPOSAL, partly decided (2026-12-03). No board, no netlist,
-nothing changed in the machine. **Decided by Ken, 2026-12-03 (D156):** the
-panel takes slot 3, so the backplane keeps its 10 positions (§5.3); HALT
-enters console mode (§3.3). The rest of §10 is still open. Ken, 2026-12-03: "Remember no cards are
+**Status:** DECIDED, not yet designed (2026-12-03, D156). No board, no
+netlist, nothing changed in the machine. Ken answered every question of
+§10 on 2026-12-03, and asked first of all that **the machine works
+without the panel card** (§1a).  Ken, 2026-12-03: "Remember no cards are
 ordered so bus changes are possible, I do want to create a card to interface
 to a classic minicomuter front panel". Asked by the Product Manager:
 - the panel is **our own new panel**, a classic lights-and-switches panel
@@ -47,14 +47,39 @@ The design has two boards joined by one ribbon cable:
   - From J3 the panel can also show R, the CPU's internal result bus, every
     microcycle: the PDP-11/70's DATA PATHS display.
   - The backplane keeps its size and 10 positions; J3 reaches one more of
-    them. It is held, not bought. Six general slots remain (4–9). The DIN 96
+    them. It is held, not bought. With a panel, six general slots remain (4–9);
+    without one, slot 3 takes a general card (§1a). The DIN 96
     tester (Y69) is not affected (§5).
 - **RESET from the panel pulls `PWROK` low**, the way the debug card's MRES
   does (D136): no new line.
 - **The panel has 72 lamps and 43 switches**, and is driven over a 16-way
   ribbon by shift registers at 1 MHz.
-- **Parts:** about 60 ICs on the interface card and about 17 on the panel
+- **Parts:** about 74 ICs on the interface card (a DMA master too) and about 17 on the panel
   board (§9).
+
+## 1a. Without the panel (Ken, 2026-12-03)
+
+Ken, 2026-12-03: "I do want to be sure system will be able to operate
+without panel card installed". With no panel card in slot 3:
+- **The CPU card's 10k pull-ups hold `-CONREQ` and `-PANELIN` high.** The
+  CPU never enters console mode, and nothing waits for a panel.
+- **HALT stops the clock as it does today,** because `-PANELIN` is high
+  (§3.3). The monitor's `q`, the kernel's `halt` and the emulators behave
+  as now.
+- **`-CONMODE` and `-CPUHOLD`** are driven by the CPU card and simply have
+  no reader.
+- **Nothing answers in device window 4.** The kernel finds cards by their
+  ID (architecture §4), so an empty window is skipped as it is today. The
+  console program is reached only through console mode, which cannot
+  happen.
+- **Slot 3 takes a general card** (Ken, 2026-12-03), so the machine keeps
+  seven general slots, 3–9, as today. That card must leave J3's signal
+  pins unconnected, C28 above all: a card that grounded C28 would read as
+  a panel. That is checked on every card's netlist and kept by a test in
+  `make test` (§9).
+- **The tests:** the gate-level CPU card runs the test programs with the
+  four lines left at their pull-ups, and must give the same state and
+  cycle count as now.
 
 ## 2. Ways to reach the registers
 
@@ -66,7 +91,7 @@ IR fields or a constant. Nothing on the bus can read them.
 |---|---|---|
 | **A. The debug card's path** | With a CPU card in, the debug card may only listen, or borrow the bus by DMA (D102). DMA reaches memory, not registers. In LISTEN it sees R on J3, so a register's value shows only when the program happens to move it. Slot 0 is the debug card's anyway. | **No.** It cannot examine on demand, and cannot deposit at all. |
 | **B. A hardware port into the register file** | A third address source into the register file's muxes, a 32-bit path out to the bus and in from it, and 37 or more lines. A panel slot (§5) could carry the lines, but the CPU card would still need about 15 more ICs on its busiest part, and the register file's timing (D72) would change. | **No.** It costs too much for what it gives. |
-| **C. Microcode console mode and a ROM console program** | GAL equations and microcode on the CPU card, four private lines to the panel slot, and about 1.5 KiB of console code in the boot ROM. Every examine and deposit is an ordinary instruction. | **Recommended.** |
+| **C. Microcode console mode and a ROM console program** | GAL equations and microcode on the CPU card, four private lines to the panel slot, and about 1.5 KiB of console code in the boot ROM. Every examine and deposit is an ordinary instruction. | **Decided** (Ken, 2026-12-03). |
 
 ## 3. Console mode (way C)
 
@@ -187,7 +212,7 @@ is a microcode word and the `-PANELIN` test in GAL PANEL.
 | **START** | momentary | CPC ← the loaded address, the saved registers cleared, S = 1, IE = 0; then CONTINUE |
 | **BOOT** | momentary | runs the monitor's `b` (boot from CompactFlash), as from the console |
 | **DISPLAY BUS / PATHS** | toggle, labelled at both ends | while running: the lamps show the bus cycles (BUS) or R on the local link (PATHS, §5.2) |
-| **RESET** | momentary, guarded (needs HALT, or a lift-lock lever) | pulls `PWROK` low through the interface card: the whole machine resets, as the CPU card's RESET does |
+| **RESET** | momentary; works only with HALT / RUN at HALT (Ken, 2026-12-03) | pulls `PWROK` low through the interface card: the whole machine resets, as the CPU card's RESET does |
 
 - **Register numbers (MEM / REG at REG):** 0–15 are r0–r15. r15 is the
   program's own: the USP if it was in user mode, the SSP if in supervisor
@@ -272,19 +297,20 @@ beside slots 0–2. The backplane is 477 × 394.7 mm, with 10 positions
 
 **Decided: (ii).** The backplane keeps its size, and slot 3 is the
 panel's. What follows:
-- **Six general slots, 4–9.** Seven cards no longer fit at once: four
-  memory cards, disk and I/O (no video); or three memory cards (48 MiB),
-  disk, I/O and video. The kernel and the address map do not change:
+- **With a panel, six general slots, 4–9.** Seven cards no longer fit
+  at once: four memory cards, disk and I/O (no video); or three memory
+  cards (48 MiB), disk, I/O and video. Without a panel, slot 3 is a
+  general slot again and all seven fit. The kernel and the address map do not change:
   cards are placed by jumpers, not slots (D52).
 - **J3 reaches slot 3:** one pitch (38.1 mm) more of the local link.
-- **The radial pair `-BREQ3` / `-BGNT3`** reaches only the panel, which
-  makes no requests; the arbiter keeps it, so a panel with DMA could use
-  it later (§5.5). The general slots' priorities are 4 (highest) to 9.
-- **Slot 3 is the panel's,** and the backplane's silk marks it PANEL.
-  The general cards use J3 for power only (bus.md), so another card in
-  slot 3 should meet the local link on pins it leaves unconnected: a
-  machine without a panel would then keep seven general slots. To check
-  on each card's netlist before saying so on the silk.
+- **The radial pair `-BREQ3` / `-BGNT3`** is the panel's DMA request
+  (§5.5), or the general card's in slot 3 when there is no panel. The
+  arbiter does not change.
+- **Slot 3 is the panel's, or a general card's when there is no panel**
+  (Ken, 2026-12-03). The backplane's silk marks it `3 / PANEL`. The general
+  cards use J3 for power only (bus.md), so in slot 3 they meet the local
+  link on pins they leave unconnected. Every card's netlist is checked for
+  this, and a test keeps it so (§1a).
 
 ### 5.4 What the change costs
 
@@ -316,10 +342,15 @@ panel's. What follows:
   1–3 are the I/O, disk and video cards. The window is fixed, not
   jumpered, because the ROM's console program must find the panel's RAM
   before it has a free register to search with.
-- **It needs no bus request.** Memory is examined by the CPU in console
-  mode, so the card is never a master. Slot 3's radial pair `-BREQ3` /
-  `-BGNT3` stays wired, so a later DMA EXAMINE while running needs no
-  arbiter change.
+- **It is also a bus master, for EXAMINE and DEPOSIT while running** (Ken,
+  2026-12-03). Slot 3's radial pair `-BREQ3` / `-BGNT3` asks the arbiter
+  for the bus, so no arbiter change is needed. With HALT / RUN at RUN and
+  MEM / REG at MEM:
+  - LOAD ADDR, EXAM and DEP work on memory by DMA, one bus cycle each,
+    stolen between the CPU's cycles. The debug card's DMA works the same
+    way (GAL DBSEQ, D50).
+  - Registers still need console mode: EXAM with REG at RUN lights ERROR.
+  - In console mode the console program does EXAMINE and DEPOSIT, as in §3.
 
 ## 6. The panel interface card
 
@@ -340,7 +371,9 @@ A 9U × 340 mm card (D49), 6 layers (D77), all through-hole (D21), in slot P
 | **Cable and lines**: drivers with 100 Ω series resistors, a Schmitt receiver, open drain for `-CONREQ`, `PWROK`, `-ACK` | 74HCT244, 74HCT14, 7406 | 3 |
 | **Front edge** (D48) | the cable header (a 16-way shrouded right-angle box header, pointing out), POWER, CONSOLE and HALT LEDs with labels | — |
 
-**About 60 ICs, 5 of them GALs.** (`-PANELIN` is a pin tied to ground, no part.)
+| **DMA master** (§5.5): EXAMINE and DEPOSIT while running | 8 × 74HCT161 (the address, loaded from SR, +4 on a repeat); 4 × 74HCT541 onto A2–A31; a 74HCT541 for BE0–3 and the strobes; GAL PDMA (request, grant, one cycle, `-WAIT`, BUSERROR); the data out from SR's 595s, in to the DATA lamp registers | 14 |
+
+**About 74 ICs, 6 of them GALs.** (`-PANELIN` is a pin tied to ground, no part.)
 - **Current:** about 0.45 A. The RAMs are selected only on a console
   access.
 - **HALT:** HALT on the panel reaches `-CONREQ` through the switch chain,
@@ -406,8 +439,16 @@ ends (HALT / RUN, MEM / REG; D48). The board carries its name, revision
 and `cottageworker.com`.
 - **The interface card** stands in the bus like any card, so its text is
   at KiCad angle 270 (the 2026-11-18 rule).
-- **The panel board** is a question for Ken (§10, question 4): it does not
-  stand in the bus, and is read upright as it hangs in the rack.
+- **The panel board is the panel's face** (Ken, 2026-12-03): black solder
+  mask with a white legend, and no metal plate. It does not stand in the
+  bus, so its text reads upright as it hangs in the rack, at **KiCad angle
+  0**. That is the "connector down" rule's exception for this board.
+- **The panel board has 2 layers** (Ken, 2026-12-03), an exception to D77
+  for this board only. The interface card has 6.
+- **Lamps:** red ADDRESS and DATA, green POWER and RUN, amber for the
+  rest, all 3 mm. **Switches:** miniature bat toggles at a 9 mm pitch.
+  **SR and lamps in hexadecimal groups of 4**, alternating colours (Ken,
+  2026-12-03).
 
 ## 8. Sharing control with the CPU card and the debug card
 
@@ -421,7 +462,7 @@ cards"). The panel adds to them and replaces none.
 | **CLOCK switch and CLOCK STEP** (CPU card, D76), **XCLK** (debug card) | the CPU's oscillator | the panel's own scan clock runs on regardless. Console mode works at any clock speed, even one phase per press, just slowly |
 | **HALT instruction** | GAL PANEL's HALTED | §3.3: lamp only (a), or console mode (b) |
 | **Debug card DMA** (DRIVE) | the arbiter | it works in console mode too, so a program can be loaded by the debug card while the panel holds the CPU |
-| **Debug card capture** (LISTEN) | — | the new lines are on J3, which the debug card reaches in slot 0. Whether its capture latches take J3 C25–C28 is to check on its netlist; if not, taking them changes a held, routed card: optional, Ken's choice |
+| **Debug card capture** (LISTEN) | — | the debug card captures J3 C25–C28 (Ken, 2026-12-03): four of its nine spare capture bits (167 of 176 used) |
 
 ## 9. What changes, card by card
 
@@ -433,10 +474,11 @@ cards"). The panel adds to them and replaces none.
 | **Bus generator** | `p32bus.py`: slot P; J3 C25–C28 named | — |
 | **Backplane** | slot 3 becomes slot P (§5.3): J3 to it, its silk PANEL; generated, routed and checked again; size and 10 positions kept | held: the uploaded files replaced |
 | **MMU / data, memory, I/O, disk, video** | none | — |
-| **Debug card** | none (optional: capture J3 C25–C28 if it does not already) | held |
+| **Debug card** | captures J3 C25–C28 in four spare capture bits (171 of 176); its netlist, firmware and `tools/dbgcard.py` trace names, and its board re-routed for four nets | held, routed: re-routed and checked again |
 | **DIN 96 tester (Y69)** | none | ordered |
-| **New: panel interface card** (slot P) | about 60 ICs | to design |
-| **New: panel board** | about 17 ICs, 72 lamps, 43 switches | to design |
+| **New: panel interface card** (slot 3) | about 74 ICs, a DMA master | to design |
+| **New: panel board** | about 17 ICs, 72 lamps, 43 switches; 2 layers | to design |
+| **Every general card** | none; a test that its J3 signal pins are unconnected, so it may sit in slot 3 (§1a) | test only |
 
 **The emulators.** `p32emu` and `p32uemu` gain the console mode and a
 panel model, so the console program is tested in `make test` like the
@@ -444,21 +486,27 @@ monitor (a recorded session of presses and lamps). The emulator's
 debugger page could draw the panel as well: lamps you watch, switches
 you click.
 
-## 10. Questions for Ken
+## 10. Ken's answers (2026-12-03)
 
-1. **Way C** (console mode in microcode and a ROM console program) as
-   recommended, rather than a hardware register path?
-2. ~~**HALT**~~ **Decided:** into console mode (Ken, 2026-12-03).
-3. ~~**Slot P**~~ **Decided:** slot 3, 10 positions kept (Ken, 2026-12-03).
-   Still open: the four J3 lines on C25–C28?
-4. **The panel board's silkscreen:** it does not stand in the bus. Should
-   its labels read upright as the panel hangs in the rack (KiCad angle 0)?
-   And is the board itself the visible face (black mask, white legend), or
-   behind a printed metal plate?
-5. **Size and mounting:** a 3U 19-inch panel about 437 × 120 mm, as above;
-   or another place, such as the top of the cabinet or a desk unit?
-6. **Six layers** (D77) for the panel board too? It needs only two, and at
-   about 437 × 120 mm the difference in price is large.
-7. **Optional:** the debug card capturing the four lines (a change to a
-   held, routed card); a DMA EXAMINE while running (a bus master on the
-   panel card).
+| Question | Answer |
+|---|---|
+| Working without the panel | required: §1a |
+| How the registers are reached | console mode in the microcode and a ROM console program (§3) |
+| HALT | into console mode when a panel is in; as today without one |
+| The panel's slot | slot 3; the backplane keeps its 10 positions |
+| Slot 3 with no panel | takes a general card (7 general slots) |
+| The private lines | J3 C25–C28: `-CONREQ`, `-CONMODE`, `-CPUHOLD`, `-PANELIN` |
+| Mounting | a 3U 19-inch rack panel, about 437 × 120 mm, on a 16-way ribbon |
+| The panel's face | the PCB itself: black mask, white legend, text at angle 0 as mounted |
+| The panel's layers | 2 (an exception to D77); the interface card 6 |
+| Grouping | hexadecimal, groups of 4 |
+| RESET's guard | works only at HALT |
+| Lamps | red ADDRESS and DATA, green POWER and RUN, amber the rest |
+| Switches | miniature bat toggles |
+| Extras | both: the debug card captures the four lines; DMA EXAMINE and DEPOSIT while running |
+
+**Next:** a parts check by the Product Manager (TPIC6B595N, the toggles,
+the 16-way headers). Then the build, on a branch: the bus generator, the
+microcode and `CRET`, the emulators and the console program first (all
+testable in `make test`); then the interface card's netlist, the CPU card's
+and debug card's changes, and the backplane; then the two layouts.
