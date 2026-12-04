@@ -121,6 +121,7 @@ it is released by its pull-up, a rise of 0.51 RC to HCT's 2.0 V:
 |---|---|---|---|
 | `-ACK` | 1k | 200 pF | 102 ns |
 | `-BREQ0` | 10k | 50 pF | 255 ns |
+| `-CONREQ` | 10k | 50 pF | 255 ns |
 | `-IRQ0` | 2.2k | 200 pF | 224 ns |
 | `-IRQ1` | 2.2k | 200 pF | 224 ns |
 | `-IRQ2` | 2.2k | 200 pF | 224 ns |
@@ -130,6 +131,7 @@ it is released by its pull-up, a rise of 0.51 RC to HCT's 2.0 V:
 | `-IRQ6` | 2.2k | 200 pF | 224 ns |
 | `-IRQ7` | 2.2k | 200 pF | 224 ns |
 | `-LOCK` | 1k | 200 pF | 102 ns |
+| `-PANELIN` | 10k | 50 pF | 255 ns |
 | `-WAIT` | 680 | 200 pF | 69 ns |
 | `PWROK` | 10k | 200 pF | 1020 ns |
 

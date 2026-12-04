@@ -23,7 +23,7 @@ static const uint8_t L_LR[32] = {0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67,
 /* slice  7 (BUS): A26 A27 A28 A29 A30 A31 BE0 BE1 */
 /* slice  8 (BUS): BE2 BE3 -MRD -MWR -IACK */
 /* slice  9 (SYS): -RES -BREQ3 -BREQ4 -BREQ5 -BREQ6 -BREQ7 -BREQ8 -BREQ9 */
-/* slice 10 (SYS): -BREQ10 CLK -CLK -FAST */
+/* slice 10 (SYS): -BREQ10 CLK -CLK -FAST -CONREQ -CONMODE -CPUHOLD -PANELIN */
 /* slice 11 (GNT): -BGNT3 -BGNT4 -BGNT5 -BGNT6 -BGNT7 -BGNT8 -BGNT9 -BGNT10 */
 /* slice 12 (LR): LR0 LR1 LR2 LR3 LR4 LR5 LR6 LR7 */
 /* slice 13 (LR): LR8 LR9 LR10 LR11 LR12 LR13 LR14 LR15 */
@@ -51,6 +51,10 @@ static const uint8_t L_LR[32] = {0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67,
 #define L_CLK        0x51
 #define L_CLKN       0x52
 #define L_FASTN      0x53
+#define L_CONREQN    0x54
+#define L_CONMODEN   0x55
+#define L_CPUHOLDN   0x56
+#define L_PANELINN   0x57
 #define L_BGNT3N     0x58
 #define L_BGNT4N     0x59
 #define L_BGNT5N     0x5A

@@ -574,7 +574,7 @@ static void run(unsigned long long limit)
         /* between instructions (B2), with the interrupt shadow (D20): after
            MTCR or RTE the check uses IE and IMASK from before that
            instruction, as the hardware decides in its last microcycle */
-        if (pnl_fitted) {               /* console mode first, as the sequencer decides (D156) */
+        if (pnl_fitted || pnl_script) { /* console mode first, as the sequencer decides (D156) */
             if (con_shadow)
                 con_shadow = 0;         /* (not at CRET's end: one instruction runs first) */
             else if (!(status & ST_CON) && (pnl_conreq() || halt_con))
@@ -591,7 +591,7 @@ static void run(unsigned long long limit)
             interrupt(im);
         sh_ie = status & ST_IE;
         sh_im = imask;
-        if (pnl_fitted && pnl_boundary(icount, (status & ST_CON) != 0))
+        if (pnl_script && pnl_boundary(icount, (status & ST_CON) != 0))
             continue;                   /* the panel's RESET: from the top */
         if (slow) {                     /* -s or -dbg: one test between instructions for both */
             if (dbg_on)
@@ -632,7 +632,7 @@ static void run(unsigned long long limit)
 
         switch (op) {
         case OP_HALT:
-            if (pnl_fitted && !(status & ST_CON)) {
+            if (pnl_in() && !(status & ST_CON)) {
                 halt_con = 1;           /* a panel is in: into console mode, CPC past the HALT */
                 break;
             }

@@ -492,6 +492,34 @@ examines and deposits memory by DMA, loads programs, resets the machine
 - The panel's RESET stays at HALT only; the debug card's MRES works at any
   time, as now.
 
+**As built (stage 2, 2026-12-04):**
+- **The save area.** The console saves the registers at `CONPAGE`
+  (`0x001F_E000`, the page below the monitor's line buffer's) first in any
+  case, since it finds the panel card by reading its ID and an empty window
+  traps (which would change EPC, CAUSE, BADADDR, PS and PIE). With the card
+  in it copies them to the card's RAM. `CONPAGE + 0xF20` (C_AREA) holds the
+  save area in use, so the debug card knows where to look. The kernel never
+  hands out `CONPAGE` (`kernel/vm.c`, `CONPAGE` in `p32.h`).
+- **The command word and the handshake**, at the save area: `0x88` V_CMD
+  (1 CONT, 2 START at V_ADDR `0x80`, 3 BOOT; the console clears it when it
+  takes it), `0x8C` V_COUNT (console entries, counted), `0x90` V_STATE (1
+  while the console waits with the registers saved, written last; 0 before
+  CRET). STEP is CONT with `-CONREQ` held low: the next entry ends it.
+- **The debug card (Rev 2)**: register `4F`, a 74HCT74 (bit 0 `-CONREQ`,
+  bit 1 `-PANELIN`), through the second interrupt 7406's two spare gates,
+  cleared by `CRESN` and in LISTEN; the four lines sampled in slice 10's
+  spare bits (171 lines). The firmware's `CON [v]`. Rev 1's files, built
+  and held, are not changed: Rev 2's board files are made in stage 3, in
+  a directory of their own.
+- **`tools/dbgcard.py panel`** `halt | run | panelin on|off | regs | reg NAME
+  [HEX] | step [N] | cont | start ADDR | boot`; memory by its `read` and
+  `write`, as before.
+- **Tested:** the emulators' `-DP SCRIPT` (the debug card, no panel card)
+  beside `-FP`; `softpanel` and `bothpanels` in `make test`, both emulators
+  identical; the firmware's `CON` at gate level (`sim_dbgfw.py alone`);
+  `tools/test_dbgcard_panel.py`, the Mac's side of the protocol. The whole
+  path at gate level waits for the CPU card's GAL changes (stage 3).
+
 ## 9. What changes, card by card
 
 | Board | Change | State |
@@ -547,7 +575,7 @@ parts check done the same day), on the branch `design/front-panel`:
 2. **The software panel (§8a):** the console program's fallback page and
    its command word; the kernel leaving that page alone; the debug card's
    `-CONREQ` and `-PANELIN`, its netlist and firmware; panel commands in
-   `tools/dbgcard.py`.
+   `tools/dbgcard.py`. **Built** (§8a, as built).
 3. **The netlists:** the interface card; the CPU card's, debug card's and
    backplane's changes.
 4. **The layouts** of the interface card and the panel board.

@@ -4,9 +4,9 @@
 A bus tester with two modes, chosen by a switch at its front edge and
 never both at once (D64):
 
-  * LISTEN: a logic analyzer on all 167 lines that reach slot 0 -- J1, J2
+  * LISTEN: a logic analyzer on all 171 lines that reach slot 0 -- J1, J2
     (the arbiter's radial fan-in included) and J3, the CPU <-> MMU / data
-    card's local link. Each sample goes into 22 latches (74ACT574) and 22
+    card's local link and (D156) the front panel's four lines. Each sample goes into 22 latches (74ACT574) and 22
     SRAMs (CY7C199): 32 K samples, taken at CLK's rise (one a bus cycle) or
     at the card's own oscillator halved, 12 MHz (a timing view, D73). A
     trigger RAM (two CY7C199 addressed by A2-A16 and A17-A31) gives 8
@@ -43,6 +43,7 @@ Local bus map (XA6:0):
   48 / 49  the trigger setup address (A[16:2] or A[31:17])  4A / 4B  write the trigger RAM A / B  4C  the capture address = 0
   4D  the status display: two hex digits (two TIL311s at the front edge, D100)
   4E  -IRQ7-0: a 1 pulls that line low (open drain; DRIVE only; cleared by CRESN and in LISTEN) (D101)
+  4F  the software panel (D156): bit 0 pulls -CONREQ low, bit 1 -PANELIN (open drain; DRIVE only; cleared as 4E)
   40 read: status  41 / 42 read: the capture address (42's bit 7: it has wrapped)
 
     python3 card_debug.py [--bom] [--firmware[=PATH]]   (--firmware: the firmware's slices.h)
@@ -77,13 +78,16 @@ slices("BUS", ["A%d" % i for i in range(2, 32)] + ["BE%d" % i for i in range(4)]
 # (D101: the grants and -FAST too, so the card alone can grant a device's DMA engine the bus and set the I/O
 # card's timer for the 4 MHz clock. D102: the grants in a slice of their own, with their own enable, since
 # they are the arbiter's lines whenever an MMU / data card is in)
-slices("SYS", ["-RES"] + ["-BREQ%d" % s for s in range(3, 11)] + ["CLK", "-CLK", "-FAST"])
+# (D156: the front panel's four J3 lines in this slice's four spare bits, listened to only: the card pulls -CONREQ
+# and -PANELIN by open drain from register 4F, never from a drive register)
+PANEL_LINES = ["-CONREQ", "-CONMODE", "-CPUHOLD", "-PANELIN"]
+slices("SYS", ["-RES"] + ["-BREQ%d" % s for s in range(3, 11)] + ["CLK", "-CLK", "-FAST"] + PANEL_LINES)
 slices("GNT", ["-BGNT%d" % s for s in range(3, 11)])
 slices("LR", ["LR%d" % i for i in range(32)])
 slices("J3", J3CTL)
 slices(None, LISTEN_ONLY)
 NSLICE = len(SLICES)                    # 22: 19 driven, 3 listened to only (as before D102: the grants' slice was the SYS group's third)
-NOT_DRIVEN = {"CLK", "-CLK", GND_}      # (CLK and -CLK come from GAL DBCLK, not a register)
+NOT_DRIVEN = {"CLK", "-CLK", GND_} | set(PANEL_LINES)  # (CLK and -CLK come from GAL DBCLK, not a register)
 LINES = [x for g, ls in SLICES for x in ls if x != GND_]
 GROUPS = {"D": "GD", "BUS": "GBUS", "SYS": "GSYS", "GNT": "GSYS", "LR": "GLR", "J3": "GJ3"}
 
@@ -317,10 +321,10 @@ def build():
     for d in ("WHI", "RHI"):
         c.unused(dec[d], *["Y%d" % i for i in range(NSLICE - 16, 16)])
     banks = {"CW0N": ["CTRL0N", "CTRL1N", "POSTLN", "POSTHN", "GON", "ARMN", "STEPN", "CSTEPN"],
-             "CW1N": ["TSALN", "TSAHN", "TWAN", "TWBN", "CAPCLRN", "DISPN", "IRQWN", None],
+             "CW1N": ["TSALN", "TSAHN", "TWAN", "TWBN", "CAPCLRN", "DISPN", "IRQWN", "CONWN"],
              "CRN": ["RSTATN", "RCALN", "RCAHN", None, None, None, None, None]}
     for en, outs in banks.items():
-        x = U("74HCT138", "local bus: %s" % {"CW0N": "control writes 40-47", "CW1N": "control writes 48-4E",
+        x = U("74HCT138", "local bus: %s" % {"CW0N": "control writes 40-47", "CW1N": "control writes 48-4F",
                                              "CRN": "status reads"}[en], en)
         w(x, "A", "XA0"); w(x, "B", "XA1"); w(x, "C", "XA2"); w(x, "G1", "VCC"); w(x, "-G2A", en); w(x, "-G2B", "GND")
         for i, o in enumerate(outs):
@@ -504,7 +508,7 @@ def build():
         w(irq, "D%d" % i, XD[i]); w(irq, "Q%d" % i, "IRQP%d" % i)
     for k in range(2):
         x = U("7406", "open collector: -IRQ%d to -IRQ%d%s" % (4 * k, 4 * k + 3, "; PWROK (the machine's reset, D136)"
-                                                               if k == 0 else ""), "odirq%d" % k)
+                                                               if k == 0 else "; -CONREQ, -PANELIN (D156)"), "odirq%d" % k)
         for g in range(1, 7):
             if g <= 4:
                 i = 4 * k + g - 1
@@ -513,8 +517,20 @@ def build():
                 # (D136) PWROK is open collector on the backplane (its supervisor and 10k, D78), and the CPU card
                 # holds RESET while it is low: pulled here, the host resets the machine
                 w(x, "5A", "RSTOD"); c.net("PWROK", (x, "5Y"))
+            elif k == 1:
+                # (D156) the software panel: register 4F's two bits, the front panel's -CONREQ and -PANELIN
+                p = {5: ("CONP0", "-CONREQ"), 6: ("CONP1", "-PANELIN")}[g]
+                w(x, "%dA" % g, p[0]); c.net(p[1], (x, "%dY" % g))
             else:
                 w(x, "%dA" % g, "GND"); c.unused(x, "%dY" % g)
+
+    # ---- the software panel (D156, docs/front-panel-design.md section 8a): -CONREQ (bit 0) and -PANELIN (bit 1),
+    # pulled low by the 7406's two spare gates above. A 74HCT74, written at 4F (its clock CONWN's rising edge, as
+    # the 273's), cleared with the interrupt register: by CRESN and whenever the switch is at LISTEN.
+    con = U("74HCT74", "the software panel: -CONREQ, -PANELIN to pull low (4F); cleared by CRESN and in LISTEN", "con")
+    for f in (1, 2):
+        w(con, "%dD" % f, XD[f - 1]); w(con, "%dCLK" % f, "CONWN"); w(con, "-%dCLR" % f, "IRQCLRN")
+        w(con, "-%dPRE" % f, "VCC"); w(con, "%dQ" % f, "CONP%d" % (f - 1)); c.unused(con, "-%dQ" % f)
 
     # ---- the status display (D100; Ken: "adding 2 TIL-311 Hexadecimal displays near the LEDS ... for
     # indicating status info"): two hex digits at the front edge, just below the LEDs, written by the host
@@ -551,6 +567,13 @@ def build():
     R("10k", "VCC", "V5SENSE", "the card's 5 V halved to the Pico's GP26 (ADC0): from VCC")
     R("10k", "V5SENSE", "GND", "the card's 5 V halved to the Pico's GP26 (ADC0): to ground")
     w("A1", "GP26", "V5SENSE")
+    # ---- the front panel's four lines (D156): pulled up here too, so that with a CPU card of Rev 1 (no -CONMODE,
+    # -CPUHOLD) or none, and no panel card, the sample latches never read a floating line. (At the end, so every
+    # other part keeps its number.)
+    pnl_pull = []
+    for line in PANEL_LINES:
+        pnl_pull.append("R%d" % (rr[0] + 1))
+        R("10k", line, "VCC", "%s high with no card driving it (D156)" % line)
     c.finish()
     # the layout (D80, D100): at the front edge, from the LEDs down: the two
     # display digits (upright with the card's front edge up, the high digit
@@ -596,14 +619,14 @@ def build():
         dec138 + ctl[:4],
         ctl[4:] + [ff, ff2, Q["DBCAP"], Q["DBTRIG"], Q["DBSEQ"]],
         [osc, mx, ng, og, inv, "R1", "R2", "R3", "R8", "R9", "D1"],
-        [irq] + odirq + [Q["RCALN"], Q["RCAHN"], st, bulk],
+        [irq] + odirq + [Q["con"], Q["RCALN"], Q["RCAHN"], st, bulk],
         two(0, 1), two(2, 3), two(4, 5), two(6, 7),
         [sl(8)[0], sl(8)[3]] + ca + [sl(8)[1], sl(8)[2]],
         two(9, 10), two(11, 19), two(20, 21) + [a8, od],
         two(12, 13), two(14, 15), two(16, 17),
         [sl(18)[0], sl(18)[3]] + pc + [sl(18)[1], sl(18)[2]],
         tmux + [Q["m0"], Q["m1"]],
-        [Q["tra"], Q["trabf"], Q["trb"], Q["trbbf"], Q["DBDRV"], Q["DBCLK"]] + pres,
+        [Q["tra"], Q["trabf"], Q["trb"], Q["trbbf"], Q["DBDRV"], Q["DBCLK"]] + pres + pnl_pull,
     ]
     # the schematic's sheets (generators/p32sheets.py): a sheet a function
     c.sheets = sheets(c, [
@@ -616,7 +639,7 @@ def build():
         ("Capture slices 16-21: the local link's controls; the lines listened to", [sl(16) + sl(17), sl(18) + sl(19), sl(20) + sl(21)]),
         ("Capture: sample clock, address and counters", [[Q["DBCAP"], osc, mx, ng, og, inv], ca + pc, [Q["RCALN"], Q["RCAHN"], st]]),
         ("The trigger", [[Q["DBTRIG"]], tmux, [Q["tra"], Q["trabf"], Q["trb"], Q["trbbf"], Q["m0"], Q["m1"]]]),
-        ("The DMA cycle and the drivers", [[Q["DBSEQ"], Q["DBDRV"], Q["DBCLK"], a8, od] + pres, [irq] + odirq]),
+        ("The DMA cycle and the drivers", [[Q["DBSEQ"], Q["DBDRV"], Q["DBCLK"], a8, od] + pres + pnl_pull, [irq] + odirq + [Q["con"]]]),
     ])
     CARDS[c.name] = c
     return c, G, role

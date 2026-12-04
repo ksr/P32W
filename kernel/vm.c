@@ -85,8 +85,8 @@ void kinit(void)
         if (banks >> (b / BANK) & 1) ram_bytes += BANK;
     ram_bytes -= RAMBASE;                       /* (the ROM hides the first MiB) */
     for (; a + PGSIZE <= RAMTOP; a += PGSIZE)
-        if (ram_fitted(a)) frame_free(a);
-        else REF(a) = 0xFF;                     /* (not there) */
+        if (ram_fitted(a) && a != CONPAGE) frame_free(a);
+        else REF(a) = 0xFF;                     /* (not there, or the console's: D156) */
 }
 
 /* The last few page tables freed, kept, all zero: a process comes and goes with

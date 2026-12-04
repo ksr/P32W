@@ -121,7 +121,7 @@ command: a machine switched off and on with none between came up with
 enables: `SWLON` / `SWHIN` (a write with `XA6`, `XA5` low; `XA4` picks the
 74HCT154 for slices 0–15 or 16–21), `SRLON` / `SRHIN` (the same for a
 read), `CW0N` / `CW1N` (a write with `XA6` high; `XA3` picks the 74HCT138
-for `40–47` or `48–4E`) and `CRN` (a read with `XA6` high: the 74HCT138
+for `40–47` or `48–4E`; Rev 2 `48–4F`) and `CRN` (a read with `XA6` high: the 74HCT138
 for `40–42`). The 154s decode `XA3–XA0`, the 138s `XA2–XA0`. The map
 (every local-bus address and value here is hex):
 
@@ -142,6 +142,7 @@ for `40–42`). The 154s decode `XA3–XA0`, the 138s `XA2–XA0`. The map
 | `4C` | **CAPCLR**: CA = 0 | — |
 | `4D` | **the status display** (D100): two hex digits, bits 7–4 and 3–0 | — |
 | `4E` | **the interrupt lines** (D101): bit n = 1 pulls `-IRQn` low (§9) | — |
+| `4F` | **Rev 2 only, the software panel** (D156): bit 0 pulls `-CONREQ` low, bit 1 `-PANELIN` (§9) | — |
 
 GO, ARM, STEP, CSTEP and CAPCLR act by their strobe; their data is not
 used.
@@ -452,6 +453,22 @@ device. The register's clear is `CRESN` AND `DRIVE` (the 74HCT08's fourth
 gate), so it is empty after a reset and **whenever the switch is at
 LISTEN**: in LISTEN no line is pulled, by wiring, and back in DRIVE the
 lines stay released until `4E` is written again.
+
+**The software panel** (Rev 2, D156; [front-panel-design.md](front-panel-design.md)
+§8a; on the branch `design/front-panel`: Rev 1, built and held, has none of
+it). A 74HCT74 written at `4F` (its clock `CONWN`, the `CW1N` 138's last
+output, which Rev 1 leaves unused) holds two bits, cleared as the interrupt
+register is (`CRESN` AND `DRIVE`): bit 0 pulls `-CONREQ` (J3 C25) low and
+bit 1 `-PANELIN` (J3 C28), through the fifth and sixth gates of the second
+interrupt 7406, which Rev 1 grounds. `-CONREQ` low puts the CPU into console
+mode at its next instruction boundary, as the panel's HALT does;
+`-PANELIN` low makes a program's HALT enter console mode, as it does with
+the panel card in. The firmware's `CON v` writes it; `tools/dbgcard.py
+panel ...` does the rest by DMA, in the console program's save area (the
+panel card's RAM, or the page at `0x001F_E000` with no card). The four
+panel lines (`-CONREQ`, `-CONMODE`, `-CPUHOLD`, `-PANELIN`) are also
+**sampled**, in slice 10's four spare bits (171 lines; the slice's drive
+register leaves those four outputs unconnected).
 
 **The machine's reset** (D136). TSAH's bit 7 (U15) goes through spare
 gates to `PWROK`: NANDed with `DRIVE` (U106, a 74ACT00, gate 1), inverted

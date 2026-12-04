@@ -406,12 +406,14 @@ def one(prog, board, turn=0, hand=True):
             byhand(m)
             still, alike = coverage([m])                # each line moved, and none always as another, but what cannot be
             idle = {"%s%d" % (x, s) for x in ("-BREQ", "-BGNT") for s in range(3, 11) if s != m.where["DSK"]}
-            fixed = {"-CPUIN", "-MMUIN"}
+            # (D156: the front panel's four lines stay high until the CPU card drives -CONMODE and -CPUHOLD and a
+            # panel card is in, stage 3; only the debug card's pull-ups are on them here)
+            fixed = {"-CPUIN", "-MMUIN", "-CONREQ", "-CONMODE", "-CPUHOLD", "-PANELIN"}
             for sig, v in still.items():
                 if sig not in idle | fixed:
                     raise Noticed("%s was only ever %s" % (sig, v))
             for g in alike:
-                if not (set(g) <= idle or set(g) <= fixed):
+                if not set(g) <= idle | fixed:          # (lines that may stay still are alike when they do)
                     raise Noticed("never seen to differ: %s" % " ".join(g))
         return m
     except SimError as e:

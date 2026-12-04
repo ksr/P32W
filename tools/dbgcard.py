@@ -17,6 +17,17 @@
       step [N]               the machine on the card's XCLK: N of the CPU's eight phases (XCLK ON first)
       reset [--hold]         the machine reset from the card (the switch at DRIVE; D136): PWROK low for 10 ms,
                              or, --hold, until `reset --release`
+      panel WHAT ...         the card as the machine's front panel (D156; docs/front-panel-design.md section 8a),
+                             the switch at DRIVE, with or without the panel card:
+        halt                 -CONREQ low: the CPU into console mode; waits for the console, then the registers
+        run                  -CONREQ let go (the machine runs again at the next cont, if the panel lets it)
+        panelin on|off       -PANELIN low: a program's HALT enters console mode (needed with no panel card)
+        regs                 the program's registers, from the console's save area
+        reg NAME [HEX]       one register (r0-r15, sp, pc, status, epc, cause, badaddr, vbr, usp, ssp), or set it
+        step [N]             N instructions, one at a time (halted); the PC after each
+        cont                 -CONREQ let go, and the console continues the program
+        start ADDR           the registers cleared, supervisor mode, from ADDR (halted: one instruction)
+        boot                 the monitor's b, from a clean start
 
 The port is the Pico's USB serial port (/dev/cu.usbmodem*), found by itself when there is one. Numbers are hex,
 as the firmware's are.
@@ -132,6 +143,102 @@ class Card:
         order = [(end + i) % NSAMPLE for i in range(NSAMPLE)] if wrapped else list(range(end))
         return [smp[a] for a in order if a in smp]
 
+# ---------------------------------------------------------------- the software panel (D156, section 8a)
+# The boot ROM's console program (software/monitor/console.inc) keeps the program's registers in a save area:
+# the panel card's RAM when it is in, else CONPAGE; CONPAGE + C_AREA says which. Register n at 4 * n.
+CONPAGE, C_AREA, PANEL_RAM = 0x001FE000, 0xF20, 0xFFFFC000
+V_ADDR, V_CMD, V_COUNT, V_STATE = 0x80, 0x88, 0x8C, 0x90
+C_CONT, C_START, C_BOOT = 1, 2, 3
+SLOT = dict([("r%d" % n, n) for n in range(15)] +
+            [("pc", 16), ("status", 17), ("epc", 18), ("cause", 19), ("badaddr", 20), ("vbr", 21), ("usp", 22), ("ssp", 23)])
+REGS = ["r%d" % n for n in range(16)] + ["pc", "status", "epc", "cause", "badaddr", "vbr", "usp", "ssp"]
+
+class Panel:
+    """The card as the front panel: -CONREQ and -PANELIN (the firmware's CON), the save area by DMA."""
+    def __init__(self, card, timeout=5.0, wait=None):
+        self.card, self.timeout = card, timeout
+        self.wait = wait or (lambda: time.sleep(0.01))
+    def con(self, conreq=None, panelin=None):
+        """what CON holds, after setting either bit"""
+        v = int(re.search(r"con=([0-9A-F])", self.card.cmd("CON")[-1]).group(1), 16)
+        if conreq is not None or panelin is not None:
+            if conreq is not None:
+                v = (v & ~1) | (1 if conreq else 0)
+            if panelin is not None:
+                v = (v & ~2) | (2 if panelin else 0)
+            self.card.cmd("CON %X" % v)
+        return v
+    def waiting(self):
+        a = self.card.read(CONPAGE + C_AREA)[0]
+        if a not in (CONPAGE, PANEL_RAM):
+            return None
+        count, state = self.card.read(a + V_COUNT, 2)
+        return (a, count) if state == 1 else None
+    def console(self, since=None):
+        """wait for the console to wait, entered again if since (a count) is given"""
+        t0 = time.time()
+        while True:
+            w = self.waiting()
+            if w and (since is None or w[1] != since):
+                return w
+            if time.time() - t0 > self.timeout:
+                raise CardError("dbgcard: the console did not answer (is -CONREQ low, or the program halted with "
+                                "-PANELIN low?)")
+            self.wait()
+    def must_wait(self):
+        w = self.waiting()
+        if not w:
+            raise CardError("dbgcard: the machine is not in console mode (panel halt first)")
+        return w
+    def halt(self):
+        self.con(conreq=1)
+        return self.console()
+    def run(self):
+        self.con(conreq=0)
+    def regs(self):
+        a, _ = self.must_wait()
+        v = self.card.read(a, 24)
+        out = {name: v[SLOT[name]] for name in SLOT}
+        out["r15"] = out["ssp"] if (out["status"] or 0) & 1 else out["usp"]   # (r15 as the program sees it: by S)
+        return out
+    def slot(self, name):
+        name = {"sp": "r15"}.get(name.lower(), name.lower())
+        if name == "r15":
+            a, _ = self.must_wait()
+            return SLOT["ssp"] if (self.card.read(a + 4 * SLOT["status"])[0] or 0) & 1 else SLOT["usp"]
+        if name not in SLOT:
+            raise CardError("dbgcard: no register %s" % name)
+        return SLOT[name]
+    def setreg(self, name, value):
+        n = self.slot(name)
+        a, _ = self.must_wait()
+        if n:                                                       # (r0 stays 0)
+            self.card.write(a + 4 * n, [value & 0xFFFFFFFF])
+    def command(self, c, addr=None, wait_console=False):
+        a, n = self.must_wait()
+        if addr is not None:
+            self.card.write(a + V_ADDR, [addr])
+        self.card.write(a + V_CMD, [c])
+        return self.console(since=n) if wait_console else None
+    def step(self, n=1):
+        """n instructions with -CONREQ held low: the PC after each"""
+        self.con(conreq=1)
+        pcs = []
+        for _ in range(n):
+            a, _ = self.command(C_CONT, wait_console=True)
+            pcs.append(self.card.read(a + 4 * SLOT["pc"])[0])
+        return pcs
+    def cont(self):
+        self.must_wait()
+        self.con(conreq=0)
+        self.command(C_CONT)
+    def start(self, addr):
+        halted = self.con() & 1
+        return self.command(C_START, addr, wait_console=bool(halted))
+    def boot(self):
+        self.con(conreq=0)
+        self.command(C_BOOT)
+
 # ---------------------------------------------------------------- the samples as lines
 SL = {name: (k, i) for k, (g, lines) in enumerate(card_debug.SLICES) for i, name in enumerate(lines)
       if name != card_debug.GND_}
@@ -190,6 +297,49 @@ def vcd(samples, fast, out):
     out.write("#%d\n" % (len(samples) * period))
 
 # ---------------------------------------------------------------- the command line
+def show_regs(r, out):
+    for k in range(0, 16, 4):
+        out.write("  ".join("%-3s %s" % ("r%d" % n, "--------" if r["r%d" % n] is None else "%08X" % r["r%d" % n])
+                            for n in range(k, k + 4)) + "\n")
+    for k in range(16, 24, 4):
+        out.write("  ".join("%-7s %s" % (n, "--------" if r[n] is None else "%08X" % r[n]) for n in REGS[k:k + 4]) + "\n")
+
+def panel_cli(pn, op, args, out=sys.stdout):
+    if op == "halt":
+        pn.halt()
+        show_regs(pn.regs(), out)
+    elif op == "run":
+        pn.run()
+    elif op == "panelin":
+        if args[:1] not in (["on"], ["off"]):
+            raise CardError("dbgcard: panel panelin on|off")
+        pn.con(panelin=args[0] == "on")
+    elif op == "regs":
+        show_regs(pn.regs(), out)
+    elif op == "reg":
+        if not args:
+            raise CardError("dbgcard: panel reg NAME [HEX]")
+        if len(args) > 1:
+            pn.setreg(args[0], int(args[1], 16))
+        else:
+            r = pn.regs()
+            name = {"sp": "r15"}.get(args[0].lower(), args[0].lower())
+            if name not in r:
+                raise CardError("dbgcard: no register %s" % args[0])
+            out.write("%s %08X\n" % (name, r[name]))
+    elif op == "step":
+        for pc in pn.step(int(args[0], 16) if args else 1):
+            out.write("pc %08X\n" % pc)
+    elif op == "cont":
+        pn.cont()
+    elif op == "start":
+        if not args:
+            raise CardError("dbgcard: panel start ADDR")
+        if pn.start(int(args[0], 16)):
+            show_regs(pn.regs(), out)
+    elif op == "boot":
+        pn.boot()
+
 def hexint(t):
     return int(t, 16)
 
@@ -213,6 +363,9 @@ def main():
     p.add_argument("--vcd"); p.add_argument("--trace")
     p = sub.add_parser("step"); p.add_argument("n", type=hexint, nargs="?", default=1)
     p = sub.add_parser("reset"); p.add_argument("--hold", action="store_true"); p.add_argument("--release", action="store_true")
+    p = sub.add_parser("panel"); p.add_argument("op", choices=["halt", "run", "panelin", "regs", "reg", "step", "cont",
+                                                                "start", "boot"])
+    p.add_argument("args", nargs="*")
     a = ap.parse_args()
     card = Card(Serial(a.port))
     try:
@@ -256,6 +409,8 @@ def main():
                 trace(samples, sys.stdout)
         elif a.what == "step":
             card.cmd("XSTEP %X" % a.n)
+        elif a.what == "panel":
+            panel_cli(Panel(card), a.op, a.args)
     except CardError as e:
         sys.exit("dbgcard: %s" % e)
 

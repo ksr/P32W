@@ -167,6 +167,8 @@ def alone_system(cards=("MEM",)):
     s = Sim(sim_sys.System(parts), gals)
     for n in HOLDS + ["-ACK", "-WAIT", "-LOCK", "-FAST", "-MRD", "-MWR", "-IACK"] + ["-IRQ%d" % i for i in range(8)]:   # (the backplane's pull-ups)
         s.pull[n] = 1
+    for n in card_debug.PANEL_LINES:                    # (D156: the CPU card's and the panel card's pull-ups)
+        s.pull[n] = 1
     if "MEM" in cards:
         for j in ("WIN0", "WIN1"):
             s._force("MEM." + j, 0)
@@ -206,6 +208,15 @@ def alone():
     a = irqs()
     c.reply(fw, "IRQ 00", r"^OK")
     c.want((a, irqs()) == (0xFA, 0xFF), "IRQ 05 / 00: the lines %02X then %02X" % (a, irqs()))
+    # the software panel's lines (D156): -CONREQ and -PANELIN, by open drain from register 4F
+    cons = lambda: (s.val.get("-CONREQ"), s.val.get("-PANELIN"))
+    seen = []
+    for v in ("01", "02", "03", "00"):
+        c.reply(fw, "CON " + v, r"^OK$")
+        seen.append(cons())
+    c.want(seen == [(0, 1), (1, 0), (0, 0), (1, 1)], "CON 01 / 02 / 03 / 00: -CONREQ, -PANELIN %s" % seen)
+    c.reply(fw, "CON", r"^OK con=0$")
+    c.notes.append("the interrupt lines; the software panel's -CONREQ and -PANELIN")
     # alone: the card's clock, GO with no grant
     c.reply(fw, "RD 00100040", r"^ERR no MMU / data card: nothing grants the bus", "a read before ALONE")
     c.reply(fw, "ALONE ON", r"^OK alone: the card makes CLK; LR and J3 driven, idle$")

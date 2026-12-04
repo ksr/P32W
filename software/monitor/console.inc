@@ -1,12 +1,18 @@
 ; console.inc -- the front panel's console program (D156; docs/front-panel-design.md).
 ; Included by monitor.asm. The CPU comes here, at address 0 with STATUS.CON set,
-; when the panel's HALT is up or a program executes HALT with a panel in:
-; supervisor mode, interrupts off, CPC = the program's next instruction, CR1 =
-; its r1 (so r1 is free). Everything else is as the program left it.
+; when -CONREQ is low (the panel's HALT up, or the debug card's) or a program
+; executes HALT with -PANELIN low: supervisor mode, interrupts off, CPC = the
+; program's next instruction, CR1 = its r1 (so r1 is free). Everything else is
+; as the program left it.
 ;
-; It saves the program's registers in the panel card's RAM (never in the
-; machine's memory, which the program owns), serves the panel's buttons, and
-; puts everything back for CONT, STEP, START and BOOT, which end with CRET.
+; It saves the program's registers in a save area, serves the panel's buttons
+; and the debug card's commands (section 8a), and puts everything back for
+; CONT, STEP, START and BOOT, which end with CRET. The save area is the panel
+; card's RAM when the card is in, and otherwise the console's own page of the
+; machine's memory, CONPAGE, which the kernel leaves out of its free frames
+; (kernel/vm.c). The registers go to CONPAGE first in any case: the panel card
+; is found by reading its ID, and an empty window is a trap (which changes EPC,
+; CAUSE, BADADDR, PS and PIE); then, with the card in, they are copied to it.
 ;
 ; The panel card, window 4 (fixed):
 PANEL    = -16384               ; 0xFFFF_C000, a sign-extended 16-bit offset from r0
@@ -15,8 +21,14 @@ P_SW     = 0xF04                ; bit 0 HALT, 1 REG; bits 8-15 the buttons press
 P_LAMPA  = 0xF08                ; the ADDRESS lamps
 P_LAMPD  = 0xF0C                ; the DATA lamps
 P_LAMPS  = 0xF10                ; bit 0 READ, 1 WRITE, 2 REG, 3 ERROR
+P_ID     = 0xFF0                ; the card ID (a byte): 5
+ID_PANEL = 5
 P_STACK  = 0xF00                ; the console's stack, down from the registers
-; Its RAM, the save area: register n (0-23) at 4 * n --
+; With no panel card the same offsets in CONPAGE (the lamp words are written
+; there, harmlessly, where the debug card may read them):
+CONPAGE  = 0x001FE000           ; just below the monitor's line buffer's page
+C_AREA   = 0xF20                ; in CONPAGE: the save area in use (CONPAGE or PANEL)
+; The save area: register n (0-23) at 4 * n --
 ;   0-14 r0-r14 (15: the program's r15 is its USP or SSP, below), 16 PC (CPC),
 ;   17 STATUS as the program had it (S, IE, PS, PIE), 18 EPC, 19 CAUSE,
 ;   20 BADADDR, 21 VBR, 22 USP, 23 SSP
@@ -29,8 +41,14 @@ S_BAD    = 80
 S_VBR    = 84
 S_USP    = 88
 S_SSP    = 92
-V_ADDR   = 0x80                 ; the loaded address (or register number)
+V_ADDR   = 0x80                 ; the loaded address (or register number); START's address
 V_LAST   = 0x84                 ; the last button: 0, 1 EXAM, 2 DEP (a repeat steps first)
+V_CMD    = 0x88                 ; the debug card's command (section 8a): 1 CONT (STEP with
+                                ; -CONREQ held), 2 START at V_ADDR, 3 BOOT; cleared when taken
+V_COUNT  = 0x8C                 ; console entries, counted (a STEP's end is the next)
+V_STATE  = 0x90                 ; 1: the registers are saved and the console waits; 0: running
+C_START  = 2
+C_BOOT   = 3
 B_LOAD   = 0x100                ; SW's button bits
 B_EXAM   = 0x200
 B_DEP    = 0x400
@@ -40,7 +58,7 @@ B_START  = 0x2000
 B_BOOT   = 0x4000
 
 console:
-        li    r1, PANEL
+        li    r1, CONPAGE
         sw    r2, 8(r1)
         sw    r3, 12(r1)
         sw    r4, 16(r1)
@@ -76,20 +94,50 @@ console:
         sw    r2, S_VBR(r1)
         mfcr  r2, USP
         sw    r2, S_USP(r1)
+        sw    r1, C_AREA(r1)
+        la    r2, con_nocard    ; is the panel card in? (an empty window: a BUSERROR)
+        mtcr  VBR, r2
+        li    r2, PANEL
+        lbu   r3, P_ID(r2)
+        li    r4, ID_PANEL
+        bne   r3, r4, con_nocard
+        li    r3, 0             ; it is: the registers to its RAM, the save area there
+con_copy:
+        add   r4, r1, r3
+        lw    r5, 0(r4)
+        add   r4, r2, r3
+        sw    r5, 0(r4)
+        addi  r3, r3, 4
+        li    r4, NREGS * 4
+        blt   r3, r4, con_copy
+        sw    r2, C_AREA(r1)
+        mov   r1, r2
+con_nocard:                     ; r1: the save area
         la    r2, con_trap      ; a bad EXAMINE comes back here, not to the program's handler
         mtcr  VBR, r2
+        sw    r0, V_CMD(r1)
+        lw    r2, V_COUNT(r1)
+        addi  r2, r2, 1
+        sw    r2, V_COUNT(r1)
         sw    r0, V_LAST(r1)
         lw    r2, S_PC(r1)      ; the lamps: the PC, and the word there
         sw    r2, V_ADDR(r1)
         sw    r2, P_LAMPA(r1)
         sw    r0, P_LAMPD(r1)
         sw    r0, P_LAMPS(r1)
+        li    r2, 1             ; waiting: last, so the debug card's V_ADDR is not overwritten
+        sw    r2, V_STATE(r1)
 
 ; ---------------------------------------------------------------- the loop
 con_loop:
-        li    r1, PANEL
+        li    r1, CONPAGE       ; r1: the save area
+        lw    r1, C_AREA(r1)
         addi  sp, r1, P_STACK
 con_poll:
+        lw    r2, V_CMD(r1)     ; the debug card's command, if any
+        bnez  r2, con_cmd
+        li    r3, PANEL
+        bne   r1, r3, con_poll  ; no panel card: nothing else to wait for
         lw    r8, P_SW(r1)      ; r8: the levers and the buttons pressed
         andi  r2, r8, 0xFF00
         beqz  r2, con_poll
@@ -105,6 +153,17 @@ con_poll:
         bnez  r2, con_boot
         andi  r2, r8, 0x1800     ; CONT or STEP
         bnez  r2, con_cont
+        jmp   con_poll
+
+; The debug card's command (r2): CONT, START or BOOT; anything else is dropped
+con_cmd:
+        sw    r0, V_CMD(r1)
+        li    r3, C_START
+        beq   r2, r3, con_start
+        li    r3, C_BOOT
+        beq   r2, r3, con_boot
+        li    r3, 1
+        beq   r2, r3, con_cont
         jmp   con_poll
 
 ; LOAD ADDR: the address (or register number) from the switches
@@ -191,7 +250,8 @@ cw_slot:
 
 ; A bus error (or any trap) while examining or depositing: the ERROR lamp.
 con_trap:
-        li    r1, PANEL
+        li    r1, CONPAGE
+        lw    r1, C_AREA(r1)
 con_err:
         li    r5, 8             ; ERROR
         andi  r3, r8, 2
@@ -225,6 +285,7 @@ con_boot:
 
 ; CONT (and STEP: with HALT up, one instruction runs and the CPU is back here)
 con_cont:
+        sw    r0, V_STATE(r1)   ; running (the debug card waits for V_COUNT to move)
         sw    r0, P_LAMPS(r1)
         lw    r2, S_STATUS(r1)  ; CS, CIE from the program's S, IE; S stays 1 until CRET
         andi  r3, r2, 0xC
