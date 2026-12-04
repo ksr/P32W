@@ -736,7 +736,7 @@ static void cycle_body(unsigned long long limit)
     if (useq == 0 && ustep == 0) {              /* instruction boundary: fetch begins */
         if (limit && icount >= limit)
             stop("STOP: instruction limit reached");
-        if (pnl_fitted && pnl_boundary(icount, (status & ST_CON) != 0))
+        if (pnl_script && pnl_boundary(icount, (status & ST_CON) != 0))
             return;                             /* the panel's RESET: the RESET sequence next */
         if (uprof)
             uprof_step();
@@ -896,7 +896,7 @@ static void cycle_body(unsigned long long limit)
         break;
     }
     case MODE_HALT:
-        if (pnl_fitted && !con_at_start) {      /* a panel is in: console mode next (D156) */
+        if (pnl_in() && !con_at_start) {        /* -PANELIN low: console mode next (D156) */
             goto_internal(ISEQ_CONSOLE);
             return;
         }
@@ -955,7 +955,7 @@ static void cycle_body(unsigned long long limit)
         break;
     case SEQ_END: {                             /* instruction done: console, interrupt or fetch */
         uint32_t lines = io_ipend() & imask_at_start;
-        if (pnl_fitted && !con_at_start && mode != MODE_CONENTER && pnl_conreq()) {   /* console mode first (D156) */
+        if (!con_at_start && mode != MODE_CONENTER && pnl_conreq()) {   /* console mode first (D156) */
             goto_internal(ISEQ_CONSOLE);
         } else if (ie_at_start && lines && mode != MODE_TRAPENTER && mode != MODE_CONENTER) {   /* (not at trap entry's end, D20) */
             unsigned n = 0;

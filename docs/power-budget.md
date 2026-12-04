@@ -26,7 +26,7 @@ chip for ACT on the dot or capture clock (10 mA at most).
 | I/O | 2.28 A | 3.90 A | 16 × GAL: 2.08 A at most |
 | disk | 1.79 A | 2.86 A | 15 × GAL: 1.95 A at most |
 | video | 1.16 A | 2.28 A | 5 × GAL: 0.65 A at most |
-| debug | 3.25 A | 6.11 A | 24 × CY7C199: 3.72 A at most |
+| debug | 3.25 A | 6.12 A | 24 × CY7C199: 3.72 A at most |
 | backplane | 5 mA | 93 mA | the +5V LED and the supervisor; the pull-ups with every pulled line low |
 
 ## The machine
@@ -260,7 +260,7 @@ the timing pass against the datasheets (backlog).
 | 74ACT00 | 1 | 4 mA | 10 mA | estimate: switching at 12.5-24 MHz |
 | 74ACT04 | 1 | 4 mA | 10 mA | estimate: switching at 12.5-24 MHz |
 | 74ACT74 | 1 | 4 mA | 10 mA | estimate: switching at 12.5-24 MHz |
+| 74HCT74 | 2 | 2 mA | 8 mA | estimate: switching at the bus clock |
 | 74LVC245 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock, 3.3 V |
 | 74HCT32 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| 74HCT74 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| **total** | | **3.25 A** | **6.11 A** | |
+| **total** | | **3.25 A** | **6.12 A** | |

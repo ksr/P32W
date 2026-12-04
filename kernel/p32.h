@@ -69,6 +69,8 @@
 #define RAMBASE 0x00100000
 #define CARD_RAM 0x01000000         /* a memory card: 16 MiB (D50, D52) */
 #define RAMTOP  0x04000000          /* at most four cards; ramtop (vm.c) is what is fitted */
+#define CONPAGE 0x001FE000          /* the front panel's console's save page with no panel card
+                                       (D156; software/monitor/console.inc): never a free frame */
 
 /* start.s */
 uint mfcr_status(void);

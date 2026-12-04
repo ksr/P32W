@@ -47,7 +47,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "microcode"))
 import p32ucode  # noqa: E402  (the local link's field widths are checked against the microcode)
 
 STATUS = ("IN USE: every card's netlist and the backplane are generated from this definition and checked "
-          "against it (D50, D52, D57, D59, D64, D68, D74, D76; last change 2026-11-11, D102: -CPUIN and -MMUIN on two of J3's spare pins; 2026-11-16, D128: no pin changed, the strobes' pull-ups are 1k)")
+          "against it (D50, D52, D57, D59, D64, D68, D74, D76; last change 2026-11-11, D102: -CPUIN and -MMUIN on two of J3's spare pins; 2026-11-16, D128: no pin changed, the strobes' pull-ups are 1k); 2026-12-04, D156: the front panel's four lines on J3 C25-C28)")
 CONNECTORS = ("J1", "J2", "J3")
 ROWS = "ABC"
 NSLOTS = 10
@@ -136,6 +136,16 @@ sig(["-CPUIN"], "local", "the CPU card: the pin tied to its ground", "the debug 
 sig(["-MMUIN"], "local", "the MMU / data card: the pin tied to its ground", "the debug card (slot 0)",
     "low: an MMU / data card is in slot 2 (D102). While it is low the debug card alone leaves that "
     "card's lines to it: D, the bus cycle's lines and the grants")
+# J3: the front panel's private lines (D156, docs/front-panel-design.md section 5.2). The panel card's slot (3) joins
+# them with the backplane's next revision; until then they reach slots 0-2, where the CPU and debug cards are.
+sig(["-CONREQ"], "local", "the panel card and the debug card (open drain)", "the CPU card",
+    "low: console mode at the next instruction boundary (the panel's HALT, or the debug card's); 10k on the CPU card")
+sig(["-CONMODE"], "local", "the CPU card", "the panel card, the debug card (captured)",
+    "low: the CPU is in console mode (STATUS.CON); the panel's CONSOLE lamp")
+sig(["-CPUHOLD"], "local", "the CPU card", "the panel card, the debug card (captured)",
+    "low: the CPU is not committing (HOLD: STALL, a WAIT, HALTED, its RUN / STEP switch at STEP); the panel's RUN lamp")
+sig(["-PANELIN"], "local", "the panel card (tied to its ground) and the debug card (open drain)", "the CPU card",
+    "low: a panel is in, so HALT enters console mode; 10k on the CPU card")
 # the card that grounds each (by its netlist's name): on that card the pin is a ground pin
 PRESENT = {"cpu-card": "-CPUIN", "mmu-card": "-MMUIN"}
 
@@ -153,7 +163,8 @@ ASSIGN = {
     ("J2", "B"): [],
     ("J3", "A"): group("LR", 28),
     ("J3", "C"): group("LR", 4, 28) + group("RSRC", 4) + group("RDST", 3) + group("MEM", 3) +
-                 ["SIZE0", "SIZE1", "SIGNED"] + group("CRSEL", 3) + ["SUPER", "TLBW"],
+                 ["SIZE0", "SIZE1", "SIGNED"] + group("CRSEL", 3) + ["SUPER", "TLBW"] +
+                 ["-CONREQ", "-CONMODE", "-CPUHOLD", "-PANELIN"],                    # C25-C28 (D156)
     ("J3", "B"): ["FAULT"] + group("FC", 4) + ["-WSTB", "STALL", "LOCKREQ", "CCLK", "PCINC", "MARPC", "MARINC",
                   "-CPUIN", "-MMUIN"],                                    # even B4-B30 (D102: B28, B30)
 }
@@ -382,8 +393,9 @@ def doc(path):
          "alternate supply pins down its middle. Active-low signals have a leading",
          "dash; `-ACK`, `-WAIT`, `-LOCK`",
          "and `-IRQn` are open-drain with backplane pull-ups. Spare pins on J1 and J2",
-         "are bused to every slot (D68); J3's eight (B28, B30, C25–C30) join slots 0, 1",
-         "and 2, as the local link does (D99): spare private lines. The backplane",
+         "are bused to every slot (D68); J3's eight that the local link leaves (B28, B30, C25–C30) join",
+         "slots 0, 1 and 2, as the local link does (D99): `-CPUIN` and `-MMUIN` (D102), the front",
+         "panel's four lines on C25–C28 (D156), and C29–C30 spare. The backplane",
          "itself: [backplane.md](backplane.md).", "",
          "The backplane does **not** carry the CPU's microcode fields: only",
          "physical memory cycles, so any card can be a bus master (DMA), any",

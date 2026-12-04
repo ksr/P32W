@@ -6499,3 +6499,13 @@ other questions (its §10) are still open. Decided so far:
   enters console mode with a panel in; console mode and the panel card in
   both emulators (`-FP`, `-FL`); the console program in the boot ROM; the
   `panel` test.
+
+  **Stage 2, the software panel (2026-12-04)** (front-panel-design.md §8a,
+  as built). The console saves the registers at `CONPAGE`, `0x001F_E000`,
+  first, then copies them to the panel card's RAM when its ID answers; the
+  kernel never frees that page. A command word (CONT, START, BOOT), an entry
+  count and a waiting flag in the save area are the debug card's handshake.
+  The debug card's Rev 2 adds register `4F` (a 74HCT74: `-CONREQ`,
+  `-PANELIN`, by the 7406's two spare gates) and samples the four panel
+  lines in slice 10's spare bits; the firmware's `CON`; `tools/dbgcard.py
+  panel`. `p32bus.py` names J3 C25–C28. Rev 1's held files are unchanged.

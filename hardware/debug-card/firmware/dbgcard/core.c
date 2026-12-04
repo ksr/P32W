@@ -18,7 +18,7 @@
 
 /* ---------------------------------------------------------------- the local bus map (theory section 4) */
 enum { XA_CTRL0 = 0x40, XA_CTRL1, XA_POSTL, XA_POSTH, XA_GO, XA_ARM, XA_STEP, XA_CSTEP,
-       XA_TSL, XA_TSH, XA_TRA, XA_TRB, XA_CAPCLR, XA_DISP, XA_IRQ };
+       XA_TSL, XA_TSH, XA_TRA, XA_TRB, XA_CAPCLR, XA_DISP, XA_IRQ, XA_CON };
 enum { XA_STATUS = 0x40, XA_CAL = 0x41, XA_CAH = 0x42 };       /* (reads) */
 /* CTRL0 */
 #define GD      0x01                    /* alone: D0-31's drive registers on */
@@ -68,7 +68,7 @@ enum { D_IDLE, D_ARMED, D_CAPTURING, D_DONE, D_ALONE, D_XCLK };
 
 static struct {
     int alive;                          /* the card answered the probe */
-    uint8_t ctrl0, ctrl1, irq, disp;    /* what the card's write-only registers hold */
+    uint8_t ctrl0, ctrl1, irq, con, disp;   /* what the card's write-only registers hold (con: D156) */
     uint16_t post, ts;
     uint8_t drv[NDRIVE];
     uint32_t drv_known;                 /* bit k: drv[k] is what drive register k holds (they are never cleared) */
@@ -126,6 +126,7 @@ static void wr(uint8_t xa, uint8_t v)
     case XA_TSH: s.ts = (uint16_t)((s.ts & 0x00FF) | (v & 0x7F) << 8); s.mres = (v & MRES) != 0; break;
     case XA_DISP: s.disp = v; s.disp_known = 1; break;
     case XA_IRQ: s.irq = v; break;
+    case XA_CON: s.con = v & 3; break;
     default:
         if (xa < NDRIVE) {
             s.drv[xa] = v;
@@ -155,7 +156,7 @@ static void card_reset(void)
     hal_delay_ns(1000);
     hal_cresn(1);
     hal_delay_ns(1000);
-    s.ctrl0 = s.ctrl1 = s.irq = 0;
+    s.ctrl0 = s.ctrl1 = s.irq = s.con = 0;
     s.post = s.ts = 0;
     s.mres = 0;                         /* (TSAH cleared: PWROK let go) */
     s.armed = s.have_end = 0;
@@ -165,12 +166,13 @@ static void card_reset(void)
 /* A GO that never ended (no grant, no clock) is cancelled by a reset; the settings are put back. */
 static void restore(void)
 {
-    uint8_t c0 = s.ctrl0, c1 = s.ctrl1 & (uint8_t)~(TNOW | SETUP), irq = s.irq, mres = s.mres ? MRES : 0;
+    uint8_t c0 = s.ctrl0, c1 = s.ctrl1 & (uint8_t)~(TNOW | SETUP), irq = s.irq, con = s.con, mres = s.mres ? MRES : 0;
     uint16_t post = s.post, ts = s.ts;
     card_reset();
     wr(XA_POSTL, post & 0xFF); wr(XA_POSTH, post >> 8);
     wr(XA_TSL, ts & 0xFF); wr(XA_TSH, (uint8_t)(ts >> 8 | mres));
     wr(XA_IRQ, irq);
+    wr(XA_CON, con);
     wr(XA_CTRL1, c1);
     wr(XA_CTRL0, c0);
 }
@@ -928,6 +930,7 @@ static const char *const HELP[] = {
     "MRES ON|OFF              the machine held in reset: PWROK pulled low (DRIVE)",
     "XSTEP [n], XRUN, XSTOP   on XCLK: n of the CPU's phases, or 1.5 MHz",
     "IRQ v                    -IRQ7-0: a 1 pulls that line (DRIVE)",
+    "CON [v]                  the software panel (D156): bit 0 pulls -CONREQ, bit 1 -PANELIN (DRIVE); none: v",
     "OD ack wait lock         -ACK, -WAIT, -LOCK pulled low (1) (DRIVE)",
     "DRV k v, GRP v           a drive register; the groups GD GBUS GSYS GLR GJ3 (bits 0-4)",
     "                         (alone with the MMU card: J3 kept driven; LR not against its R)",
@@ -1085,6 +1088,11 @@ static void run(int argc, char **argv, uint32_t *num, int *isnum)
         say("OK\n");
     } else if (!strcmp(c, "IRQ") && argc >= 2 && isnum[1]) {
         wr(XA_IRQ, (uint8_t)num[1]);
+        say("OK%s\n", (status() & S_DRIVE) ? "" : " (the switch is at LISTEN: the register is held clear)");
+    } else if (!strcmp(c, "CON") && argc == 1) {
+        say("OK con=%X\n", s.con);
+    } else if (!strcmp(c, "CON") && argc >= 2 && isnum[1] && num[1] < 4) {
+        wr(XA_CON, (uint8_t)num[1]);
         say("OK%s\n", (status() & S_DRIVE) ? "" : " (the switch is at LISTEN: the register is held clear)");
     } else if (!strcmp(c, "OD") && argc >= 4 && isnum[1] && isnum[2] && isnum[3]) {
         ctrl0((uint8_t)((s.ctrl0 & ~(ODACK | ODWAIT)) | (num[1] ? ODACK : 0) | (num[2] ? ODWAIT : 0)));

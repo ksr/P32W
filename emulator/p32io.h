@@ -2118,7 +2118,19 @@ static int uart_at(uint32_t a)
  *   console          wait for console mode, the console waiting for the panel
  *   after N          wait until N more instructions have run
  *   end              stop the emulator (exit 0)
- * -FL FILE: after each press and console, the lamps, a line to FILE. */
+ * -FL FILE: after each press and console, the lamps, a line to FILE.
+ *
+ * The debug card as a software panel (section 8a): it drives -CONREQ and
+ * -PANELIN by open drain, and reaches the console's save area by DMA (the
+ * panel card's RAM, or CONPAGE with no card; its word C_AREA says which).
+ * -DP SCRIPT runs a script with no panel card (-FP: with one); its lines:
+ *   dhalt | drun           the debug card's -CONREQ low / let go
+ *   dpanelin | dpanelout   its -PANELIN low (a program's HALT into console) / let go
+ *   dwait                  wait for the console waiting, entered once more since the
+ *                          last dwait (V_STATE 1, V_COUNT moved); logs the save area
+ *   dreg N | dsetreg N HEX the save area's slot N, logged / written
+ *   dread ADDR | dwrite ADDR HEX   a word by DMA, logged / written
+ *   dcmd cont | start ADDR | boot  the command word; waits until the console takes it */
 #define WIN_PANEL   4
 #define PNL_BASE    WIN(WIN_PANEL)
 #define PNL_RAMSZ   0xF00u
@@ -2141,7 +2153,48 @@ static unsigned long long pnl_mark;
 static void (*pnl_reset_hook)(void);    /* the emulator's -RES */
 static const char *const pnl_btn[8] = { "load", "exam", "dep", "cont", "step", "start", "boot", "reset" };
 
-static int pnl_conreq(void) { return pnl_fitted && (pnl_sw & PSW_HALT); }
+static int pnl_dconreq, pnl_dpanelin;   /* the debug card's -CONREQ and -PANELIN (section 8a) */
+static uint32_t pnl_dseen = 0xFFFFFFFFu; /* V_COUNT at the last dwait */
+#define CONPAGE     0x001FE000u         /* the console's page with no panel card (console.inc) */
+#define C_AREA      0xF20u
+#define V_ADDR      0x80u
+#define V_CMD       0x88u
+#define V_COUNT     0x8Cu
+#define V_STATE     0x90u
+
+/* -PANELIN low: the card is in, or the debug card pulls it */
+static int pnl_in(void) { return pnl_fitted || pnl_dpanelin; }
+/* -CONREQ low: the card's HALT up, or the debug card's */
+static int pnl_conreq(void) { return (pnl_fitted && (pnl_sw & PSW_HALT)) || pnl_dconreq; }
+
+/* the debug card's DMA: a word at pa, 0 when something answers */
+static int pnl_dget(uint32_t pa, uint32_t *v)
+{
+    if (pnl_fitted && pa >= PNL_BASE && pa + 4 <= PNL_BASE + PNL_RAMSZ) {
+        const uint8_t *q = pnl_ram + (pa - PNL_BASE);
+        *v = (uint32_t)q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24;
+        return 0;
+    }
+    uint8_t *q = (dma_map && !(pa & 3)) ? dma_map(pa, 0) : NULL;
+    if (!q) return 1;
+    *v = (uint32_t)q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24;
+    return 0;
+}
+static int pnl_dput(uint32_t pa, uint32_t v)
+{
+    uint8_t *q;
+    if (pnl_fitted && pa >= PNL_BASE && pa + 4 <= PNL_BASE + PNL_RAMSZ) q = pnl_ram + (pa - PNL_BASE);
+    else if (!(q = (dma_map && !(pa & 3)) ? dma_map(pa, 1) : NULL)) return 1;
+    q[0] = (uint8_t)v; q[1] = (uint8_t)(v >> 8); q[2] = (uint8_t)(v >> 16); q[3] = (uint8_t)(v >> 24);
+    return 0;
+}
+/* the save area the console wrote, or 0 if C_AREA holds neither */
+static uint32_t pnl_area(void)
+{
+    uint32_t a;
+    if (pnl_dget(CONPAGE + C_AREA, &a)) return 0;
+    return (a == CONPAGE || (a == PNL_BASE && pnl_fitted)) ? a : 0;
+}
 
 static void pnl_logline(int con)
 {
@@ -2177,9 +2230,55 @@ static int pnl_boundary(unsigned long long icount, int con)
             pnl_have = 1;
             pnl_started = 0;
         }
-        char cmd[16], arg[32] = "";
-        sscanf(pnl_line, "%15s %31s", cmd, arg);
+        char cmd[16], arg[32] = "", arg2[32] = "";
+        sscanf(pnl_line, "%15s %31s %31s", cmd, arg, arg2);
+        uint32_t area = 0, w = 0;
+        if (!strcmp(cmd, "dwait") || !strcmp(cmd, "dreg") || !strcmp(cmd, "dsetreg") || !strcmp(cmd, "dcmd")) {
+            area = pnl_area();          /* (these need the console's save area) */
+            if (!area || pnl_dget(area + V_STATE, &w)) {
+                if (strcmp(cmd, "dwait")) pnl_bad("no save area");
+                return 0;
+            }
+            if (strcmp(cmd, "dwait") && !pnl_started && w != 1) pnl_bad("the console is not waiting");
+        }
         if (!strcmp(cmd, "sr"))         pnl_sr = (uint32_t)strtoul(arg, NULL, 16);
+        else if (!strcmp(cmd, "dhalt"))     pnl_dconreq = 1;
+        else if (!strcmp(cmd, "drun"))      pnl_dconreq = 0;
+        else if (!strcmp(cmd, "dpanelin"))  pnl_dpanelin = 1;
+        else if (!strcmp(cmd, "dpanelout")) pnl_dpanelin = 0;
+        else if (!strcmp(cmd, "dwait")) {
+            uint32_t n;
+            if (w != 1 || pnl_dget(area + V_COUNT, &n) || n == pnl_dseen)
+                return 0;
+            pnl_dseen = n;
+            if (pnl_log) { fprintf(pnl_log, "DEBUG CONSOLE area %08X\n", area); fflush(pnl_log); }
+        } else if (!strcmp(cmd, "dreg") || !strcmp(cmd, "dsetreg")) {
+            unsigned n = (unsigned)strtoul(arg, NULL, 10);
+            if (n >= 24) pnl_bad("no such slot");
+            if (cmd[1] == 's') pnl_dput(area + 4 * n, (uint32_t)strtoul(arg2, NULL, 16));
+            else if (pnl_log && !pnl_dget(area + 4 * n, &w)) { fprintf(pnl_log, "DEBUG REG %u %08X\n", n, w); fflush(pnl_log); }
+        } else if (!strcmp(cmd, "dread")) {
+            uint32_t a = (uint32_t)strtoul(arg, NULL, 16);
+            if (pnl_log) {
+                if (pnl_dget(a, &w)) fprintf(pnl_log, "DEBUG READ %08X nothing there\n", a);
+                else fprintf(pnl_log, "DEBUG READ %08X %08X\n", a, w);
+                fflush(pnl_log);
+            }
+        } else if (!strcmp(cmd, "dwrite")) {
+            if (pnl_dput((uint32_t)strtoul(arg, NULL, 16), (uint32_t)strtoul(arg2, NULL, 16)))
+                pnl_bad("nothing there");
+        } else if (!strcmp(cmd, "dcmd")) {
+            if (!pnl_started) {
+                uint32_t c = !strcmp(arg, "cont") ? 1 : !strcmp(arg, "start") ? 2 : !strcmp(arg, "boot") ? 3 : 0;
+                if (!c) pnl_bad("no such command");
+                if (c == 2) pnl_dput(area + V_ADDR, (uint32_t)strtoul(arg2, NULL, 16));
+                pnl_dput(area + V_CMD, c);
+                pnl_started = 1;
+                return 0;
+            }
+            if (pnl_dget(area + V_CMD, &w) || w)
+                return 0;               /* not taken yet */
+        }
         else if (!strcmp(cmd, "halt"))  pnl_sw |= PSW_HALT;
         else if (!strcmp(cmd, "run"))   pnl_sw &= ~PSW_HALT;
         else if (!strcmp(cmd, "reg"))   pnl_sw |= PSW_REG;
@@ -2576,6 +2675,10 @@ static int io_option(int argc, char **argv, int i)
         pnl_fitted = 1;
         return 2;
     }
+    if (!strcmp(o, "-DP") && i + 1 < argc) {     /* the debug card as a software panel, no panel card (8a) */
+        if (!(pnl_script = fopen(argv[i + 1], "r"))) { perror(argv[i + 1]); return -1; }
+        return 2;
+    }
     if (!strcmp(o, "-FL") && i + 1 < argc) {     /* ... its lamps, a line after each press */
         if (!(pnl_log = fopen(argv[i + 1], "w"))) { perror(argv[i + 1]); return -1; }
         return 2;
@@ -2704,7 +2807,8 @@ static void io_init(int trace)
     "  -KM FILE the mouse sends FILE's packets (three hex bytes a line) once a program has turned it on\n" \
     "  -dbg PORT  the debug server on 127.0.0.1:PORT (0: any; tools/p32dbg), the video card fitted\n" \
     "  -FP SCRIPT  the front panel card fitted (D156), its levers and buttons worked by SCRIPT\n" \
-    "  -FL FILE    ... its lamps to FILE after each press\n" \
+    "  -DP SCRIPT  no panel card: the debug card as a software panel, worked by SCRIPT (D156)\n" \
+    "  -FL FILE    ... the lamps (and the debug card's reads) to FILE\n" \
     "  -N      the network coprocessor, on the Mac's network (10.0.2.2 is the Mac; docs/net-mailbox.md)\n" \
     "  -Nport N  listening ports below 1024 move up by N (default 8000)   -Nca FILE  certificates TLS trusts\n"
 

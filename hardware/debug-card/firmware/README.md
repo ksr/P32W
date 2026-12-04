@@ -73,6 +73,7 @@ or `ERR`. `HELP` lists them.
 | `MRES ON|OFF` | the machine held in reset (DRIVE; D136): `PWROK` pulled low, and the CPU card's `-RES` follows at its clock's next edge (on XCLK, at the next `XSTEP`); the reply says how both stand. No DMA meanwhile: `-RES` holds the arbiter |
 | `XSTEP [n]`, `XRUN`, `XSTOP` | on XCLK: n of the CPU's eight phases; 1.5 MHz; stopped |
 | `IRQ v` | `-IRQ7-0`: a 1 pulls that line low (DRIVE) |
+| `CON [v]` | the software panel (D156): bit 0 pulls `-CONREQ` low, bit 1 `-PANELIN` (DRIVE; register 4F); with no `v`, what it holds |
 | `OD ack wait lock` | `-ACK`, `-WAIT`, `-LOCK` pulled low by a 1 (DRIVE) |
 | `DRV k v`, `GRP v` | a drive register (slices 0-18); the groups GD GBUS GSYS GLR GJ3 (bits 0-4), as CTRL0; alone with the MMU / data card in, J3 stays driven and LR is refused while J3 puts that card on R (below) |
 | `DISP v`, `DISP AUTO` | the status display: the host's byte, or the firmware's own (below) |

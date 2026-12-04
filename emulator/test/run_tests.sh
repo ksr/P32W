@@ -298,22 +298,35 @@ else bad monitor "assembly failed: $(cat monitor.err)"; fi
 # 4g. the front panel (D156): console mode and the boot ROM's console program.
 #     panel.fp works the panel: deposit a program, START it with HALT up (one
 #     instruction), examine registers and memory, continue, halt, deposit a
-#     register, continue to the program's own HALT (console mode again). The
-#     lamps against panel.expect; both emulators' state traces identical.
+#     register, continue to the program's own HALT (console mode again).
+#     softpanel.fp does the same from the debug card with no panel card in
+#     (section 8a: -CONREQ, -PANELIN, the save area at CONPAGE by DMA);
+#     bothpanels.fp has both at once. The lamps and reads against each .expect;
+#     both emulators' state traces identical.
 if [ -f monitor.bin ] && asm panel_prog; then
-    python3 -c "
+    for t in panel:-FP softpanel:-DP bothpanels:-FP; do
+        n=${t%%:*}; o=${t#*:}
+        python3 -c "
 import sys
 w=open('panel_prog.bin','rb').read()
-for ln in open('panel.fp'):
+for ln in open('$n.fp'):
     if ln.startswith('@DEPOSIT'):
         for i in range(0,len(w),4): print('sr %08x\\npress dep' % int.from_bytes(w[i:i+4],'little'))
-    else: print(ln,end='')" >panel.run.fp
-    $EMU -FP panel.run.fp -FL panel.out -s panel.ref.trace monitor.bin </dev/null >/dev/null 2>panel.err; st=$?
-    ../p32uemu -u ../../microcode/p32ucode.bin -FP panel.run.fp -FL panel.u.out -s panel.u.trace monitor.bin \
-        </dev/null >/dev/null 2>panel.u.err; us=$?
-    if [ $st -ne 0 ] || ! cmp -s panel.out panel.expect; then bad panel "status $st; lamps differ: $(diff panel.out panel.expect | head -3)"
-    elif [ $us -ne 0 ] || ! cmp -s panel.ref.trace panel.u.trace || ! cmp -s panel.out panel.u.out; then bad panel "microcode-level emulator differs (status $us)"
-    else ok "panel (console mode: deposit, start, step, examine, halt, continue, HALT into console; both emulators identical)"; fi
+    elif ln.startswith('@DLOAD'):
+        a=int(ln.split()[2],16)
+        for i in range(0,len(w),4): print('dwrite %08x %08x' % (a+i, int.from_bytes(w[i:i+4],'little')))
+    else: print(ln,end='')" >$n.run.fp
+        $EMU -l 200000 $o $n.run.fp -FL $n.out -s $n.ref.trace monitor.bin </dev/null >/dev/null 2>$n.err; st=$?
+        ../p32uemu -l 200000 -u ../../microcode/p32ucode.bin $o $n.run.fp -FL $n.u.out -s $n.u.trace monitor.bin \
+            </dev/null >/dev/null 2>$n.u.err; us=$?
+        if [ $st -ne 0 ] || ! cmp -s $n.out $n.expect; then bad $n "status $st; lamps differ: $(diff $n.out $n.expect | head -3)"
+        elif [ $us -ne 0 ] || ! cmp -s $n.ref.trace $n.u.trace || ! cmp -s $n.out $n.u.out; then bad $n "microcode-level emulator differs (status $us)"
+        else case $n in
+            panel) ok "panel (console mode: deposit, start, step, examine, halt, continue, HALT into console; both emulators identical)";;
+            softpanel) ok "softpanel (the debug card as the panel, no panel card: halt, load, start, step, registers, continue, HALT into console; both emulators identical)";;
+            *) ok "bothpanels (the panel card and the debug card at once: either halts, it runs when both let go; both emulators identical)";;
+        esac; fi
+    done
 fi
 
 # 5. exceptions stop the emulator with status 255 and a message
@@ -754,6 +767,9 @@ else bad "p32cc tests" "$msg"; fi
 # 15. M3 (D22): the disk-image tool and its fsck
 if msg=$(python3 ../../tools/test_p32fs.py 2>&1); then ok "${msg#PASS }"
 else bad "p32fs" "$msg"; fi
+# the debug card as a software panel (D156, section 8a): tools/dbgcard.py's side of the console's protocol
+if msg=$(python3 ../../tools/test_dbgcard_panel.py 2>&1); then ok "${msg#PASS }"
+else bad "dbgcard panel" "$msg"; fi
 
 if msg=$(python3 ../../kernel/check_syscalls.py 2>&1); then ok "${msg#PASS }"; else bad "syscall table" "$msg"; fi
 
