@@ -396,6 +396,34 @@ for t in hello isa_test d59_test trap_test irq_test; do
     else ok "cpu card, gate level: $t ($(wc -l < $t.g.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu)"; fi
 done
 
+# 6c1. console mode at gate level (D156): con_test is its own console program;
+#      con_test.dp holds -PANELIN low (HALT enters console mode) and -CONREQ low
+#      for a while (an entry at each END, one instruction a CRET). The CPU card's
+#      GALs CONSOLE and CONREQ as wired against both emulators
+if asm con_test; then
+    $EMU -DP con_test.dp -s con_test.r.trace con_test.bin >/dev/null 2>&1; rs=$?
+    uc=$($UEMU -DP con_test.dp con_test.bin 2>&1 >/dev/null | sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p')
+    python3 ../../generators/sim_cpu.py -DP con_test.dp -s con_test.g.trace con_test.bin >con_test.g.out 2>con_test.g.err; gs=$?
+    gc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' con_test.g.err)
+    if [ $rs -ne 0 ]; then bad "console mode: con_test" "case $rs failed in p32emu"
+    elif [ $rs -ne $gs ]; then bad "cpu card: con_test" "exit status $gs, reference $rs: $(head -1 con_test.g.err)"
+    elif ! cmp -s con_test.r.trace con_test.g.trace; then bad "cpu card: con_test" "state differs at instruction $(cmp con_test.r.trace con_test.g.trace | sed 's/.*line //')"
+    elif [ "$uc" != "$gc" ]; then bad "cpu card: con_test" "$gc cycles, p32uemu $uc"
+    else ok "cpu card, gate level: con_test (console mode: HALT with -PANELIN, -CONREQ held, CPC, CR1, CIE; $(wc -l < con_test.g.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu)"; fi
+fi
+
+# 6c1b. the front panel (D156): the interface card's GALs (each exhaustively
+#       against its spec) and netlist, the panel board's netlist, and the two
+#       chains end to end as wired (the cable, 80 lamp bits, 48 switch bits)
+if out=$(python3 ../../generators/card_panel.py 2>&1); then ok "${out}"
+else bad "panel card" "$out"; fi
+if out=$(python3 ../../generators/card_fpanel.py 2>&1); then ok "${out}"
+else bad "front panel board" "$out"; fi
+if out=$(python3 ../../generators/check_panel_chain.py 2>&1); then ok "${out}"
+else bad "panel chains" "$out"; fi
+if out=$(python3 ../../generators/sim_panel.py 2>&1); then ok "$(echo "$out" | tail -1 | sed 's/^PASS //')"
+else bad "panel card, gate level" "$(echo "$out" | tail -2)"; fi
+
 # 6c2. the MMU / data card (docs/mmu-card.md): its GALs and netlist; then
 #      the CPU card and the MMU / data card together at gate level (only
 #      memory and the devices modelled): the TLB, faults, the acknowledge cycle

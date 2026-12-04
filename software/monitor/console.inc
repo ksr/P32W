@@ -17,10 +17,11 @@
 ; The panel card, window 4 (fixed):
 PANEL    = -16384               ; 0xFFFF_C000, a sign-extended 16-bit offset from r0
 P_SR     = 0xF00                ; the switch register (read)
-P_SW     = 0xF04                ; bit 0 HALT, 1 REG; bits 8-15 the buttons pressed (read clears)
+P_SW     = 0xF04                ; bit 0 HALT, 1 REG, 2 PATHS; bits 8-14 the buttons held (debounced
+                                ; levels: a press is a bit that came on since the last read, V_SW)
 P_LAMPA  = 0xF08                ; the ADDRESS lamps
 P_LAMPD  = 0xF0C                ; the DATA lamps
-P_LAMPS  = 0xF10                ; bit 0 READ, 1 WRITE, 2 REG, 3 ERROR
+P_LAMPS  = 0xF10                ; bit 0 READ, 1 WRITE, 2 REG, 3 ERROR, 4 KERNEL, 5 USER (the program's)
 P_ID     = 0xFF0                ; the card ID (a byte): 5
 ID_PANEL = 5
 P_STACK  = 0xF00                ; the console's stack, down from the registers
@@ -47,6 +48,8 @@ V_CMD    = 0x88                 ; the debug card's command (section 8a): 1 CONT 
                                 ; -CONREQ held), 2 START at V_ADDR, 3 BOOT; cleared when taken
 V_COUNT  = 0x8C                 ; console entries, counted (a STEP's end is the next)
 V_STATE  = 0x90                 ; 1: the registers are saved and the console waits; 0: running
+V_SW     = 0x94                 ; SW at the last read (the panel card: a press is a bit come on since)
+V_MODE   = 0x98                 ; the KERNEL or USER lamp bit: the halted program's mode
 C_START  = 2
 C_BOOT   = 3
 B_LOAD   = 0x100                ; SW's button bits
@@ -124,7 +127,19 @@ con_nocard:                     ; r1: the save area
         sw    r2, V_ADDR(r1)
         sw    r2, P_LAMPA(r1)
         sw    r0, P_LAMPD(r1)
-        sw    r0, P_LAMPS(r1)
+        lw    r2, S_STATUS(r1)  ; the halted program's mode: KERNEL or USER
+        andi  r2, r2, 1
+        li    r3, 0x20          ; USER
+        beqz  r2, cn_mode
+        li    r3, 0x10          ; KERNEL
+cn_mode:
+        sw    r3, V_MODE(r1)
+        sw    r3, P_LAMPS(r1)
+        li    r3, PANEL
+        bne   r1, r3, cn_wait
+        lw    r2, P_SW(r1)      ; the levers held now (a STEP's, say) are not presses
+        sw    r2, V_SW(r1)
+cn_wait:
         li    r2, 1             ; waiting: last, so the debug card's V_ADDR is not overwritten
         sw    r2, V_STATE(r1)
 
@@ -138,20 +153,24 @@ con_poll:
         bnez  r2, con_cmd
         li    r3, PANEL
         bne   r1, r3, con_poll  ; no panel card: nothing else to wait for
-        lw    r8, P_SW(r1)      ; r8: the levers and the buttons pressed
-        andi  r2, r8, 0xFF00
+        lw    r8, P_SW(r1)      ; r8: the levers and the buttons held
+        lw    r9, V_SW(r1)
+        sw    r8, V_SW(r1)
+        and   r9, r8, r9
+        xor   r9, r8, r9        ; r9: the buttons come on since the last read: pressed
+        andi  r2, r9, 0xFF00
         beqz  r2, con_poll
-        andi  r2, r8, B_LOAD
+        andi  r2, r9, B_LOAD
         bnez  r2, con_load
-        andi  r2, r8, B_EXAM
+        andi  r2, r9, B_EXAM
         bnez  r2, con_exam
-        andi  r2, r8, B_DEP
+        andi  r2, r9, B_DEP
         bnez  r2, con_dep
-        andi  r2, r8, B_START
+        andi  r2, r9, B_START
         bnez  r2, con_start
-        andi  r2, r8, B_BOOT
+        andi  r2, r9, B_BOOT
         bnez  r2, con_boot
-        andi  r2, r8, 0x1800     ; CONT or STEP
+        andi  r2, r9, 0x1800     ; CONT or STEP
         bnez  r2, con_cont
         jmp   con_poll
 
@@ -174,6 +193,8 @@ con_load:
         sw    r2, P_LAMPA(r1)
         andi  r3, r8, 2         ; REG
         slli  r3, r3, 1         ; the REG lamp
+        lw    r6, V_MODE(r1)
+        or    r3, r3, r6
         sw    r3, P_LAMPS(r1)
         jmp   con_loop
 
@@ -203,10 +224,12 @@ cd_reg: beq   r3, r1, cd_show   ; r0: nothing
 cd_show:
         sw    r4, P_LAMPD(r1)
         li    r5, 2             ; WRITE
-con_lamps:                      ; r5: READ or WRITE; REG from the lever
+con_lamps:                      ; r5: READ or WRITE; REG from the lever; the mode
         andi  r3, r8, 2
         slli  r3, r3, 1
         or    r5, r5, r3
+        lw    r6, V_MODE(r1)
+        or    r5, r5, r6
         sw    r5, P_LAMPS(r1)
         jmp   con_loop
 
@@ -257,6 +280,8 @@ con_err:
         andi  r3, r8, 2
         slli  r3, r3, 1
         or    r5, r5, r3
+        lw    r6, V_MODE(r1)
+        or    r5, r5, r6
         sw    r5, P_LAMPS(r1)
         sw    r0, P_LAMPD(r1)
         sw    r0, V_LAST(r1)

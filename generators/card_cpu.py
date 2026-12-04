@@ -329,67 +329,125 @@ def gal_decode():
 
 def gal_events():
     """This cycle's events: an abort (reset, a decode trap, a fault: the
-    cycle's effects suppressed), trap entry, interrupt entry (at an END, IE
-    and a pending enabled line as the cycle began, not at trap entry's end,
-    D20), the commit of an ALUGO, WAIT holding, HALT, and the cause latch's
-    load and source (0 RAISE, 1 the fault cause, 2 the decode cause, 3 the
-    interrupt level)."""
+    cycle's effects suppressed), trap entry, interrupt or console entry (at
+    an END, IE and a pending enabled line as the cycle began, not at trap or
+    console entry's end, D20; console mode first when GAL CONREQ says so,
+    D156), the commit of an ALUGO, HALT, and the cause latch's load and
+    source (0 RAISE, 1 the fault cause, 2 the decode cause, 3 the interrupt
+    level). GOINTR is either internal sequence: GAL CONREQ's CONGO turns it
+    into CONSOLE (NISEQ0, through an OR gate), and the cause latch is not
+    loaded then."""
     M = ["MODE0", "MODE1", "MODE2"]
-    deps = ["RESET", "DECTRAP", "FAULT", "SEQ0", "SEQ1"] + M + ["ALUGO", "IE", "ANYPN"]
-    b = GB("EVENTS", "abort, trap / interrupt entry, cause select").inp(*deps)
+    deps = ["RESET", "DECTRAP", "FAULT", "SEQ0", "SEQ1"] + M + ["ALUGO", "IE", "ANYPN", "CONGO"]
+    b = GB("EVENTS", "abort, trap / interrupt / console entry, cause select").inp(*deps)
     def ab(v):
         return v["RESET"] or v["DECTRAP"] or v["FAULT"]
     def seq(v):
         return num(v, ["SEQ0", "SEQ1"])
     def gotrap(v):
         return not v["RESET"] and (v["DECTRAP"] or v["FAULT"] or seq(v) == SEQ["TRAP"])
+    def intr(v):
+        return (not ab(v) and not v["CONGO"] and seq(v) in (SEQ["END"], 3) and v["IE"] and not v["ANYPN"]
+                and num(v, M) not in (MODE["TRAPENTER"], MODE["CONENTER"]))
     def gointr(v):
-        return (not ab(v) and seq(v) in (SEQ["END"], 3) and v["IE"] and not v["ANYPN"]
-                and num(v, M) != MODE["TRAPENTER"])
+        return intr(v) or (not ab(v) and v["CONGO"])
     def csel(v):
-        return 2 if v["DECTRAP"] else 1 if v["FAULT"] else 3 if gointr(v) else 0
+        return 2 if v["DECTRAP"] else 1 if v["FAULT"] else 3 if intr(v) else 0
     b.com("ABORTN", deps, lambda v: not ab(v))
     b.com("GOTRAP", deps, gotrap)
     b.com("GOINTR", deps, gointr)
-    b.com("SEQNEXT", deps, lambda v: not ab(v) and seq(v) == SEQ["NEXT"])
+    b.com("SEQNEXT", deps, lambda v: not ab(v) and not v["CONGO"] and seq(v) == SEQ["NEXT"])
     b.com("ALUGOK", deps, lambda v: v["ALUGO"] and not ab(v))
-    b.com("WAITHOLD", deps, lambda v: not ab(v) and num(v, M) == MODE["WAIT"] and v["ANYPN"])
-    b.com("HALTMODE", deps, lambda v: not ab(v) and num(v, M) == MODE["HALT"])
+    b.com("HALTMODE", deps, lambda v: not ab(v) and not v["CONGO"] and num(v, M) == MODE["HALT"])
     b.com("CSEL0", deps, lambda v: csel(v) & 1)
     b.com("CSEL1", deps, lambda v: csel(v) >> 1)
-    b.com("CLOADN", deps, lambda v: not (gotrap(v) or gointr(v)))
+    b.com("CLOADN", deps, lambda v: not (gotrap(v) or intr(v)))
+    return b.build()
+
+def gal_conreq():
+    """Console mode's request (D156; docs/front-panel-design.md section 3):
+    -CONREQ synchronised at -CLK, as the -IRQ lines are (CONREQS); CONGO,
+    the console sequence next: at an END when CON was clear as the cycle
+    began and the word was not console entry's own END, or at a HALT with a
+    panel in (-PANELIN low) and CON clear; never in reset (an abort by a
+    decode trap or a fault is GAL EVENTS': trap entry wins). WAIT holds
+    while nothing enabled is pending and -CONREQ is high (WAITHOLD, moved
+    here from EVENTS)."""
+    M = ["MODE0", "MODE1", "MODE2"]
+    b = GB("CONREQ", "console request: -CONREQ synchronised, console entry, WAIT hold", clock="CLKN")
+    b.inp("CONREQN", "PANELINN", "CON", "RESET", "DECTRAP", "FAULT", "SEQ0", "SEQ1", *M).inp("ANYPN")
+    b.reg("CONREQS", ["CONREQN"], lambda v: not v["CONREQN"])
+    def seq(v):
+        return num(v, ["SEQ0", "SEQ1"])
+    b.com("CONGO", ["RESET", "CON", "CONREQS", "PANELINN", "SEQ0", "SEQ1"] + M,
+          lambda v: not v["RESET"] and not v["CON"] and (
+              (seq(v) in (SEQ["END"], 3) and v["CONREQS"] and num(v, M) != MODE["CONENTER"]) or
+              (num(v, M) == MODE["HALT"] and not v["PANELINN"])))
+    b.com("WAITHOLD", ["RESET", "DECTRAP", "FAULT", "ANYPN", "CONREQS"] + M,
+          lambda v: not (v["RESET"] or v["DECTRAP"] or v["FAULT"]) and num(v, M) == MODE["WAIT"]
+          and v["ANYPN"] and not v["CONREQS"])
+    return b.build()
+
+def gal_console():
+    """Console mode's bits of STATUS (D156): CON (bit 4), CS (5) and CIE (6).
+    Console entry (MODE CONENTER) saves S and IE in CS and CIE and sets CON;
+    console exit (CONEXIT, CRET's last word) clears all three; MTCR STATUS
+    writes CS and CIE (not CON). And the MODE decodes GAL STATUS loads S, IE,
+    PS and PIE from: trap entry, RTE, console entry and exit (each with the
+    cycle not aborted), and TLBW for the MMU / data card (moved here from
+    GAL STATUS for the pins)."""
+    M = ["MODE0", "MODE1", "MODE2"]
+    b = GB("CONSOLE", "console mode: CON, CS, CIE; MODE decode", clock="CCLK", reset="RESN")
+    b.inp(*M).inp("ABORTN", "SUPER", "IE", "WRST", "LR5", "LR6")
+    def md(name):
+        return lambda v: v["ABORTN"] and num(v, M) == MODE[name]
+    b.com("TE", M + ["ABORTN"], md("TRAPENTER"))
+    b.com("RT", M + ["ABORTN"], md("RTE"))
+    b.com("CONENT", M + ["ABORTN"], md("CONENTER"))
+    b.com("CONEXT", M + ["ABORTN"], md("CONEXIT"))
+    b.com("TLBW", M + ["ABORTN"], md("TLBW"))
+    def nxt(v, own, saved, lr):
+        if v["CONENT"] and v["CONEXT"]:
+            return None
+        if v["CONENT"]:
+            return 1 if saved is None else v[saved]
+        if v["CONEXT"]:
+            return 0
+        return v[lr] if (lr and v["WRST"]) else v[own]
+    b.reg("CON", ["CONENT", "CONEXT", "CON"], lambda v: nxt(v, "CON", None, None))
+    b.reg("CS", ["CONENT", "CONEXT", "WRST", "SUPER", "LR5", "CS"], lambda v: nxt(v, "CS", "SUPER", "LR5"))
+    b.reg("CIE", ["CONENT", "CONEXT", "WRST", "IE", "LR6", "CIE"], lambda v: nxt(v, "CIE", "IE", "LR6"))
     return b.build()
 
 CRA = ["CRA0", "CRA1", "CRA2"]
 def gal_status():
     """STATUS (S, IE, PS, PIE: bits 0-3): written by MTCR (a hardware CR,
-    CRSEL = STATUS), then trap entry (PS = S, PIE = IE, S = 1, IE = 0) or RTE
-    (S = PS, IE = PIE) at the edge; S resets to 1. And TLBW for the MMU /
-    data card."""
-    M = ["MODE0", "MODE1", "MODE2"]
-    b = GB("STATUS", "STATUS register; TLBW", clock="CCLK", reset="RESN")
-    b.inp(*M).inp("ABORTN", "CRHWWN", *CRA).inp("LR0", "LR1", "LR2", "LR3")
-    # helper outputs (fed back inside): the write, trap entry, RTE
+    CRSEL = STATUS), then trap entry (PS = S, PIE = IE, S = 1, IE = 0), RTE
+    (S = PS, IE = PIE), console entry (S = 1, IE = 0) or console exit (S =
+    CS, IE = CIE, D156) at the edge; S resets to 1. The MODE decodes (TE,
+    RT, CONENT, CONEXT) and console mode's own bits are GAL CONSOLE's."""
+    b = GB("STATUS", "STATUS register", clock="CCLK", reset="RESN")
+    b.inp("TE", "RT", "CONENT", "CONEXT", "CS", "CIE", "CRHWWN", *CRA).inp("LR0", "LR1", "LR2", "LR3")
+    # helper output (fed back inside, and to GAL CONSOLE): the write
     b.com("WRST", ["CRHWWN"] + CRA, lambda v: not v["CRHWWN"] and num(v, CRA) == HWCR["STATUS"])
-    b.com("TE", M + ["ABORTN"], lambda v: v["ABORTN"] and num(v, M) == MODE["TRAPENTER"])
-    b.com("RT", M + ["ABORTN"], lambda v: v["ABORTN"] and num(v, M) == MODE["RTE"])
     def nxt(v, k):
         cur = lambda i, n: v["LR%d" % i] if v["WRST"] else v[n]
-        if v["TE"] and v["RT"]:
+        if k < 2 and v["TE"] + v["RT"] + v["CONENT"] + v["CONEXT"] > 1:
             return None
         if k == 0:
-            return 1 if v["TE"] else cur(2, "PS") if v["RT"] else cur(0, "SUPER")
+            return 1 if (v["TE"] or v["CONENT"]) else cur(2, "PS") if v["RT"] else v["CS"] if v["CONEXT"] \
+                else cur(0, "SUPER")
         if k == 1:
-            return 0 if v["TE"] else cur(3, "PIE") if v["RT"] else cur(1, "IE")
+            return 0 if (v["TE"] or v["CONENT"]) else cur(3, "PIE") if v["RT"] else v["CIE"] if v["CONEXT"] \
+                else cur(1, "IE")
         if k == 2:
             return cur(0, "SUPER") if v["TE"] else cur(2, "PS")
         return cur(1, "IE") if v["TE"] else cur(3, "PIE")
-    H = ["WRST", "TE", "RT"]
-    b.reg("SUPER", H + ["LR0", "LR2", "SUPER", "PS"], lambda v: nxt(v, 0), reset_high=True)
-    b.reg("IE", H + ["LR1", "LR3", "IE", "PIE"], lambda v: nxt(v, 1))
-    b.reg("PS", H + ["LR0", "LR2", "SUPER", "PS"], lambda v: nxt(v, 2))
-    b.reg("PIE", H + ["LR1", "LR3", "IE", "PIE"], lambda v: nxt(v, 3))
-    b.com("TLBW", M + ["ABORTN"], lambda v: v["ABORTN"] and num(v, M) == MODE["TLBW"])
+    H = ["WRST", "TE", "RT", "CONENT", "CONEXT"]
+    b.reg("SUPER", H + ["LR0", "LR2", "SUPER", "PS", "CS"], lambda v: nxt(v, 0), reset_high=True)
+    b.reg("IE", H + ["LR1", "LR3", "IE", "PIE", "CIE"], lambda v: nxt(v, 1))
+    b.reg("PS", ["WRST", "TE", "LR0", "LR2", "SUPER", "PS"], lambda v: nxt(v, 2))
+    b.reg("PIE", ["WRST", "TE", "LR1", "LR3", "IE", "PIE"], lambda v: nxt(v, 3))
     return b.build()
 
 def gal_imask():
@@ -600,7 +658,7 @@ def gals():
             "ABDEC": gal_abdec(), **{"IMM%d" % n: gal_imm(n) for n in range(6)},
             **{"IDX%d" % n: gal_idx(n) for n in range(4)},
             **{"CMP%d" % k: gal_cmpn(k) for k in range(7)}, "CMP7": gal_cmp7(), "CMPH": gal_cmph(), "CMPF": gal_cmpf(),
-            "ANYP": gal_anyp(), "CKSEL": gal_cksel()}
+            "ANYP": gal_anyp(), "CKSEL": gal_cksel(), "CONSOLE": gal_console(), "CONREQ": gal_conreq()}
 
 # ---------------------------------------------------------------- the netlist
 def build():
@@ -647,8 +705,10 @@ def build():
     w(inv, "2A", "STEPBTN_RAW"); w(inv, "2Y", "STEPBTN")
     w(inv, "3A", "GO"); w(inv, "3Y", "GONEXT")
     w(inv, "4A", "CSTEPBTN_RAW"); w(inv, "4Y", "MSTEP")         # (CLOCK STEP: one rising edge a press, D76)
-    for k in (5, 6):
-        w(inv, "%dA" % k, "GND"); c.unused(inv, "%dY" % k)
+    # console mode's lines to the panel card on J3 (D156): -CPUHOLD, the RUN LED's signal (low: held), and
+    # -CONMODE, GAL CONSOLE's CON inverted
+    w(inv, "5A", "RUNLED_N"); w(inv, "5Y", "-CPUHOLD")
+    w(inv, "6A", "CON"); w(inv, "6Y", "-CONMODE")
 
     # ---- control store: 7 flash chips, the pipeline register, the microaddress register
     addr = ["NCOND"] + ["NSTEP%d" % i for i in range(4)] + ["NOP%d" % i for i in range(8)] + ["NUSEQ"]
@@ -675,7 +735,8 @@ def build():
             w(ua, "Q%d" % j, q)
         else:
             c.unused(ua, "Q%d" % j)
-    gal("NEXT", "sequencer: the next microaddress", {"SEQ0": fnet("SEQ", 0), "SEQ1": fnet("SEQ", 1)})
+    gal("NEXT", "sequencer: the next microaddress", {"SEQ0": fnet("SEQ", 0), "SEQ1": fnet("SEQ", 1),
+                                                     "NISEQ0": "NISEQ0_G"})   # (CONSOLE: OR CONGO, below)
     for m in range(4):
         x = U("74F153", "opcode mux, microaddress bits %d-%d" % (5 + 2 * m, 6 + 2 * m))
         w(x, "S0", "OPS0"); w(x, "S1", "OPS1"); w(x, "-1E", "GND"); w(x, "-2E", "GND")
@@ -926,9 +987,7 @@ def build():
     c.part("C901", "C10U", "3.3 V output"); w("C901", "+", "+3V3"); w("C901", "-", "GND")
 
     # ---- STATUS, IMASK, interrupts, the cause latch
-    gal("STATUS", "STATUS register; TLBW",
-        {"MODE0": fnet("MODE", 0), "MODE1": fnet("MODE", 1), "MODE2": fnet("MODE", 2), "ABORTN": "ABORT_N",
-         "CRHWWN": "CRHWW_N", "RESN": "-RES", **CRMAP})
+    gal("STATUS", "STATUS register", {"CRHWWN": "CRHWW_N", "RESN": "-RES", **CRMAP})
     gal("IMASK", "IMASK register (inverted)", {"CRHWWN": "CRHWW_N", "RESN": "-RES", **CRMAP,
                                                **{"IMN%d" % i: "IMN%d" % i for i in range(8)}})
     sy = U("74ACT574", "-IRQ0-7 synchronised (at -CLK rising)", "irqsync")
@@ -942,7 +1001,9 @@ def build():
         w(o, "%dA" % g, "IRQS_N%d" % nn); w(o, "%dB" % g, "IMN%d" % nn); w(o, "%dY" % g, "PI%d" % (7 - nn))
     o, g = gates[8]
     w(o, "%dA" % g, "-WSTB"); w(o, "%dB" % g, "WEL_N"); w(o, "%dY" % g, "RFWE_N")
-    for o, g in gates[9:]:
+    o, g = gates[9]                                     # the CONSOLE sequence (3) = INTR (2) with bit 0 (D156)
+    w(o, "%dA" % g, "NISEQ0_G"); w(o, "%dB" % g, "CONGO"); w(o, "%dY" % g, "NISEQ0")
+    for o, g in gates[10:]:
         w(o, "%dA" % g, "GND"); w(o, "%dB" % g, "GND"); c.unused(o, "%dY" % g)
     pe = U("74HCT148", "interrupt priority: the lowest pending level (its number on -A2..0)", "prio")
     for k in range(8):
@@ -971,7 +1032,8 @@ def build():
             c.unused(cl, "Q%d" % j)
     for fn, ins, outs in (("CAUSE onto R, bits 0-7", ["CQ0", "CQ1", "CQ2", "CQ3"] + ["GND"] * 4, range(0, 8)),
                           ("CAUSE onto R, bits 24-31", ["GND"] * 7 + ["CQIRQ"], range(24, 32)),
-                          ("STATUS onto R, bits 0-7", ["SUPER", "IE", "PS", "PIE"] + ["GND"] * 4, range(0, 8))):
+                          ("STATUS onto R, bits 0-7", ["SUPER", "IE", "PS", "PIE", "CON", "CS", "CIE", "GND"],
+                           range(0, 8))):
         x = U("74HCT541", fn)
         w(x, "-OE1", "RCAUSE_N" if fn.startswith("CAUSE") else "RSTAT_N"); w(x, "-OE2", "GND")
         for j, (a, b) in enumerate(zip(ins, outs)):
@@ -1073,6 +1135,16 @@ def build():
     ck = gal("CKSEL", "the clock source: 24 / 32 MHz, CLOCK STEP, the debug card's XCLK (D76)",
              {"OSC": "OSC", "FASTN": "-FAST", "XCLKENN": "-XCLKEN"}, "cksel")
     c.parts[ck] = (c.parts[ck][0], c.parts[ck][1], "ATF22V10C-7PX (CKSEL)")
+    # console mode (D156; docs/front-panel-design.md section 3): STATUS' CON, CS, CIE, and -CONREQ from the
+    # panel card or the debug card (J3 C25), synchronised, into the sequencer; -PANELIN (J3 C28) low with a
+    # panel card in. Both pulled up here, so with neither card in the CPU runs as before.
+    gal("CONSOLE", "console mode: CON, CS, CIE; MODE decode (D156)",
+        {"MODE0": fnet("MODE", 0), "MODE1": fnet("MODE", 1), "MODE2": fnet("MODE", 2), "ABORTN": "ABORT_N",
+         "RESN": "-RES"})
+    gal("CONREQ", "console request: -CONREQ synchronised, console entry, WAIT hold (D156)",
+        {"CLKN": "-CLK", "CONREQN": "-CONREQ", "PANELINN": "-PANELIN", "SEQ0": fnet("SEQ", 0),
+         "SEQ1": fnet("SEQ", 1), "MODE0": fnet("MODE", 0), "MODE1": fnet("MODE", 1), "MODE2": fnet("MODE", 2),
+         "ANYPN": "ANYP_N"})
     c.part("JP1", "JUMPER2", "CLOCK jumper: open 3 MHz, fitted 4 MHz (-FAST)")
     w("JP1", "1", "-FAST"); w("JP1", "2", "GND")
     # the front edge (D76): the CLOCK switch (RUN / STEP, labelled at each end)
@@ -1087,6 +1159,8 @@ def build():
     # the debug card's lines when no debug card is fitted: XCLK low, -XCLKEN high
     R("10k", "XCLK", "GND", "XCLK pull-down (no debug card)")
     R("10k", "VCC", "-XCLKEN", "-XCLKEN pull-up (no debug card)")
+    R("10k", "VCC", "-CONREQ", "-CONREQ pull-up (no panel card, no debug card: D156)")
+    R("10k", "VCC", "-PANELIN", "-PANELIN pull-up (no panel card: D156)")
     c.finish()
     # the front panel (D48, D55, D76; D80 lists it): the buttons, the switches
     # and the LEDs (in the bank) down the front edge, each labelled; the DIP
@@ -1117,7 +1191,7 @@ def build():
         ("Compare", us(117, 126)),
         ("MDR and store data", [us(127, 134), us(135, 138), us(139, 147)]),
         ("The ALU: Tang Nano 20K and its latches", [["U162", "U163", "C901", "U161"], us(148, 156), us(157, 160)]),
-        ("Status, interrupts and the cause", [us(164, 171), us(172, 179)]),
+        ("Status, interrupts and the cause", [us(164, 171), us(172, 179), ["U196", "U197", "R10", "R11"]]),
         ("R source and destination decode, zero fill, LUI", [us(180, 193), ["RN%d" % i for i in range(1, 13)]]),
     ])
     CARDS[c.name] = c

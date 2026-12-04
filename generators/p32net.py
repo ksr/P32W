@@ -160,6 +160,20 @@ D("RNET9", "SIP9", dict([("COM", ("1", "pas"))] + [("R%d" % i, (str(i + 1), "pas
   value="10k x 8 bussed")
 D("IDC40", "IDC_2X20", {str(n): (str(n), "pas") for n in range(1, 41)}, value="IDC 2x20 header")
 D("IDC20", "IDC_2X10", {str(n): (str(n), "pas") for n in range(1, 21)}, value="IDC 2x10 box header")
+D("IDC16", "IDC_2X8", {str(n): (str(n), "pas") for n in range(1, 17)},
+  value="IDC 2x8 box header")                           # (the front panel board's cable, at its back, D156)
+D("TPIC6B595", "DIP20", dict(                           # power shift register, open-drain sinks (the panel's lamps, D156)
+    [("NC1", ("1", "pas")), ("VCC", ("2", "pwr")), ("SER IN", ("3", "in")), ("-SRCLR", ("8", "in")), ("-G", ("9", "in")),
+     ("GND", ("10", "gnd")), ("GND11", ("11", "gnd")), ("RCK", ("12", "in")), ("SRCK", ("13", "in")),
+     ("SER OUT", ("18", "out")), ("GND19", ("19", "gnd")), ("NC20", ("20", "pas"))] +
+    [("DRAIN%d" % k, (str(p), "oc")) for k, p in enumerate((4, 5, 6, 7, 14, 15, 16, 17))]), value="TPIC6B595N")
+D("SW_TOGGLE", "SW_TOGGLE_M9040P", {"1": ("1", "pas"), "2": ("2", "pas"), "3": ("3", "pas")},
+  value="toggle, on-on SPDT (Dailywell 1MS1T1B1M2QES)")  # (the panel's levers, D156: pin 2 the common, 1 up)
+D("SW_TOGGLE_MOM", "SW_TOGGLE_100SP", {"1": ("1", "pas"), "2": ("2", "pas"), "3": ("3", "pas")},
+  value="toggle, (on)-off-(on) SPDT (E-Switch 100SP4T1B1M2QE)")   # (spring return both ways)
+D("C47U", "CP_RADIAL", {"+": ("1", "pas"), "-": ("2", "pas")}, value="47uF 16V")
+D("IDC16_RA", "IDC_2X8_RA", {str(n): (str(n), "pas") for n in range(1, 17)},
+  value="IDC 2x8 box header, right angle")              # (the front panel's cable at the interface card's edge, D156)
 D("IDC10", "IDC_2X5", {str(n): (str(n), "pas") for n in range(1, 11)}, value="IDC 2x5 box header")
 D("CD74HC4050", "DIP16", dict(                          # hex buffer at 3.3 V whose inputs take 5 V (or more):
     [("%dA" % g, (a, "in")) for g, a in ((1, "3"), (2, "5"), (3, "7"), (4, "9"), (5, "11"), (6, "14"))] +   # 5 V -> 3.3 V
@@ -363,6 +377,8 @@ D("74F283", "DIP16", {                                  # 4-bit binary full adde
     "S3": ("13", "out"), "A3": ("14", "in"), "B3": ("15", "in"), "VCC": ("16", "pwr")}, value="SN74F283N")
 D("OSC24M", "OSC_DIP14", {"EN": ("1", "in"), "GND": ("7", "gnd"), "OUT": ("8", "out"), "VCC": ("14", "pwr")},
   value="24 MHz oscillator")
+D("OSC4M", "OSC_DIP14", {"EN": ("1", "in"), "GND": ("7", "gnd"), "OUT": ("8", "out"), "VCC": ("14", "pwr")},
+  value="4 MHz oscillator")                             # (the front panel's scan clock, D156)
 D("OSC32M", "OSC_DIP14", {"EN": ("1", "in"), "GND": ("7", "gnd"), "OUT": ("8", "out"), "VCC": ("14", "pwr")},
   value="32 MHz oscillator")                            # (the CPU card's 4 MHz, D74: in a socket)
 # The ALU (D21): a Sipeed Tang Nano 20K in two 1x20 sockets, powered from 5 V.
@@ -409,6 +425,10 @@ D("74HCT595", "DIP16", dict(                            # shift register, 3-stat
     [("Q%s" % k, (str(p), "tri")) for k, p in zip("BCDEFGH", range(1, 8))] +
     [("QA", ("15", "tri")), ("QH'", ("9", "out")), ("-SRCLR", ("10", "in")), ("SRCLK", ("11", "in")),
      ("RCLK", ("12", "in")), ("-OE", ("13", "in")), ("SER", ("14", "in")), ("GND", ("8", "gnd")), ("VCC", ("16", "pwr"))]))
+D("74HCT165", "DIP16", {                               # parallel-load shift register (the front panel's chains, D156)
+    "-LD": ("1", "in"), "CLK": ("2", "in"), "E": ("3", "in"), "F": ("4", "in"), "G": ("5", "in"), "H": ("6", "in"),
+    "-QH": ("7", "out"), "GND": ("8", "gnd"), "QH": ("9", "out"), "SER": ("10", "in"), "A": ("11", "in"),
+    "B": ("12", "in"), "C": ("13", "in"), "D": ("14", "in"), "INH": ("15", "in"), "VCC": ("16", "pwr")})
 D("74HCT597", "DIP16", dict(                            # input register, parallel-load shift register (PS/2 send)
     [(k, (str(p), "in")) for k, p in zip("BCDEFGH", range(1, 8))] +
     [("A", ("15", "in")), ("QH'", ("9", "out")), ("-SRCLR", ("10", "in")), ("SRCK", ("11", "in")),
@@ -538,6 +558,10 @@ FOOTPRINT = {
     "IDC_2X20": "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical",
     "IDC_2X10": "Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical",
     "IDC_2X5": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
+    "IDC_2X8_RA": "Connector_IDC:IDC-Header_2x08_P2.54mm_Horizontal",
+    "IDC_2X8": "Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical",
+    "SW_TOGGLE_M9040P": "P32W:SW_Toggle_SPDT_M9040P",            # (to draw for the layout: the levers' pins, D156)
+    "SW_TOGGLE_100SP": "P32W:SW_Toggle_SPDT_E-Switch_100SP",
     "PINSOCK_2X8": "Connector_PinSocket_2.54mm:PinSocket_2x08_P2.54mm_Vertical",
     "TO220": "Package_TO_SOT_THT:TO-220-3_Vertical",
     "DIP24-600": "Package_DIP:DIP-24_W15.24mm",
@@ -662,7 +686,7 @@ def check(card):
             errs.append("net %s has only one connection" % net)
         if types.count("out") > 1 or ("out" in types and ({"tri", "oc"} & set(types))):
             errs.append("net %s: more than one totem-pole driver" % net)
-        is_bus = any(card.parts[r][0] in ("DIN96", "IDC50", "IDC40", "IDC20", "IDC10", "HDR1X6", "SOCK2X8", "DB9M_RA", "HDR2X20_RA", "SW_SPDT_RA", "MINIDIN6F_RA", "JUMPER3") for r, p in pins)   # driven from off the card, or chosen by a jumper
+        is_bus = any(card.parts[r][0] in ("DIN96", "IDC50", "IDC40", "IDC20", "IDC10", "IDC16_RA", "IDC16", "HDR1X6", "SOCK2X8", "DB9M_RA", "HDR2X20_RA", "SW_SPDT_RA", "MINIDIN6F_RA", "JUMPER3") for r, p in pins)   # driven from off the card, or chosen by a jumper
         is_bus = is_bus or any(card.parts[r][0] in ("R", "RNET9") for r, p in pins)               # a pull-up / pull-down
         if "in" in types and not (DRIVERS & set(types)) and net not in ("VCC", "GND", "+3V3") and not is_bus:
             errs.append("net %s: inputs with no driver" % net)

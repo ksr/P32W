@@ -132,8 +132,10 @@ microcycles:
 - MODE = **CONEXIT**: S ← CS, IE ← CIE, CON ← 0, and the **CSTEP** flag is
   set.
 
-CSTEP stops console mode from being entered again at the boundary straight
-after `CRET`. It is cleared at the next END. So with HALT still up, exactly
+(As built, no CSTEP flag is needed: console mode is entered only with CON
+clear as the cycle began, and CON is still set through `CRET`'s last
+word, so `CRET`'s own END never enters it; §6a.) CSTEP stops console mode
+from being entered again at the boundary straight after `CRET`. It is cleared at the next END. So with HALT still up, exactly
 one instruction runs and then the CPU is back in console mode: that is
 **STEP**. This follows the interrupt shadow's rule (D20, "one more
 instruction always runs").
@@ -381,6 +383,104 @@ A 9U × 340 mm card (D49), 6 layers (D77), all through-hole (D21), in slot P
   "panel present" bit from the scan: a missing or unplugged cable reads as
   all switches off, so it cannot hold HALT by mistake.
 
+## 6a. As built (stage 3, 2026-12-04)
+
+The netlists: `generators/card_panel.py` (the interface card),
+`generators/card_fpanel.py` (the panel board), `generators/p32panel.py`
+(the two chains' order and the cable, which both take). Every GAL is
+checked exhaustively against its specification, every netlist
+electrically, and `generators/check_panel_chain.py` follows both chains
+through the two netlists as wired.
+
+**The interface card: 88 ICs, 10 GALs.**
+
+| Block | Parts |
+|---|---|
+| Bus buffers | 6 × 74HCT541 (A2–A31, BE0–3, the strobes, CLK, `-RES`, `-BGNT`, `-ACK`, `-WAIT`; J3's `-CONMODE`, `-CPUHOLD`, `SUPER`) |
+| Window 4 and the registers | 2 × 74HCT688 (A16–A31 from the bus), GALs PSEL (window), PREG (registers, the ID, `-ACK`), PSTB (transceivers, the registers' clocks), PRAM (the RAM's strobes); a 74HC05 (`-ACK`, `-WAIT`, `-CONREQ`, PWROK) |
+| Console RAM and the card bus | 4 × CY7C199 (offsets 000–EFF), 4 × 74HCT245, 4 × 10k pull-down networks |
+| Console registers | 8 × 74HCT161 (ADDRESS: a counter, for the DMA's +4), 4 × 74HCT541 onto the lamp bus, 4 × 74HCT574 (DATA) |
+| DMA master | GALs PCMD (the levers' commands while running), PDMA (the bus cycle), PSTAT (the status lamps, MEMVIEW); a 74HCT574 taking the levers at CLK; 5 × 74HCT541 (A2–A31, BE, the strobes) |
+| Listeners | bus: 8 × 74HCT574 and a 74HCT74 (READ, WRITE); local link: 6 × 74HCT574 (R; RSRC, RDST, MEM, SIZE, PCINC, MARPC, MARINC, LOCKREQ on ADDRESS 0–15) |
+| The scan | a 4 MHz oscillator, GAL PSCAN, 4 × 74HCT161 (the frame's period; the frames), 10 × 74HCT165 (the lamps), 6 × 74HCT595 (the levers), GALs PSW (the levers' lines, RUN, HALT and CONSOLE lamps) and PDISP (the lamp bus's source, the mode and READ / WRITE lamps), a 74HCT541 (SW's button bits) |
+| The cable | a 74HCT244 (SCK, LAMP LATCH, SWITCH LOAD, LAMP DATA, 100 Ω each; CCLK for the path listener), a 74HCT14 (SWITCH DATA, inverted: on is 1) |
+
+**The registers** (window 4, `0xFFFF_C000`):
+
+| Offset | Register |
+|---|---|
+| 000–EFF | the console RAM: words, halfwords, bytes |
+| F00 | SR, read: the 32 switch-register levers |
+| F04 | SW, read: bit 0 HALT, 1 REG, 2 PATHS; bits 8–14 LOAD ADDR, EXAM, DEP, CONT, STEP, START, BOOT, 1 while held |
+| F08 / F0C | LAMPA / LAMPD, write: the ADDRESS and DATA lamps in console mode |
+| F10 | LAMPS, write: bit 0 READ, 1 WRITE, 2 REG, 3 ERROR, 4 KERNEL, 5 USER |
+| FF0, FF1, FF4 | the ID (5), the revision (0), the interrupt status word (0) |
+
+A write to SR or SW is taken and ignored; the lamp registers are not read
+back (no `-ACK`, a bus error, in the emulators too).
+
+**Choices made while building:**
+- **The levers are debounced on the card.** The scan runs a frame every
+  82 µs (12,200 a second), but the switch latch is taken only every 256th
+  frame, 21 ms apart: a lever that bounces is read before or after, never
+  twice. HALT and RESET reach `-CONREQ` and PWROK from the latch, so only
+  with the panel's PRES bit (wired to ground on the panel: no cable, no
+  HALT).
+- **SW shows the levers held, not presses latched.** The console program
+  takes a press as a bit come on since its last read (`V_SW` in the save
+  area; on entry it reads SW first, so a STEP still held is not a second
+  press). The emulators model a press as held until the console has read
+  SW once.
+- **KERNEL and USER in console mode** come from LAMPS bits 4 and 5, which
+  the console writes from the saved STATUS: console mode itself is always
+  in kernel mode. While running they come from `SUPER`.
+- **While running, LOAD ADDR, EXAM and DEP** (MEM / REG at MEM) work by
+  DMA on slot 3's `-BREQ3` / `-BGNT3`: LOAD ADDR loads the counter from
+  SR; a repeated EXAM or DEP steps it by 4 first; the cycle has a wait
+  state of its own (the card's `-WAIT` in its first clock), and `-ACK` is
+  taken at its end (none: ERROR). The lamps then show the counter and the
+  word (MEMVIEW) until CONT, or until console mode. EXAM or DEP at REG
+  light ERROR. At RUN the other levers do nothing.
+- **For time.** The window's decode takes A12–A31 from the bus directly,
+  for `-ACK`'s sake (so those lines have two loads from this card, the
+  decode's and the listener's buffer), and `-ACK` goes out by a 74HC05.
+  Every register's clock on the card is low in the bus clock's second half
+  and rises at its end, as the memory card's `-WE`, from the bus's own CLK
+  (GALs PRAM and PSTB). The card bus faces the card except in a read of
+  the window or a DEP, so a write's data needs no turn.
+- **The bus listener** takes the address, data and kind at the end of each
+  clock of a cycle some card acknowledged: the last, the cycle's end,
+  stays. The path listener takes R and the microword's fields at each
+  `CCLK`.
+
+**The panel board: 18 ICs, 74 lamps, 42 levers.** Ten TPIC6B595s (each
+lamp a 3 mm LED from +5 V through 680 Ω, an isolated network a TPIC), six
+74HCT165s with 10k pull-ups (a lever that is on joins its input to
+ground), a 74HCT14 (SCK, LAMP LATCH and SWITCH LOAD each through two
+Schmitt gates: a ringing edge must not shift twice), a 74HCT244 (LAMP DATA
+in, SWITCH DATA out through 100 Ω), 10k pull-downs on the cable's inputs.
+POWER is lit from +5 V, as on every card. The levers' footprints
+(1MS1T1B1M2QES, 100SP4T1B1M2QE) are to be drawn with the layout.
+
+**Current:** the interface card with its panel, 1.13 A typical, 2.75 A at
+most (docs/power-budget.md); the ten GALs are 0.85 A of the typical.
+
+**Timing** (docs/timing.md) with the card in slot 3: 0 failing paths in
+the machine (its worst case unchanged, 40.4 ns, 3.09 MHz) and in a run of
+its own DMA cycles (191 ns). Two exceptions, each argued in
+`p32timing_config.py`: the address counter's carry (it counts once a
+press), and a read of the card (nothing on the card takes its card bus
+then).
+
+**At gate level** (`generators/sim_panel.py`, in `make test`): the card
+and its panel joined by their cable, the bus around them a script (the
+debounce divider shortened): the console's lamps, the levers, SR, SW, the
+ID, the RAM, both listeners, and LOAD ADDR, EXAM, EXAM again (+4), DEP and
+EXAM at REG by DMA. The CPU card's console logic (GALs CONSOLE and
+CONREQ) at gate level: `con_test`, against both emulators.
+
+**Not yet:** the layouts (stage 4).
+
 ## 7. The panel board
 
 **Size.** It is a 3U 19-inch panel (132.5 × 482.6 mm front plate). The
@@ -509,16 +609,15 @@ examines and deposits memory by DMA, loads programs, resets the machine
   bit 1 `-PANELIN`), through the second interrupt 7406's two spare gates,
   cleared by `CRESN` and in LISTEN; the four lines sampled in slice 10's
   spare bits (171 lines). The firmware's `CON [v]`. Rev 1's files, built
-  and held, are not changed: Rev 2's board files are made in stage 3, in
-  a directory of their own.
+  and held, are not changed: Rev 2's board files come with the layouts.
 - **`tools/dbgcard.py panel`** `halt | run | panelin on|off | regs | reg NAME
   [HEX] | step [N] | cont | start ADDR | boot`; memory by its `read` and
   `write`, as before.
 - **Tested:** the emulators' `-DP SCRIPT` (the debug card, no panel card)
   beside `-FP`; `softpanel` and `bothpanels` in `make test`, both emulators
   identical; the firmware's `CON` at gate level (`sim_dbgfw.py alone`);
-  `tools/test_dbgcard_panel.py`, the Mac's side of the protocol. The whole
-  path at gate level waits for the CPU card's GAL changes (stage 3).
+  `tools/test_dbgcard_panel.py`, the Mac's side of the protocol. The CPU
+  card's side at gate level: `con_test` (stage 3, §6a).
 
 ## 9. What changes, card by card
 
@@ -577,5 +676,5 @@ parts check done the same day), on the branch `design/front-panel`:
    `-CONREQ` and `-PANELIN`, its netlist and firmware; panel commands in
    `tools/dbgcard.py`. **Built** (§8a, as built).
 3. **The netlists:** the interface card; the CPU card's, debug card's and
-   backplane's changes.
+   backplane's changes. **Built** (§6a, as built).
 4. **The layouts** of the interface card and the panel board.

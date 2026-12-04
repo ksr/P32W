@@ -10,8 +10,10 @@ cannot disagree with the bus definition or with the cards:
   * J1 and J2 bused to every slot (their spare pins too, D68);
   * the radial -BREQn / -BGNTn: slot n's -BREQ / -BGNT pin to slot 2's
     (the arbiter, on the MMU / data card) and to slot 0's (the debug card);
-  * J3 (the CPU <-> MMU / data local link) in slots 0, 1 and 2 only, its
-    eight spare pins too (D99); in slots 3-9 only its power pins.
+  * J3 (the CPU <-> MMU / data local link) in slots 0, 1, 2 and 3 only,
+    its eight spare pins too (D99; slot 3, the front panel's, D156); in
+    slots 4-9 only its power pins. A general card may sit in slot 3: the
+    check below holds every general card's J3 signal pins unconnected.
 Plus the parts no card can hold:
   * pull-ups on every bus line that no card drives with a totem-pole output
     (the open-drain lines, and the three-state ones a master lets go: 10k to
@@ -31,7 +33,7 @@ sys.path.insert(0, HERE)
 from p32sheets import sheets  # noqa: E402
 from p32net import Card, CARDS, check, bom, DEV                      # noqa: E402
 from p32bus import (busnet, pinnet, ALLPINS, SIGNALS, CONNECTORS, ALL_SLOTS,   # noqa: E402
-                    DEBUG_SLOT, CPU_SLOT, MMU_SLOT, DEV_SLOTS, NSLOTS)
+                    DEBUG_SLOT, CPU_SLOT, MMU_SLOT, DEV_SLOTS, NSLOTS, PANEL_SLOT)
 
 SLOTS = ALL_SLOTS[:10]                 # the ten positions, 0-9 (D99; p32bus's slot 10 has none)
 FAR_SLOT = max(SLOTS)                  # slot 9: the end farthest from the CPU card (slot 1), the back
@@ -39,7 +41,9 @@ CARD_DEV_SLOTS = [s for s in DEV_SLOTS if s in SLOTS]    # 3-9
 # where each card may sit (its window jumpers place it, not its slot: D50, D52)
 CARD_SLOTS = {"card_cpu": [CPU_SLOT], "card_mmu": [MMU_SLOT], "card_debug": [DEBUG_SLOT],
               "card_mem": CARD_DEV_SLOTS, "card_io": CARD_DEV_SLOTS,
-              "card_disk": CARD_DEV_SLOTS, "card_video": CARD_DEV_SLOTS}
+              "card_disk": CARD_DEV_SLOTS, "card_video": CARD_DEV_SLOTS,
+              "card_panel": [PANEL_SLOT]}                 # (D156: the front panel's interface card, slot 3 only)
+GENERAL_CARDS = [m for m, slots in CARD_SLOTS.items() if slots == CARD_DEV_SLOTS]   # (slot 3 included: D156)
 
 # The pull-ups. Open-drain lines: strong enough to rise within half a bus
 # clock through about 200 pF (10 slots, their cards' inputs, the tracks):
@@ -238,6 +242,11 @@ def system_check(c):
                     continue
                 if busnet(conn, pin, slot) is None:
                     errs.append("%s in slot %d: %s %s (%s) is not wired on the backplane" % (m, slot, conn, pin, n))
+                # a general card may sit in the panel's slot 3 (D156, front-panel-design.md section 1a): there it
+                # meets the local link, so it must leave every J3 signal pin unconnected (J3 is power to it)
+                if slot == PANEL_SLOT and m in GENERAL_CARDS and conn == "J3":
+                    errs.append("%s in slot %d: J3 %s is wired (%s); a general card uses J3 for power only"
+                                % (m, slot, pin, n))
         for n, ps in card.nets.items():
             for r, p in ps:
                 if r in CONNECTORS:

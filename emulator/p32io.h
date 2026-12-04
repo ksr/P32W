@@ -2200,8 +2200,9 @@ static void pnl_logline(int con)
 {
     if (!pnl_log)
         return;
-    fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
+    fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
             con ? " CONSOLE" : " RUN", (pnl_sw & PSW_HALT) ? " HALT" : "",
+            (con && (pnl_lamps & 16)) ? " KERNEL" : "", (con && (pnl_lamps & 32)) ? " USER" : "",
             (pnl_lamps & 1) ? " READ" : "", (pnl_lamps & 2) ? " WRITE" : "",
             (pnl_lamps & 4) ? " REG" : "", (pnl_lamps & 8) ? " ERROR" : "");
     fflush(pnl_log);
@@ -2341,16 +2342,14 @@ static int pnl_read(uint32_t a, int size, uint32_t *v)
         return 1;
     switch (o) {
     case PNL_SR:    *v = pnl_sr; return 0;
-    case PNL_SW:
+    case PNL_SW:                                /* a press: the lever held until the console has read
+                                                   it once (the card's levels; the console sees it come on) */
         *v = pnl_sw | pnl_press << 8;
         if (!pnl_press) pnl_idle = 1;
         pnl_press = 0;
         return 0;
-    case PNL_LAMPA: *v = pnl_lampa; return 0;
-    case PNL_LAMPD: *v = pnl_lampd; return 0;
-    case PNL_LAMPS: *v = pnl_lamps; return 0;
     }
-    return 1;
+    return 1;                                   /* (the lamp registers are not read back: no -ACK) */
 }
 
 static int pnl_write(uint32_t a, int size, uint32_t v)
@@ -2369,7 +2368,7 @@ static int pnl_write(uint32_t a, int size, uint32_t v)
     case PNL_SR: case PNL_SW: return 0;        /* read-only: taken and ignored */
     case PNL_LAMPA: pnl_lampa = v; return 0;
     case PNL_LAMPD: pnl_lampd = v; return 0;
-    case PNL_LAMPS: pnl_lamps = v & 15u; return 0;
+    case PNL_LAMPS: pnl_lamps = v & 0x3Fu; return 0;  /* READ WRITE REG ERROR KERNEL USER */
     }
     return 1;
 }

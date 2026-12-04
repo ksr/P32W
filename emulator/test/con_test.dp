@@ -1,0 +1,8 @@
+# con_test.dp -- con_test's panel lines (D156): -PANELIN low throughout (a
+# HALT enters console mode), and -CONREQ low for 120 instructions during case
+# 7's loop (the console at each END, one instruction a CRET: STEP).
+dpanelin
+after 320
+dhalt
+after 120
+drun
