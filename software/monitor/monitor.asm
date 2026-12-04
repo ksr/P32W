@@ -7,6 +7,8 @@
 ;   b                   boot from the card: sector 0 = header ("P32B", sector
 ;                       count, load address, entry); sectors 1.. = the image
 ;   ?                   help        q   HALT
+; With a front panel (D156), HALT or the panel's HALT bring the CPU here in
+; console mode, which console.inc serves.
 ; An exception (bad address, ...) prints CAUSE, EPC and BADADDR and returns
 ; to the prompt. RAM use: the line buffer and stack at the top of RAM.
 ; Build: python3 assembler/p32asm.py software/monitor/monitor.asm -o monitor.bin
@@ -14,12 +16,11 @@ LINE     = 0x001FFC00           ; 128-byte line buffer, at the top of the first 
 STACK    = 0x001FFC00           ; the stack grows down from the buffer
 MAGIC    = 0x42323350           ; "P32B" little-endian
 
-reset:  li    sp, STACK
-        la    r2, exception
-        mtcr  VBR, r2
-        li    r2, U0
-        li    r3, 12            ; 9600 baud
-        call  uart_init
+reset:  mfcr  r1, STATUS        ; console mode (STATUS.CON): the front panel's console (D156)
+        andi  r1, r1, 0x10
+        bnez  r1, console
+        li    sp, STACK
+        call  minit
         la    r2, banner
         call  uart_puts
 
@@ -49,6 +50,19 @@ prompt: li    sp, STACK
         la    r2, what_s
         call  uart_puts
         jmp   prompt
+
+; minit: the exception handler, the console UART.
+minit:  la    r2, exception
+        mtcr  VBR, r2
+        li    r2, U0
+        li    r3, 12            ; 9600 baud
+        call  uart_init
+        ret
+
+; pboot: the front panel's BOOT (D156): as after a reset, then b.
+pboot:  li    sp, STACK
+        call  minit
+        jmp   cmd_boot
 
 ; ---------------------------------------------------------------- commands
 cmd_help:
@@ -326,3 +340,4 @@ help_s:   .ascii "d ADDR [LEN]      dump memory\r\n"
           .asciz "q                 halt\r\n"
           .align 4
           .include "../lib/p32io.inc"
+          .include "console.inc"

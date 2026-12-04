@@ -6475,3 +6475,27 @@ other questions (its §10) are still open. Decided so far:
   - Both extras: **the debug card captures the four lines**, and **the panel
     card is a DMA master** on slot 3's `-BREQ3` / `-BGNT3`, to examine and
     deposit memory while the machine runs.
+- **More of Ken's answers (2026-12-03), while the build began** (Ken: "go
+  ahead and start the build"):
+  - **EXAM and DEP on one lever**, EXAM up and DEP down, like DEC ("EXAM up
+    and DEP down, like DEC"); **the same spring-return part for every
+    momentary lever**, the E-Switch 100SP4T1B1M2QE ("yes, same part for all
+    levers"). The on-on levers are the Dailywell 1MS1T1B1M2QES on the CPU
+    card's footprint (the Product Manager's parts check). 42 levers.
+  - **Two mode lamps, KERNEL and USER** ("two lamps, KERNEL and USER"), from
+    `SUPER` on J3; a tenth TPIC6B595N. 74 lamps.
+  - **The function levers at 12 mm** ("widen function lever spacing to 12
+    mm"), so their labels read upright; **the board 447 mm wide** ("go with
+    447 mm"). A rack's opening is no limit: "Dont worry about rack size, i
+    will build custom mounts if required" (to the Product Manager).
+  - **The debug card as a software panel**, with or without the panel card
+    ("yes, add it to the plan"; "ok, add that to the plan too"): it drives
+    `-CONREQ` and `-PANELIN`; the console program polls a command word
+    beside the saved registers, in the panel card's RAM or, with no panel,
+    in a 4 KiB page of memory the kernel leaves alone.
+  - From the build: **STEP needs HALT up** (at RUN it is CONT).
+- **Built (stage 1):** `CRET` (0x77), CPC (CR 11) and CR1 (CR 12); the
+  CONSOLE sequence and the MODE codes CONENTER and CONEXIT; HALT an END that
+  enters console mode with a panel in; console mode and the panel card in
+  both emulators (`-FP`, `-FL`); the console program in the boot ROM; the
+  `panel` test.

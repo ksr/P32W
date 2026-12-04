@@ -89,23 +89,28 @@ MEM = enum("NONE", "FETCH", "LOAD", "STORE", "LOADW", "STOREW", "CHECKW", "IACK"
 # with bits 15:8 = the vector the interrupting card puts on D7:0 (FF: none).
 SEQ = enum("NEXT", "END", "TRAP")
 COND = enum("ZERO", "EQ", "LT", "LTU", "CRILL", "CRHW", "FFAULT", "MMUF")   # MMUF: the trap came from the MMU (D17)
-MODE = enum("NONE", "TRAPENTER", "RTE", "TLBW", "HALT", "WAIT")
+MODE = enum("NONE", "TRAPENTER", "RTE", "TLBW", "HALT", "WAIT", "CONENTER", "CONEXIT")
+# CONENTER (D156): CS <- S, CIE <- IE, CON <- 1, S <- 1, IE <- 0. CONEXIT: S <- CS,
+# IE <- CIE, CON, CS, CIE <- 0. HALT: with a panel in (-PANELIN) and CON clear the
+# next microaddress is the CONSOLE sequence; else the word holds, as before.
 
 # Physical register-file addresses.
 R_EPC, R_CAUSE, R_BADADDR, R_VBR = 16, 17, 18, 19
 T0, T1 = 20, 21                                  # microcode scratch T0..T7 = 20..27
 R_USP, R_SSP = 15, 31
 R_SINK = 28                                      # writes to r0 land here
+R_CR1, R_CPC = 29, 30                            # console mode (D156): the program's r1 and next PC
 
 # Control-register decode table: CR number -> SRAM address or hardware register.
 HWCR = enum("STATUS", "IPEND", "IMASK", "ASID", "TLBHI", "TLBLO")
-CR_SRAM = {"EPC": R_EPC, "CAUSE": R_CAUSE, "BADADDR": R_BADADDR, "VBR": R_VBR, "USP": R_USP}
+CR_SRAM = {"EPC": R_EPC, "CAUSE": R_CAUSE, "BADADDR": R_BADADDR, "VBR": R_VBR, "USP": R_USP,
+           "CPC": R_CPC, "CR1": R_CR1}
 CRMAP = {}                                       # cr -> ("sram", addr) | ("hw", id)
 for name, n in CREGS.items():
     CRMAP[n] = ("sram", CR_SRAM[name]) if name in CR_SRAM else ("hw", HWCR[name])
 
 # Internal sequences (SEQ = 1).
-ISEQ = enum("RESET", "TRAP", "INTR")
+ISEQ = enum("RESET", "TRAP", "INTR", "CONSOLE")
 
 # Memory accesses that can fault; those that use the bus.
 FAULTING = {MEM["FETCH"], MEM["LOAD"], MEM["STORE"], MEM["LOADW"], MEM["STOREW"], MEM["CHECKW"]}
@@ -276,7 +281,15 @@ def build():
                     both(w(r="ALU", mem="CHECKW", to="REG", rsw="SP")),             # may fault; SP commits with it
                     both(w(r="MAR", to="PC", seq="END"))]                          # (MAR holds the target)
         elif m == "HALT":
+            # the word repeats (HOLD) and the bus stays quiet; with a panel in
+            # and CON clear, the sequencer goes from it into console mode
+            # instead, CPC = the next instruction (D156)
             U[k] = [both(w(mode="HALT"))]
+        elif m == "CRET":
+            # console mode's return (D156): PC <- CPC, r1 <- CR1, S and IE back
+            U[k] = [both(w(a="REG", rsa="CONST", rconst=R_CPC, alu="PASSA")),
+                    both(w(r="ALU", to="PC", a="REG", rsa="CONST", rconst=R_CR1, alu="PASSA")),
+                    both(w(r="ALU", to="REG", rsw="CONST", rconst=1, marpc=1, mode="CONEXIT", seq="END"))]
         elif m == "SYSCALL":
             U[k] = [both(w(seq="TRAP", raise_=CAUSES["SYSCALL"]))]
         elif m == "BREAK":
@@ -327,6 +340,17 @@ def build():
         both(w(a="REG", rsa="CONST", rconst=R_VBR, alu="PASSA")),
         both(w(r="ALU", to="PCMAR", mode="TRAPENTER", seq="END"))]
 
+    # Console mode (D156): taken at an END when -CONREQ is low (or the word
+    # was HALT with a panel in) and CON was clear as the cycle began; before
+    # any interrupt. CPC <- the next instruction, CR1 <- r1, then the boot ROM
+    # at 0 in supervisor mode, interrupts off; nothing else changes.
+    U[(1, ISEQ["CONSOLE"])] = [
+        both(w(a="PC", alu="PASSA")),
+        both(w(r="ALU", to="REG", rsw="CONST", rconst=R_CPC)),                  # (one RCONST a word: r1 next)
+        both(w(a="REG", rsa="CONST", rconst=1, alu="PASSA")),
+        both(w(r="ALU", to="REG", rsw="CONST", rconst=R_CR1)),
+        both(w(r="IMM", imm="ZERO", to="PCMAR", mode="CONENTER", seq="END"))]
+
 # ---------------------------------------------------------------- static checks
 def writes_state(word):
     """Does this word change programmer-visible state (if it completes)?"""
@@ -337,7 +361,7 @@ def writes_state(word):
         return True
     if field(word, "MEM") in (MEM["STORE"], MEM["STOREW"]):
         return True
-    return field(word, "MODE") in (MODE["TRAPENTER"], MODE["RTE"], MODE["TLBW"])
+    return field(word, "MODE") in (MODE["TRAPENTER"], MODE["RTE"], MODE["TLBW"], MODE["CONENTER"], MODE["CONEXIT"])
 
 def paths(steps):
     """Every path through an instruction's steps (lists of words)."""
@@ -364,6 +388,8 @@ def check_commit(steps, name):
     errors = []
     for path in paths(steps):
         last = max((j for j, wd in enumerate(path) if field(wd, "MEM") in FAULTING), default=-1)
+        if last < 0:
+            continue                    # no access that can fault: nothing to hold back (CRET)
         for j, wd in enumerate(path[:last]):
             if writes_state(wd):
                 errors.append("%s: step %d writes visible state before the last access (step %d)"
@@ -496,7 +522,7 @@ def header(path):
     L += ["", "#define PR_EPC %d" % R_EPC, "#define PR_CAUSE %d" % R_CAUSE,
           "#define PR_BADADDR %d" % R_BADADDR, "#define PR_VBR %d" % R_VBR,
           "#define PR_USP %d" % R_USP, "#define PR_SSP %d" % R_SSP,
-          "#define PR_SINK %d" % R_SINK, ""]
+          "#define PR_SINK %d" % R_SINK, "#define PR_CR1 %d" % R_CR1, "#define PR_CPC %d" % R_CPC, ""]
     L += ["#define HWCR_%s %d" % (n, v) for n, v in HWCR.items()]
     L += ["", "/* CR decode table: kind 0 = illegal, 1 = SRAM (addr), 2 = hardware (HWCR id) */",
           "static const unsigned char uc_crkind[16] = {"]

@@ -52,7 +52,7 @@ The design has two boards joined by one ribbon cable:
     tester (Y69) is not affected (§5).
 - **RESET from the panel pulls `PWROK` low**, the way the debug card's MRES
   does (D136): no new line.
-- **The panel has 72 lamps and 43 switches**, and is driven over a 16-way
+- **The panel has 74 lamps and 42 levers**, and is driven over a 16-way
   ribbon by shift registers at 1 MHz.
 - **Parts:** about 74 ICs on the interface card (a DMA master too) and about 17 on the panel
   board (§9).
@@ -205,10 +205,9 @@ is a microcode word and the `-PANELIN` test in GAL PANEL.
 | **HALT / RUN** | toggle, labelled at both ends | HALT holds `-CONREQ` low: the CPU stops at the next instruction and enters console mode |
 | **MEM / REG** | toggle, labelled at both ends | whether LOAD ADDR, EXAM and DEP address memory or a register (below) |
 | **LOAD ADDR** | momentary | the address (or register number) ← SR |
-| **EXAM** | momentary | read the word there and show it; a repeated EXAM steps to the next word (+4) or register (+1) |
-| **DEP** | momentary | write SR there; a repeated DEP steps first, as on the PDP-11 |
+| **EXAM / DEP** | one spring-return lever, as on DEC panels (Ken, 2026-12-03): lifted EXAM, pressed DEP | EXAM: read the word there and show it; a repeated EXAM steps to the next word (+4) or register (+1). DEP: write SR there; a repeated DEP steps first, as on the PDP-11 |
 | **CONT** | momentary | console only: CONTINUE (`CRET`). With HALT up this is STEP |
-| **STEP** | momentary | one instruction, then console mode again. It is the same as CONT, but works whichever way HALT is set |
+| **STEP** | momentary | one instruction, then console mode again: CONT with HALT up. STEP needs HALT up; at RUN it is CONT (decided while building, 2026-12-03, to keep the interface card simple) |
 | **START** | momentary | CPC ← the loaded address, the saved registers cleared, S = 1, IE = 0; then CONTINUE |
 | **BOOT** | momentary | runs the monitor's `b` (boot from CompactFlash), as from the console |
 | **DISPLAY BUS / PATHS** | toggle, labelled at both ends | while running: the lamps show the bus cycles (BUS) or R on the local link (PATHS, §5.2) |
@@ -230,12 +229,13 @@ is a microcode word and the `-PANELIN` test in GAL PANEL.
 | **POWER** | 1 | +5 V (D76's POWER LED on every card) | the same |
 | **RUN** | 1 | the CPU committing (`-CPUHOLD` high) and not in console mode | off |
 | **CONSOLE** | 1 | off | `-CONMODE` low |
-| **HALT** | 1 | lit while HALT is up and the CPU has not yet stopped, or after a `HALT` with option (a) | lit |
+| **HALT** | 1 | lit while HALT is up and the CPU has not yet stopped | lit |
+| **KERNEL / USER** | 2 | the CPU's mode, from `SUPER` on J3 (Ken, 2026-12-03): a busy machine lights both | the halted program's mode |
 | **READ / WRITE** | 2 | the kind of cycle shown | the kind of the last examine or deposit |
 | **REG** | 1 | off | the address lamps hold a register number |
 | **ERROR** | 1 | off | the last examine or deposit found nothing there (BUSERROR) |
 
-That is **72 lamps and 43 switches**. RUN goes dark while the kernel idles
+That is **74 lamps and 42 levers**. RUN goes dark while the kernel idles
 in WAIT, which is the classic look.
 
 **While running, the lamps are a sample.** The lamps are refreshed about
@@ -384,42 +384,45 @@ A 9U × 340 mm card (D49), 6 layers (D77), all through-hole (D21), in slot P
 ## 7. The panel board
 
 **Size.** It is a 3U 19-inch panel (132.5 × 482.6 mm front plate). The
-board is about **437 × 120 mm** and sits behind the plate; the lamps and
-lever bushings come through. The width works out as:
+board is **447 × 120 mm** (Ken, 2026-12-03) and is the panel's face (§7,
+silkscreen). The width works out as:
 
 | Section | Width |
 |---|---|
 | 32 SR toggles at 9 mm pitch, with 3 mm more between the groups of four | 309 mm |
-| A gap | 14 mm |
-| 11 function switches (HALT/RUN, MEM/REG, DISPLAY, then the 8 momentary) at 9 mm | 99 mm |
-| Edges | 15 mm |
-| **Total** | **437 mm** |
+| A gap | 8 mm |
+| 10 function levers (HALT/RUN, MEM/REG, PATHS/BUS, LOAD ADDR, EXAM/DEP, CONT, STEP, START, BOOT, RESET) at **12 mm** (Ken, 2026-12-03), so their labels run across and read upright | 120 mm |
+| Edges, 5 mm each | 10 mm |
+| **Total** | **447 mm** |
 
-That fits inside the rack's posts, which are about 450 mm apart.
+A standard 19-inch rack's opening is not a limit (Ken, 2026-12-03: "Dont
+worry about rack size, i will build custom mounts if required"), so nothing
+is squeezed to fit one. The ten status lamps sit over the function levers at
+the same 12 mm.
 
 ```
  ┌────────────────────────────────────────────────────────────────────────────────────┐
- │ P32W  cottageworker.com           POWER RUN CONSOLE HALT  READ WRITE REG ERROR     │
+ │ P32W  cottageworker.com   POWER RUN CONSOLE HALT KERNEL USER READ WRITE REG ERROR  │
  │ DATA     ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●●                                   │
  │ ADDRESS  ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●●                                   │
  │          ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃    ┃    ┃    ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃      │
- │          31 ......................................0  HALT MEM  LD EX DP CO ST SA BT RS│
- │                                                      RUN  REG  AD AM EP NT EP RT OT ET│
+ │          31 ......................................0  HALT REG PATH LD EX CO ST SA BT RS│
+ │                                                      RUN  MEM BUS  AD DP NT EP RT OT ET│
  └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Part | Count |
 |---|---|
-| 3 mm LEDs: red for ADDRESS and DATA, green for POWER and RUN, amber for the rest | 72 |
-| TPIC6B595N power shift registers (DIP-20, open-drain sinks), one per 8 lamps | 9 |
-| Isolated resistor networks, 8 × 680 Ω (about 5 mA a lamp; 0.36 A with everything lit) | 9 |
-| Miniature PC-mount toggles: 35 on-on, 8 momentary (on)-off, of a type with a 9 mm pitch (C&K 7000 series or E-Switch 100 series; to choose by the parts check) | 43 |
+| 3 mm LEDs: red for ADDRESS and DATA, green for POWER and RUN, amber for the rest | 74 |
+| TPIC6B595N power shift registers (DIP-20, open-drain sinks), one per 8 lamps: 10, six outputs spare | 10 |
+| Isolated resistor networks, 8 × 680 Ω (about 5 mA a lamp; 0.37 A with everything lit) | 10 |
+| Levers (the PM's parts check, 2026-12-03): 35 on-on Dailywell 1MS1T1B1M2QES on the CPU card's M9040P footprint (the 32 SR levers, HALT/RUN, MEM/REG, PATHS/BUS); 7 spring-return (on)-off-(on) E-Switch 100SP4T1B1M2QE, the same part for every momentary lever (Ken): EXAM/DEP uses both throws, the other six one. Their pin spacing against M9040P is to check before the layout | 42 |
 | 74HCT165 for the switches | 6 |
 | 10k bussed networks: the switches' pull-ups | 6 |
 | 74HCT14 receiver, 74HCT244 for the returning data | 2 |
 | 16-way shrouded box header at the back; bypass capacitors (0.1-inch lead spacing, the 2026-11-07 rule) and a 47 µF bulk capacitor | — |
 
-**About 17 ICs.** It is all through-hole (D21).
+**About 18 ICs.** It is all through-hole (D21).
 
 **The cable:** 16-way IDC ribbon, 0.1 inch, up to about 1.5 m. Its
 conductors:
@@ -464,6 +467,31 @@ cards"). The panel adds to them and replaces none.
 | **Debug card DMA** (DRIVE) | the arbiter | it works in console mode too, so a program can be loaded by the debug card while the panel holds the CPU |
 | **Debug card capture** (LISTEN) | — | the debug card captures J3 C25–C28 (Ken, 2026-12-03): four of its nine spare capture bits (167 of 176 used) |
 
+## 8a. The debug card as a software panel (Ken, 2026-12-03)
+
+Ken asked whether the debug card can do what the panel does, from the Mac:
+"yes, add it to the plan"; and with the panel card in too: "ok, add that
+to the plan too".
+
+What it does already: it shows every bus cycle (better than the lamps),
+examines and deposits memory by DMA, loads programs, resets the machine
+(MRES) and stops or steps the clock (D76). What it adds:
+- **It drives `-CONREQ`** (J3 C25) by an open-drain gate and a control bit,
+  and `-PANELIN` (C28) when the host wants HALT to enter console mode with
+  no panel card in. Either the panel's HALT or the debug card halts the
+  machine; it runs again only when both let go.
+- **The save area and a command word.** With a panel card in, the console
+  program keeps the registers in the card's RAM as now, which the debug
+  card reaches by DMA at its bus address. With none, it uses one 4 KiB page
+  of the machine's memory, which the kernel leaves out of its free frames.
+  The console polls the panel's buttons and a command word in the save
+  area each pass, so CONT, STEP, START and BOOT come from either side.
+- **`tools/dbgcard.py`** gains EXAMINE and DEPOSIT of registers and memory,
+  HALT, STEP, CONT, START and BOOT; the browser's debugger page may draw
+  the panel.
+- The panel's RESET stays at HALT only; the debug card's MRES works at any
+  time, as now.
+
 ## 9. What changes, card by card
 
 | Board | Change | State |
@@ -477,7 +505,7 @@ cards"). The panel adds to them and replaces none.
 | **Debug card** | captures J3 C25–C28 in four spare capture bits (171 of 176); its netlist, firmware and `tools/dbgcard.py` trace names, and its board re-routed for four nets | held, routed: re-routed and checked again |
 | **DIN 96 tester (Y69)** | none | ordered |
 | **New: panel interface card** (slot 3) | about 74 ICs, a DMA master | to design |
-| **New: panel board** | about 17 ICs, 72 lamps, 43 switches; 2 layers | to design |
+| **New: panel board** | about 18 ICs, 74 lamps, 42 levers; 447 × 120 mm, 2 layers | to design |
 | **Every general card** | none; a test that its J3 signal pins are unconnected, so it may sit in slot 3 (§1a) | test only |
 
 **The emulators.** `p32emu` and `p32uemu` gain the console mode and a
@@ -504,9 +532,22 @@ you click.
 | Lamps | red ADDRESS and DATA, green POWER and RUN, amber the rest |
 | Switches | miniature bat toggles |
 | Extras | both: the debug card captures the four lines; DMA EXAMINE and DEPOSIT while running |
+| EXAM and DEP | one lever, EXAM up and DEP down, like DEC |
+| Momentary levers | one part for all: E-Switch 100SP4T1B1M2QE |
+| Mode lamps | two, KERNEL and USER |
+| Function lever pitch | 12 mm; the board 447 mm wide |
+| The debug card as a software panel | yes, with the panel card in or out (§8a) |
 
-**Next:** a parts check by the Product Manager (TPIC6B595N, the toggles,
-the 16-way headers). Then the build, on a branch: the bus generator, the
-microcode and `CRET`, the emulators and the console program first (all
-testable in `make test`); then the interface card's netlist, the CPU card's
-and debug card's changes, and the backplane; then the two layouts.
+**The plan** (Ken, 2026-12-03: "go ahead and start the build"; the PM's
+parts check done the same day), on the branch `design/front-panel`:
+1. **The panel's software:** `CRET`, CPC and CR1, the CONSOLE sequence,
+   HALT into console mode, both emulators' console mode and panel model
+   (`-FP`, `-FL`), the console program (`software/monitor/console.inc`),
+   the `panel` test. **Built.**
+2. **The software panel (§8a):** the console program's fallback page and
+   its command word; the kernel leaving that page alone; the debug card's
+   `-CONREQ` and `-PANELIN`, its netlist and firmware; panel commands in
+   `tools/dbgcard.py`.
+3. **The netlists:** the interface card; the CPU card's, debug card's and
+   backplane's changes.
+4. **The layouts** of the interface card and the panel board.

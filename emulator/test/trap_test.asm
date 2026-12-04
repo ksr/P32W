@@ -73,7 +73,7 @@ sc3:    syscall
         li    r3, 0x1234
         bne   r4, r3, fail
         addi  r1, r1, 1         ; 11 reserved control register: ILLEGAL
-        mfcr  r2, 12
+        mfcr  r2, 13
         lw    r2, T_CAUSE(r6)
         li    r3, 1
         bne   r2, r3, fail

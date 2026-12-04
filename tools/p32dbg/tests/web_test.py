@@ -32,7 +32,7 @@ def main():
         if v.get("on") != 0 or len(v.get("pix", "")) != 2 * 480 * 80 or v.get("text", "").count("\n") != 25: bad.append("the video card's picture")
         if not st["code"] or not st["code"][0]["sym"] == "reset": bad.append("the code panel")
         if (st.get("u") is not None) != micro: bad.append("the CPU's insides")
-        if "reset+14" not in post("/api/cmd", {"cmd": "s 3"})["out"]: bad.append("a step")
+        if "reset+C" not in post("/api/cmd", {"cmd": "s 3"})["out"]: bad.append("a step")
         post("/api/key", {"text": "?\rq\r"})
         post("/api/scan", {"codes": [0x1C, 0xF0, 0x1C]})
         if post("/api/mouse", {"dx": 300, "dy": -4, "buttons": 1}) != {"ok": True}: bad.append("the mouse")

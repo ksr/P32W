@@ -20,6 +20,7 @@ static const struct p32op p32_ops[] = {
     { "BREAK", 0x74, F_N },
     { "CALL", 0x61, F_J },
     { "CALLR", 0x63, F_JR },
+    { "CRET", 0x77, F_N },
     { "DIV", 0x34, F_R },
     { "DIVU", 0x35, F_R },
     { "HALT", 0x01, F_N },
@@ -81,7 +82,7 @@ static const struct p32op p32_ops[] = {
     { "XOR", 0x14, F_R },
     { "XORI", 0x24, F_IU },
 };
-#define P32_NOPS 73
+#define P32_NOPS 74
 
 /* control registers, by number */
 static const char *const p32_cregs[] = {
@@ -96,7 +97,9 @@ static const char *const p32_cregs[] = {
     "ASID",
     "TLBHI",
     "TLBLO",
+    "CPC",
+    "CR1",
 };
-#define P32_NCREGS 11
+#define P32_NCREGS 13
 
 #endif
