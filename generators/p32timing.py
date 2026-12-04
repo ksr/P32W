@@ -42,7 +42,7 @@ from p32bus import SIGNALS                                      # noqa: E402
 import p32delays as PD                                          # noqa: E402
 
 # ---------------------------------------------------------------- the machine as configured
-SLOTS = {"cpu": 1, "mmu": 2, "mem": 3, "io": 4, "disk": 5, "video": 6, "debug": 0}
+SLOTS = {"cpu": 1, "mmu": 2, "panel": 3, "mem": 4, "io": 5, "disk": 6, "video": 7, "debug": 0}   # (D156: the panel card in slot 3)
 BUS_C = 200.0           # pF on a backplane line: 11 sockets, their cards' inputs, 30 cm of track
 
 class Part:
@@ -217,6 +217,12 @@ def model(p):
         for x in "ABCDEFGH":
             m.arc("-OE", "Q" + x, t["en"])
         m.arc("-SRCLR", "QH'", t["clr"])
+    elif base == "165":                                 # parallel-load shift register: loaded while -LD is low
+        m.reg("CLK", "r", [("SER", t["tsu"]), ("-LD", t["tsu"]), ("INH", t["tsu"])], ["QH", "-QH"], t["tco"])
+        for o in ("QH", "-QH"):
+            for x in "ABCDEFGH":
+                m.arc(x, o, t["tpd"])
+            m.arc("-LD", o, t["load"])
     elif base == "597":
         m.reg("RCK", "r", [(x, t["tsu"]) for x in "ABCDEFGH"], ["~st"], 0.0)
         m.reg("SRCK", "r", [("SER", t["tsu"]), ("-SRLOAD", t["tsu"])], ["QH'"], t["tco"])

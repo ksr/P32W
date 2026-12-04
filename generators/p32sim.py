@@ -96,7 +96,8 @@ def iscontrol(dev, p):
                                "S", "S0", "S1", "S2", "DIR", "CE", "WE", "ENP", "ENT", "LOAD", "SRLOAD", "LS") and not (
         dev in ("74HCT138", "74HCT154", "74F283") and q in ("S0", "S1", "S2"))
 
-CLOCKPINS = {"74HCT595": ("SRCLK", "RCLK"), "74HCT597": ("RCK", "SRCK"), "74HCT175": ("CP",)}
+CLOCKPINS = {"74HCT595": ("SRCLK", "RCLK"), "74HCT597": ("RCK", "SRCK"), "74HCT175": ("CP",), "74HCT165": ("CLK",),
+             "TPIC6B595": ("SRCK", "RCK")}
 
 def _num(word, bits):
     return [(word >> i) & 1 for i in range(bits)]
@@ -302,7 +303,7 @@ class Sim:
                 "74LVC245": self._245,
                 "74F163": self._163, "74ACT541": self._541, "74ACT04": self._inv6, "74F151": self._151,
                 "74HCT595": self._595, "74HCT597": self._597, "74HCT175": self._175, "74HCT393": self._393,
-                "74HC280": self._280, "TIL311": self._til311}
+                "74HC280": self._280, "TIL311": self._til311, "74HCT165": self._165, "TPIC6B595": self._tpic}
         TWINS.update(k for k in models if k.startswith("74HCT"))
         return models.get(dev) or models.get(twin(dev))
 
@@ -726,6 +727,40 @@ class Sim:
         elif g("-SRLOAD") == 0:
             st["sr"] = st["in"]
         return {"QH'": st["sr"] >> 7 & 1}
+
+    def _165(self, ref, edge):
+        """74x165: -LD low loads A-H (at once, and while it is low); CLK shifts toward H (SER in at A) while
+        -LD is high and INH low; QH the last stage, -QH its complement."""
+        st = self.state.setdefault(ref, {"sr": self._fresh(ref, "sr", 8)})
+        g = lambda p: self.get(ref, p)
+        if edge:
+            if edge.get(self.net(ref, "CLK")) and g("-LD") != 0 and not g("INH"):
+                st["sr"] = ((st["sr"] << 1) | (self._taken(ref, "SER"))) & 0xFF
+            return {}
+        if g("-LD") == 0:
+            st["sr"] = sum((g(k) or 0) << i for i, k in enumerate("ABCDEFGH"))
+        q = st["sr"] >> 7 & 1
+        return {"QH": q, "-QH": 1 - q}
+
+    def _tpic(self, ref, edge):
+        """TPIC6B595: SRCK shifts SER IN into stage 0 (stage 7 to SER OUT); RCK copies the shift register to
+        the drains' register; -SRCLR clears the shift register; a drain sinks (0) for a 1 while -G is low."""
+        st = self.state.setdefault(ref, {"sr": self._fresh(ref, "sr", 8), "out": self._fresh(ref, "out", 8)})
+        g = lambda p: self.get(ref, p)
+        if g("-SRCLR") == 0:
+            st["sr"] = 0
+        if edge:
+            sr = st["sr"]
+            if edge.get(self.net(ref, "RCK")):
+                st["out"] = sr
+            if edge.get(self.net(ref, "SRCK")):
+                st["sr"] = ((sr << 1) | self._taken(ref, "SER IN")) & 0xFF
+            return {}
+        out = {"SER OUT": st["sr"] >> 7 & 1}
+        on = g("-G") == 0
+        for d in range(8):
+            out["DRAIN%d" % d] = 0 if (on and st["out"] >> d & 1) else None
+        return out
 
     def _175(self, ref, edge):
         st = self._fresh8(ref, 4)

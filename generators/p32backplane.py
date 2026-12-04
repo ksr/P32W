@@ -63,7 +63,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "microcode"))
 import p32kicad_pcb as K                                  # noqa: E402  (the cards' geometry, helpers)
 from p32net import DEV, FOOTPRINT                         # noqa: E402
-from p32bus import CONNECTORS, DEBUG_SLOT, CPU_SLOT, MMU_SLOT   # noqa: E402
+from p32bus import CONNECTORS, DEBUG_SLOT, CPU_SLOT, MMU_SLOT, PANEL_SLOT   # noqa: E402
 import card_backplane as B                                # noqa: E402
 SLOTS = B.SLOTS                                           # 0-9 (D99)
 
@@ -503,7 +503,8 @@ def label(board, card, fps, BW, gap1, gap2, XF):
             free("a1", mm(x + 3.74 + 0.7), mm(y), 1.4, L_)
     # each slot's number and what it is for, large (D99: Ken asked for the
     # slots labelled), in the gap between its J1 and J2 sockets
-    what = {DEBUG_SLOT: ["DEBUG"], CPU_SLOT: ["CPU"], MMU_SLOT: ["MMU/DATA"]}
+    what = {DEBUG_SLOT: ["DEBUG"], CPU_SLOT: ["CPU"], MMU_SLOT: ["MMU/DATA"],
+            PANEL_SLOT: ["PANEL", "OR GENERAL"]}     # (D156: the front panel's slot, J3 to it; a general card without)
     for s in SLOTS:
         x = slot_x(s) - 2.54
         silk("SLOT %d" % s, x, gap1[0] + 19.0, 3.0, 0.45)

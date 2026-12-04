@@ -40,14 +40,20 @@ def library():
     lib.bm_ipend.restype = U32
     lib.bm_wait.argtypes = [U32]
     lib.bm_cycle.argtypes = [ctypes.c_uint] * 5 + [U32, P32, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_uint)]
+    lib.bm_boundary.argtypes = [ctypes.c_ulonglong, ctypes.c_int]
+    lib.bm_option.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
     lib.bm_edge.argtypes = [ctypes.c_uint, U32] + [ctypes.c_int] * 4 + [ctypes.c_uint, ctypes.c_int]
     return lib
 
 class CPU:
-    def __init__(self, image, trace=None, limit=0):
+    def __init__(self, image, trace=None, limit=0, panel=None):
         self.lib = library()
         if self.lib.bm_init(image.encode()):
             sys.exit("sim_cpu: no memory")
+        if panel:                                       # a -DP / -FP script (D156): -CONREQ and -PANELIN
+            argv = (ctypes.c_char_p * 2)(*[a.encode() for a in panel])
+            if self.lib.bm_option(2, argv):
+                sys.exit("sim_cpu: bad panel option")
         self.card, self.G, self.role = card_cpu.build()
         s = self.sim = Sim(self.card, self.G.values())
         s.alu = p32sim.alu_guard(self.lib.bm_alu, UC.ALU.values())
@@ -66,6 +72,7 @@ class CPU:
         s._force("OSC32", 0)
         s.pull["-FAST"] = 1
         s._force("STEPSW", 0)                            # the CLOCK switch at RUN (D76)
+        self.panel_lines()                               # (-CONREQ, -PANELIN: their pull-ups, or the script's)
         for n, v in (("STALL", 0), ("FAULT", 0), ("PWROK", 0)):
             s._force(n, v)
         for i in range(4):
@@ -107,6 +114,9 @@ class CPU:
         return self.bits(["%s%d" % (prefix, start + i) for i in range(n)])
     def phase(self):
         return self.bits(["PH0", "PH1", "PH2"])
+    def panel_lines(self):
+        self.sim._force("-CONREQ", 0 if self.lib.bm_conreq() else 1)
+        self.sim._force("-PANELIN", 0 if self.lib.bm_panelin() else 1)
     def irq(self, ipend):
         for i in range(8):
             self.sim._force("-IRQ%d" % i, 0 if ipend >> i & 1 else 1)
@@ -139,7 +149,7 @@ class CPU:
     def pc(self):
         return self.word("PC", 30, 2) << 2
     def status(self):
-        return self.bits(["SUPER", "IE", "PS", "PIE"])
+        return self.bits(["SUPER", "IE", "PS", "PIE", "CON", "CS", "CIE"])
     def write_trace(self):
         sup = self.v("SUPER")
         cur, other = (31, 15) if sup else (15, 31)
@@ -192,6 +202,9 @@ class CPU:
         if running and not self.v("USEQ") and self.word("STEP", 4) == 0:     # an instruction starts
             if self.limit and self.icount >= self.limit:
                 self.stop("STOP: instruction limit reached", 255)
+            if lib.bm_boundary(self.icount, self.v("CON")):
+                self.stop("sim_cpu: the panel's RESET is not modelled at gate level", 255)
+            self.panel_lines()
             self.icount += 1
             self.pending_trace = True
             lib.bm_tick()
@@ -228,9 +241,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-s", dest="trace")
     ap.add_argument("-l", dest="limit", type=int, default=0)
+    ap.add_argument("-DP", dest="dp", help="the debug card's panel script (D156)")
+    ap.add_argument("-FP", dest="fp", help="the panel card's script (D156)")
     ap.add_argument("image")
     a = ap.parse_args()
-    CPU(a.image, a.trace, a.limit).run()
+    CPU(a.image, a.trace, a.limit, ["-DP", a.dp] if a.dp else ["-FP", a.fp] if a.fp else None).run()
 
 if __name__ == "__main__":
     main()

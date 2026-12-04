@@ -47,6 +47,9 @@ I = {
     "OSC32M":       (15, 30, EST, "a DIP-14 can oscillator"),
     "OSC25M":       (15, 30, EST, "a DIP-14 can oscillator"),
     "OSC1M8432":    (10, 20, EST, "a DIP-14 can oscillator"),
+    "OSC4M":        (10, 20, EST, "a DIP-14 can oscillator (the front panel's scan, D156)"),
+    "IDC16_RA":     (150, 500, EST, "the front panel board on its cable: its logic, and its lamps (0.37 A all lit); "
+                                    "0.5 A at most over the cable's three +5 V conductors (D156)"),
     "LED":          (3, 5, EST, "with its resistor"),
     "TL7705A":      (1.8, 3, DS, "ICC"),
     "TIL311":       (105, 180, DS, "a hex display: its logic 60 / 90 mA and its LEDs 45 / 90 mA (TI SODS001D)"),
@@ -78,7 +81,7 @@ PASSIVE = {"C100N", "C10U", "C1000U", "C150P", "C2N2", "R", "RNET9", "RNET16", "
            "XTAL", "C22P", "JUMPER3", "TESTPOINT"}
 
 CARDS = [("cpu", "CPU"), ("mmu", "MMU / data"), ("mem", "memory"), ("io", "I/O"),
-         ("disk", "disk"), ("video", "video"), ("debug", "debug")]
+         ("disk", "disk"), ("video", "video"), ("debug", "debug"), ("panel", "front panel interface (and its panel)")]
 
 def current(card, dev):
     """(typ, max, source, note) of one part, or None for a passive one."""
@@ -116,6 +119,10 @@ def card_budget(card):
             r[1] = 4 * t / 3 + (n - 4) * 0.004
             r[2] = 4 * m + (n - 4) * 0.05
             r[4] = "one bank of 4 active (typ: a third of the cycles); the others deselected (4 / 50 uA)"
+        elif k == "CY7C199" and card == "panel":     # the console RAM: selected only in a console access (D156)
+            r[1] = n * 10
+            r[2] = n * m
+            r[4] = "selected only in a console access: typ deselected (ISB1, about 10 mA: to confirm); max all active"
         elif k == "SST39SF020A":                # the boot ROM: read while booting
             r[1] = n * 0.03
             r[2] = n * m

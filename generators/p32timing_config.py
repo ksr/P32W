@@ -46,11 +46,33 @@ MACHINE_EXC = [
     # the ALU's result latches: clocked by the FPGA after an ALUGO commit, read
     # (RSRC = ALU) in a later microword, never the one that started it
     Exc(1, "the ALU's result: read in a later microcycle than ALUGO's (D21)", frmfn=["ALU result*"]),
+    # the panel card's address counter (D156) counts only in GAL PCMD's INC, one clock of a command that a lever
+    # press starts (milliseconds apart): its carry, and the reset that clears it, have every clock between
+    Exc(None, "the panel card's address counter counts once a press: its carry has the clocks between (D156)",
+        thru=["panel/CRCO*"]),
+    # ... and in a read by the CPU nothing on the panel card latches its card bus (CD): the counter and the DATA
+    # register take CD in a write to them, a LOAD ADDR (SR) or the card's own DMA cycle (its run below)
+    Exc(None, "a read of the panel card is never latched on the card: CD is taken in writes and its DMA (D156)",
+        mode="read", thru=["panel/CD*"], tofn=["DATA register*", "address counter*"]),
 ]
 
 DISK_DMA_EXC = [
     # the I/O card's byte devices take two clocks, -WAIT holding the first (D72)
     MACHINE_EXC[3], MACHINE_EXC[4],
+]
+
+PANEL_DMA_EXC = [
+    # the address counter counts once a press (above), and holds still through the cycle: it moved clocks
+    # before (INC, LOAD ADDR) GAL PCMD asked for the bus
+    Exc(None, "the panel card's address counter counts once a press: its carry has the clocks between (D156)",
+        thru=["panel/CRCO*"]),
+    Exc(None, "the panel card's address counter holds still through its DMA cycle (D156)", frmfn=["address counter*"]),
+    # the card never answers its own DMA cycle (GAL PSEL: MASTER)
+    Exc(None, "the panel card does not decode its own DMA cycle (GAL PSEL: MASTER, D156)",
+        thru=["panel/HI1N", "panel/HI2N", "panel/RAMCEN", "panel/CRD", "panel/CWR", "panel/REGA"]),
+    # its own -WAIT holds the cycle's first clock: what crosses the bus has two clocks
+    Exc(1, "the panel card's DMA cycle: its own -WAIT holds the first clock (GAL PDMA, D156)",
+        frm=["panel/*"], thru=["A[0-9]*", "D[0-9]*", "BE[0-3]", "-MRD", "-MWR"]),
 ]
 
 DEBUG_EXC = [
@@ -72,7 +94,7 @@ DEBUG_EXC = [
 # asks of the card, at every phase of its clock, and the memory side and the dots (YACC1-D's video card V3, by
 # that card's own check at eight corners) are generators/sim_video_timing.py's.
 RUNS = [
-    dict(name="the machine at 3 MHz", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
+    dict(name="the machine at 3 MHz", cards=["cpu", "mmu", "panel", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_3MHZ, phases=8,
          gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
          # the FPGA clocks the result latches (CKLO / CKHI) at most 200 ns after ACLK (D21: a division, 18 of its clocks)
@@ -84,7 +106,7 @@ RUNS = [
          launch_only={"cpu/U3": ([0], "GAL PANEL: the front panel's state changes at a commit, or with a button")}),
     # the clock jumper fitted (D74): 4 MHz is promised at typical delays only
     # (worst case is 3 MHz, above), so only the typical corner is timed
-    dict(name="the machine at 4 MHz (the clock jumper)", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
+    dict(name="the machine at 4 MHz (the clock jumper)", cards=["cpu", "mmu", "panel", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_4MHZ, phases=8, corners=["typ"],
          gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
          virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
@@ -96,6 +118,10 @@ RUNS = [
     # drive nothing); CLK the bus clock, the cards registering on its rise
     dict(name="the disk card's DMA cycles (3 MHz)", cards=["disk", "mem", "io", "video"], root="CLK",
          period=1e3 / 3.0, phases=1, master=("disk",), modes=["read", "write"], exceptions=DISK_DMA_EXC),
+    # the panel card's DMA cycles (D156): EXAM and DEP while running, its own wait state first (GAL PDMA);
+    # the slave cards answering, the CPU and the MMU / data card held
+    dict(name="the panel card's DMA cycles (3 MHz)", cards=["panel", "mem", "io", "disk", "video"], root="CLK",
+         period=1e3 / 3.0, phases=1, master=("panel",), modes=["read", "write"], exceptions=DISK_DMA_EXC + PANEL_DMA_EXC),
     dict(name="the debug card alone (12 MHz timing mode)", cards=["debug"], root="debug/OSC", period=OSC_3MHZ, phases=8,
          gen={"DBCLK": {"CLKRUN": 1, "STEPQ": 0, "CLKOE": 1}}, exceptions=DEBUG_EXC),
 ]

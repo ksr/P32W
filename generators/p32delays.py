@@ -96,6 +96,7 @@ part("74HCT393", CD("393") + " (CP to Q3, the ripple's last bit)", tco=78.0, clr
 part("74HCT540", SN("540"), tpd=25.0, en=38.0)
 part("74HCT541", SN("541"), tpd=29.0, en=38.0)
 part("74HCT574", SN("574"), tco=45.0, tsu=25.0, en=38.0)
+part("74HCT165", CD("165") + " (the front panel's lamp chain, D156)", tco=53.0, tsu=25.0, tpd=48.0, load=64.0)
 part("74HCT595", SN("595") + " (its -40..+125 °C column)", tco=50.0, tco_sr=53.0, tsu=25.0, tsu_rclk=20.0,
      clr=50.0, en=44.0)
 part("74HCT597", CD("597"), tco=48.0, tsu=13.0, load=70.0, clr=55.0)

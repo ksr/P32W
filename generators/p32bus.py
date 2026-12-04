@@ -31,7 +31,9 @@ Conventions (as P8X's):
     it is not bused
   * spare pins on J1 and J2 are bused to every slot (D68), so a later
     signal needs no new backplane; J3's spares join slots 0, 1 and 2, as
-    the local link does (D99), for a later private line
+    the local link does (D99), for a later private line; and (D156) J3,
+    the local link and its spares, reaches slot 3 too, the front panel's
+    interface card's slot (PANEL_SLOT), or a general card's without one
   * a card's "I am in" line (-CPUIN, -MMUIN; D102) is a pin that card ties
     to its own ground: on that card the pin is a ground pin (PRESENT)
 
@@ -47,12 +49,14 @@ sys.path.insert(0, os.path.join(HERE, "..", "microcode"))
 import p32ucode  # noqa: E402  (the local link's field widths are checked against the microcode)
 
 STATUS = ("IN USE: every card's netlist and the backplane are generated from this definition and checked "
-          "against it (D50, D52, D57, D59, D64, D68, D74, D76; last change 2026-11-11, D102: -CPUIN and -MMUIN on two of J3's spare pins; 2026-11-16, D128: no pin changed, the strobes' pull-ups are 1k); 2026-12-04, D156: the front panel's four lines on J3 C25-C28)")
+          "against it (D50, D52, D57, D59, D64, D68, D74, D76; last change 2026-11-11, D102: -CPUIN and -MMUIN on two of J3's spare pins; 2026-11-16, D128: no pin changed, the strobes' pull-ups are 1k); 2026-12-04, D156: the front panel's four lines on J3 C25-C28, J3 to slot 3, the panel's)")
 CONNECTORS = ("J1", "J2", "J3")
 ROWS = "ABC"
 NSLOTS = 10
 CPU_SLOT, MMU_SLOT = 1, 2                     # the arbiter is on the MMU / data card
 DEBUG_SLOT = 0                                # the debug card's (D64): every signal
+PANEL_SLOT = 3                                # the front panel's interface card's, or a general card's (D156)
+LOCAL_SLOTS = (DEBUG_SLOT, CPU_SLOT, MMU_SLOT, PANEL_SLOT)   # J3 (the local link and its spares) reaches these
 DEV_SLOTS = range(3, NSLOTS + 1)              # the general slots, which may request the bus
 REQ_SLOTS = [DEBUG_SLOT] + list(DEV_SLOTS)    # every requester (the arbiter's inputs)
 ALL_SLOTS = [DEBUG_SLOT] + list(range(1, NSLOTS + 1))
@@ -147,7 +151,7 @@ sig(["-CPUHOLD"], "local", "the CPU card", "the panel card, the debug card (capt
 sig(["-PANELIN"], "local", "the panel card (tied to its ground) and the debug card (open drain)", "the CPU card",
     "low: a panel is in, so HALT enters console mode; 10k on the CPU card")
 # the card that grounds each (by its netlist's name): on that card the pin is a ground pin
-PRESENT = {"cpu-card": "-CPUIN", "mmu-card": "-MMUIN"}
+PRESENT = {"cpu-card": "-CPUIN", "mmu-card": "-MMUIN", "panel-card": "-PANELIN"}   # (D156: the panel card's)
 
 # ---------------------------------------------------------------- pin assignment
 ASSIGN = {
@@ -211,8 +215,8 @@ def busnet(conn, pin, slot):
             return name
         if conn != "J3":
             return name                                                    # J1 / J2 spares: bused to every slot (D68)
-        # J3's spares: with the local link, slots 0, 1 and 2 only (D99)
-        return "L_" + name if slot in (DEBUG_SLOT, CPU_SLOT, MMU_SLOT) else None
+        # J3's spares: with the local link, slots 0-3 only (D99, D156)
+        return "L_" + name if slot in LOCAL_SLOTS else None
     scope = SIGNALS[name][0]
     if scope == "bus":
         return name
@@ -223,7 +227,7 @@ def busnet(conn, pin, slot):
             return name
         return None
     if scope == "local":
-        return "L_" + name if slot in (DEBUG_SLOT, CPU_SLOT, MMU_SLOT) else None
+        return "L_" + name if slot in LOCAL_SLOTS else None
     raise AssertionError(scope)
 
 ALLPINS = [(c, "%s%d" % (r, n)) for c in CONNECTORS for r in ROWS for n in range(1, 33)]
@@ -387,14 +391,15 @@ def doc(path):
          "of a 9U × 340 mm card: **J1** the bus cycle (data, physical address, byte",
          "enables, strobes, `-ACK`, `-WAIT`), **J2** system control (clock, reset,",
          "interrupts, arbitration), **J3** the CPU ↔ MMU/data local",
-         "link in slots 1 and 2 and the debug slot 0 (power only in the others). Pins 1–2 of every row",
+         "link in slots 1 and 2, the debug slot 0 and the front panel's slot 3 (D156; power only in the",
+         "others, and a general card in slot 3 leaves its signal pins unconnected). Pins 1–2 of every row",
          "are VCC, 31–32 GND; row B odd pins 3–29 are GND (a guard between rows A",
          "and C); J2's row B even pins 4–30 are VCC as well (D57), so J2 carries",
          "alternate supply pins down its middle. Active-low signals have a leading",
          "dash; `-ACK`, `-WAIT`, `-LOCK`",
          "and `-IRQn` are open-drain with backplane pull-ups. Spare pins on J1 and J2",
          "are bused to every slot (D68); J3's eight that the local link leaves (B28, B30, C25–C30) join",
-         "slots 0, 1 and 2, as the local link does (D99): `-CPUIN` and `-MMUIN` (D102), the front",
+         "slots 0–3, as the local link does (D99, D156): `-CPUIN` and `-MMUIN` (D102), the front",
          "panel's four lines on C25–C28 (D156), and C29–C30 spare. The backplane",
          "itself: [backplane.md](backplane.md).", "",
          "The backplane does **not** carry the CPU's microcode fields: only",

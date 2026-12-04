@@ -30,6 +30,12 @@ uint32_t bm_alu(unsigned op, uint32_t a, uint32_t b) { return alu(op, a, b); }
 void bm_tick(void) { io_tick(); }
 uint32_t bm_ipend(void) { return io_ipend(); }
 int bm_wait(uint32_t im) { return io_wait(im); }
+/* the front panel's lines on J3 (D156), as a -DP or -FP script works them: at each instruction start the
+   script's next step (1: the panel's RESET, which the gate-level run does not model), then -CONREQ and
+   -PANELIN as they now are (1 = asserted, low on the bus) */
+int bm_boundary(unsigned long long icount, int con) { return pnl_script ? pnl_boundary(icount, con) : 0; }
+int bm_conreq(void) { return pnl_conreq(); }
+int bm_panelin(void) { return pnl_in(); }
 
 /* This microcycle's memory cycle and R source on the MMU / data card, as
    p32uemu's cycle_body does them (once a committed cycle: reads of device

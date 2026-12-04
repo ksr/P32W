@@ -15,11 +15,13 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2843 | 0 | oscillator 40.4 ns: a **3.09 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2843 | 0 | oscillator 25.4 ns: a **4.93 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2843 | 0 | oscillator 25.4 ns: a **4.93 MHz** bus clock (design: 4 MHz) |
+| the machine at 3 MHz | worst case | 3164 | 0 | oscillator 40.4 ns: a **3.09 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 3164 | 0 | oscillator 25.8 ns: a **4.85 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 3164 | 0 | oscillator 25.8 ns: a **4.85 MHz** bus clock (design: 4 MHz) |
 | the disk card's DMA cycles (3 MHz) | worst case | 1293 | 0 | 247.0 ns (design 333.3 ns) |
 | the disk card's DMA cycles (3 MHz) | typical | 1293 | 0 | 144.4 ns (design 333.3 ns) |
+| the panel card's DMA cycles (3 MHz) | worst case | 1414 | 0 | 191.2 ns (design 333.3 ns) |
+| the panel card's DMA cycles (3 MHz) | typical | 1414 | 0 | 118.5 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 41.0 ns (design 41.7 ns) |
 | the debug card alone (12 MHz timing mode) | typical | 536 | 0 | 22.6 ns (design 41.7 ns) |
 
@@ -83,6 +85,8 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
 - the ALU's result: read in a later microcycle than ALUGO's (D21) (1 more edge allowed).
+- the panel card's address counter counts once a press: its carry has the clocks between (D156) (not a path).
+- a read of the panel card is never latched on the card: CD is taken in writes and its DMA (D156) (not a path).
 
 **the machine at 4 MHz (the clock jumper):**
 
@@ -96,11 +100,22 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
 - the ALU's result: read in a later microcycle than ALUGO's (D21) (1 more edge allowed).
+- the panel card's address counter counts once a press: its carry has the clocks between (D156) (not a path).
+- a read of the panel card is never latched on the card: CD is taken in writes and its DMA (D156) (not a path).
 
 **the disk card's DMA cycles (3 MHz):**
 
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+
+**the panel card's DMA cycles (3 MHz):**
+
+- the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the panel card's address counter counts once a press: its carry has the clocks between (D156) (not a path).
+- the panel card's address counter holds still through its DMA cycle (D156) (not a path).
+- the panel card does not decode its own DMA cycle (GAL PSEL: MASTER, D156) (not a path).
+- the panel card's DMA cycle: its own -WAIT holds the first clock (GAL PDMA, D156) (1 more edge allowed).
 
 **the debug card alone (12 MHz timing mode):**
 
@@ -201,6 +216,7 @@ cycle's decision; a radial `-BREQ` before the arbiter's next look.
 | 74HCT157 | https://www.ti.com/lit/ds/symlink/sn74hct157.pdf |
 | 74HCT161 | https://www.ti.com/lit/ds/symlink/cd74hct161.pdf |
 | 74HCT163 | https://www.ti.com/lit/ds/symlink/cd74hct163.pdf |
+| 74HCT165 | https://www.ti.com/lit/ds/symlink/cd74hct165.pdf (the front panel's lamp chain, D156) |
 | 74HCT175 | https://www.ti.com/lit/ds/symlink/cd74hct175.pdf |
 | 74HCT244 | https://www.ti.com/lit/ds/symlink/sn74hct244.pdf (its -40..+125 °C column: no 85 °C one) |
 | 74HCT245 | https://www.ti.com/lit/ds/symlink/sn74hct245.pdf |

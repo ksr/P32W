@@ -251,7 +251,7 @@ def all_gals():
     """(card, GAL) for every GAL on every card."""
     import importlib
     out = []
-    for m in ("card_cpu", "card_mmu", "card_mem", "card_io", "card_disk", "card_video", "card_debug"):
+    for m in ("card_cpu", "card_mmu", "card_mem", "card_io", "card_disk", "card_video", "card_debug", "card_panel"):
         mod = importlib.import_module(m)
         G = mod.build()[1]
         card = m[len("card_"):]

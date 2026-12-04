@@ -6509,3 +6509,58 @@ other questions (its §10) are still open. Decided so far:
   `-PANELIN`, by the 7406's two spare gates) and samples the four panel
   lines in slice 10's spare bits; the firmware's `CON`; `tools/dbgcard.py
   panel`. `p32bus.py` names J3 C25–C28. Rev 1's held files are unchanged.
+
+  **Stage 3, the netlists (2026-12-04)** (front-panel-design.md §6a, as
+  built; Ken: "yes, use the new names, go ahead with stage 3").
+  - **The CPU card:** two GALs more (U196, U197; 197 ICs). GAL CONSOLE holds
+    CON, CS and CIE and decodes the MODE codes (TLBW moves to it from GAL
+    STATUS, which keeps S, IE, PS and PIE). GAL CONREQ synchronises
+    `-CONREQ` at `-CLK`, as the `-IRQ` lines are, and makes CONGO: the
+    CONSOLE sequence next, at an END with CON clear as the cycle began, or
+    at a HALT with `-PANELIN` low. GAL EVENTS turns it into GOINTR, and a
+    spare 74ACT32 gate makes NISEQ0 (CONSOLE is INTR with bit 0); WAIT's
+    hold moves to GAL CONREQ, which ends it on `-CONREQ` too. `-CONMODE`
+    and `-CPUHOLD` come from the 74HCT14's two spare gates; 10k pull-ups on
+    `-CONREQ` and `-PANELIN` (R10, R11). No CSTEP flag: CON as the cycle
+    began keeps CRET's own END out of console mode, so one instruction runs.
+    At gate level the card as wired matches both emulators (`con_test`).
+  - **The backplane:** J3, the local link and its spares, reaches slot 3
+    (`p32bus.LOCAL_SLOTS`); the silk "SLOT 3 / PANEL / OR GENERAL". A check
+    holds every general card's J3 signal pins unconnected, so it may sit in
+    slot 3.
+  - **The interface card** (`card_panel.py`): 88 ICs, 10 GALs (the note's
+    estimate was about 74 and 6). Choices made while building:
+    - **The levers are debounced on the card**, by sampling: the switch
+      latch is taken every 256th frame (21 ms). SW's button bits are the
+      levers' levels; the console program takes a press as a bit come on
+      since its last read. The emulators model a press as held until the
+      console has read it once.
+    - **LAMPS gains KERNEL and USER** (bits 4 and 5), the halted program's
+      mode, written by the console; the lamp registers are not read back.
+    - **EXAM and DEP while running** light the console's registers
+      (MEMVIEW) until CONT or console mode; at REG they light ERROR. The
+      card's DMA cycle has a wait state of its own; `-ACK` is taken at its
+      end.
+    - **For time** (the analysis found the first draft's `-ACK` on the
+      CPU's critical path): the decode takes A12–A31 from the bus directly
+      (two loads on those lines from this card, the decode's and the
+      listener's buffer), `-ACK` by a 74HC05, and every register's clock on
+      the card rises at the bus clock's end, as the memory card's `-WE`.
+    - **Current:** 1.13 A typical, 2.75 A at most with its panel (the ten
+      GALs are 0.85 A of it).
+  - **The panel board** (`card_fpanel.py`): 18 ICs, 74 lamps, 42 levers,
+    as planned. POWER is lit from +5 V, not by the chain. The two chains'
+    order is `p32panel.py`'s, and `check_panel_chain.py` follows both
+    netlists end to end.
+  - **Timing** with the panel card in slot 3: 0 failing paths; the
+    machine's worst case is unchanged (40.4 ns, 3.09 MHz); the panel card's
+    DMA cycles 191 ns.
+  - **At gate level** (`sim_panel.py`): the interface card and its panel
+    joined by their cable, the bus around them a script: the console's
+    lamps, the levers, SR, SW, the ID, the RAM, both listeners, and LOAD
+    ADDR, EXAM, EXAM again (+4), DEP and EXAM at REG by DMA.
+  - **Not yet:** the layouts (stage 4), and with them the CPU card's, the
+    debug card's (Rev 2) and the backplane's new board files. Ken,
+    2026-12-04: "Push both, don't worry about uloaded zips, they will need
+    to be replaced"; "lets go with assumption all zips will need to be
+    uploaded".
