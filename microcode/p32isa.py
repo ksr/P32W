@@ -79,14 +79,19 @@ OPC = {
 
     # stage C: virtual memory (docs/isa-system.md)
     "TLBW":  (0x76, "N"),
+
+    # the front panel's console mode (D156, docs/front-panel-design.md)
+    "CRET":  (0x77, "N"),
 }
 
 # Privileged: trap with PRIVILEGE in user mode.
-PRIVILEGED = {"HALT", "RTE", "MFCR", "MTCR", "WAIT", "TLBW"}
+PRIVILEGED = {"HALT", "RTE", "MFCR", "MTCR", "WAIT", "TLBW", "CRET"}
 
-# Control registers (docs/isa-system.md sections 2, B1, C4); 11-15 reserved.
+# Control registers (docs/isa-system.md sections 2, B1, C4); CPC and CR1 are
+# the console mode's (D156): the program's next PC and its r1. 13-15 reserved.
 CREGS = {"STATUS": 0, "EPC": 1, "CAUSE": 2, "BADADDR": 3, "VBR": 4, "USP": 5,
-         "IPEND": 6, "IMASK": 7, "ASID": 8, "TLBHI": 9, "TLBLO": 10}
+         "IPEND": 6, "IMASK": 7, "ASID": 8, "TLBHI": 9, "TLBLO": 10,
+         "CPC": 11, "CR1": 12}
 
 # Exception causes (docs/isa-system.md section 3).
 CAUSES = {"ILLEGAL": 1, "PRIVILEGE": 2, "MISALIGNED": 3, "BUSERROR": 4,

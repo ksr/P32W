@@ -83,6 +83,9 @@
 #define ST_IE 2u
 #define ST_PS 4u
 #define ST_PIE 8u
+#define ST_CON 0x10u                            /* console mode (D156): GAL STATUS' CON, CS, CIE */
+#define ST_CS  0x20u
+#define ST_CIE 0x40u
 #define TLB_N 64
 #define PTE_V 1u
 #define PTE_W 2u
@@ -409,7 +412,7 @@ static uint32_t crhw_read(void)
 static void crhw_write(uint32_t v)
 {
     switch (uc_craddr[(ir >> 16) & 15]) {
-    case HWCR_STATUS: status = v & 15u; break;
+    case HWCR_STATUS: status = (status & ST_CON) | (v & (15u | ST_CS | ST_CIE)); break;
     case HWCR_IPEND:  break;                    /* read-only */
     case HWCR_IMASK:  imask = v & 0xFF; break;
     case HWCR_ASID:   asid = v & 0xFF; break;
@@ -733,6 +736,8 @@ static void cycle_body(unsigned long long limit)
     if (useq == 0 && ustep == 0) {              /* instruction boundary: fetch begins */
         if (limit && icount >= limit)
             stop("STOP: instruction limit reached");
+        if (pnl_fitted && pnl_boundary(icount, (status & ST_CON) != 0))
+            return;                             /* the panel's RESET: the RESET sequence next */
         if (uprof)
             uprof_step();
         state_trace();
@@ -754,6 +759,7 @@ static void cycle_body(unsigned long long limit)
        as the cycle began (the registers change at its closing edge): after
        MTCR STATUS / IMASK or RTE one more instruction runs first (D20). */
     uint32_t ie_at_start = status & ST_IE, imask_at_start = imask;
+    int con_at_start = (status & ST_CON) != 0;
 
     unsigned uidx = useq << 13 | uop << 5 | ustep << 1 | ucond;
     uint64_t word = ucode[uidx];
@@ -890,6 +896,10 @@ static void cycle_body(unsigned long long limit)
         break;
     }
     case MODE_HALT:
+        if (pnl_fitted && !con_at_start) {      /* a panel is in: console mode next (D156) */
+            goto_internal(ISEQ_CONSOLE);
+            return;
+        }
         if (dbg_on) {                           /* -dbg: halted; this microcycle again until a reset */
             dbg_halt("halt");
             return;
@@ -905,7 +915,7 @@ static void cycle_body(unsigned long long limit)
         exit((int)(rf[1] & 0xFF));
     case MODE_WAIT:                             /* idle until an enabled line is asserted */
         if (t_hw) {                             /* the sequencer holds this microcycle (-ANYP) */
-            if (!(io_ipend() & imask)) {
+            if (!(io_ipend() & imask) && !pnl_conreq()) {
                 if (!t_enable && !t_hw_en && !(vid_fitted && (vid_irq_in() > 0 || ps2_due_in() > 0)))
                     stop("STOP: WAIT with no possible wake-up");
                 hw_hold = 1;
@@ -917,6 +927,14 @@ static void cycle_body(unsigned long long limit)
             }
             stop("STOP: WAIT with no possible wake-up");
         }
+        break;
+    case MODE_CONENTER:                         /* D156 */
+        status = (status & ~(ST_IE | ST_CS | ST_CIE)) | ST_CON | ST_S
+               | ((status & ST_S) ? ST_CS : 0) | ((status & ST_IE) ? ST_CIE : 0);
+        break;
+    case MODE_CONEXIT:
+        status = (status & ~(ST_S | ST_IE | ST_CON | ST_CS | ST_CIE))
+               | ((status & ST_CS) ? ST_S : 0) | ((status & ST_CIE) ? ST_IE : 0);
         break;
     default: stop("microcode: undefined mode");
     }
@@ -935,9 +953,11 @@ static void cycle_body(unsigned long long limit)
         if (useq == 0 && ustep == 1)            /* IR now holds the instruction */
             uop = ir >> 24;
         break;
-    case SEQ_END: {                             /* instruction done: interrupt or fetch */
+    case SEQ_END: {                             /* instruction done: console, interrupt or fetch */
         uint32_t lines = io_ipend() & imask_at_start;
-        if (ie_at_start && lines && mode != MODE_TRAPENTER) {   /* (not at trap entry's end, D20) */
+        if (pnl_fitted && !con_at_start && mode != MODE_CONENTER && pnl_conreq()) {   /* console mode first (D156) */
+            goto_internal(ISEQ_CONSOLE);
+        } else if (ie_at_start && lines && mode != MODE_TRAPENTER && mode != MODE_CONENTER) {   /* (not at trap entry's end, D20) */
             unsigned n = 0;
             while (!(lines & (1u << n)))
                 n++;
@@ -1075,6 +1095,7 @@ int main(int argc, char **argv)
     ram = calloc(ram_end() - RAM_BASE, 1);
     if (!ram)
         return 255;
+    pnl_reset_hook = dbg_cpu_reset;             /* the panel's RESET (D156) */
     goto_internal(ISEQ_RESET);                  /* reset: S = 1, IE = 0, sequence RESET */
     if (dbg_port >= 0) {                        /* -dbg: the front end drives it, without a limit unless -l */
         dbg_name = "p32uemu";

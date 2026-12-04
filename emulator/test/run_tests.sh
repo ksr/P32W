@@ -295,6 +295,27 @@ if $ASM ../../software/monitor/monitor.asm -o monitor.bin -l monitor.lst 2>monit
     else ok "monitor (boot ROM: boot from CF, dump, call, load; both emulators identical)"; fi
 else bad monitor "assembly failed: $(cat monitor.err)"; fi
 
+# 4g. the front panel (D156): console mode and the boot ROM's console program.
+#     panel.fp works the panel: deposit a program, START it with HALT up (one
+#     instruction), examine registers and memory, continue, halt, deposit a
+#     register, continue to the program's own HALT (console mode again). The
+#     lamps against panel.expect; both emulators' state traces identical.
+if [ -f monitor.bin ] && asm panel_prog; then
+    python3 -c "
+import sys
+w=open('panel_prog.bin','rb').read()
+for ln in open('panel.fp'):
+    if ln.startswith('@DEPOSIT'):
+        for i in range(0,len(w),4): print('sr %08x\\npress dep' % int.from_bytes(w[i:i+4],'little'))
+    else: print(ln,end='')" >panel.run.fp
+    $EMU -FP panel.run.fp -FL panel.out -s panel.ref.trace monitor.bin </dev/null >/dev/null 2>panel.err; st=$?
+    ../p32uemu -u ../../microcode/p32ucode.bin -FP panel.run.fp -FL panel.u.out -s panel.u.trace monitor.bin \
+        </dev/null >/dev/null 2>panel.u.err; us=$?
+    if [ $st -ne 0 ] || ! cmp -s panel.out panel.expect; then bad panel "status $st; lamps differ: $(diff panel.out panel.expect | head -3)"
+    elif [ $us -ne 0 ] || ! cmp -s panel.ref.trace panel.u.trace || ! cmp -s panel.out panel.u.out; then bad panel "microcode-level emulator differs (status $us)"
+    else ok "panel (console mode: deposit, start, step, examine, halt, continue, HALT into console; both emulators identical)"; fi
+fi
+
 # 5. exceptions stop the emulator with status 255 and a message
 for t in "exc_misaligned:misaligned load" "exc_illegal:illegal instruction" \
          "exc_unused:illegal instruction" "exc_romwrite:write to ROM" \

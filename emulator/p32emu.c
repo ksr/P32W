@@ -68,12 +68,17 @@ enum access { ACC_FETCH, ACC_LOAD, ACC_STORE };
 #define ST_PS      4u                   /* previous S */
 #define ST_PIE     8u                   /* previous IE */
 #define ST_MASK    15u
+#define ST_CON     0x10u                /* console mode (D156): read-only */
+#define ST_CS      0x20u                /* ... S and IE as the program had them */
+#define ST_CIE     0x40u
 
 static uint32_t r[16];                  /* r15 = SP of the current mode */
 static uint32_t sp_other;               /* the inactive r15 bank */
 static uint32_t pc;
 static uint32_t status = ST_S;          /* reset: supervisor, interrupts off */
 static uint32_t epc, cause, badaddr, vbr, imask;
+static uint32_t cpc, cr1;               /* console mode (D156): the program's next PC and r1 */
+static int con_shadow, halt_con;        /* CRET was the last instruction; HALT went to the console */
 static uint32_t asid, tlbhi, tlblo;     /* MMU control registers */
 static struct { uint32_t hi, lo; } tlb[2][TLB_N];  /* [0] D-TLB, [1] I-TLB;
                                            hi = VPN | ASID, lo = PFN | X W V */
@@ -387,6 +392,8 @@ static uint32_t cr_read(unsigned n)
     case CR_ASID:    return asid;
     case CR_TLBHI:   return tlbhi;
     case CR_TLBLO:   return tlblo;
+    case CR_CPC:     return cpc;
+    case CR_CR1:     return cr1;
     }
     trap(EXC_ILLEGAL, 0, "reserved control register");
     return 0;
@@ -397,7 +404,7 @@ static void cr_write(unsigned n, uint32_t v)
     switch (n) {
     case CR_STATUS:
         set_mode((v & ST_S) != 0);      /* takes effect at once */
-        status = (status & ST_S) | (v & ST_MASK & ~ST_S);
+        status = (status & (ST_S | ST_CON)) | (v & (ST_MASK | ST_CS | ST_CIE) & ~ST_S);
         return;
     case CR_EPC:     epc = v; return;
     case CR_CAUSE:   cause = v; return;
@@ -409,6 +416,8 @@ static void cr_write(unsigned n, uint32_t v)
     case CR_ASID:    asid = v & 0xFF; return;
     case CR_TLBHI:   tlbhi = v & 0xFFFFF1FFu; return;
     case CR_TLBLO:   tlblo = v & 0xFFFFF007u; return;
+    case CR_CPC:     cpc = v; return;
+    case CR_CR1:     cr1 = v; return;
     }
     trap(EXC_ILLEGAL, 0, "reserved control register");
 }
@@ -530,11 +539,27 @@ static void dbg_cpu_reset(void)                 /* as -RES (p32uemu: the RESET s
     memset(tlb, 0, sizeof tlb);
     pc = imask = asid = tlbhi = tlblo = 0;
     status = ST_S;
-    shadow = 0;
+    shadow = con_shadow = halt_con = 0;
     t_enable = t_pending = 0;
 }
 
 static int slow;                        /* -s or -dbg (set before run) */
+
+/* Console mode (D156), as the microcode's CONSOLE sequence: CPC = the next
+   instruction, CR1 = r1; S and IE kept in CS and CIE; supervisor, interrupts
+   off; the boot ROM at 0. Nothing else changes. */
+static void console_enter(void)
+{
+    uint32_t keep = ((status & ST_S) ? ST_CS : 0) | ((status & ST_IE) ? ST_CIE : 0);
+    cpc = pc;
+    cr1 = r[1];
+    set_mode(1);
+    status = (status & ~(ST_IE | ST_CS | ST_CIE)) | ST_CON | keep;
+    pc = 0;
+    shadow = 0;
+    if (trace)
+        fprintf(stderr, "  CONSOLE: CPC=%08X\n", cpc);
+}
 
 static void run(unsigned long long limit)
 {
@@ -549,6 +574,13 @@ static void run(unsigned long long limit)
         /* between instructions (B2), with the interrupt shadow (D20): after
            MTCR or RTE the check uses IE and IMASK from before that
            instruction, as the hardware decides in its last microcycle */
+        if (pnl_fitted) {               /* console mode first, as the sequencer decides (D156) */
+            if (con_shadow)
+                con_shadow = 0;         /* (not at CRET's end: one instruction runs first) */
+            else if (!(status & ST_CON) && (pnl_conreq() || halt_con))
+                console_enter();
+            halt_con = 0;
+        }
         uint32_t ie = status & ST_IE, im = imask;
         if (shadow) {
             ie = sh_ie;
@@ -559,6 +591,8 @@ static void run(unsigned long long limit)
             interrupt(im);
         sh_ie = status & ST_IE;
         sh_im = imask;
+        if (pnl_fitted && pnl_boundary(icount, (status & ST_CON) != 0))
+            continue;                   /* the panel's RESET: from the top */
         if (slow) {                     /* -s or -dbg: one test between instructions for both */
             if (dbg_on)
                 dbg_boundary(pc);
@@ -598,6 +632,10 @@ static void run(unsigned long long limit)
 
         switch (op) {
         case OP_HALT:
+            if (pnl_fitted && !(status & ST_CON)) {
+                halt_con = 1;           /* a panel is in: into console mode, CPC past the HALT */
+                break;
+            }
             if (dbg_on) {
                 dbg_halt("halt");
                 continue;
@@ -782,6 +820,13 @@ static void run(unsigned long long limit)
                         (tlblo & PTE_X) ? 'X' : '-');
             break;
         }
+        case OP_CRET:                   /* console mode's return (D156) */
+            next = cpc & ~3u;
+            r[1] = cr1;
+            set_mode((status & ST_CS) != 0);
+            status = (status & ~(ST_IE | ST_CON | ST_CS | ST_CIE)) | ((status & ST_CIE) ? ST_IE : 0);
+            con_shadow = shadow = 1;    /* (the interrupt check after it sees IE as before: 0) */
+            break;
         case OP_MFCR: r[A] = cr_read(B); break;
         case OP_MTCR: cr_write(B, r[A]); shadow = 1; break;
 
@@ -883,6 +928,7 @@ int main(int argc, char **argv)
     fclose(f);
     (void)n;
     pc = 0;                             /* reset: PC = 0, supervisor mode */
+    pnl_reset_hook = dbg_cpu_reset;     /* the panel's RESET (D156) */
     if (dbg_port >= 0) {                /* -dbg: the front end drives it, without a limit unless -l */
         dbg_name = "p32emu";
         dbg_start();

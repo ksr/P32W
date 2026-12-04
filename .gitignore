@@ -17,6 +17,7 @@ emulator/p32uc.h
 emulator/test/*.trace
 emulator/test/*.lst
 emulator/test/*.out
+emulator/test/*.run.fp
 emulator/test/*.err
 emulator/test/*.img
 # KiCad local files

@@ -16,7 +16,7 @@ SYNTAX = {"R": "rd, rs1, rs2", "I": "rd, rs1, simm16", "IU": "rd, rs1, uimm16", 
           "J": "label", "JR": "rb", "N": "", "CR": "rd, cr  /  cr, rs",
           "X": "rd, rs1, rs2[, scale]", "P": "rd, off8(rs1), inc8", "L32": "rd, value32"}
 MEANING = {
-    "HALT": "stop the machine (emulators: exit status = r1 & 0xFF)",
+    "HALT": "stop the machine (emulators: exit status = r1 & 0xFF); with a front panel in, enter console mode (D156)",
     "ADD": "rd = rs1 + rs2", "SUB": "rd = rs1 − rs2", "AND": "rd = rs1 & rs2", "OR": "rd = rs1 | rs2",
     "XOR": "rd = rs1 ^ rs2", "NOR": "rd = ~(rs1 | rs2)",
     "SLL": "rd = rs1 << (rs2 & 31)", "SRL": "rd = rs1 >> (rs2 & 31), zero fill",
@@ -43,6 +43,7 @@ MEANING = {
     "SYSCALL": "trap SYSCALL (EPC = this instruction)", "BREAK": "trap BREAK",
     "RTE": "PC = EPC; S = PS; IE = PIE", "MFCR": "rd = control register cr", "MTCR": "control register cr = rs",
     "WAIT": "idle until (IPEND & IMASK) ≠ 0", "TLBW": "write TLBHI / TLBLO into the TLB entry TLBHI selects",
+    "CRET": "console mode's return (D156): PC ← CPC, r1 ← CR1, S and IE as before console mode",
     # D59
     "LI32": "rd = the next word (two words; rd in field B)",
     "LBX": "rd = sext(byte at rs1 + rs2 × scale); scale 1, 2, 4 or 8", "LHX": "rd = sext(halfword at rs1 + rs2 × scale)",

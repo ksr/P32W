@@ -97,7 +97,7 @@
 #define CARD_ID     0xFF0u               /* offsets in a window: card ID (byte) */
 #define CARD_REV    0xFF1u               /*   revision (byte) */
 #define CARD_ISR    0xFF4u               /*   interrupt status (word) */
-enum { ID_IO = 1, ID_DISK = 2, ID_VIDEO = 3, ID_DEBUG = 4 };
+enum { ID_IO = 1, ID_DISK = 2, ID_VIDEO = 3, ID_DEBUG = 4, ID_PANEL = 5 };
 
 /* IRQ lines (D50) */
 #define IRQ_TIMER   0
@@ -2095,6 +2095,186 @@ static int uart_at(uint32_t a)
 }
 
 /* A card's ID, revision and interrupt status (D52): 0 if a is one of them. */
+/* ---------------------------------------------------------------- the front panel (D156)
+ * The panel interface card in slot 3, window 4 (fixed: the boot ROM's console
+ * program finds it there before it has a free register; docs/front-panel-design.md).
+ *   000-EFF  its RAM: the console's save area and stack
+ *   F00      SR, the 32 switch-register levers (word, read)
+ *   F04      SW (word, read): bit 0 HALT, 1 REG, 2 PATHS (the toggles); bits 8-15
+ *            the buttons pressed since the last read (LOAD ADDR, EXAM, DEP, CONT,
+ *            STEP, START, BOOT, -), which the read clears
+ *   F08 F0C  the ADDRESS and DATA lamps in console mode (word, read/write)
+ *   F10      the console's status lamps (word): bit 0 READ, 1 WRITE, 2 REG, 3 ERROR
+ *   FF0      card ID 5, FF1 revision 0, FF4 interrupt status 0
+ * HALT drives -CONREQ; the CPU sees -PANELIN low while the card is in.
+ * RESET is the card's own: it pulls PWROK low, and only at HALT.
+ *
+ * -FP SCRIPT fits the card, its levers and buttons worked by SCRIPT, a line at a
+ * time at instruction boundaries (# starts a comment):
+ *   sr HEX | halt | run | reg | mem | paths | bus     set the levers (at once)
+ *   press load|exam|dep|cont|step|start|boot|reset     a button; then wait until
+ *                                                     the console has acted on it (and
+ *                                                     waits again, or the program runs)
+ *   console          wait for console mode, the console waiting for the panel
+ *   after N          wait until N more instructions have run
+ *   end              stop the emulator (exit 0)
+ * -FL FILE: after each press and console, the lamps, a line to FILE. */
+#define WIN_PANEL   4
+#define PNL_BASE    WIN(WIN_PANEL)
+#define PNL_RAMSZ   0xF00u
+#define PNL_SR      0xF00u
+#define PNL_SW      0xF04u
+#define PNL_LAMPA   0xF08u
+#define PNL_LAMPD   0xF0Cu
+#define PNL_LAMPS   0xF10u
+#define PSW_HALT    1u
+#define PSW_REG     2u
+#define PSW_PATHS   4u
+static int pnl_fitted;
+static FILE *pnl_script, *pnl_log;
+static uint8_t pnl_ram[PNL_RAMSZ];
+static uint32_t pnl_sr, pnl_sw, pnl_press, pnl_lampa, pnl_lampd, pnl_lamps;
+static int pnl_idle;                    /* the console read SW and found no press */
+static char pnl_line[160];
+static int pnl_have, pnl_started, pnl_lineno;
+static unsigned long long pnl_mark;
+static void (*pnl_reset_hook)(void);    /* the emulator's -RES */
+static const char *const pnl_btn[8] = { "load", "exam", "dep", "cont", "step", "start", "boot", "reset" };
+
+static int pnl_conreq(void) { return pnl_fitted && (pnl_sw & PSW_HALT); }
+
+static void pnl_logline(int con)
+{
+    if (!pnl_log)
+        return;
+    fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
+            con ? " CONSOLE" : " RUN", (pnl_sw & PSW_HALT) ? " HALT" : "",
+            (pnl_lamps & 1) ? " READ" : "", (pnl_lamps & 2) ? " WRITE" : "",
+            (pnl_lamps & 4) ? " REG" : "", (pnl_lamps & 8) ? " ERROR" : "");
+    fflush(pnl_log);
+}
+
+static void pnl_bad(const char *why)
+{
+    fprintf(stderr, "-FP line %d: %s: %s", pnl_lineno, why, pnl_line);
+    exit(255);
+}
+
+/* At an instruction boundary (the fetch about to begin): run the script until
+   a line waits. Returns 1 if the panel's RESET reset the CPU. */
+static int pnl_boundary(unsigned long long icount, int con)
+{
+    for (;;) {
+        if (!pnl_have) {
+            if (!pnl_script || !fgets(pnl_line, sizeof pnl_line, pnl_script))
+                return 0;
+            pnl_lineno++;
+            char *h = strchr(pnl_line, '#');
+            if (h) *h = 0;
+            char w0[16];
+            if (sscanf(pnl_line, "%15s", w0) != 1)
+                continue;
+            pnl_have = 1;
+            pnl_started = 0;
+        }
+        char cmd[16], arg[32] = "";
+        sscanf(pnl_line, "%15s %31s", cmd, arg);
+        if (!strcmp(cmd, "sr"))         pnl_sr = (uint32_t)strtoul(arg, NULL, 16);
+        else if (!strcmp(cmd, "halt"))  pnl_sw |= PSW_HALT;
+        else if (!strcmp(cmd, "run"))   pnl_sw &= ~PSW_HALT;
+        else if (!strcmp(cmd, "reg"))   pnl_sw |= PSW_REG;
+        else if (!strcmp(cmd, "mem"))   pnl_sw &= ~PSW_REG;
+        else if (!strcmp(cmd, "paths")) pnl_sw |= PSW_PATHS;
+        else if (!strcmp(cmd, "bus"))   pnl_sw &= ~PSW_PATHS;
+        else if (!strcmp(cmd, "end")) {
+            fflush(stdout);
+            fprintf(stderr, "PANEL: script done (%llu instructions)\n", icount);
+            exit(0);
+        } else if (!strcmp(cmd, "after")) {
+            if (!pnl_started) { pnl_mark = icount; pnl_started = 1; }
+            if (icount < pnl_mark + strtoull(arg, NULL, 0))
+                return 0;
+        } else if (!strcmp(cmd, "console")) {
+            if (!con || !pnl_idle)
+                return 0;
+            pnl_logline(con);
+        } else if (!strcmp(cmd, "press")) {
+            int b = 0;
+            while (b < 8 && strcmp(arg, pnl_btn[b])) b++;
+            if (b == 8) pnl_bad("no such button");
+            if (b == 7) {                       /* RESET: the card's own, at HALT only */
+                pnl_have = 0;
+                if ((pnl_sw & PSW_HALT) && pnl_reset_hook) {
+                    pnl_idle = 0;
+                    pnl_reset_hook();
+                    return 1;
+                }
+                continue;
+            }
+            if (!pnl_started) {
+                pnl_press |= 1u << b;
+                pnl_idle = 0;
+                pnl_started = 1;
+                return 0;
+            }
+            if (!pnl_idle && (pnl_press || con))
+                return 0;               /* acted on: waiting again, or the program running */
+            pnl_logline(con);
+        } else
+            pnl_bad("not a panel command");
+        pnl_have = 0;
+    }
+}
+
+static int pnl_read(uint32_t a, int size, uint32_t *v)
+{
+    unsigned o = a - PNL_BASE;
+    if (a & (uint32_t)(size - 1))
+        return 1;
+    if (o < PNL_RAMSZ) {
+        uint32_t x = 0;
+        for (int i = size - 1; i >= 0; i--)
+            x = x << 8 | pnl_ram[o + (unsigned)i];
+        *v = x;
+        return 0;
+    }
+    if (size != 4)
+        return 1;
+    switch (o) {
+    case PNL_SR:    *v = pnl_sr; return 0;
+    case PNL_SW:
+        *v = pnl_sw | pnl_press << 8;
+        if (!pnl_press) pnl_idle = 1;
+        pnl_press = 0;
+        return 0;
+    case PNL_LAMPA: *v = pnl_lampa; return 0;
+    case PNL_LAMPD: *v = pnl_lampd; return 0;
+    case PNL_LAMPS: *v = pnl_lamps; return 0;
+    }
+    return 1;
+}
+
+static int pnl_write(uint32_t a, int size, uint32_t v)
+{
+    unsigned o = a - PNL_BASE;
+    if (a & (uint32_t)(size - 1))
+        return 1;
+    if (o < PNL_RAMSZ) {
+        for (int i = 0; i < size; i++, v >>= 8)
+            pnl_ram[o + (unsigned)i] = (uint8_t)v;
+        return 0;
+    }
+    if (size != 4)
+        return 1;
+    switch (o) {
+    case PNL_SR: case PNL_SW: return 0;        /* read-only: taken and ignored */
+    case PNL_LAMPA: pnl_lampa = v; return 0;
+    case PNL_LAMPD: pnl_lampd = v; return 0;
+    case PNL_LAMPS: pnl_lamps = v & 15u; return 0;
+    }
+    return 1;
+}
+
 static int card_reg(uint32_t a, int size, uint32_t *v)
 {
     unsigned win = (a - WIN(0)) >> 12, o = a & 0xFFFu, id, isr;
@@ -2106,6 +2286,9 @@ static int card_reg(uint32_t a, int size, uint32_t *v)
     } else if (win == WIN_VIDEO && vid_fitted) {
         id = ID_VIDEO;
         isr = (ps2_intreq() ? 1u : 0) | (vid_chip_irq() ? 2u : 0);        /* the PS/2 section, the chip */
+    } else if (win == WIN_PANEL && pnl_fitted) {
+        id = ID_PANEL;
+        isr = 0;
     } else if (win == WIN_DISK) {
         id = ID_DISK;
         isr = 0;
@@ -2159,6 +2342,8 @@ static unsigned io_iack(unsigned n)
    Returns 0, or 1 when nothing answers (no -ACK: BUSERROR). */
 static int io_read(uint32_t a, int size, uint32_t *v)
 {
+    if (pnl_fitted && a >= PNL_BASE && a < PNL_BASE + CARD_ID)
+        return pnl_read(a, size, v);                                /* the front panel (D156) */
     if ((a & 0xFFFu) >= CARD_ID && (a & 0xFFFu) < CARD_ISR + 4)
         return card_reg(a, size, v);
     if (a >= TIM_COUNT && a <= TIM_CTRL + 3) {
@@ -2200,6 +2385,8 @@ static int io_read(uint32_t a, int size, uint32_t *v)
 static int io_write(uint32_t a, int size, uint32_t v)
 {
     uint32_t ignored;
+    if (pnl_fitted && a >= PNL_BASE && a < PNL_BASE + CARD_ID)
+        return pnl_write(a, size, v);                               /* the front panel (D156) */
     if ((a & 0xFFFu) >= CARD_ID && (a & 0xFFFu) < CARD_ISR + 4)
         return card_reg(a, size, &ignored);     /* read-only: a write is taken and ignored */
     if (a >= TIM_COUNT && a <= TIM_CTRL + 3) {
@@ -2260,8 +2447,8 @@ static int io_wait(uint32_t imask)
 {
     while (dma_busy())                  /* (the DMA engine finishes while the CPU waits) */
         dma_word();
-    if (io_ipend() & imask)
-        return 0;
+    if ((io_ipend() & imask) || pnl_conreq())
+        return 0;                       /* (-CONREQ ends a WAIT too, D156) */
     fflush(stdout);                     /* (idle: what P32W wrote reaches a pipe or file now, not at exit) */
     int timer = t_enable && (imask & (1u << IRQ_TIMER));
     long long vdue = vid_fitted && (imask & (1u << IRQ_PS2)) ? vid_irq_in() : -1;
@@ -2382,6 +2569,15 @@ static int io_option(int argc, char **argv, int i)
         usb.sectors = (uint32_t)(ftell(usb.img) / 512);
         usb.attached = 1;
         usb_on(0);
+        return 2;
+    }
+    if (!strcmp(o, "-FP") && i + 1 < argc) {     /* the front panel (D156), worked by a script */
+        if (!(pnl_script = fopen(argv[i + 1], "r"))) { perror(argv[i + 1]); return -1; }
+        pnl_fitted = 1;
+        return 2;
+    }
+    if (!strcmp(o, "-FL") && i + 1 < argc) {     /* ... its lamps, a line after each press */
+        if (!(pnl_log = fopen(argv[i + 1], "w"))) { perror(argv[i + 1]); return -1; }
         return 2;
     }
     if (!strcmp(o, "-N")) {                      /* the network coprocessor, on the Mac's network (D45) */
@@ -2507,6 +2703,8 @@ static void io_init(int trace)
     "  -K FILE the PS/2 keyboard types FILE's text      -Km B0,B1,B2  the PS/2 mouse sends this packet (hex)\n" \
     "  -KM FILE the mouse sends FILE's packets (three hex bytes a line) once a program has turned it on\n" \
     "  -dbg PORT  the debug server on 127.0.0.1:PORT (0: any; tools/p32dbg), the video card fitted\n" \
+    "  -FP SCRIPT  the front panel card fitted (D156), its levers and buttons worked by SCRIPT\n" \
+    "  -FL FILE    ... its lamps to FILE after each press\n" \
     "  -N      the network coprocessor, on the Mac's network (10.0.2.2 is the Mac; docs/net-mailbox.md)\n" \
     "  -Nport N  listening ports below 1024 move up by N (default 8000)   -Nca FILE  certificates TLS trusts\n"
 

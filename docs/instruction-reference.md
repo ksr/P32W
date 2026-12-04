@@ -6,7 +6,7 @@ Word: `OP[31:24] A[23:20] B[19:16] C[15:12] IMM16[15:0]` (or `OFF24[23:0]`). **P
 
 | Op | Mnemonic | Operands | Format | P | Meaning |
 |---|---|---|---|---|---|
-| `01` | **HALT** | `` | N | P | stop the machine (emulators: exit status = r1 & 0xFF) |
+| `01` | **HALT** | `` | N | P | stop the machine (emulators: exit status = r1 & 0xFF); with a front panel in, enter console mode (D156) |
 | `10` | **ADD** | `rd, rs1, rs2` | R |  | rd = rs1 + rs2 |
 | `11` | **SUB** | `rd, rs1, rs2` | R |  | rd = rs1 − rs2 |
 | `12` | **AND** | `rd, rs1, rs2` | R |  | rd = rs1 & rs2 |
@@ -63,6 +63,7 @@ Word: `OP[31:24] A[23:20] B[19:16] C[15:12] IMM16[15:0]` (or `OFF24[23:0]`). **P
 | `74` | **BREAK** | `` | N |  | trap BREAK |
 | `75` | **WAIT** | `` | N | P | idle until (IPEND & IMASK) ≠ 0 |
 | `76` | **TLBW** | `` | N | P | write TLBHI / TLBLO into the TLB entry TLBHI selects |
+| `77` | **CRET** | `` | N | P | console mode's return (D156): PC ← CPC, r1 ← CR1, S and IE as before console mode |
 | `80` | **LBX** | `rd, rs1, rs2[, scale]` | X |  | rd = sext(byte at rs1 + rs2 × scale); scale 1, 2, 4 or 8 |
 | `81` | **LHX** | `rd, rs1, rs2[, scale]` | X |  | rd = sext(halfword at rs1 + rs2 × scale) |
 | `82` | **LWX** | `rd, rs1, rs2[, scale]` | X |  | rd = word at rs1 + rs2 × scale |
@@ -95,6 +96,8 @@ Word: `OP[31:24] A[23:20] B[19:16] C[15:12] IMM16[15:0]` (or `OFF24[23:0]`). **P
 | 8 | `ASID` |
 | 9 | `TLBHI` |
 | 10 | `TLBLO` |
+| 11 | `CPC` |
+| 12 | `CR1` |
 
 ## Exception causes (CAUSE)
 
