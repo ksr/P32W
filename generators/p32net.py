@@ -560,7 +560,7 @@ FOOTPRINT = {
     "IDC_2X5": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "IDC_2X8_RA": "Connector_IDC:IDC-Header_2x08_P2.54mm_Horizontal",
     "IDC_2X8": "Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical",
-    "SW_TOGGLE_M9040P": "P32W:SW_Toggle_SPDT_M9040P",            # (to draw for the layout: the levers' pins, D156)
+    "SW_TOGGLE_M9040P": "P32W:SW_Toggle_SPDT_M9040P",            # (generators/gen_footprints.py, D156)
     "SW_TOGGLE_100SP": "P32W:SW_Toggle_SPDT_E-Switch_100SP",
     "PINSOCK_2X8": "Connector_PinSocket_2.54mm:PinSocket_2x08_P2.54mm_Vertical",
     "TO220": "Package_TO_SOT_THT:TO-220-3_Vertical",

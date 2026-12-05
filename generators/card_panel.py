@@ -182,9 +182,11 @@ def gal_psw():
 def gal_pdisp():
     """Which source drives the lamp bus: the console's registers (console mode, or MEMVIEW: an EXAM, DEP
     or LOAD ADDR while running), else the bus listener (BUS) or the path listener (PATHS); and the KERNEL,
-    USER, READ and WRITE lamps (KERNEL and USER from the console's LAMPS in console mode, else SUPER)."""
+    USER, READ and WRITE lamps (KERNEL and USER from the console's LAMPS in console mode, else SUPER); and the MEM
+    lamp: lit while the lamps show the console's registers (console mode, or MEMVIEW) and REG is off, so the
+    ADDRESS lamps hold a memory address (Ken, 2026-12-04: "add the MEM lamp")."""
     D = ["CONMODEN", "MEMVIEW", "SW_PATHS"]
-    b = GB("PDISP", "panel card: lamp source, mode lamps").inp(*D).inp("SUPERB", "SK", "SU", "SRD", "SWR", "LRD", "LWR")
+    b = GB("PDISP", "panel card: lamp source, mode lamps").inp(*D).inp("SUPERB", "SK", "SU", "SRD", "SWR", "LRD", "LWR", "SREG")
     cons = lambda v: not v["CONMODEN"] or v["MEMVIEW"]
     bus = lambda v: not cons(v) and not v["SW_PATHS"]
     b.com("CONSOEN", ["CONMODEN", "MEMVIEW"], lambda v: not cons(v))
@@ -194,6 +196,7 @@ def gal_pdisp():
     b.com("USERL", ["CONMODEN", "SU", "SUPERB"], lambda v: v["SU"] if not v["CONMODEN"] else not v["SUPERB"])
     b.com("READL", D + ["SRD", "LRD"], lambda v: v["SRD"] if cons(v) else (v["LRD"] if bus(v) else 0))
     b.com("WRITEL", D + ["SWR", "LWR"], lambda v: v["SWR"] if cons(v) else (v["LWR"] if bus(v) else 0))
+    b.com("MEML", ["CONMODEN", "MEMVIEW", "SREG"], lambda v: cons(v) and not v["SREG"])
     return b.build()
 
 # ---------------------------------------------------------------- GALs: the panel's commands while running
@@ -317,7 +320,7 @@ def counter_bits(j):
 
 LAMP_NET = {**{"DATA%d" % k: "LBD%d" % k for k in range(32)}, **{"ADDR%d" % k: "LBA%d" % k for k in range(32)},
             "POWER": "VCC", "RUN": "RUNL", "CONSOLE": "CONSL", "HALT": "HALTL", "KERNEL": "KERNL", "USER": "USERL",
-            "READ": "READL", "WRITE": "WRITEL", "REG": "SREG", "ERROR": "SERR", None: "GND"}
+            "READ": "READL", "WRITE": "WRITEL", "MEM": "MEML", "REG": "SREG", "ERROR": "SERR", None: "GND"}
 PATH_FIELDS = (["RSRC%d" % i for i in range(4)] + ["RDST%d" % i for i in range(3)] + ["MEM%d" % i for i in range(3)] +
                ["SIZE0", "SIZE1", "PCINC", "MARPC", "MARINC", "LOCKREQ"])     # the ADDRESS lamps 0-15 in PATHS
 
@@ -558,7 +561,7 @@ def build():
             else:
                 c.unused(x, q)
     gal("PSW", "levers; RUN, HALT, CONSOLE lamps", S_SCAN)
-    gal("PDISP", "lamp source; mode, read / write lamps", S_SCAN)
+    gal("PDISP", "lamp source; mode, read / write, MEM lamps", S_SCAN)
     x = U("74HCT541", "SW bits 8-15 onto the card bus: the buttons", S_SCAN)
     w(x, "-OE1", "RDSWN"); w(x, "-OE2", "GND")
     for i, name in enumerate(P.BUTTONS):
@@ -600,9 +603,14 @@ def build():
         w("D%d" % i, "A", "%sLED_A" % led); w("D%d" % i, "K", k)
         keep(S_CAB, "D%d" % i)
     c.finish()
-    c.front = ["J4", "D1", "D2"]
-    c.panel = {"D1": ["CONSOLE"], "D2": ["HALT"], "J4": ["PANEL"]}
+    # the layout (stage 4): the cable's header at the front edge, pointing out (D48); the three lamps in the
+    # LED bank at the front edge's top; every label upright with the card standing (D150)
+    c.front = ["J4"]
+    c.panel = {"J4": ["PANEL"]}
     c.front_rot = {"J4": 270}
+    c.front_edge = {"J4": ("crt", 0.0)}
+    c.led_label = {"D1": "CONSOLE", "D2": "HALT", "D3": "POWER"}
+    c.upright = True
     order = [S_BUS, S_RAM, S_CON, S_DMA, S_LST, S_SCAN, S_CAB]
     c.sheets = sheets(c, [(t, groups[t]) for t in order])
     CARDS[c.name] = c

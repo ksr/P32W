@@ -10,7 +10,7 @@
 # GENERATORS ARE CANON.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
-CARDS=${*:-"cpu-card mmu-card mem-card io-card disk-card video-card debug-card backplane"}
+CARDS=${*:-"cpu-card mmu-card mem-card io-card disk-card video-card debug-card backplane panel-card front-panel"}
 ok=1
 for c in $CARDS; do
     d="$ROOT/hardware/$c/kicad"
@@ -19,7 +19,7 @@ for c in $CARDS; do
 done
 mkdir -p "$ROOT/docs/pdf"
 set --
-for c in cpu-card mmu-card mem-card io-card disk-card video-card debug-card backplane; do
+for c in cpu-card mmu-card mem-card io-card disk-card video-card debug-card backplane panel-card front-panel; do
     [ -f "$ROOT/hardware/$c/kicad/$c-schematic.pdf" ] && set -- "$@" "$ROOT/hardware/$c/kicad/$c-schematic.pdf"
 done
 if command -v pdfunite > /dev/null; then

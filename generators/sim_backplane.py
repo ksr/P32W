@@ -38,7 +38,7 @@ import card_cpu, card_debug, card_disk, card_io, card_mem, card_mmu, card_video 
 import sim_cpu, sim_sys                                                  # noqa: E402
 from sim_debug import Pico                                               # noqa: E402
 from p32net import CONNECTORS, DEV                                       # noqa: E402
-from p32bus import pinnet, SIGNALS                                       # noqa: E402  (what a CARD calls its pins)
+from p32bus import pinnet, SIGNALS, LOCAL_SLOTS                          # noqa: E402  (what a CARD calls its pins)
 from p32sim import Sim, SimError                                         # noqa: E402
 
 ROOT = os.path.join(HERE, "..")
@@ -587,7 +587,7 @@ def static(b):
                 continue
             scope, net = SIGNALS[sig][0], b.pin[(b.sock(s, j), p)]
             if scope == "local":
-                if s <= 2:
+                if s in LOCAL_SLOTS:                    # (0-3: slot 3 the front panel's, D156)
                     lines.setdefault(sig, []).append((net, s))
             elif scope == "own":                        # (a slot's own pair; the arbiter's slot and the CPU's have none)
                 if s == 0 or s >= 3:
@@ -611,22 +611,22 @@ def static(b):
             of.setdefault(n, set()).add(sig)
     errs += ["%s are one line" % " and ".join(sorted(x)) for n, x in of.items() if len(x) > 1]
     notes.append("%d signals, each one line in every slot it reaches and alone on it" % len(lines))
-    # the spares: J1 and J2's bused to all ten slots, J3's to 0, 1 and 2; each alone
+    # the spares: J1 and J2's bused to all ten slots, J3's to 0-3 (LOCAL_SLOTS; 3 the front panel's, D156); each alone
     nsp = 0
     for j in CONNECTORS:
         for p in DEV["DIN96F"]["pins"]:
             if not pinnet(j, p).startswith("SPARE_"):
                 continue
             nsp += 1
-            where_ = range(10) if j != "J3" else range(3)
+            where_ = range(10) if j != "J3" else sorted(LOCAL_SLOTS)
             nets = {b.pin[(b.sock(s, j), p)] for s in where_}
             if len(nets) != 1 or None in nets:
                 errs.append("spare %s %s is on %s" % (j, p, sorted(map(str, nets))))
             elif sorted(b.on(nets.pop())) != sorted((b.sock(s, j), p) for s in where_):
                 errs.append("spare %s %s has something else on it" % (j, p))
     notes.append("%d spare lines, each alone on its pin in every slot it should reach" % nsp)
-    # J3 in slots 3-9: no signal pin
-    for s in range(3, 10):
+    # J3 in slots 4-9: no signal pin
+    for s in [s for s in range(10) if s not in LOCAL_SLOTS]:
         for p in DEV["DIN96F"]["pins"]:
             if pinnet("J3", p) not in ("VCC", "GND") and b.pin[(b.sock(s, "J3"), p)] is not None:
                 errs.append("%s %s is on %s" % (b.sock(s, "J3"), p, b.pin[(b.sock(s, "J3"), p)]))
@@ -743,6 +743,8 @@ def faults():
     add("-CLK's termination capacitor on +5 V", lambda b: b.move("C2", "2" if b.pin[("C2", "2")] == b.gnd else "1", b.vcc), "static")
     add("-BREQ10 open at the arbiter", lambda b: b.open(2, "J2", J("-BREQ10")[1]), "run")
     add("a pin of J3 in slot 7 on A9", lambda b: b.move(b.sock(7, "J3"), "A9", net(b, "A9")), "static")
+    add("J3's spare C30 open at the panel's slot 3", lambda b: b.open(3, "J3", "C30"), "static")   # (D156)
+    add("-PANELIN open at the panel's slot 3", lambda b: b.open(3, *J("-PANELIN")), "static")
     return F
 
 def plant(prog, names):

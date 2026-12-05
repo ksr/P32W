@@ -52,7 +52,7 @@ The design has two boards joined by one ribbon cable:
     tester (Y69) is not affected (§5).
 - **RESET from the panel pulls `PWROK` low**, the way the debug card's MRES
   does (D136): no new line.
-- **The panel has 74 lamps and 42 levers**, and is driven over a 16-way
+- **The panel has 75 lamps and 42 levers** (MEM added, Ken, 2026-12-04), and is driven over a 16-way
   ribbon by shift registers at 1 MHz.
 - **Parts:** about 74 ICs on the interface card (a DMA master too) and about 17 on the panel
   board (§9).
@@ -234,10 +234,13 @@ is a microcode word and the `-PANELIN` test in GAL PANEL.
 | **HALT** | 1 | lit while HALT is up and the CPU has not yet stopped | lit |
 | **KERNEL / USER** | 2 | the CPU's mode, from `SUPER` on J3 (Ken, 2026-12-03): a busy machine lights both | the halted program's mode |
 | **READ / WRITE** | 2 | the kind of cycle shown | the kind of the last examine or deposit |
+| **MEM** | 1 | lit while examining memory (MEMVIEW, after LOAD ADDR, EXAM or DEP) | the address lamps hold a memory address: REG off (Ken, 2026-12-04: "add the MEM lamp") |
 | **REG** | 1 | off | the address lamps hold a register number |
 | **ERROR** | 1 | off | the last examine or deposit found nothing there (BUSERROR) |
 
-That is **74 lamps and 42 levers**. RUN goes dark while the kernel idles
+That is **75 lamps and 42 levers**. MEM and REG are one or the other whenever the
+lamps show the console's registers, so the panel always says what the
+ADDRESS lamps hold. RUN goes dark while the kernel idles
 in WAIT, which is the classic look.
 
 **While running, the lamps are a sample.** The lamps are refreshed about
@@ -453,7 +456,7 @@ back (no `-ACK`, a bus error, in the emulators too).
   stays. The path listener takes R and the microword's fields at each
   `CCLK`.
 
-**The panel board: 18 ICs, 74 lamps, 42 levers.** Ten TPIC6B595s (each
+**The panel board: 18 ICs, 74 lamps, 42 levers** (75 with MEM, §7a). Ten TPIC6B595s (each
 lamp a 3 mm LED from +5 V through 680 Ω, an isolated network a TPIC), six
 74HCT165s with 10k pull-ups (a lever that is on joins its input to
 ground), a 74HCT14 (SCK, LAMP LATCH and SWITCH LOAD each through two
@@ -497,12 +500,12 @@ silkscreen). The width works out as:
 
 A standard 19-inch rack's opening is not a limit (Ken, 2026-12-03: "Dont
 worry about rack size, i will build custom mounts if required"), so nothing
-is squeezed to fit one. The ten status lamps sit over the function levers at
-the same 12 mm.
+is squeezed to fit one. The eleven status lamps sit over the function levers
+at 10.8 mm (§7a).
 
 ```
  ┌────────────────────────────────────────────────────────────────────────────────────┐
- │ P32W  cottageworker.com   POWER RUN CONSOLE HALT KERNEL USER READ WRITE REG ERROR  │
+ │ P32W  cottageworker.com   POWER RUN CONSOLE HALT KERNEL USER READ WRITE MEM REG ERROR│
  │ DATA     ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●●                                   │
  │ ADDRESS  ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●● ●●●●                                   │
  │          ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃ ┃┃┃┃    ┃    ┃    ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃      │
@@ -513,10 +516,10 @@ the same 12 mm.
 
 | Part | Count |
 |---|---|
-| 3 mm LEDs: red for ADDRESS and DATA, green for POWER and RUN, amber for the rest | 74 |
+| 3 mm LEDs: red for ADDRESS and DATA, green for POWER and RUN, amber for the rest | 75 |
 | TPIC6B595N power shift registers (DIP-20, open-drain sinks), one per 8 lamps: 10, six outputs spare | 10 |
 | Isolated resistor networks, 8 × 680 Ω (about 5 mA a lamp; 0.37 A with everything lit) | 10 |
-| Levers (the PM's parts check, 2026-12-03): 35 on-on Dailywell 1MS1T1B1M2QES on the CPU card's M9040P footprint (the 32 SR levers, HALT/RUN, MEM/REG, PATHS/BUS); 7 spring-return (on)-off-(on) E-Switch 100SP4T1B1M2QE, the same part for every momentary lever (Ken): EXAM/DEP uses both throws, the other six one. Their pin spacing against M9040P is to check before the layout | 42 |
+| Levers (the PM's parts check, 2026-12-03): 35 on-on Dailywell 1MS1T1B1M2QES on the CPU card's M9040P footprint (the 32 SR levers, HALT/RUN, MEM/REG, PATHS/BUS); 7 spring-return (on)-off-(on) E-Switch 100SP4T1B1M2QE, the same part for every momentary lever (Ken): EXAM/DEP uses both throws, the other six one. Pins 4.70 mm apart as M9040P's; holes 1.85 mm (§7a) | 42 |
 | 74HCT165 for the switches | 6 |
 | 10k bussed networks: the switches' pull-ups | 6 |
 | 74HCT14 receiver, 74HCT244 for the returning data | 2 |
@@ -552,6 +555,45 @@ and `cottageworker.com`.
   rest, all 3 mm. **Switches:** miniature bat toggles at a 9 mm pitch.
   **SR and lamps in hexadecimal groups of 4**, alternating colours (Ken,
   2026-12-03).
+
+## 7a. As placed (stage 4, 2026-12-04)
+
+**The levers' footprints** (`generators/gen_footprints.py`):
+`SW_Toggle_SPDT_M9040P` for the 35 on-on levers (System-5's M9040P pads
+and 3D model), and `SW_Toggle_SPDT_E-Switch_100SP` for the 7 momentary
+ones: three pins 4.70 mm apart, 1.85 mm holes, from E-Switch's 100 Series
+data sheet (2025-11-04, page 8, "M2 SPDT PCB mount"; downloaded with Ken's
+OK, kept in private-resources). The data sheet gives no body outline: 13.2
+× 7.2 mm is scaled from its drawing, so a real part is to be checked
+against the 1:1 print (`hardware/front-panel/kicad/front-panel-levers-1to1.pdf`)
+before the board is ordered (Ken, 2026-12-04). Each lever is placed so that
+up joins its common to pin 1.
+
+**The panel board** (`generators/p32fpanel_pcb.py`):
+- The face (F) carries the lamps and levers; everything else lies on the
+  back (B) in three rows between them, each part near what it serves. Its
+  solder joints show on the face between the lamps and the levers (Ken:
+  "accept"). References and values are on the back's silkscreen (Ken:
+  "refs on the back are fine").
+- **The MEM lamp** (Ken, 2026-12-04): one of the six spare TPIC drains;
+  on the interface card GAL PDISP lights it (`MEML`) while the lamps show
+  the console's registers and REG is off. No register bit and no software
+  change. The status lamps go to **10.8 mm** so that eleven fit.
+- **Four M3 mounting holes** (Ken: "M3 is fine"): 3.2 mm, not plated, at
+  each corner 4.5 mm in from both edges; no copper within 3 mm of a
+  hole's centre (a 6 mm screw head, and 1 mm more).
+- **Reference blocks on the face** (Ken, 2026-12-04: "add 1 through 4"):
+  the register numbers for EXAM at REG (§4), under the status lamps; the
+  PATHS display's fields (RSRC, RDST, MEM, SIZE, PCINC, MARPC, MARINC,
+  LOCK) under ADDRESS 15–0, and DATA = R; the STATUS bits and CAUSE codes
+  along the top; the procedures (examine, deposit, start, step, continue,
+  what needs HALT) along the bottom; DISPLAY under the PATHS / BUS lever.
+
+**The tester** (Ken, 2026-12-04: "the tester on stripboard"):
+`tools/panel-tester/`, an Arduino Nano that runs the interface card's frame
+on the ribbon, to test the panel board on its own: lamp walk, rows, all on,
+and lever echo. Its tables come from `p32panel.py`; `make test` runs the
+sketch against a model of the panel's chains.
 
 ## 8. Sharing control with the CPU card and the debug card
 
@@ -632,7 +674,7 @@ examines and deposits memory by DMA, loads programs, resets the machine
 | **Debug card** | captures J3 C25–C28 in four spare capture bits (171 of 176); its netlist, firmware and `tools/dbgcard.py` trace names, and its board re-routed for four nets | held, routed: re-routed and checked again |
 | **DIN 96 tester (Y69)** | none | ordered |
 | **New: panel interface card** (slot 3) | about 74 ICs, a DMA master | to design |
-| **New: panel board** | about 18 ICs, 74 lamps, 42 levers; 447 × 120 mm, 2 layers | to design |
+| **New: panel board** | about 18 ICs, 75 lamps, 42 levers; 447 × 120 mm, 2 layers | to design |
 | **Every general card** | none; a test that its J3 signal pins are unconnected, so it may sit in slot 3 (§1a) | test only |
 
 **The emulators.** `p32emu` and `p32uemu` gain the console mode and a
@@ -677,4 +719,5 @@ parts check done the same day), on the branch `design/front-panel`:
    `tools/dbgcard.py`. **Built** (§8a, as built).
 3. **The netlists:** the interface card; the CPU card's, debug card's and
    backplane's changes. **Built** (§6a, as built).
-4. **The layouts** of the interface card and the panel board.
+4. **The layouts** of the interface card and the panel board. **Placed**
+   (§7a); routing next, after the Backplane's check.

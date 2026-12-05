@@ -11,7 +11,7 @@ every part's courtyard, the silk of every footprint, the board's edge and the la
 (they are tented) are kept off too where a near place allows it. A part with no clear place stops the run. Copper is never touched.
 p32kicad_pcb.label() comes here for a card with card.upright set.
 """
-import pcbnew
+import os, pcbnew
 from pcbnew import VECTOR2I
 
 UP = 270
@@ -45,6 +45,7 @@ def label(board, card, BW, BH, DEV, classify, short_value):
     for d in old:                                         # (the list is kept: pcbnew's Python breaks if it is let go here)
         board.Remove(d)
     hard, soft = Grid(), Grid()
+    failed, deferred = [], []
     for fp in fps:
         hard.add(box(fp.GetCourtyard(pcbnew.F_CrtYd).BBox()), fp.GetReference())
         for p in fp.Pads(): hard.add(box(p.GetBoundingBox(), 0.2), "pad")
@@ -70,8 +71,9 @@ def label(board, card, BW, BH, DEV, classify, short_value):
         if b[0] < 0.5 or b[1] < 0.5 or b[2] > BW - 0.5 or b[3] > BH - 0.5: return None
         if any(True for _ in hard.hits(b)): return None
         return sum(1 for _ in soft.hits(b))
-    def put(ref, texts, places, size=0.8, thick=0.15):
-        """texts: the items. places: lists of (x, y, just), one for each text"""
+    def put(ref, texts, places, size=0.8, thick=0.15, later=None):
+        """texts: the items. places: lists of (x, y, just), one for each text. later: places to try once every
+        other part has its label, if none of these is clear (a chip's fallback, kept out of its neighbours' way)"""
         best = None
         for i, pl in enumerate(places):
             n = 0.3 * i                                   # (a place further down the list costs a third of a via)
@@ -82,8 +84,12 @@ def label(board, card, BW, BH, DEV, classify, short_value):
                 n += c
             if n is not None and (best is None or n < best[0]): best = (n, pl)
             if best and 0.3 * (i + 1) >= best[0]: break
-        if best is None:
-            raise SystemExit("%s: no clear place for %s's label (%s)" % (card.name, ref, ", ".join(t.GetText() for t in texts)))
+        if best is None and later is not None:
+            deferred.append((ref, texts, later, size, thick))
+            return
+        if best is None:                                  # (every one is listed, then the run stops)
+            failed.append("%s (%s)" % (ref, ", ".join(t.GetText() for t in texts)))
+            return
         for t, (x, y, j) in zip(texts, best[1]):
             style(t, x, y, j, size, thick); hard.add(extent(t), "label of " + ref)
     # ---- places round a box, said of the standing card. n lines, the first the upper one
@@ -121,15 +127,29 @@ def label(board, card, BW, BH, DEV, classify, short_value):
             k, a = (box(pads[n].GetBoundingBox()) for n in ("1", "2"))
             put(ref, [new("K")], [under(c, 1) if k[0] < a[0] else over(c, 1, 0, GAP + 1.6)])
         elif kind == "ic":                                # two lines at one end: which it is, over what it is
-            two = [show(fp.Reference()), show(fp.Value())]
+            v = fp.Value().GetText()
+            if len(v) > 14 and " (" in v:                 # a GAL: "ATF22V10C-10 (IDX3)" is wider than the chip
+                # standing, and a third line finds no room between the CPU card's chips: its reference with its
+                # name ("U104 IDX3") over its type (stage 4). pcb-check finds a reference in a free text too.
+                ty, nm = v.split(" (", 1)
+                fp.Reference().SetVisible(False)
+                two = [new("%s %s" % (ref, nm.rstrip(")"))), new(ty)]
+            else:
+                two = [show(fp.Reference()), show(fp.Value())]
+            n_ = len(two)
             pl = []
             for g in (GAP, GAP + 0.3, GAP + 0.8):
-                pl += [under(c, 2, 0, g), over(c, 2, 0, g)]
-                for d in (1.5, -1.5, 3, -3, 4.5, -4.5): pl += [under(c, 2, d, g), over(c, 2, d, g)]
-            pl += round_about(c, 2)
+                pl += [under(c, n_, 0, g), over(c, n_, 0, g)]
+                for d in (1.5, -1.5, 3, -3, 4.5, -4.5): pl += [under(c, n_, d, g), over(c, n_, d, g)]
+            pl += round_about(c, n_)
+            fb = []
+            if n_ == 2:                                   # (last: a line at each end, where a stack of two finds no room)
+                for g in (GAP, GAP + 3.4, GAP + 3.8):         # (the far one past the chip's own 100 nF)
+                    for d in (0, 1.5, -1.5, 3, -3, 4, -4):
+                        fb += [[under(c, 1, d)[0], over(c, 1, 0, g)[0]], [over(c, 1, 0, g)[0], under(c, 1, d)[0]]]
             if ref in getattr(card, "place_turn", ()) or ref in getattr(card, "silk_note", {}):
                 raise SystemExit("%s: %s: no upright form of its note yet (p32silk.py)" % (card.name, ref))
-            put(ref, two, pl)
+            put(ref, two, pl, later=pl + fb)
         elif kind == "decap":                             # one at each side of it, at its own height
             two = [show(fp.Reference()), new(val)]
             put(ref, two, [sides(c), sides(c, 0.5), sides(c, -0.5), sides(c, 1), sides(c, -1)] + round_about(c, 2))
@@ -146,10 +166,38 @@ def label(board, card, BW, BH, DEV, classify, short_value):
         elif pkg.startswith("PINHDR") and card.parts[ref][1].startswith("jumper "):     # what the jumper sets, its reference
             put(ref, [new(card.parts[ref][1].split()[1].rstrip(":")), show(fp.Reference())],
                 [under(c, 2), over(c, 2), rightof(c, 2), leftof(c, 2)])
-        elif pkg.startswith(("SW_", "PINHDR")) or dev.endswith("_RA"):
+        elif pkg.startswith("SW_") and any(isinstance(x, tuple) for x in getattr(card, "panel", {}).get(ref, ())):
+            # a DIP switch's levers: 2.54 mm apart side by side on the standing card, too close for a name at
+            # each end of each. A legend instead, a line a lever, left to right as they stand: what each
+            # selects at ON (as marked on the switch: closed) and at OFF (stage 4, D156)
+            lv = [x for x in card.panel[ref] if isinstance(x, tuple)]
+            fp.Reference().SetVisible(False)              # (the legend's first line names it)
+            lines = [new("%s, LEVERS ON / OFF" % ref)] + [new("%d: %s / %s" % (k, on, off)) for k, (on, off) in enumerate(lv, 1)]
+            put(ref, lines, [under(c, len(lines)), over(c, len(lines))] + round_about(c, len(lines)))
+        elif pkg.startswith("SW_") or dev.endswith("_RA"):
+            # a button, a slide switch, a cable's connector: what it does or what plugs in, then which it is
+            # and what it is (stage 4, D156)
+            lines = [new(s) for s in getattr(card, "panel", {}).get(ref, ()) if isinstance(s, str)]
+            if pkg.startswith("SW_") and not lines:
+                raise SystemExit("%s: switch %s has no function label (card.panel)" % (card.name, ref))
+            two = [show(fp.Reference())] + ([] if pkg.startswith("SW_") else [new(val)])
+            put(ref, lines + two, [under(c, len(lines) + len(two)), over(c, len(lines) + len(two))]
+                + round_about(c, len(lines) + len(two)))
+        elif pkg.startswith("PINHDR") and " jumper: " in card.parts[ref][1]:   # "CLOCK jumper: open 3 MHz, ...":
+            head, what = card.parts[ref][1].split(" jumper: ", 1)               # its name, its reference, the choices
+            what = what.split(" (")[0]
+            three = [new(head), show(fp.Reference()), new(what)]
+            put(ref, three, [under(c, 3), over(c, 3)] + round_about(c, 3))
+        elif pkg.startswith("PINHDR"):
             raise SystemExit("%s: %s (%s): no upright label yet (p32silk.py)" % (card.name, ref, pkg))
         else:                                             # a module, a capacitor, a network, a diode
             put(ref, [show(fp.Reference()), new(val)], round_about(c, 2))
+    for ref, texts, places, size, thick in deferred:      # the chips whose own end had no room: a line at each end
+        put(ref, texts, places, size, thick)
+    if failed and os.environ.get("P32_SILK_ANYWAY"):   # (to look at a placement whose labels do not all fit yet)
+        print("  WARNING %s: no clear place for %d labels: %s" % (card.name, len(failed), "; ".join(failed)))
+    elif failed:
+        raise SystemExit("%s: no clear place for %d labels: %s" % (card.name, len(failed), "; ".join(failed)))
     t = new("%s   REV %s   cottageworker.com" % (card.title, getattr(card, "rev", "1")))
     style(t, BW / 2 + 10, BH - 3.0, C, 1.5, 0.2, 0)       # as drawn, along the bottom edge: standing, up the right side
     if clear(extent(t)) is None:

@@ -59,7 +59,8 @@ ten passes bring nothing.
   `FRTIME=7200` gives a try 2 hours; one router at a time.
 - **The cards' labels upright with the card standing** (Ken's rule of
   2026-11-18, every board). The debug card and the memory card are done
-  (D150, `generators/p32silk.py`), as the DIN 96 tester (D137). The CPU,
+  (D150, `generators/p32silk.py`), as the DIN 96 tester (D137), and the CPU
+  card (stage 4, 2026-12-05: its hold taken out). The
   MMU / data, I/O, disk and video cards are still drawn to be read lying
   (0 and 90): before each one's order, set `card.upright` and run
   `p32kicad_pcb.py --label`, silk only. First `p32silk.py` needs upright

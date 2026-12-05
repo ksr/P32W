@@ -247,6 +247,7 @@ def build():
     G = gals()
     c = Card("debug-card", "P32W DEBUG CARD")
     c.upright = True                                            # its labels upright with the card standing (D150)
+    c.rev = "2"                                                 # register 4F and the panel's lines (D156)
     role = {}
     n = [0]
     def U(dev, function, r=None):
@@ -624,10 +625,10 @@ def build():
         [sl(8)[0], sl(8)[3]] + ca + [sl(8)[1], sl(8)[2]],
         two(9, 10), two(11, 19), two(20, 21) + [a8, od],
         two(12, 13), two(14, 15), two(16, 17),
-        [sl(18)[0], sl(18)[3]] + pc + [sl(18)[1], sl(18)[2]],
+        [sl(18)[0], sl(18)[3]] + pc + [sl(18)[1], sl(18)[2]] + pnl_pull[:2],
         tmux + [Q["m0"], Q["m1"]],
-        [Q["tra"], Q["trabf"], Q["trb"], Q["trbbf"], Q["DBDRV"], Q["DBCLK"]] + pres + pnl_pull,
-    ]
+        [Q["tra"], Q["trabf"], Q["trb"], Q["trbbf"], Q["DBDRV"], Q["DBCLK"]] + pres + pnl_pull[2:],
+    ]                                                           # (pnl_pull, Rev 2: two each in the two rows with room)
     # the schematic's sheets (generators/p32sheets.py): a sheet a function
     c.sheets = sheets(c, [
         ("Host link: Pico 2, the local bus decode", [["A1", "D1", lv, "R1", "R2", "R3", "R8", "R9"], [Q["DBADR"]] + dec154 + dec138]),

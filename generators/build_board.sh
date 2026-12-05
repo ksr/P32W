@@ -30,6 +30,7 @@ fi
 quiet() { grep -viE 'debug|traits|fontconfig' || true; }
 if [ "$card" = backplane ]; then GEN=p32backplane.py; PARITY="";   # (the backplane's own generator comes with its netlist)
  elif [ "$card" = din96-tester ]; then GEN=p32din96.py; PARITY=${PARITY---schematic-parity}   # (the shorts tester, D129: its own placement, then routed as a card is)
+ elif [ "$card" = front-panel ]; then GEN=p32fpanel_pcb.py; PARITY=${PARITY---schematic-parity}   # (the panel board, D156: its own placement, 2 layers)
  else GEN=p32kicad_pcb.py; PARITY=${PARITY---schematic-parity}; fi   # (PARITY= : a trial card with no schematic yet)
 "$PYK" "$ROOT/generators/$GEN" $( [ "$GEN" = p32kicad_pcb.py ] && echo "$card" ) 2>&1 | quiet
 [ -f "$brd" ] || exit 1
@@ -70,9 +71,11 @@ grep -E "Auto-routing stage completed|Optimization stage completed|finished with
     | sed 's/.*INFO *\[[^]]*\] //' | cut -c1-160
 if [ ! -f "$d/$card.ses" ]; then echo "ROUTE FAILED ($card) -- see $d/fr.log"; tail -3 "$d/fr.log"; exit 2; fi
 "$PYK" "$ROOT/generators/kicad_tools.py" import_ses "$brd" "$d/$card.ses" 2>&1 | quiet
+# the panel board has no planes: its GND poured on both layers once it is routed (finish fills it)
+[ "$card" = front-panel ] && "$PYK" "$ROOT/generators/p32fpanel_pcb.py" --pour "$brd" 2>&1 | quiet
 "$PYK" "$ROOT/generators/kicad_tools.py" finish "$brd" 2>&1 | quiet
 "$CLI" pcb drc $PARITY --severity-error --severity-warning -o "$d/$card-drc.rpt" "$brd" 2>&1 | quiet
 grep -E "Found|unconnected" "$d/$card-drc.rpt" | head -5
 # a card that asks (card.track_check: the video card, D108): the length of track between the pins of each
 # net, for its timing check with the tracks as delays (sim_video_timing.py); the file is of this board file
-"$PYK" "$ROOT/generators/board_tracks.py" "$card" 2>&1 | quiet
+[ "$card" = front-panel ] || "$PYK" "$ROOT/generators/board_tracks.py" "$card" 2>&1 | quiet   # (the panel board is no bus card)

@@ -21,9 +21,9 @@ HGFE = "HGFEDCBA"           # a 74HCT165's inputs in the order its QH sends them
 STAGES = "ABCDEFGH"         # a 74HCT595's outputs, first stage first
 
 # ---- the lamps: panel index p = TPIC (p // 8), drain (p % 8)
-STATUS_LAMPS = ["RUN", "CONSOLE", "HALT", "KERNEL", "USER", "READ", "WRITE", "REG", "ERROR"]
+STATUS_LAMPS = ["RUN", "CONSOLE", "HALT", "KERNEL", "USER", "READ", "WRITE", "MEM", "REG", "ERROR"]   # (MEM: Ken, 2026-12-04)
 PANEL_LAMPS = (["DATA%d" % k for k in range(32)] + ["ADDR%d" % k for k in range(32)] + STATUS_LAMPS +
-               [None] * 7)                                        # (seven drains spare; POWER is lit from +5 V)
+               [None] * 6)                                        # (six drains spare; POWER is lit from +5 V)
 NLAMP = len(PANEL_LAMPS)                                          # 80: ten 74HCT165s, ten TPIC6B595s
 assert NLAMP == 80
 

@@ -39,6 +39,20 @@ is upright with pin 1 at the top left: its top row 1.78 mm below pin 1's
 row, its decimal points 4.1 mm either side of the centre line. Its 3D models
 (hardware/lib/P32W.3dshapes/TIL311_<digit>.wrl, written here too) show the
 dots, so a render shows a display and which way up it is.
+SW_Toggle_SPDT_M9040P and SW_Toggle_SPDT_E-Switch_100SP: the front panel's
+levers (D156), miniature toggles with three PC pins in a line 4.70 mm
+(0.185 in) apart, on System-5's M9040P pads (elf: its front panel and IO
+panel boards, the parts fitted there): oval pads 5.41 x 2.71 mm, 1.80 mm
+holes. M9040P: the on-on levers (Dailywell 1MS1T1B1M2QES), body 8.64 x
+13.36 mm, corners cut, as elf draws it. 100SP: the spring-return levers
+(E-Switch 100SP4T1B1M2QE), body 8.89 x 12.70 mm from E-Switch's drawing
+(0.350 x 0.500 in; its pin pitch 4.70 mm): TO CHECK against a part before
+the panel board is ordered. Pad 2 is the common at 0, 0; pad 1 at -y, pad 3
+at +y. A lever joins the common to the pin at the end it points away from:
+turned 180 degrees on the panel, pad 1 is at the bottom and the lever up
+joins 2 to 1. Both show System-5's M9040P model in a render
+(Toggle_M9040P.step, copied from elf's tools/models). Courtyards 0.10 mm past the body, so the levers stand at a
+9.0 mm pitch.
 """
 import os
 
@@ -238,8 +252,50 @@ def til311_wrl(digit):
         box(x - 0.25, y - 0.25, x + 0.25, y + 0.25, -3.0, z0, (0.75, 0.75, 0.72), shiny=0.8)
     return "#VRML V2.0 utf8\n# TI TIL311, showing %X (generators/gen_footprints.py)\n" % digit + "\n".join(shapes) + "\n"
 
+def toggle(name, w, l, cut, descr, drill=1.8034):
+    """a miniature toggle: three PC pins on M9040P's pads (drilled `drill`), the body w x l with its corners cut"""
+    L_ = ['(footprint "%s"' % name,
+          '  (version 20240108)', '  (generator "p32")', '  (layer "F.Cu")',
+          '  (descr "%s (generators/gen_footprints.py)")' % descr,
+          '  (tags "toggle switch SPDT lever")',
+          '  (property "Reference" "REF**" (at 0 %.2f 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))'
+          % (-l / 2 - 1.2),
+          '  (property "Value" "%s" (at 0 %.2f 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))'
+          % (name.split("_")[-1], l / 2 + 1.2),
+          '  (attr through_hole)']
+    x, y = w / 2, l / 2
+    pts = [(-x + cut, -y), (x - cut, -y), (x, -y + cut), (x, y - cut), (x - cut, y), (-x + cut, y), (-x, y - cut),
+           (-x, -y + cut)]
+    for layer, wd in (("F.Fab", 0.1), ("F.SilkS", 0.15)):
+        for k in range(8):
+            (xa, ya), (xb, yb) = pts[k], pts[(k + 1) % 8]
+            L_.append(_line(layer, xa, ya, xb, yb, wd))
+    L_.append(_line("F.Fab", -1.6, 0.0, 1.6, 0.0, 0.1))     # (the lever's pivot)
+    L_ += _rect("F.CrtYd", -x - 0.1, -y - 0.1, x + 0.1, y + 0.1, 0.05)
+    for n, yp in ((1, -4.699), (2, 0.0), (3, 4.699)):
+        L_.append('  (pad "%d" thru_hole oval (at 0 %.3f) (size 5.4102 2.7051) (drill %.4f) (layers "*.Cu" "*.Mask"))'
+                  % (n, yp, drill))
+    # (the picture: System-5's model of the M9040P, elf tools/models/gen_toggles.py, its lever leaning to pad 1)
+    L_.append('  (model "${KIPRJMOD}/../../lib/P32W.3dshapes/Toggle_M9040P.step"\n'
+              '    (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
+    L_.append(")")
+    return "\n".join(L_) + "\n"
+
+def m9040p():
+    return toggle("SW_Toggle_SPDT_M9040P", 8.636, 13.360, 0.635,
+                  "Miniature toggle, SPDT on-on, M9040P pads (System-5), 3 PC pins 4.70 mm apart; Dailywell 1MS1T1B1M2QES")
+
+def es100sp():
+    # E-Switch's 100 Series data sheet (2025-11-04, page 8, M2 SPDT PCB mount; private-resources/P32W/datasheets):
+    # holes 1.85 mm, 4.70 mm apart. The body is not dimensioned there: 13.2 x 7.2 mm is scaled from the drawing
+    # (Ken, 2026-12-04: check a real part against a 1:1 print before ordering).
+    return toggle("SW_Toggle_SPDT_E-Switch_100SP", 7.2, 13.2, 0.635,
+                  "Miniature toggle, SPDT (on)-off-(on), E-Switch 100SP4T1B1M2QE, 3 PC pins 4.70 mm apart, 1.85 mm "
+                  "holes (data sheet); body 13.2 x 7.2 mm scaled from its drawing", drill=1.85)
+
 FOOTPRINTS = {"Sipeed_Tang_Nano_20K_Socket": nano20k, "WIZ850io_Socket": wiz850io,
-              "MiniDIN-6_Female_Horizontal_SameSky_MD-60SM": minidin6, "TIL311_DIP-14_W7.62mm": til311}
+              "MiniDIN-6_Female_Horizontal_SameSky_MD-60SM": minidin6, "TIL311_DIP-14_W7.62mm": til311,
+              "SW_Toggle_SPDT_M9040P": m9040p, "SW_Toggle_SPDT_E-Switch_100SP": es100sp}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

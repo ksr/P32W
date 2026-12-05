@@ -88,10 +88,10 @@ def build():
     c.unused(rn, "R5", "R6", "R7", "R8")
 
     # ---- the lamps
-    S_LMP = "The lamps: TPIC6B595 chain, resistors, LEDs"
     labels = {}
     for t in range(P.NLAMP // 8):
-        u = part(ref("U"), "TPIC6B595", "lamps %d: %s" % (t, ", ".join(x or "-" for x in P.PANEL_LAMPS[8 * t:8 * t + 8])), S_LMP)
+        S_L = "The lamps: TPIC6B595s %d and %d, resistors, LEDs" % (t - t % 2, t - t % 2 + 1)   # (two a sheet: A1 at most)
+        u = part(ref("U"), "TPIC6B595", "lamps %d: %s" % (t, ", ".join(x or "-" for x in P.PANEL_LAMPS[8 * t:8 * t + 8])), S_L)
         w(u, "SER IN", "LDATA" if t == 0 else "LCH%d" % (t - 1))
         if t < P.NLAMP // 8 - 1:
             w(u, "SER OUT", "LCH%d" % t)
@@ -99,24 +99,26 @@ def build():
             c.unused(u, "SER OUT")
         w(u, "SRCK", "SCK"); w(u, "RCK", "LLATCH"); w(u, "-SRCLR", "VCC"); w(u, "-G", "GND")
         c.unused(u, "NC1", "NC20")
-        net = part(ref("RN"), "RNET16", "lamp resistors %d" % t, S_LMP, value="680 x 8 isolated")
+        net = part(ref("RN"), "RNET16", "lamp resistors %d" % t, S_L, value="680 x 8 isolated")
         for d in range(8):
             name = P.lamp_panel(t, d)
             if not name:
                 c.unused(u, "DRAIN%d" % d); c.unused(net, "R%dA" % (d + 1), "R%dB" % (d + 1))
                 continue
-            led = part(ref("D"), "LED", "lamp %s" % name, S_LMP, value="LED 3mm %s" % LAMP_COLOUR(name))
+            led = part(ref("D"), "LED", "lamp %s" % name, S_L, value="LED 3mm %s" % LAMP_COLOUR(name))
             labels[led] = name
             w(led, "A", "VCC"); w(led, "K", "LK_%s" % name)
             w(net, "R%dA" % (d + 1), "LK_%s" % name); w(net, "R%dB" % (d + 1), "LD_%s" % name)
             w(u, "DRAIN%d" % d, "LD_%s" % name)
-    led = part(ref("D"), "LED", "lamp POWER (from +5 V)", S_LMP, value="LED 3mm green")
+    led = part(ref("D"), "LED", "lamp POWER (from +5 V)", S_L, value="LED 3mm green")
     labels[led] = "POWER"
-    r = part(ref("R"), "R", "POWER lamp resistor", S_LMP, value="680")
+    r = part(ref("R"), "R", "POWER lamp resistor", S_L, value="680")
     w(r, "1", "VCC"); w(r, "2", "PWRLED_A"); w(led, "A", "PWRLED_A"); w(led, "K", "GND")
 
     # ---- the levers
-    S_SW = "The levers: 74HCT165 chain, pull-ups, toggles"
+    S_SW = "The levers: 74HCT165 chain and pull-ups"
+    S_SW2 = lambda nm: ("The levers: SR 0-15" if nm[:2] == "SR" and int(nm[2:]) < 16 else
+                        "The levers: SR 16-31" if nm[:2] == "SR" else "The levers: the function levers")
     inputs = []
     for chip in range(P.NSWITCH // 8):
         u = part(ref("U"), "74HCT165", "levers %d" % chip, S_SW)
@@ -141,11 +143,11 @@ def build():
         c.unused(rn, *["R%d" % j for j in range(len(inputs[k:k + 8]) + 1, 9)])
     panel = {}
     for name, (up, down) in TOGGLES:
-        s = part(ref("S"), "SW_TOGGLE", "lever %s: up %s, down %s" % (name, up, down), S_SW)
+        s = part(ref("S"), "SW_TOGGLE", "lever %s: up %s, down %s" % (name, up, down), S_SW2(name))
         w(s, "2", "GND"); w(s, "1", "SW_%s" % name); c.unused(s, "3")
         panel[s] = [(up, down)]
     for name, other, (up, down) in MOMENTARY:
-        s = part(ref("S"), "SW_TOGGLE_MOM", "lever %s (spring return)%s" % (up, ", down %s" % down if down else ""), S_SW)
+        s = part(ref("S"), "SW_TOGGLE_MOM", "lever %s (spring return)%s" % (up, ", down %s" % down if down else ""), S_SW2(name))
         w(s, "2", "GND"); w(s, "1", "SW_%s" % name)
         if other:
             w(s, "3", "SW_%s" % other)
@@ -168,7 +170,7 @@ def build():
     w(bulk, "+", "VCC"); w(bulk, "-", "GND")
     c.labels = labels                                   # (each lamp's name on the silkscreen, stage 4)
     c.panel = panel                                     # (each lever's two ends)
-    c.sheets = sheets(c, [(t, groups[t]) for t in (S_CAB, S_LMP, S_SW, S_PWR)])
+    c.sheets = sheets(c, [(t, groups[t]) for t in groups])                    # (in the order made)
     CARDS[c.name] = c
     return c, {}, {}
 

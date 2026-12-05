@@ -261,8 +261,13 @@ def main():
     L = b.lamps()
     want(b.lamp_word("ADDR") == 0x12345678, "ADDRESS lamps %08X" % b.lamp_word("ADDR"))
     want(b.lamp_word("DATA") == 0x9ABCDEF0, "DATA lamps %08X" % b.lamp_word("DATA"))
-    st = sorted(n for n in ("RUN", "CONSOLE", "HALT", "KERNEL", "USER", "READ", "WRITE", "REG", "ERROR") if L.get(n))
+    ST = ("RUN", "CONSOLE", "HALT", "KERNEL", "USER", "READ", "WRITE", "MEM", "REG", "ERROR")
+    st = sorted(n for n in ST if L.get(n))
     want(st == ["CONSOLE", "HALT", "KERNEL", "READ", "REG"], "status lamps %s" % st)
+    want(b.cycle(WIN4 + 0xF10, 0x11), "LAMPS written: no -ACK")      # (REG off: a memory address, so MEM)
+    b.frame(2)
+    st = sorted(n for n in ST if b.lamps().get(n))
+    want(st == ["CONSOLE", "HALT", "KERNEL", "MEM", "READ"], "status lamps at MEM %s" % st)
     # ---- the levers
     b.sr(0xCAFEF00D)
     b.lever("HALT", 1); b.lever("REG", 1); b.lever("LOAD", 1)
@@ -294,7 +299,7 @@ def main():
     b.frame(2)
     L = b.lamps()
     want(b.lamp_word("ADDR") == 0x00001234 & ~3 and b.lamp_word("DATA") == 0x55AA00FF and L.get("WRITE") and
-         L.get("RUN") and not L.get("CONSOLE"), "BUS lamps %08X %08X %s" % (b.lamp_word("ADDR"), b.lamp_word("DATA"),
+         L.get("RUN") and not L.get("CONSOLE") and not L.get("MEM"), "BUS lamps %08X %08X %s" % (b.lamp_word("ADDR"), b.lamp_word("DATA"),
                                                                            sorted(k for k, x in L.items() if x and not k[:4] in ("ADDR", "DATA"))))
     b.lever("PATHS", 1)
     for i in range(32):
@@ -317,7 +322,7 @@ def main():
     b.lever("EXAM", 1); b.frame(1)
     got = b.serve_dma(mem)
     b.lever("EXAM", 0); b.frame(2)
-    want(got == (0x2000, None) and b.lamp_word("DATA") == 0xDEADBEEF and b.lamps().get("READ"),
+    want(got == (0x2000, None) and b.lamp_word("DATA") == 0xDEADBEEF and b.lamps().get("READ") and b.lamps().get("MEM"),
          "EXAM: cycle %s, DATA lamps %08X" % (got, b.lamp_word("DATA")))
     b.lever("EXAM", 1); b.frame(1)
     got = b.serve_dma(mem)
@@ -337,7 +342,7 @@ def main():
     b.lever("EXAM", 0); b.frame(2)
     want(b.lamps().get("ERROR") and b.v("-BREQ") == 1, "EXAM at REG: no ERROR, or a DMA request")
     print("PASS panel card at gate level (with its panel: console lamps, levers, SR, SW, ID, RAM, the bus and "
-          "path listeners, DMA LOAD ADDR, EXAM, EXAM +4, DEP, EXAM at REG)")
+          "path listeners, DMA LOAD ADDR, EXAM, EXAM +4, DEP, EXAM at REG; MEM at MEM, dark at REG and BUS)")
 
 if __name__ == "__main__":
     main()

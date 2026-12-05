@@ -423,6 +423,14 @@ if out=$(python3 ../../generators/check_panel_chain.py 2>&1); then ok "${out}"
 else bad "panel chains" "$out"; fi
 if out=$(python3 ../../generators/sim_panel.py 2>&1); then ok "$(echo "$out" | tail -1 | sed 's/^PASS //')"
 else bad "panel card, gate level" "$(echo "$out" | tail -2)"; fi
+# the bench tester (tools/panel-tester, a Nano in the card's place): its chain
+# tables as p32panel.py has them, and the sketch against a model of the panel
+if out=$(python3 ../../tools/panel-tester/gen_names.py --check 2>&1); then ok "${out#PASS  }"
+else bad "panel tester tables" "$out"; fi
+pt=$(mktemp -t p32pt)
+if out=$(${CXX:-c++} -std=c++17 -I ../../tools/panel-tester/test -o "$pt" ../../tools/panel-tester/test/test_tester.cpp 2>&1 && "$pt" 2>&1); then ok "${out#PASS  }"
+else bad "panel tester" "$(echo "$out" | tail -3)"; fi
+rm -f "$pt"
 
 # 6c2. the MMU / data card (docs/mmu-card.md): its GALs and netlist; then
 #      the CPU card and the MMU / data card together at gate level (only

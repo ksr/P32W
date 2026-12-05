@@ -1164,8 +1164,10 @@ def build():
     c.finish()
     # the front panel (D48, D55, D76; D80 lists it): the buttons, the switches
     # and the LEDs (in the bank) down the front edge, each labelled; the DIP
-    # switch's levers across the edge, each position at its end (open: RUN,
-    # INSTR; closed: STEP, MICRO)
+    # switch's levers across the edge, a legend line a lever (open: RUN,
+    # INSTR; closed, ON: STEP, MICRO)
+    c.upright = True                                            # its labels upright with the card standing (D150, stage 4)
+    c.place_capw, c.place_gap = 3.4, 3.6                        # (each 100 nF 0.4 mm from its chip, not 0.95: the room to the gap)
     c.front = ["S1", "S2", "S3", "S4", "S5", "U162"]              # (U162, the ALU: its USB-C at the edge)
     c.panel = {"S1": ["RESET"], "S2": ["STEP"], "S3": [("STEP", "RUN"), ("MICRO", "INSTR")],
                "S4": ["CLOCK", "RUN / STEP"], "S5": ["CLOCK STEP"]}

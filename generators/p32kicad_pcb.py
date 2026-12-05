@@ -677,6 +677,10 @@ def build(name):
     else:
         grid = affinity_order(rowics + others, nets)
     GAP, ROWGAP, CAPW = 2.5, 3.0, 4.5
+    # a card may stand each chip's 100 nF closer to it and give the room to the gap after it (the CPU card: its
+    # rows the same length, and two upright label lines fit at every chip's other end, D150, stage 4)
+    GAP = getattr(card, "place_gap", GAP)
+    CAPW = getattr(card, "place_capw", CAPW)
     EDGEH = 16.0 if getattr(card, "edge_row", []) else 0.0     # the jumper row's strip along the bottom edge
     FRONTH = fy                                       # the front strip ends below its last part: rows lower
     def xlimit(y, h=0.0):                             # the width left beside the LED bank and the front-edge parts
@@ -860,7 +864,9 @@ def build(name):
     off = [r for r in placed if r not in edged and r not in CONN_Y
            and pcbnew.ToMM(footp[r].GetCourtyard(pcbnew.F_CrtYd).BBox().GetRight()) > BW - 1.0]
     if off:
-        raise SystemExit("%s: off the card's front edge (a row too long): %s" % (name, ", ".join(sorted(off))))
+        ends = ["row %d: %.0f mm" % (k, max(x0 + cw for _, x0, _, _, cw, _ in items)) for k, (y0, rh, items) in enumerate(rows)]
+        raise SystemExit("%s: off the card's front edge (a row too long): %s\n  rows as packed (the front edge at %.0f): %s"
+                         % (name, ", ".join(sorted(off)), BW, ", ".join(ends)))
     left = [r for r in parts if r not in placed and r in footp]
     for i, r in enumerate(left):                      # anything left over: park at the bottom, side by side
         place_centered(footp[r], GX0 + 10 * i, BH - 6, 0)

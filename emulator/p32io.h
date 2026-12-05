@@ -2104,7 +2104,7 @@ static int uart_at(uint32_t a)
  *            the buttons pressed since the last read (LOAD ADDR, EXAM, DEP, CONT,
  *            STEP, START, BOOT, -), which the read clears
  *   F08 F0C  the ADDRESS and DATA lamps in console mode (word, read/write)
- *   F10      the console's status lamps (word): bit 0 READ, 1 WRITE, 2 REG, 3 ERROR
+ *   F10      the console's status lamps (word): bit 0 READ, 1 WRITE, 2 REG, 3 ERROR (MEM: console, REG off)
  *   FF0      card ID 5, FF1 revision 0, FF4 interrupt status 0
  * HALT drives -CONREQ; the CPU sees -PANELIN low while the card is in.
  * RESET is the card's own: it pulls PWROK low, and only at HALT.
@@ -2200,10 +2200,11 @@ static void pnl_logline(int con)
 {
     if (!pnl_log)
         return;
-    fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
+    fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
             con ? " CONSOLE" : " RUN", (pnl_sw & PSW_HALT) ? " HALT" : "",
             (con && (pnl_lamps & 16)) ? " KERNEL" : "", (con && (pnl_lamps & 32)) ? " USER" : "",
             (pnl_lamps & 1) ? " READ" : "", (pnl_lamps & 2) ? " WRITE" : "",
+            (con && !(pnl_lamps & 4)) ? " MEM" : "",   /* (MEM: the console's address is memory's, GAL PDISP) */
             (pnl_lamps & 4) ? " REG" : "", (pnl_lamps & 8) ? " ERROR" : "");
     fflush(pnl_log);
 }

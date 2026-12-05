@@ -6564,3 +6564,30 @@ other questions (its §10) are still open. Decided so far:
     2026-12-04: "Push both, don't worry about uloaded zips, they will need
     to be replaced"; "lets go with assumption all zips will need to be
     uploaded".
+
+- **Stage 4, the placements** (2026-12-04; Ken: "refs on the back are fine,
+  go ahead and route"; then, on the panel: "add the MEM lamp", "add 1
+  through 4", "M3 is fine", "the tester on stripboard"):
+  - **Board files replaced in place:** the CPU card, the debug card (as
+    Rev 2) and the backplane keep their directories; the interface card
+    (`hardware/panel-card`) and the panel board (`hardware/front-panel`)
+    are new. The CPU card's caps sit closer to their chips (3.4 mm, with
+    3.6 mm between parts) and its GALs' labels name their function, so its
+    upright silk fits.
+  - **The panel board:** placed by `p32fpanel_pcb.py`, 2 layers, the face
+    angle 0; references on the back. The levers' footprints are drawn in
+    `gen_footprints.py`; the E-Switch 100SP's holes (1.85 mm) are from its
+    data sheet, its body (13.2 × 7.2 mm) scaled from the drawing, to check
+    against a part (front-panel-design.md §7a).
+  - **A MEM lamp** beside REG: GAL PDISP lights it while the lamps show the
+    console's registers and REG is off. 75 lamps; the status lamps at
+    10.8 mm.
+  - **Four M3 holes**, not plated, 4.5 mm in at each corner, with copper
+    kept 3 mm from each centre; **reference blocks** on the face (the
+    registers, the PATHS fields, STATUS and CAUSE, the procedures,
+    DISPLAY).
+  - **A bench tester** (`tools/panel-tester`): a Nano on stripboard in the
+    interface card's place, its sketch tested in `make test`.
+  - **`sim_backplane`** takes J3's slots from `p32bus.LOCAL_SLOTS` (0–3):
+    it still held J3 to slots 0–2, so the regenerated backplane failed it.
+    Two planted faults for slot 3 added.
