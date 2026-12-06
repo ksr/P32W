@@ -490,15 +490,23 @@ the bus model. The ROM's console is worked from the panel's levers by
 `panel.fp` (deposit, START with HALT up, examine, continue, halt, deposit a
 register, continue to the program's HALT), the lamps read at the TPIC6B595s.
 Compared with p32emu and p32uemu: every instruction outside the console's
-idle reads of SW, and every lamp line in console mode. What differs, and
-why, is in the script's text: the idle reads (a lever is a level seen
-through the frame latch, not a pulse at an instruction boundary); the
-power-on entry (with HALT up the CPU card enters console mode at the reset
-sequence's END, CPC 0; the emulators run the ROM's first instruction first,
-CPC 4); a halt from the panel lands where the latch took HALT (p32emu is
-given the N that stops it there); the HALT lamp is lit in console mode as
-section 4 says, where p32emu's `-FL` line follows the lever. The debounce is
-shortened as in `sim_panel.py`.
+idle reads of SW, and every lamp line in console mode. Two things differ,
+and why is in the script's text: the idle reads (a lever is a level seen
+through the frame latch, not a pulse at an instruction boundary), and a
+halt from the panel lands where the latch took HALT (p32emu is given the N
+that stops it there). The debounce is shortened as in `sim_panel.py`.
+
+The emulators match the hardware on two points this run found (Ken,
+2026-12-06: "Yes, match hardware"), now compared exactly:
+- **Power-on with HALT up** enters console mode as the reset sequence ends,
+  before the ROM's first instruction: CPC 0, CR1 0, ADDRESS 00000000. The
+  emulators take the `-FP` / `-DP` script's lines up to its first wait at
+  power-on (the levers as they stand, the debug card's lines as it holds
+  them), not at the first instruction boundary, which ran one instruction
+  first (CPC 4).
+- **The HALT lamp** is lit whenever the machine is in console mode (GAL
+  PSW's HALTL, section 4), in the `-FL` line too, not only while the lever
+  is up.
 
 **Not yet:** the layouts (stage 4).
 

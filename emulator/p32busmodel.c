@@ -34,6 +34,7 @@ int bm_wait(uint32_t im) { return io_wait(im); }
    script's next step (1: the panel's RESET, which the gate-level run does not model), then -CONREQ and
    -PANELIN as they now are (1 = asserted, low on the bus) */
 int bm_boundary(unsigned long long icount, int con) { return pnl_script ? pnl_boundary(icount, con) : 0; }
+void bm_power_on(void) { pnl_power_on(); }   /* the panel script's lines before the reset sequence ends */
 int bm_conreq(void) { return pnl_conreq(); }
 int bm_panelin(void) { return pnl_in(); }
 

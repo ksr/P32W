@@ -2201,12 +2201,24 @@ static void pnl_logline(int con)
     if (!pnl_log)
         return;
     fprintf(pnl_log, "ADDRESS %08X DATA %08X%s%s%s%s%s%s%s%s%s\n", pnl_lampa, pnl_lampd,
-            con ? " CONSOLE" : " RUN", (pnl_sw & PSW_HALT) ? " HALT" : "",
+            con ? " CONSOLE" : " RUN", (con || (pnl_sw & PSW_HALT)) ? " HALT" : "",   /* (GAL PSW: HALTL = the lever or console mode) */
             (con && (pnl_lamps & 16)) ? " KERNEL" : "", (con && (pnl_lamps & 32)) ? " USER" : "",
             (pnl_lamps & 1) ? " READ" : "", (pnl_lamps & 2) ? " WRITE" : "",
             (con && !(pnl_lamps & 4)) ? " MEM" : "",   /* (MEM: the console's address is memory's, GAL PDISP) */
             (pnl_lamps & 4) ? " REG" : "", (pnl_lamps & 8) ? " ERROR" : "");
     fflush(pnl_log);
+}
+
+/* At power-on, before the reset sequence ends: the script's first lines up to
+   the first that waits (the levers as they stand when the power comes on, the
+   debug card's lines as it holds them). The CPU card samples -CONREQ as the
+   reset sequence ends, so with HALT up it enters console mode before the ROM's
+   first instruction: CPC 0, CR1 0 (Ken, 2026-12-06: "match hardware"). */
+static int pnl_boundary(unsigned long long icount, int con);
+static void pnl_power_on(void)
+{
+    if (pnl_script)
+        (void)pnl_boundary(0, 0);
 }
 
 static void pnl_bad(const char *why)

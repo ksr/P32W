@@ -935,6 +935,7 @@ int main(int argc, char **argv)
         if (!limit_set) limit = 0;
     }
     slow = strace != NULL || dbg_on;
+    pnl_power_on();                     /* the panel's lines as the reset sequence ends (D156) */
     run(limit);
     return 0;
 }

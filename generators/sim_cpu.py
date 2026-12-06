@@ -54,6 +54,7 @@ class CPU:
             argv = (ctypes.c_char_p * 2)(*[a.encode() for a in panel])
             if self.lib.bm_option(2, argv):
                 sys.exit("sim_cpu: bad panel option")
+            self.lib.bm_power_on()                      # (its lines as they stand at power-on, as the emulators)
         self.card, self.G, self.role = card_cpu.build()
         s = self.sim = Sim(self.card, self.G.values())
         s.alu = p32sim.alu_guard(self.lib.bm_alu, UC.ALU.values())

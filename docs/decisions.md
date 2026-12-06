@@ -6603,3 +6603,11 @@ other questions (its §10) are still open. Decided so far:
   mode before the ROM's first instruction (CPC 0; the emulators 4), and the
   HALT lamp is lit in console mode as GAL PSW draws it, where p32emu's lamp
   line follows the lever.
+  - **The emulators match the hardware on both** (2026-12-06; Ken: "Yes,
+    match hardware", to the Product Manager). p32emu and p32uemu take the
+    `-FP` / `-DP` script's lines up to its first wait at power-on, so with
+    HALT (or the debug card's `dhalt`) held they enter console mode as the
+    reset sequence ends (CPC 0, CR1 0); the `-FL` line lights HALT in
+    console mode. Emulator code, `sim_cpu.py`'s panel lines, the expected
+    lamps (`panel.expect`, `bothpanels.expect`) and `sim_console.py`'s
+    comparison only: no board, GAL, microcode or ROM changed.

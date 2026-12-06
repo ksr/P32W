@@ -32,17 +32,14 @@ The script is p32emu's -FP language (p32io.h), run against the hardware:
 
 A line of lamps goes to the log after each press and console, as p32emu -FL writes it. Then the run is
 compared with p32emu (and p32uemu) on the same script (--compare):
-  * the lamps: every line in console mode exactly, but for the HALT lamp, which is lit in console mode
-    (GAL PSW's HALTL, front-panel-design.md section 4) where p32emu's -FL line writes HALT for the lever
-    alone. A line after a press that set the program running is not compared: p32emu writes it at once,
+  * the lamps: every line in console mode exactly (the HALT lamp lit in console mode, GAL PSW's HALTL, in
+    both). A line after a press that set the program running is not compared: p32emu writes it at once,
     and here the run may be over before the panel's next frame (a frame is 82 us);
   * the state trace at every instruction, less the console's idle reads of SW (the poll loop, con_poll to
     its beqz): a lever here is a level the console sees through the card's frame latch, where p32emu's is a
     pulse at an instruction boundary, so the number of idle reads differs;
-  * HALT up at power-on: the card's -CONREQ is low before the reset sequence ends, so the CPU card enters
-    console mode at that END (CPC 0, CR1 0), where the emulators, whose script acts at the first instruction
-    boundary, run the ROM's first instruction first (CPC 4, CR1 1). That instruction is dropped from their
-    trace, and in the first console session a line may differ by those two words only;
+  * HALT up at power-on enters console mode as the reset sequence ends, before the ROM's first instruction
+    (CPC 0, CR1 0), here and in the emulators alike (Ken, 2026-12-06: "match hardware"): compared exactly;
   * a program halted from the panel while it runs stops where the card's latch took HALT, not after the
     script's N: p32emu is given the N that stops it at the same instruction, and must stop there.
 
@@ -316,24 +313,6 @@ def segments(trace):
         seg[-1][1] += 1
     return seg
 
-def power_on(g_trace, e_trace):
-    """HALT up at power-on: the card's -CONREQ is low before the reset sequence ends, so the CPU card enters
-    console mode at that END, before the ROM's first instruction (CPC 0, CR1 0). The emulators' script acts
-    at instruction boundaries, the first after the reset: they run the ROM's first instruction (mfcr r1, STATUS)
-    and enter with CPC 4, CR1 1. Returns the emulator's trace less that instruction, and how many of the first
-    lines (the first console session, to the first exit) are compared by PC alone; (e_trace, 0) otherwise."""
-    con = lambda ln: int(ln.split("st=")[1].split()[0], 16) & CONMASK != 0
-    if g_trace and e_trace and con(g_trace[0]) and not con(e_trace[0]):
-        first = next((i for i, ln in enumerate(g_trace) if not con(ln)), len(g_trace))
-        return e_trace[1:], first
-    return e_trace, 0
-
-def power_on_only(x, y):
-    """In the first console session, a line may differ only by the power-on entry's two words: CPC 0 against
-    4, CR1 0 against 1 (copied into the save area and read back by the console)."""
-    return all(p == q or (p, q) in (("00000000", "00000004"), ("00000000", "00000001"))
-               for p, q in zip(x.split(), y.split()))
-
 def emu_run(emu, script, image, extra=()):
     d = tempfile.mkdtemp(prefix="p32con")
     fp, fl, tr = (os.path.join(d, n) for n in ("s.fp", "l.out", "s.trace"))
@@ -350,7 +329,6 @@ def compare(sim, script, image, trace_path, lamps):
     st, e_lamps, e_trace, err = emu_run(os.path.join(E, "p32emu"), script, image)
     if st:
         return "p32emu on the script: status %d %s" % (st, err.strip())
-    e_trace, first = power_on(g_trace, e_trace)
     e_seg = segments(e_trace)
     if len(e_seg) != len(g_seg):
         return "console mode entered %d times at gate level, %d in p32emu" % (len(g_seg), len(e_seg))
@@ -370,7 +348,6 @@ def compare(sim, script, image, trace_path, lamps):
         st, e_lamps, e_trace, err = emu_run(os.path.join(E, "p32emu"), adj, image)
         if st:
             return "p32emu on the adjusted script: status %d %s" % (st, err.strip())
-        e_trace, first = power_on(g_trace, e_trace)
         e_seg = segments(e_trace)
         if len(e_seg) != len(g_seg):
             return "console mode entered %d times at gate level, %d in p32emu" % (len(g_seg), len(e_seg))
@@ -378,12 +355,11 @@ def compare(sim, script, image, trace_path, lamps):
         return "console mode and running differ: gate %s, p32emu %s" % (g_seg, e_seg)
     ust, u_lamps, u_trace, err = emu_run(os.path.join(E, "p32uemu"), adj, image,
                                          ["-u", os.path.join(ROOT, "microcode", "p32ucode.bin")])
-    if ust or power_on(g_trace, u_trace)[0] != e_trace or u_lamps != e_lamps:
+    if ust or u_trace != e_trace or u_lamps != e_lamps:
         return "p32uemu differs from p32emu on the adjusted script (status %d)" % ust
-    na = len(strip(g_trace[:first], sim.poll, sim.beq))
     a, b = strip(g_trace, sim.poll, sim.beq), strip(e_trace, sim.poll, sim.beq)
     for i, (x, y) in enumerate(zip(a, b)):
-        if x != y and not (i < na and power_on_only(x, y)):
+        if x != y:
             return "state differs at the %dth instruction outside the idle reads:\n  gate  %s\n  p32emu %s" % (i + 1, x, y)
     if len(a) != len(b):
         return "%d instructions outside the idle reads at gate level, %d in p32emu" % (len(a), len(b))
@@ -395,13 +371,9 @@ def compare(sim, script, image, trace_path, lamps):
         if " CONSOLE" not in y:
             running += 1                                # (a press that set the program running: see above)
             continue
-        if " HALT" not in y:                            # the HALT lamp is lit in console mode (GAL PSW's HALTL,
-            y = y.replace(" CONSOLE", " CONSOLE HALT")  # front-panel-design.md section 4); p32emu's -FL line
-                                                        # writes HALT for the lever alone
-        if (x[16:] != y[16:]) if (i == 0 and first) else (x != y):
+        if x != y:
             return "lamps, line %d:\n  gate   %s\n  p32emu %s" % (i + 1, x, y)
-    nd = sum(1 for x, y in zip(a[:na], b) if x != y)
-    return ("PASS", len(a), len(g_trace), len(g_l) - running, moved, nd)
+    return ("PASS", len(a), len(g_trace), len(g_l) - running, moved)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -433,12 +405,11 @@ def main():
     if isinstance(r, str):
         print("FAIL " + r)
         sys.exit(1)
-    _, n, total, nl, moved, nd = r
+    _, n, total, nl, moved = r
     print("PASS CPU + MMU / data + panel cards and the panel board, gate level: the boot ROM's console worked from "
           "the levers (deposit, start with HALT up, examine, continue, halt, deposit a register, continue to the "
           "program's HALT; %d instructions, %d of them outside the console's idle reads as p32emu and p32uemu "
-          "have them (%d differ only by the power-on entry's CPC 0 / CR1 0); %d lamp lines in console mode as "
-          "p32emu's%s)" % (total, n, nd, nl, "; p32emu's " + ", ".join(moved) if moved else ""))
+          "have them; %d lamp lines in console mode as p32emu's%s)" % (total, n, nl, "; p32emu's " + ", ".join(moved) if moved else ""))
 
 if __name__ == "__main__":
     main()

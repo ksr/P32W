@@ -1096,6 +1096,7 @@ int main(int argc, char **argv)
     if (!ram)
         return 255;
     pnl_reset_hook = dbg_cpu_reset;             /* the panel's RESET (D156) */
+    pnl_power_on();                             /* the panel's lines as the RESET sequence ends (D156) */
     goto_internal(ISEQ_RESET);                  /* reset: S = 1, IE = 0, sequence RESET */
     if (dbg_port >= 0) {                        /* -dbg: the front end drives it, without a limit unless -l */
         dbg_name = "p32uemu";
