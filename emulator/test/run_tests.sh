@@ -423,6 +423,15 @@ if out=$(python3 ../../generators/check_panel_chain.py 2>&1); then ok "${out}"
 else bad "panel chains" "$out"; fi
 if out=$(python3 ../../generators/sim_panel.py 2>&1); then ok "$(echo "$out" | tail -1 | sed 's/^PASS //')"
 else bad "panel card, gate level" "$(echo "$out" | tail -2)"; fi
+# the whole machine's console path at gate level (D156): the CPU and MMU / data cards, the panel card and
+# the panel board joined, the boot ROM's console worked from the levers by panel.fp (section 4g's
+# panel.run.fp); its state outside the console's idle reads and its console lamps against p32emu and
+# p32uemu (generators/sim_console.py says what is compared). About 6 minutes.
+if [ -f panel.run.fp ] && [ -f monitor.bin ]; then
+    if out=$(python3 ../../generators/sim_console.py --compare -s panel.c.trace -L panel.c.out panel.run.fp monitor.bin 2>&1); then
+        ok "$(echo "$out" | tail -1 | sed 's/^PASS //')"
+    else bad "console at gate level" "$(echo "$out" | tail -3)"; fi
+fi
 # the bench tester (tools/panel-tester, a Nano in the card's place): its chain
 # tables as p32panel.py has them, and the sketch against a model of the panel
 if out=$(python3 ../../tools/panel-tester/gen_names.py --check 2>&1); then ok "${out#PASS  }"

@@ -6591,3 +6591,15 @@ other questions (its §10) are still open. Decided so far:
   - **`sim_backplane`** takes J3's slots from `p32bus.LOCAL_SLOTS` (0–3):
     it still held J3 to slots 0–2, so the regenerated backplane failed it.
     Two planted faults for slot 3 added.
+- **The whole console path at gate level** (2026-12-05; Ken: "Yes, add it",
+  to the Product Manager): `generators/sim_console.py`, in `make test` after
+  the panel card's run (about 6 minutes). The CPU and MMU / data cards, the
+  interface card and the panel board are joined on the bus; `panel.fp`
+  works the boot ROM's console from the levers, the lamps are read at the
+  TPIC6B595s, and the run is compared with p32emu and p32uemu
+  (front-panel-design.md says what is compared). No board, GAL or
+  generator output changed. Two differences it found, reported to Ken and
+  left as they are: with HALT up at power-on the hardware enters console
+  mode before the ROM's first instruction (CPC 0; the emulators 4), and the
+  HALT lamp is lit in console mode as GAL PSW draws it, where p32emu's lamp
+  line follows the lever.

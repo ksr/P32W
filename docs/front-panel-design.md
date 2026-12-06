@@ -482,6 +482,24 @@ ID, the RAM, both listeners, and LOAD ADDR, EXAM, EXAM again (+4), DEP and
 EXAM at REG by DMA. The CPU card's console logic (GALs CONSOLE and
 CONREQ) at gate level: `con_test`, against both emulators.
 
+**The whole console path at gate level** (`generators/sim_console.py`, in
+`make test`, about 6 minutes; Ken, 2026-12-05): the CPU card, the MMU /
+data card, this card in slot 3 and the panel board on its cable, joined as
+the backplane and the ribbon join them; only memory and the boot ROM are
+the bus model. The ROM's console is worked from the panel's levers by
+`panel.fp` (deposit, START with HALT up, examine, continue, halt, deposit a
+register, continue to the program's HALT), the lamps read at the TPIC6B595s.
+Compared with p32emu and p32uemu: every instruction outside the console's
+idle reads of SW, and every lamp line in console mode. What differs, and
+why, is in the script's text: the idle reads (a lever is a level seen
+through the frame latch, not a pulse at an instruction boundary); the
+power-on entry (with HALT up the CPU card enters console mode at the reset
+sequence's END, CPC 0; the emulators run the ROM's first instruction first,
+CPC 4); a halt from the panel lands where the latch took HALT (p32emu is
+given the N that stops it there); the HALT lamp is lit in console mode as
+section 4 says, where p32emu's `-FL` line follows the lever. The debounce is
+shortened as in `sim_panel.py`.
+
 **Not yet:** the layouts (stage 4).
 
 ## 7. The panel board
