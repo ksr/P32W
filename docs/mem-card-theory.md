@@ -73,8 +73,11 @@ chips are selected.
 **GAL MWE**, *the strobes*:
 - each lane's **`-WE`**: a RAM write (`RAMWR`) with that lane's byte enable
   (`BE0`–`BE3`), **only while `CLK` is low**, the bus clock's second half.
-  By then the address and data have been on the bus and settled for half a
-  cycle, so a write can never land at a wrong address while they change;
+  The MMU / data card puts the address, the byte enables, the data and the
+  strobe on the bus together, about 110 ns into the cycle, once its
+  translation has allowed the cycle (mmu-card-theory §11); `CLK` falls at
+  167 ns, so they have been there for about 60 ns before `-WE` goes low,
+  and a write can never land at a wrong address while they change;
 - **`-OE`** for every chip: a read of this card (`CARDRD`).
 
 A 7406 open-collector gate (U48) puts `ACK` on the backplane's `-ACK`.
@@ -109,9 +112,9 @@ One bus cycle is one `CLK` period, 333 ns at 3 MHz (CLK high in the first
 half).
 
 **A read** (a load, or a fetch):
-1. From the start of the cycle the MMU / data card drives the address, the
-   byte enables and `-MRD` (mmu-card-theory §6). Its translation takes
-   most of the first ≈ 110 ns.
+1. The MMU / data card drives the address, the byte enables and `-MRD`
+   together, about 110 ns into the cycle: its translation takes that long,
+   and the strobe waits for its verdict (mmu-card-theory §6, §11).
 2. MSEL and MBANK decode (two GAL delays, ≈ 30 ns). `-ACK` goes low, the
    bank decoder selects four chips, `-OE` goes low, and the transceivers
    turn on toward the bus.
@@ -121,8 +124,8 @@ half).
    commit that ends the cycle.
 
 **A write** (a store):
-1. The address, the byte enables, `-MWR` and the data come from the start
-   of the cycle.
+1. The address, the byte enables, `-MWR` and the data come together, about
+   110 ns into the cycle, as for a read.
 2. `-ACK` as for a read; the transceivers point onto the card.
 3. When `CLK` falls (mid-cycle), MWE drives `-WE` low for each enabled
    lane. It rises again with `CLK` at the end of the cycle, and the SRAMs
