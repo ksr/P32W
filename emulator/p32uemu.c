@@ -255,7 +255,7 @@ static int mem_cycle_sized(unsigned kind, int lsize, uint32_t store_data, uint32
     if (pa >= IO_BASE) {
         uint32_t v;
         if (t_hw && pa >= IO_DISK && pa < IO_DISK + 64)
-            card_waits = 2;             /* (the disk card's ports: two wait states; only if it answers) */
+            card_waits = store ? 2 : 3; /* (the disk card's ports: two wait states, a CPU read three: D66, D161) */
         if (t_hw && io_byte_device(pa, size))
             card_waits = 1;             /* (the I/O card's byte devices: one, D72) */
         if (t_hw && vid_chip_access(pa, size))

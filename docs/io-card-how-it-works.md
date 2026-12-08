@@ -346,14 +346,12 @@ register you want to `FF40`, then read or write that register at `FF41`.
 
 **Latching the register number.** The DS12C887 uses the same eight pins for its register number and its data, so it
 needs to be told which is which: it takes the register number on the falling edge of its **AS** (address strobe) input.
-When the program writes `FF40`, GAL NSTB raises AS when `CLK` falls in the middle of the access's second clock, and
-drops it when `CLK` rises at the end of the cycle. That is the same edge at which the MMU/data card ends the cycle and
-lets go of the bus, so the number has to stay on the byte bus for the chip's hold time after AS falls. It should: AS
-falls one GAL delay after the card's `CLK`, while the data comes from the MMU/data card's drivers, which let go only
-after that card's own `CLK` edge has passed through its own chips, and then through this card's lane transceiver. But
-that is by the order of the chips, not by a worked figure: no datasheet gives the shortest delays, the DS12C887's own
-datasheet figures are not yet in the timing check, and the hold has not been tested (see "What is not yet
-confirmed"). Reading `FF40` gives `0xFF`.
+When the program writes `FF40`, GAL NSTB raises AS when `CLK` falls in the middle of the access's first clock, and
+drops it when `CLK` rises at the end of that clock (D161, 2026-12-08). The access goes on for a second clock, so the
+number stays on the byte bus for a whole clock (333 ns) after AS falls: far more than the chip's hold time, by
+construction rather than by a race between chip delays. (Until D161, AS fell at the end of the second clock, the same
+edge at which the MMU/data card ends the cycle and lets go of the bus; whether the number stayed long enough then was
+a race between two chains of chip delays that no datasheet figure could settle.) Reading `FF40` gives `0xFF`.
 
 ## 9. The USB ports
 
@@ -596,8 +594,8 @@ Details are in section 16 of [the I/O card: theory of operation](io-card-theory.
 - **The silkscreen** (the printed labels) is still to be turned so that every label reads upright with the card standing
   in the machine. The board will not be sent to be made until that is done (D150).
 - **The strobes' set-up and hold times** around the UARTs' and the RTC's `-RD`, `-WR` and AS have still to be
-  checked against their datasheets. AS is the closest: it falls at the same `CLK` edge that ends the cycle, so the
-  register number's hold after it is the difference between two chains of chip delays (section 8).
+  checked against their datasheets. *Changed 2026-12-08 (D161): AS now falls at the end of the access's first
+  clock, so the register number is held a whole clock after it (section 8); the rest stands.*
 - **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). This card's paths were checked
   and are in time. The check missed some memory-card paths, which with every part at its worst are 20 to 30 ns too
   slow; with typical parts the machine meets its timing with room to spare.

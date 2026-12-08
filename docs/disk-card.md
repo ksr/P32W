@@ -76,22 +76,25 @@ Fitted = 0, open = 1:
 
 ## 4. How it works
 
-- **Two wait states on every port access** (D66). ATA's slowest PIO mode
-  (0) wants the address 70 ns before the strobe, a strobe of 165 ns, and
-  write data held 30 ns after it. **GAL DKSEQ**, clocked by CLK, steps
-  through three clocks:
+- **Two wait states on every port access, three on the CPU's read**
+  (D66, D161). ATA's slowest PIO mode (0) wants the address 70 ns before
+  the strobe, a strobe of 165 ns, and write data held 30 ns after it.
+  **GAL DKSEQ**, clocked by CLK, steps through three clocks (a write, or
+  the DMA engine's access) or four (a CPU read):
 
   ```
-  clock          1                2                  3
-  address, -CS   ═══════════════════════════════════════════
-  -WAIT          ‾‾\_______________________________/‾‾‾‾‾‾‾‾‾   (released in clock 3: the cycle ends with it)
-  -DIOR / -DIOW  ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_________________/‾‾‾‾‾‾‾‾‾   (all of clock 2: 333 ns)
-  read data      ................<drive>==latched==|=latch onto the bus=
+  clock          1                2                  3                4 (a CPU read)
+  address, -CS   ════════════════════════════════════════════════════════════
+  -WAIT          ‾‾\_____________________________________________/‾‾‾‾‾‾‾‾‾‾‾   (released in the last clock: the cycle ends with it)
+  -DIOR / -DIOW  ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾   (all of clock 2: 333 ns)
+  read data      ................<drive>==latched=======================|=latch onto the bus=
   ```
 
   The read latch takes the drive's data as `-DIOR` ends, so the drive can
-  let go, and the latch drives the bus in clock 3. A write's data is
-  held through clock 3. A drive that pulls IORDY low stretches clock 2.
+  let go, and the latch drives the bus in clock 4, a whole clock after
+  its clock: never at the same edge, where its own old byte could reach
+  its inputs inside its hold time (D161). A write's data is held through
+  clock 3. A drive that pulls IORDY low stretches clock 2.
   An access to the ID or the status word needs no wait states.
 - **The card bus:** a halfword to the data register uses lanes 0–1, all of
   CD0–15. A byte register sits on its own lane and is steered onto CD0–7,

@@ -6524,3 +6524,54 @@ reads from the memory card were not timed at all, and "0 failing" at
   the rule is the programmer's. Every `SWAP` in the tree is on RAM (the
   tests: isa_test, bus_test, vm_test, swap_dma); the kernel and the
   library use none.
+
+## D161 — Two hold-time cures: the disk card's read latch a clock later, the clock's AS in the first clock (2026-12-08; Ken: "Make both cures")
+
+(D158 is on `fix/res-pulldown`, not merged yet.)
+
+The hold-time study (2026-12-08, reported to the Product Manager) found two
+places where a strobe's end and the data it holds raced at the same edge.
+The timing pass checks set-up only, and no datasheet gives the minimum
+delays that would settle such a race. Both cures make the hold certain by
+construction instead. GAL equations only; no part, board or zip changed.
+
+- **The disk card's read latch (GAL DKSEQ).**
+  - **Before:** a 74HCT574 pair, clocked by `-DIOR`'s end (S 1 → 2), with
+    its outputs enabled onto CD (`RLOEN`) in S = 2. Both changed at the
+    same edge, from the same GAL. The latch's D and Q are both on CD, so
+    its own old byte could reach its inputs inside its hold time. The
+    port's transceiver and the latch could also both drive CD for a moment.
+  - **Now:** a CPU read goes on to a fourth state, S = 3, and `RLOEN` is
+    low only there: a whole clock after the latch's clock. `-WAIT` holds
+    S = 2 for a CPU read. A write, and the DMA engine's accesses, keep
+    three states.
+  - **Its cost:** **a CPU read of a disk port takes four clocks, not
+    three** (1.33 µs at 3 MHz). A sector by PIO, 256 halfword reads, takes
+    85 µs longer. `p32uemu -C` charges a CPU port read 3 wait states,
+    not 2. The DMA engine's reads are unchanged.
+- **The I/O card's clock, the DS12C887's AS (GAL NSTB).**
+  - **Before:** AS was high in the second clock's second half and fell at
+    the edge that ends the cycle. That is the edge at which the bus moves
+    on, so the register number's hold after AS fell was a race.
+  - **Ken chose "AS in the first half of W1 (BCLK & W1)".** As built,
+    that would pulse AS for a few nanoseconds at the end of the cycle: BCLK
+    rises there while W1, a register in GAL IOSTB, still reads 1 for its
+    clock-to-output time.
+  - **Made instead,** with the same aim: **AS in the first clock's second
+    half** (`SRTCI & CWR & !BCLK & !W1`). AS falls as the first clock ends,
+    a whole clock (333 ns) before the bus moves on. W1 only changes while
+    BCLK is high, when AS is already low, so there is no pulse.
+  - **No access is longer:** a byte device's access is two clocks, as before.
+  - The timing pass no longer gives AS two clocks (`p32timing_config.py`):
+    the number's set-up to AS's fall is now timed in one clock.
+- **Tests:** `sim_sys.py --holds` watches both at gate level, every
+  oscillator period, and `make test` runs it on `iocard_test` and
+  `disk_test`.
+  - **Disk:** the latch must go onto CD at least a bus clock after its
+    clock. In disk_test, all 1294 CPU port reads had it 8 periods after.
+    The trace, the cycle count (31,590) and the written CF image equal
+    `p32uemu -C`'s.
+  - **Clock:** the register number on the byte bus, and the write, must
+    hold at least a bus clock after AS falls. In iocard_test, all 5 had 8
+    periods. The trace and the cycle count (1,178) equal `p32uemu -C`'s.
+- **Fuse files** for DKSEQ and NSTB regenerated (hardware/gal).
