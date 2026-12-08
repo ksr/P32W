@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The trigger: the address split in two halves, each looking up a small RAM; a pattern matches when both halves' bits are 1">
+<title>The trigger: the address split in two halves, each looking up a small RAM; a pattern matches when both halves' bits are 1</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="639" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The trigger is a lookup, not a comparator</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Eight patterns at once, each any set of low halves with any set of high halves: one word, a mask, or a range.</text>
+<rect x="40" y="100" width="560" height="46" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="180" y="129" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">A31 ... A17</text>
+<text x="460" y="129" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">A16 ... A2</text>
+<path d="M320,100 L320,146" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
+<text x="620" y="129" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">the address of the bus cycle</text>
+<path d="M180,148 L180,218" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="188" y="190" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">15 bits</text>
+<rect x="100" y="220" width="200" height="100" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="200" y="258.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">RAM B (U131)</text>
+<text x="200" y="274.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">CY7C199, 32K x 8</text>
+<text x="200" y="289.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">bit i: pattern i</text>
+<text x="208" y="346" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">B's bit 0 is 1 at 000C</text>
+<path d="M200,322 L200,398" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="208" y="380" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">8 bits</text>
+<path d="M460,148 L460,218" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="468" y="190" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">15 bits</text>
+<rect x="380" y="220" width="200" height="100" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="480" y="258.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">RAM A (U129)</text>
+<text x="480" y="274.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">CY7C199, 32K x 8</text>
+<text x="480" y="289.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">bit i: pattern i</text>
+<text x="488" y="346" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">A's bit 0 is 1 at 0000</text>
+<path d="M480,322 L480,398" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="488" y="380" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">8 bits</text>
+<rect x="100" y="400" width="480" height="70" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="340" y="431.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U133, U134: 2 x 74HCT08</text>
+<text x="340" y="447.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">bit i of A AND bit i of B: M0-M7</text>
+<path d="M582,435 L698,435" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="600" y="426" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">M0-M7</text>
+<rect x="700" y="380" width="240" height="120" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="820" y="428.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U120 GAL DBTRIG</text>
+<text x="820" y="444.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">TRIG =</text>
+<text x="820" y="459.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TNOW, or a bus cycle that any M matches</text>
+<path d="M980,210 L900,210 L900,378" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="990" y="215" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR, -IACK: a bus cycle</text>
+<path d="M980,250 L840,250 L840,378" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="990" y="255" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">TNOW: trigger now (host)</text>
+<path d="M980,290 L780,290 L780,378" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="990" y="295" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">SETUP: no trigger while set up</text>
+<path d="M942,440 L1040,440" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1048" y="445" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">TRIG, to GAL DBCAP</text>
+<text x="24" y="530" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Setting up (SETUP = 1): eight 74HCT157s switch the RAMs' address inputs from the bus to the host's setup address TS, and the host writes each RAM's byte at</text>
+<text x="24" y="546.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">every address. The example: pattern 0 on the word 0x0018_0000, whose A16-A2 are 0000 and whose A31-A17 are 000C. A's bit 0 is 1 only at 0000, B's only at 000C.</text>
+<text x="24" y="563.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">A range within one half is a run of 1s in one RAM; a mask is a 1 at every value of the don't-care bits. Reads and writes trigger alike.</text>
+<path d="M24,616 L50,616" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="620" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,616 L150.2,616" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="620" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data (the RAMs' bits)</text>
+<path d="M316.8,616 L342.8,616" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="348.8" y="620" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control lines</text>
+<rect x="456.6" y="607" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="484.6" y="620" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">trigger</text>
+</svg>

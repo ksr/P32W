@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The capture buffer as a ring of 32,768 sample addresses, with the trigger and the samples kept before and after it">
+<title>The capture buffer as a ring of 32,768 sample addresses, with the trigger and the samples kept before and after it</title>
+<defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<rect x="0.5" y="0.5" width="1119" height="689" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The capture: a ring of 32,768 samples</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The write position goes round, overwriting the oldest sample, until the trigger; then n more samples, and it stops.</text>
+<path d="M152.044,369.226 A210,210 0 1 1 291.631,538.559 L311.165,481.828 A150,150 0 1 0 211.46,360.876 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M284.743,536.052 A210,210 0 0 1 153.19,376.466 L212.279,366.047 A150,150 0 0 0 306.245,480.037 Z" fill="#fef08a" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+<path d="M312.117,471.557 L277.915,565.526" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="271.915" y="581.526" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold">the trigger's sample</text>
+<path d="M222.127,364.311 L123.646,381.676" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="117.646" y="377.676" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold">the stop: CA</text>
+<path d="M437.981,125.75 A228,228 0 0 1 557.454,226" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="360" y="260" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the write position goes round</text>
+<text x="360" y="278" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">clockwise, as the arrow shows</text>
+<text x="360" y="334" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">32,768 addresses</text>
+<text x="360" y="356" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">(CA14-0)</text>
+<text x="660" y="140" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">1. ARM.</text>
+<text x="660" y="156.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   Every sample edge the latches take all 167 lines,</text>
+<text x="660" y="173.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   and the RAMs write them at CA, which steps by one.</text>
+<text x="660" y="190.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   At 32,768 it goes back to 0: the oldest is overwritten,</text>
+<text x="660" y="207.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   and bit 7 of register 42 says the ring has wrapped.</text>
+<text x="660" y="224.5" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
+<text x="660" y="241.4" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">2. The trigger.</text>
+<text x="660" y="258.3" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   A bus cycle at an address a pattern matches.</text>
+<text x="660" y="275.2" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   From that edge the post-trigger counter counts.</text>
+<text x="660" y="292.1" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
+<text x="660" y="309" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">3. n samples later: DONE.</text>
+<text x="660" y="325.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   The capture stops; CA points one past the last</text>
+<text x="660" y="342.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   sample written. The trigger's sample is at CA - n - 1.</text>
+<text x="660" y="359.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
+<text x="660" y="376.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">4. Reading back.</text>
+<text x="660" y="393.5" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   From CA round to CA - 1: the samples oldest first.</text>
+<text x="24" y="636" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Sampled on CLK, one sample a microcycle: 32,768 samples are about 11 ms at 3 MHz. Sampled at 12 MHz, four a microcycle: about 2.7 ms.</text>
+<rect x="24" y="653" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="666" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">samples kept from before the trigger</text>
+<rect x="311.6" y="653" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="339.6" y="666" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the n samples after it</text>
+<path d="M506.8,662 L532.8,662" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="538.8" y="666" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a marked moment</text>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="How the debug card decides what it may drive: the mode switch, the host's ALONE bit and two lines that say which cards are in, into GAL DBDRV">
+<title>How the debug card decides what it may drive: the mode switch, the host's ALONE bit and two lines that say which cards are in, into GAL DBDRV</title>
+<defs><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="699" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">What the card may drive, decided by wiring</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Three inputs the firmware cannot override: the MODE switch, and the CPU and MMU/data cards' own ground ties. The host's bits only ask.</text>
+<rect x="40" y="100" width="300" height="150" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="190" y="126" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">S1, the MODE switch</text>
+<rect x="110" y="150" width="160" height="34" rx="4" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.5"/>
+<rect x="118" y="154" width="60" height="26" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="148" y="205" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">LISTEN: ground</text>
+<text x="240" y="205" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">DRIVE: +5 V</text>
+<text x="190" y="232" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">net DRIVE: 1 at DRIVE, 0 at LISTEN</text>
+<path d="M340,175 L470,175" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="350" y="166" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">DRIVE</text>
+<rect x="40" y="290" width="300" height="90" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="56" y="316" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the CPU card (slot 1)</text>
+<text x="56" y="340" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ties -CPUIN (J3 B28) to its ground:</text>
+<text x="56" y="360" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">low while the card is in its slot</text>
+<path d="M340,335 L470,335" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="350" y="326" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-CPUIN</text>
+<path d="M410,335 L410,300" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="410" y="282" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">10k to +5 V:</text>
+<text x="410" y="295" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">high when out</text>
+<rect x="40" y="410" width="300" height="90" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="56" y="436" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the MMU/data card (slot 2)</text>
+<text x="56" y="460" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ties -MMUIN (J3 B30) to its ground:</text>
+<text x="56" y="480" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">low while the card is in its slot</text>
+<path d="M340,455 L470,455" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="350" y="446" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-MMUIN</text>
+<path d="M410,455 L410,420" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="410" y="402" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">10k to +5 V:</text>
+<text x="410" y="415" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">high when out</text>
+<rect x="40" y="530" width="300" height="76" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="56" y="556" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the host's control register CTRL0:</text>
+<text x="56" y="580" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ALONE, and a bit for each group</text>
+<text x="56" y="598" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">(GD, GBUS, GSYS, GLR, GJ3)</text>
+<path d="M340,568 L470,568" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="472" y="130" width="200" height="476" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="572" y="364.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U136 GAL DBDRV</text>
+<text x="572" y="381.02" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">the drive enables</text>
+<text x="490" y="420" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">alone =</text>
+<text x="490" y="435.6" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">  DRIVE and ALONE</text>
+<text x="490" y="451.2" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">  and no CPU card</text>
+<text x="490" y="466.8" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
+<text x="490" y="482.4" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the bus is the card's =</text>
+<text x="490" y="498" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">  alone and no</text>
+<text x="490" y="513.6" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">  MMU/data card</text>
+<path d="M674,162 L740,162" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="140" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="160" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">D (slices 0-3)</text>
+<text x="756" y="178" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: the bus is the card's and GD, or a DMA cycle writing</text>
+<path d="M674,226 L740,226" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="204" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="224" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">BUS (slices 4-8)</text>
+<text x="756" y="242" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: the bus is the card's and GBUS, or a DMA cycle</text>
+<path d="M674,290 L740,290" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="268" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="288" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">SYS (slices 9-10)</text>
+<text x="756" y="306" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: alone and GSYS</text>
+<path d="M674,354 L740,354" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="332" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="352" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">GNT (slice 11)</text>
+<text x="756" y="370" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: the bus is the card's and GSYS</text>
+<path d="M674,418 L740,418" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="396" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="416" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">LR, J3 (slices 12-18)</text>
+<text x="756" y="434" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: alone and GLR, GJ3</text>
+<path d="M674,482 L740,482" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="460" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="480" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">CLK, -CLK</text>
+<text x="756" y="498" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: alone</text>
+<path d="M674,546 L740,546" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="742" y="524" width="500" height="46" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="544" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">-ACK, -WAIT, -LOCK, -IRQ0-7</text>
+<text x="756" y="562" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">on when: DRIVE and the host's bit (no ALONE needed)</text>
+<text x="742" y="612" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Every enable also needs DRIVE: at LISTEN nothing is on, whatever the firmware does.</text>
+<text x="24" y="650" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">The last row's lines are driven through a 74HCT08 that needs DRIVE and by open-collector 7406s, not by GAL DBDRV; they are drawn here because the switch rules them too.</text>
+<path d="M24,678 L50,678" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="682" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control lines</text>
+<rect x="163.8" y="669" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="191.8" y="682" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">front edge</text>
+<rect x="279.8" y="669" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="307.8" y="682" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control logic</text>
+<rect x="415.6" y="669" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="443.6" y="682" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">drive registers and their enables</text>
+</svg>

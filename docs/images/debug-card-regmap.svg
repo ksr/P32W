@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The debug card's registers on its own local bus, numbers 00 to 4E, as the Pico writes and reads them">
+<title>The debug card's registers on its own local bus, numbers 00 to 4E, as the Pico writes and reads them</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1239" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The card's registers, on its local bus</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Seen only by the Pico, never by the P32W: register numbers XA0-6, in hex. A write and a read at the same number are often different registers.</text>
+<text x="40" y="110" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">XA</text>
+<text x="140" y="110" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">a write</text>
+<text x="690" y="110" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">a read</text>
+<text x="40" y="149" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">00-12</text>
+<rect x="140" y="124" width="520" height="34" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="152" y="146" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 0-18's drive register</text>
+<rect x="690" y="124" width="520" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="702" y="146" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 0-18's sample (latch or RAM)</text>
+<text x="40" y="187" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">13-15</text>
+<rect x="140" y="162" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="152" y="184" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">nothing</text>
+<rect x="690" y="162" width="520" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="702" y="184" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 19-21's sample</text>
+<text x="40" y="225" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">40</text>
+<rect x="140" y="200" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="222" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CTRL0: ALONE, the group bits, ODACK, ODWAIT</text>
+<rect x="690" y="200" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="702" y="222" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">status: DRIVE, -BGNT0, GO, ...</text>
+<text x="40" y="263" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">41</text>
+<rect x="140" y="238" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="260" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CTRL1: CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN</text>
+<rect x="690" y="238" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="702" y="260" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the capture address CA, bits 7-0</text>
+<text x="40" y="301" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">42, 43</text>
+<rect x="140" y="276" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the post-trigger count, bits 7-0, 15-8</text>
+<rect x="690" y="276" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="702" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">42: CA bits 14-8; bit 7: wrapped</text>
+<text x="40" y="339" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">44</text>
+<rect x="140" y="314" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="336" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">GO: one DMA cycle</text>
+<rect x="690" y="314" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="336" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="377" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">45</text>
+<rect x="140" y="352" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="374" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ARM: a capture</text>
+<rect x="690" y="352" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="374" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="415" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">46</text>
+<rect x="140" y="390" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">STEP: one CLK period alone, or one XCLK pulse</text>
+<rect x="690" y="390" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="412" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="453" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">47</text>
+<rect x="140" y="428" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="450" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CSTEP: CA + 1</text>
+<rect x="690" y="428" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="450" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="491" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">48, 49</text>
+<rect x="140" y="466" width="520" height="34" rx="4" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="152" y="488" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the trigger setup address TS (49 bit 7: MRES)</text>
+<rect x="690" y="466" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="488" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">as 40, 41</text>
+<text x="40" y="529" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">4A, 4B</text>
+<rect x="140" y="504" width="520" height="34" rx="4" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="152" y="526" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">trigger RAM A, B at TS</text>
+<rect x="690" y="504" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="526" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">4A as 42</text>
+<text x="40" y="567" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">4C</text>
+<rect x="140" y="542" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="152" y="564" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CAPCLR: CA = 0</text>
+<rect x="690" y="542" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="564" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="605" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">4D</text>
+<rect x="140" y="580" width="520" height="34" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="152" y="602" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the status display: two hex digits</text>
+<rect x="690" y="580" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="602" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="40" y="643" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">4E</text>
+<rect x="140" y="618" width="520" height="34" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="152" y="640" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the interrupt lines: bit n pulls -IRQn low</text>
+<rect x="690" y="618" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="702" y="640" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">-</text>
+<text x="24" y="680" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">GO, ARM, STEP, CSTEP and CAPCLR act by the write itself; their data is not used. Numbers 16 to 3F answer nothing. The control registers cannot be read back: the firmware keeps copies.</text>
+<rect x="24" y="699" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a slice's sample</text>
+<rect x="179.6" y="699" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="207.6" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">drive</text>
+<rect x="262.6" y="699" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="290.6" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control logic</text>
+<rect x="398.4" y="699" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="426.4" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">trigger</text>
+<rect x="494.6" y="699" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="522.6" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">front edge</text>
+</svg>

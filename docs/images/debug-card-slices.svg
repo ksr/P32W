@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1040" viewBox="0 0 1280 1040" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="One slice of the debug card in detail, then all 22 slices with the lines each carries">
+<title>One slice of the debug card in detail, then all 22 slices with the lines each carries</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="1039" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The slices: 167 lines in 22 pieces of eight</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Above: one slice, the same little circuit 22 times. Below: what each slice carries, and which group its drive register belongs to.</text>
+<text x="24" y="100" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">One slice (slice 0 drawn: D0-D7)</text>
+<path d="M40,200 L140,200" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="40" y="190" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">8 lines</text>
+<rect x="142" y="150" width="200" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="242" y="188.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U18 74ACT574</text>
+<text x="242" y="204.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the sample latch</text>
+<text x="242" y="219.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">takes the lines at each sample</text>
+<path d="M344,200 L440,200" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="350" y="190" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">the slice's bus</text>
+<rect x="442" y="150" width="220" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="552" y="188.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U19 CY7C199</text>
+<text x="552" y="204.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the capture RAM</text>
+<text x="552" y="219.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">32K x 8: one sample an address</text>
+<path d="M552,252 L552,300" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="560" y="290" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">CA14-0, the capture address (shared)</text>
+<rect x="700" y="150" width="220" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="810" y="188.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U20 74HCT541</text>
+<text x="810" y="204.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">onto the local bus</text>
+<text x="810" y="219.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">for the Pico to read</text>
+<path d="M664,200 L698,200" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M922,200 L980,200" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="986" y="205" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">XD0-7</text>
+<rect x="142" y="320" width="520" height="80" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="160" y="348" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">U21 74HCT574: the drive register (slices 0-18 only)</text>
+<text x="160" y="372" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">loaded from XD0-7; drives the same 8 lines while its group is enabled</text>
+<path d="M980,222 L980,360 L664,360" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M140,360 L90,360 L90,204" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="24" y="440" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">The RAM is on the slice's bus beside the latch: while a capture runs the latch drives the bus and the RAM stores it; afterwards the RAM drives it, so the Pico reads the stored samples.</text>
+<text x="24" y="500" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">All 22 slices</text>
+<rect x="24" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="49" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">0</text>
+<text x="53" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 53 556)">D0-7</text>
+<rect x="27" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="49" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<rect x="78" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="103" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
+<text x="107" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 107 556)">D8-15</text>
+<rect x="81" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="103" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<rect x="132" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="157" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">2</text>
+<text x="161" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 161 556)">D16-23</text>
+<rect x="135" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="157" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<rect x="186" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="211" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">3</text>
+<text x="215" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 215 556)">D24-31</text>
+<rect x="189" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="211" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<rect x="240" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="265" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">4</text>
+<text x="269" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 269 556)">A2-9</text>
+<rect x="243" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="265" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">BUS</text>
+<rect x="294" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="319" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">5</text>
+<text x="323" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 323 556)">A10-17</text>
+<rect x="297" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="319" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">BUS</text>
+<rect x="348" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="373" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">6</text>
+<text x="377" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 377 556)">A18-25</text>
+<rect x="351" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="373" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">BUS</text>
+<rect x="402" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="427" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">7</text>
+<text x="431" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 431 556)">A26-31, BE0-1</text>
+<rect x="405" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="427" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">BUS</text>
+<rect x="456" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="481" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">8</text>
+<text x="485" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 485 556)">BE2-3, -MRD, -MWR, -IACK</text>
+<rect x="459" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="481" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">BUS</text>
+<rect x="510" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="535" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">9</text>
+<text x="539" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 539 556)">-RES, -BREQ3-9</text>
+<rect x="513" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="535" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">SYS</text>
+<rect x="564" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="589" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">10</text>
+<text x="593" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 593 556)">-BREQ10, CLK, -CLK, -FAST</text>
+<rect x="567" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="589" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">SYS</text>
+<rect x="618" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="643" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">11</text>
+<text x="647" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 647 556)">-BGNT3-10</text>
+<rect x="621" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="643" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">GNT</text>
+<rect x="672" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="697" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">12</text>
+<text x="701" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 701 556)">LR0-7</text>
+<rect x="675" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="697" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">LR</text>
+<rect x="726" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="751" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">13</text>
+<text x="755" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 755 556)">LR8-15</text>
+<rect x="729" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="751" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">LR</text>
+<rect x="780" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="805" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">14</text>
+<text x="809" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 809 556)">LR16-23</text>
+<rect x="783" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="805" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">LR</text>
+<rect x="834" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="859" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">15</text>
+<text x="863" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 863 556)">LR24-31</text>
+<rect x="837" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="859" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">LR</text>
+<rect x="888" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="913" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">16</text>
+<text x="917" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 917 556)">RSRC0-3, RDST0-2, MEM0</text>
+<rect x="891" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="913" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">J3</text>
+<rect x="942" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="967" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">17</text>
+<text x="978.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 978.5 556)">MEM1-2, SIZE0-1, SIGNED,</text>
+<text x="963.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 963.5 556)">SUPER, TLBW, CRSEL0</text>
+<rect x="945" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="967" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">J3</text>
+<rect x="996" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1021" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">18</text>
+<text x="1032.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1032.5 556)">CRSEL1-2, -WSTB, LOCKREQ,</text>
+<text x="1017.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1017.5 556)">PCINC, MARPC, MARINC, CCLK</text>
+<rect x="999" y="864" width="44" height="30" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="1021" y="884" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">J3</text>
+<rect x="1050" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1075" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">19</text>
+<text x="1079" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1079 556)">PWROK, -LOCK, -IRQ0-5</text>
+<text x="1075" y="884" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">-</text>
+<rect x="1104" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1129" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">20</text>
+<text x="1140.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1140.5 556)">-IRQ6-7, -BREQ0, -BGNT0,</text>
+<text x="1125.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1125.5 556)">-ACK, -WAIT, FAULT, FC0</text>
+<text x="1129" y="884" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">-</text>
+<rect x="1158" y="520" width="50" height="380" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1183" y="540" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">21</text>
+<text x="1194.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1194.5 556)">FC1-3, STALL,</text>
+<text x="1179.5" y="556" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal" transform="rotate(90 1179.5 556)">-CPUIN, -MMUIN</text>
+<text x="1183" y="884" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">-</text>
+<path d="M24,916 L506,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="265" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">the bus cycle: D, BUS</text>
+<path d="M510,916 L668,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="589" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">the system lines</text>
+<path d="M672,916 L1046,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="859" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">the local link</text>
+<path d="M1050,916 L1208,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1129" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">listened to only</text>
+<text x="24" y="972" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Slices 19 to 21 have no drive register: the lines in them that the card can pull have open-collector 7406s of their own, and CLK and -CLK come from GAL DBCLK.</text>
+<path d="M24,1006 L50,1006" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="1010" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M104.4,1006 L130.4,1006" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="136.4" y="1010" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<rect x="204.6" y="997" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="232.6" y="1010" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">capture: latch, RAM, buffer</text>
+<rect x="432.8" y="997" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="460.8" y="1010" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">drive register and its group</text>
+</svg>
