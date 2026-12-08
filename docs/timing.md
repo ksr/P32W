@@ -27,12 +27,15 @@ after the clock edge that takes it, less that register's setup time.
 lines this long before the cycle's last edge (the path from D through the
 MMU / data card's load steering to the register that takes it):
 
-- the machine at 3 MHz, worst case: **143 ns** (into mmu/U11 C)
-- the machine at 3 MHz, typical: **72 ns** (into mmu/U11 C)
-- the machine at 4 MHz (the clock jumper), typical: **72 ns** (into mmu/U11 C)
+- the machine at 3 MHz, worst case: **140 ns** (into mmu/U76 D0)
+- the machine at 3 MHz, typical: **71 ns** (into mmu/U76 D0)
+- the machine at 4 MHz (the clock jumper), typical: **71 ns** (into mmu/U76 D0)
 
-A fetch's data, which comes only from a memory card and goes on through the
-opcode mux and the control store to the pipeline register, must be on D:
+A memory card's own reads, a fetch's (on through the opcode mux and the
+control store to the pipeline register, or into the IR) and a stack read's
+(RET's return address into the MAR), are not a device's: instructions and the
+stack are only in memory (D159, Ken: the stack is never on a device card).
+Their data must be on D:
 
 - the machine at 3 MHz, worst case: **158 ns** (into cpu/U6 D0)
 - the machine at 3 MHz, typical: **100 ns** (into cpu/U6 D0)

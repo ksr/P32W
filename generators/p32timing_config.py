@@ -103,6 +103,13 @@ def _no_access_after_fetch():
     if odd:
         raise SystemExit("p32timing_config: a read step loads R into %s: the read step's exception no longer holds"
                          % sorted(odd))
+    # and the one the device figure's rule rests on (D159): the only read into the MAR is RET's stack read (LOADW),
+    # and the stack is never on a device card, so the MAR's read paths are a memory card's alone (MEMORY_ONLY)
+    into_mar = sorted({(k, M.field(wd, "MEM")) for k, steps in M.U.items() for st in steps for wd in st
+                       if M.field(wd, "MEM") in reads and M.field(wd, "RDST") == M.RDST["MAR"]})
+    if into_mar != [((0, M.OPC["RET"][0]), M.MEM["LOADW"])]:
+        raise SystemExit("p32timing_config: a read into the MAR other than RET's stack read (%s): D159's device "
+                         "figure no longer holds" % into_mar)
 _no_access_after_fetch()
 
 DISK_DMA_EXC = [

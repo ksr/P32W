@@ -1245,21 +1245,23 @@ def summary_line(run, corner, res):
     per = tmin * run.get("phases", 8) if run.get("phases", 8) == 8 and run["root"].endswith("OSC") else tmin
     return bad, tmin
 
-FETCH_ONLY = ("pipeline register*", "IR bits*")   # what only a fetch's data reaches: instructions come from memory
+# What only a memory card's data reaches: a fetch's (the pipeline register, the IR: instructions come from memory)
+# and a stack read's (the MAR: RET's LOADW, the one read step into it; D159, Ken: the stack is never on a device card)
+MEMORY_ONLY = ("pipeline register*", "IR bits*", "MAR bits*")
 
 def read_setup(res, fetch=False):
     """How long before a read cycle's last edge a slave's data must be on the backplane's D lines: over the read
     cycle's endpoints whose worst path comes through a D line, the path from D on and the register's set-up, less
     how late that register's clock is. (ns, the part, its pin), or None. A device with a clock of its own (the
     video card's chip) is checked against p32timing_config.READ_SETUP, which this must not exceed: so the endpoints
-    only a fetch reaches (FETCH_ONLY: instructions come only from memory) are left out. fetch=True gives the
-    figure for those alone, a fetch's data from a memory card."""
+    only a memory card's data reaches (MEMORY_ONLY: a fetch's and a stack read's; instructions and the stack are
+    only in memory, D159) are left out. fetch=True gives the figure for those alone, a memory card's data."""
     import re
     worst = None
     for slack, tm, p, pin, n, arr, bud, path, e, ce in res.ends:
         if not path or path[0][0] != "[read cycle]":
             continue
-        if any(fnmatch.fnmatch(p.fn, f) for f in FETCH_ONLY) != fetch:
+        if any(fnmatch.fnmatch(p.fn, f) for f in MEMORY_ONLY) != fetch:
             continue
         t, at_d = 0.0, None
         for net, pp, pa, pb, d in path:
@@ -1304,8 +1306,11 @@ def doc(outpath, results):
         rs = read_setup(res) if run["root"] == "cpu/OSC" and "mmu" in run["cards"] else None
         if rs:
             L.append("- %s, %s: **%.0f ns** (into %s %s)" % (run["name"], "worst case" if corner == "max" else "typical", rs[0], rs[1].name, rs[2]))
-    L += ["", "A fetch's data, which comes only from a memory card and goes on through the",
-          "opcode mux and the control store to the pipeline register, must be on D:", ""]
+    L += ["", "A memory card's own reads, a fetch's (on through the opcode mux and the",
+          "control store to the pipeline register, or into the IR) and a stack read's",
+          "(RET's return address into the MAR), are not a device's: instructions and the",
+          "stack are only in memory (D159, Ken: the stack is never on a device card).",
+          "Their data must be on D:", ""]
     for run, corner, g, res in results:
         rs = read_setup(res, fetch=True) if run["root"] == "cpu/OSC" and "mmu" in run["cards"] else None
         if rs:
