@@ -56,7 +56,7 @@ access per cycle, with no wait state at 3 MHz.
 
 ## 3. MAR and the shadow PC
 
-**MAR** is bits 31:2 in **eight 74HCT161 counters**, plus bits 1:0 in **GAL
+**MAR** is bits 31:2 in **eight 74F161 counters** (D72), plus bits 1:0 in **GAL
 MMUCTL**. At the commit it:
 - loads **from R** when `RDST = MAR` (an address the CPU computed: the
   address adder, the ALU, CAUSE for the acknowledge cycle);
@@ -66,7 +66,7 @@ MMUCTL**. At the commit it:
 - **counts by 4** when `MARINC` is set (`LI32` steps from the instruction
   to its value word and past it, D59).
 
-**The shadow PC** is a second set of **eight 74HCT161s**. It loads from R
+**The shadow PC** is a second set of eight counters, **74HCT161s**. It loads from R
 whenever the CPU card's PC does (`RDST = PC` or `PC+MAR`) and counts with
 it (`PCINC`). It is an exact copy of the PC, kept here so that "MAR ← PC"
 for the next fetch needs neither a cycle nor the R bus (D56).
@@ -214,8 +214,8 @@ vector read `0xFF`.
 
 | Register | Parts | Written | Read (`RSRC = CRHW`, CRSEL) |
 |---|---|---|---|
-| **TLBHI** (bits 31:12, 8, 7:0) | 4 × 74HCT377, 8 × 74HCT157 | `MTCR` from R, or by a TLB fault (§5) | 4 × 74HCT541 |
-| **TLBLO** (bits 31:12, 2:0) | 3 × 74HCT377 | `MTCR` | 4 × 74HCT541 |
+| **TLBHI** (bits 31:12, 8, 7:0) | 4 × 74ABT377 (D72), 8 × 74HCT157 | `MTCR` from R, or by a TLB fault (§5) | 4 × 74HCT541 |
+| **TLBLO** (bits 31:12, 2:0) | 3 × 74ABT377 (D72) | `MTCR` | 4 × 74HCT541 |
 | **ASID** (8 bits) | 74HCT377 | `MTCR` (the kernel at every context switch) | 74HCT541 |
 | **BADADDR** | 4 × 74HCT377, 5 × 74HCT157 | by a fault | 4 × 74HCT541 |
 | **MAR** (`RSRC = MAR`) | — | — | 4 × 74HCT541 |
@@ -277,7 +277,7 @@ the worst case*):
 
 | Step | Approximately |
 |---|---|
-| MAR valid after the commit (74HCT161) | 25 ns |
+| MAR valid after the commit (estimated for a 74HCT161; a 74F161 since D72, faster) | 25 ns |
 | the TLB's SRAMs (15 ns) | 40 ns |
 | the 521s, LOCKG's `MATCH`, FAULTB's `BUSCYC` (GALs ≈ 15 ns each) | 90 ns |
 | the address and strobes on the backplane | 110 ns |
