@@ -5,7 +5,7 @@
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The I/O card: block diagram</text>
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Drawn as the card stands: the bus connectors at the bottom, the cable connectors along the front edge at the top.</text>
 <rect x="24" y="76" width="1272" height="34" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
-<text x="660" y="99" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge: DB9 serial plugs, USB sockets, the network's RJ45, the port headers</text>
+<text x="660" y="99" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge: DE-9 serial plugs, USB sockets, the network's RJ45, the port headers</text>
 <rect x="40" y="190" width="210" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="145" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UARTs 0-3</text>
 <text x="145" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U15, U17, U19, U21</text>

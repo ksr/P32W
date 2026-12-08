@@ -27,7 +27,7 @@ ten passes bring nothing.
   violations, 0 unconnected. Verify the sockets' 180° turn with a real
   card and socket before ordering.
 - **I/O card:** routed (D80: a row per function), **0 unconnected**; its
-  14 DRC "violations" are cosmetic (DB9 outlines past the front edge, silk
+  14 DRC "violations" are cosmetic (DE-9 outlines past the front edge, silk
   clipped by pads, the P32W footprint library not registered). Routed at
   `KT_AGAINST=1`.
 - **Memory card:** routed (D80: its grid spread across the card), **0
@@ -106,7 +106,7 @@ detail. Ken's decisions; nothing is changed yet.
    holds the requests (their drivers and pull-ups are on the MMU / data
    card); `XCLK` is not terminated. bus.md's signal table says "7 highest"
    for `-IRQn`, against everything else (0 first). (backplane-theory §11)
-8. **The I/O card's DB9s stand 2.84 mm further out than KiCad's footprint
+8. **The I/O card's DE-9s stand 2.84 mm further out than KiCad's footprint
    intends.** card_io.py puts pin 1 7.70 mm from the edge ("the shell
    through the panel"); the footprint's 7.7 mm "pin-PCB-offset" is the
    inner row (pins 6-9): its mounting holes, 9.12 mm from the edge, put

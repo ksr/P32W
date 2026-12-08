@@ -720,7 +720,7 @@ def build(name):
         # byte lane a column, and the address lines run straight down them)
         # card.place_free: no columns, each row packed at its own parts' widths
         # (the I/O card: a row per function); a ">" in a row puts the rest of
-        # it against card.place_right (the UARTs' level shifters by their DB9s),
+        # it against card.place_right (the UARTs' level shifters by their DE-9s),
         # ">276" against x = 276 mm (a row beside a wide front part, the Pico)
         free = getattr(card, "place_free", False)
         mark = lambda r: isinstance(r, str) and r.startswith(">")

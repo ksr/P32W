@@ -170,7 +170,7 @@ colours.
 <td><b>The bus and decode</b></td><td>U1, U2 74HCT541; U3, U4 74HCT688; U5–U9 GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB; U10–U13 4 × 74HCT245; U59 GAL NSTB; U86 74HC05</td>
 <td>Decides whether a cycle is for this card and which register it means; joins the bus's four lanes to the card's byte bus; makes the strobes, the wait state and the answer.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
-<td><b>The serial ports</b></td><td>U14 1.8432 MHz oscillator; U15, U17, U19, U21 4 × TL16C550 UART; U16, U18, U20, U22 4 × MAX232A; J4–J7 4 × DB9</td>
+<td><b>The serial ports</b></td><td>U14 1.8432 MHz oscillator; U15, U17, U19, U21 4 × TL16C550 UART; U16, U18, U20, U22 4 × MAX232A; J4–J7 4 × DE-9</td>
 <td>Four RS-232 ports, wired like a PC's COM ports. UART 0 is the console.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>The timer</b></td><td>U23, U24 GALs TIMDEC, TIMCTL; U25–U32 8 × 74F163; U33, U37, U41, U45 4 × 74HCT374; 12 × 74HCT540 (the rest of U34–U48)</td>
@@ -195,7 +195,7 @@ them are GALs), plus the Pico and the WIZ850io module. Counting the resistors, c
 has 255 parts in all.
 
 **How it is laid out.** With the card standing, the bus connectors are at the bottom. The connectors for cables (the
-four DB9 serial plugs, the two USB sockets, the network's RJ45 on the WIZ850io, and the two port headers J8 and J9) are
+four DE-9 serial plugs, the two USB sockets, the network's RJ45 on the WIZ850io, and the two port headers J8 and J9) are
 along the front edge at the top, facing out so that a cable plugs straight in; the Pico sits there too. The thirty
 jumpers are in a row up the right-hand edge.
 
@@ -296,7 +296,7 @@ lane 1 (which counts 1): register 4 + 1 = 5, the LSR.
 - **The speed.** One 1.8432 MHz oscillator drives all four. A UART's speed is 1.8432 MHz / (16 × the divisor): a divisor
   of 12 gives 9600 baud, the console's speed.
 - **The cable.** A MAX232A for each UART turns its 5 V signals into RS-232's, making the higher voltages from +5 V with
-  its own charge pump (four 100 nF capacitors each). Each port is a **DB9 plug** on the front edge, wired like a PC's
+  its own charge pump (four 100 nF capacitors each). Each port is a **DE-9 plug** on the front edge, wired like a PC's
   COM port: pin 2 receive, 3 transmit, 5 ground, 7 RTS and 8 CTS (the handshake pair: "request to send", "clear to
   send").
 - **The interrupt.** A UART asks for attention when a byte has arrived, or when it is ready for the next byte to send,

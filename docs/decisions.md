@@ -1980,7 +1980,7 @@ asked how it reaches J3 and the arbitration lines: "Dedicated debug slot".
 docs/io-card.md; `generators/card_io.py`.
 
 - **86 ICs, 16 GALs**, plus the Pico 2 W and the WIZ850io: four TL16C550
-  UARTs, each through a MAX232A to a DB9 plug at the front edge (D50), the 32-bit timer (P32's design: the
+  UARTs, each through a MAX232A to a DE-9 plug at the front edge (D50), the 32-bit timer (P32's design: the
   complement counting up, the reload register on a load bus, inverting
   buffers), the status word, the ports on IDC headers, the DS12C887, two
   CH376S module sockets, the network mailbox (P32's design: two latches,
@@ -2421,7 +2421,7 @@ reached through `-WAIT` or polling.
 - **The layout rules so far:** the I/O card's Pico with its USB port at the
   front edge; the revision printed as REV 1 (not REV A) beside the board's
   name and cottageworker.com; jumpers in a row along the bottom edge; the
-  cable connectors (DB9s, VGA) at the front edge facing out.
+  cable connectors (DE-9s, VGA) at the front edge facing out.
 
 ## D78 — A dedicated 5 V supply on screw terminals; a supervisor makes PWROK (2026-10-29; Ken: "I am going to use a dedicated +5V 30A supply ... So I think the bus card just needs heavy duty screw terminals"; agreed to the rest; "assume supply also has +12v or there is a second supply for +12")
 
@@ -2491,7 +2491,7 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
   shared nets, in rows that snake left and right. The buses that touch
   nearly every chip (D, the byte bus, MAR, R) swamp that ordering, so a
   function ends up across the whole card: on the I/O card UART 1, its
-  MAX232 and its DB9 spanned 299 × 165 mm, the bus decode 208 × 258 mm.
+  MAX232 and its DE-9 spanned 299 × 165 mm, the bus decode 208 × 258 mm.
   And every row stopped short of the whole front strip by the widest
   front part (the Pico), so the right quarter of the card stayed empty.
 - **A row per function**, the card's own (`place_rows`), placed afresh:
@@ -2499,11 +2499,11 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
     lane (its 245, status 541, the timer's 540s, 374 and 163s share the
     lane's D and load-bus lines), lane 3 to 0 so the counters' carry runs
     down; each UART's 16550, MAX232 and pump capacitors at the end of the
-    row beside its DB9; the acknowledge logic by J2; the mailbox latches,
+    row beside its DE-9; the acknowledge logic by J2; the mailbox latches,
     the 3.3 V regulator and the Pico's pull-ups beside the Pico; the nine
     74LS145s in the bottom row, each above its three level jumpers. The
-    port headers J8 / J9 now stand above the DB9s (front order J10, J11,
-    J8, J9, J4-J7, A2, A1), which brings the DB9s level with the UARTs.
+    port headers J8 / J9 now stand above the DE-9s (front order J10, J11,
+    J8, J9, J4-J7, A2, A1), which brings the DE-9s level with the UARTs.
   - **Memory card:** its grid as before, the columns spread across the
     card to 300 mm (channels between the lanes).
   - **MMU / data card:** a row per register, each with its multiplexer and
@@ -2514,7 +2514,7 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
     A first try with all the drivers onto R in rows by J3 was 118 m.
 - **Rows spread across the card** (`place_spread`): a row's gaps widen
   until it ends at `place_right` or short of the front-edge part beside it
-  (the Pico, a DB9), worked out at the row's final height. Rows packed at
+  (the Pico, a DE-9), worked out at the row's final height. Rows packed at
   2.5 mm left the vertical layers nothing but the single gaps between DIP
   pins to cross them; spread, the I/O card's lane rows have 10 mm
   channels. The wire-length estimate rises a few per cent; the router

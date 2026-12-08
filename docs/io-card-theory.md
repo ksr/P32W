@@ -114,7 +114,7 @@ one's `-BAUDOUT` is its receive clock: baud = 1.8432 MHz / (16 × divisor)
 (programmers-guide §6.1). INTRPT, active high, is its request (`UINTk`).
 
 A **MAX232A** each: SOUT → TXD and `-RTS` → RTS out, RXD → SIN and CTS
-→ `-CTS` in, with four 100 nF pump capacitors. A **DB9 plug** each
+→ `-CTS` in, with four 100 nF pump capacitors. A **DE-9 plug** each
 (J4–J7) at the front edge, wired as a PC's COM port: 2 RXD, 3 TXD, 5 GND,
 7 RTS, 8 CTS, the shell to ground. `-DSR` and `-DCD` are tied low, `-RI`
 high; `-DTR`, `-OUT1`, `-OUT2` are not used. So the modem status's CTS is

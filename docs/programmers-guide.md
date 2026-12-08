@@ -253,7 +253,7 @@ received, `0x2` transmitter empty, `0x1` nothing pending); reading IIR clears
 a transmitter-empty interrupt, reading RBR a receive interrupt. Then enable
 the line in `IMASK` (bit 2 for UARTs 0 and 2, bit 3 for UARTs 1 and 3) and set `STATUS.IE`.
 
-On the I/O card each UART has a DB9 connector at the front edge.
+On the I/O card each UART has a DE-9 connector at the front edge.
 
 ### 6.2 The timer
 

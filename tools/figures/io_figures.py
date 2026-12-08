@@ -118,7 +118,7 @@ def block_diagram():
                   "edge at the top.")
     # the front edge
     f.rect(24, 76, 1272, 34, stroke=INK, fill="#f6f8fa", sw=1.5, rx=4)
-    f.text(660, 99, "the front edge: DB9 serial plugs, USB sockets, the network's RJ45, the port headers",
+    f.text(660, 99, "the front edge: DE-9 serial plugs, USB sockets, the network's RJ45, the port headers",
            size=13, anchor="middle", weight="bold")
     # the devices
     devs = [(40, 210, "serial", "UARTs 0-3", "U15, U17, U19, U21", "TL16C550; MAX232A each"),

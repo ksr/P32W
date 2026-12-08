@@ -7,7 +7,7 @@ device window its jumpers choose (window 7, FFFF_F000, by default), the
 registers in the window's top 256 bytes:
 
   FF00-07 UART 0   FF08-0F UART 1   FF30-37 UART 2   FF38-3F UART 3
-                   (each on a DB9 at the front edge, through a MAX232A)
+                   (each on a DE-9 at the front edge, through a MAX232A)
   FF10 TCOUNT  FF14 TRELOAD  FF18 TCTRL   (the timer: words)
   FF20 input port   FF21 output port
   FF40 the clock's register number   FF41 the clock's register (DS12C887)
@@ -397,7 +397,7 @@ def build():
     osc = U("OSC1M8432", "the UARTs' clock")
     w(osc, "EN", "VCC"); w(osc, "OUT", "UCLK")
     # each UART's port: a MAX232A (TXD and RTS out, RXD and CTS in, at RS-232
-    # levels) and a DB9 plug at the front edge, wired as a PC's (DTE)
+    # levels) and a DE-9 plug at the front edge, wired as a PC's (DTE)
     for k in range(4):
         x = U("TL16C550", "UART %d (FF%02X)%s" % (k, UART[k], ", the console" if k == 0 else ""), "uart%d" % k)
         for i in range(8):
@@ -626,7 +626,7 @@ def build():
     c.unused(last, *["R%d" % k for k in range((len(jumpers) - 1) % 8 + 2, 9)])
 
     # ---- the layout (generators/p32kicad_pcb.py; the board rules, D48): the
-    # cable connectors and modules down the front edge, facing out -- the DB9s
+    # cable connectors and modules down the front edge, facing out -- the DE-9s
     # (pin 1 7.70 mm from the edge, the shell through the panel), the USB
     # modules, the WIZ850io's RJ45, the Pico 2 W's USB port (Ken, 2026-10-28;
     # no copper under its antenna end, inward), the port headers; the jumpers
@@ -641,8 +641,8 @@ def build():
     # address pins; a row per byte lane (its 245, status 541, the timer's
     # 540s, 374 and 163s, which share the lane's D and load-bus lines), lane
     # 3 to 0 so the counters' carry runs straight down; each UART's 16550 and
-    # MAX232 at the end of the row beside its DB9; the acknowledge logic by
-    # J2; the ports by J8 / J9 (above the DB9s, so that these stand level
+    # MAX232 at the end of the row beside its DE-9; the acknowledge logic by
+    # J2; the ports by J8 / J9 (above the DE-9s, so that these stand level
     # with the UARTs' rows); the mailbox, the 3.3 V regulator and the Pico's
     # pull-ups beside the Pico (+3V3 had crossed the card and stayed open);
     # the nine 74LS145s in the bottom row, each above its three level jumpers
