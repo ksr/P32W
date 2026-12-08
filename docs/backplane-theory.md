@@ -270,7 +270,7 @@ low again whenever +5 V dips below the threshold. The CPU card's GAL PANEL
 registers `RESET = RESBTN or not PWROK` and drives `-RES` onto the bus
 ([boot](boot.md) §1), so every card is held in reset until power is good.
 The debug card listens to `PWROK`, and since D136 can pull it low itself
-(a 7406, at DRIVE only) to reset the machine. C51 (100 nF) decouples U1.
+(a 7406, at DRIVE only) to reset the machine. C47 (100 nF) decouples U1.
 
 ## 9. An empty slot
 
@@ -368,6 +368,12 @@ an hour) by hand. What it cannot see is at the head of the file.
 5. **Slot 2 empty:** `-BGNT0` and `-BGNT3–10` are driven, and `-BREQ0` and
    `-BREQ3–10` held, only by the MMU / data card; with the debug card alone
    nothing drives the grants or holds the requests. Intended?
+   Correction 2026-12-08: since D101 the debug card alone drives
+   `-BGNT3–10` and `-BREQ3–10` itself, once the host switches those groups
+   on (debug-card.md §4); before that, in LISTEN and while its Pico starts,
+   they float, as do `CLK`, `-CLK` and `-RES` with the CPU card out. The
+   question is with Ken as a design decision (2026-12-08); see "What is not
+   yet confirmed" in [the backplane: how it works](backplane-how-it-works.md).
 6. **Stale comments and names.** (The mounting holes: settled by D99, which
    puts them at the corners, along both edges and between the sockets, in
    the netlist, the board and backplane.md alike.) p32bus.py's comments give
