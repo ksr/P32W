@@ -212,6 +212,10 @@ Each pair runs from its slot to a pair of pins reserved for it in **slot 2**, wh
 3 and 4 without a dot: they pass by, and are not connected there. The debug card's own pair, `-BREQ0` and `-BGNT0`,
 leaves slot 0's pins J2 A16 and A17 like the others' and goes to slot 2.
 
+Neither wire of a pair has a resistor on the backplane. Each request is held high by a 10k on the MMU/data card,
+beside the arbiter; each grant is driven high or low at all times by the arbiter itself. With the MMU/data card out,
+nothing holds either (section 6).
+
 ### 5.3 The local link: slots 0, 1 and 2 only
 
 The third connector, J3, joins only the first three slots. In slots 1 and 2 it is the local link between the CPU card
@@ -281,12 +285,20 @@ low the arbiter gives the bus to no one else, so no other master can come betwee
 - **No debug card:** the CPU card has its own resistors on `XCLK` (pulled low) and `-XCLKEN` (pulled high), so it
   keeps its own clock.
 - **No CPU card:** the debug card, working alone, makes `CLK`, `-CLK` and `-RES` itself (section 10.1). Nothing else
-  holds them: they float while the debug card is not set to drive them. This is listed under "What is not yet
+  holds them: they float while the debug card is not driving them (in LISTEN, while its processor starts up, and
+  until the Mac switches that group on). This is listed under "What is not yet
   confirmed".
 
-The request lines' pull-ups are on the MMU/data card, beside the arbiter, not here: the arbiter is the only thing that
-reads them, so without that card nothing needs them held. The local link's lines on J3 have no pull-ups either: they
-run only between the CPU card and the MMU/data card, which drive them.
+The request lines' pull-ups (10k, for `-BREQ0` and `-BREQ3`–`-BREQ9`) are on the MMU/data card, beside the arbiter,
+not here. The grants have none anywhere: the arbiter drives every one of them high or low at all times.
+
+- **No MMU/data card:** nothing holds the requests or the grants. The debug card, working alone, drives
+  `-BREQ3`–`-BREQ9` and the grants `-BGNT3`–`-BGNT9` itself, but only once the Mac has switched those groups on;
+  until then they float. A floating grant is read by the disk card, the one card in slots 3 to 9 that can be a
+  master.
+
+The local link's lines on J3 have no pull-ups either: they run only between the CPU card and the MMU/data card, which
+drive them.
 
 ## 7. The clock
 
@@ -435,7 +447,8 @@ Slots 0, 1 and 2 each belong to one card.
   to drive "alone", it makes `CLK`, `-CLK` and `-RES` itself, and runs bus cycles so that a memory, I/O, disk or video
   card can be tested without a CPU. `-FAST` reads high (the backplane's 10k), the 3 MHz setting.
 - **Slot 2 empty** (no MMU/data card) is only for the debug card working entirely on its own. Without the MMU/data
-  card there is no arbiter, so nothing else drives the grants.
+  card there is no arbiter: the debug card drives the grants itself, once the Mac has switched them on, and until
+  then nothing holds them (section 6).
 
 The debug card cannot drive against a card that is fitted: the CPU card and the MMU/data card each tell it, by a line
 on J3 tied to ground, that they are there.
@@ -498,10 +511,13 @@ The backplane has not been built. Its design was checked in these ways (details 
   board prints "a1" beside the hole wired as pin A1, and each socket is to be soldered with its pin A1 in that hole.
   This is to be checked with a real card connector and socket before the board is ordered
   ([the backplane](backplane.md) §4).
-- **Lines that can float with no CPU card.** `CLK`, `-CLK` and `-RES` have no pull-up, and with no MMU/data card the
-  grants have none either. With the CPU card out they are driven only while the debug card is set to drive alone; at
-  other times (in its LISTEN mode, or while its own processor is starting up) they float on every card fitted. This
-  is with Ken.
+- **Lines that can float with no CPU card or no MMU/data card.** `CLK`, `-CLK` and `-RES` have no pull-up anywhere;
+  the requests' pull-ups and the grants' driver are both on the MMU/data card. With those cards out, these lines are
+  driven only by the debug card set to drive alone, and then only the groups the Mac has switched on. At other times
+  they float on every card fitted: while the debug card is in LISTEN, while its own processor (a Pico) is starting
+  up, and before the Mac switches a group on. Whether to accept these gaps or to add resistors that hold the lines
+  (for example `-RES` low, so that every card stays in reset) is a design question with Ken; nothing is changed
+  until he answers.
 - **A grant during a stretched cycle.** The arbiter can grant at any clock edge with no grant active; what becomes of
   a CPU cycle stretched by `-WAIT` when a grant falls on one of its edges is still to be settled, on the MMU/data
   card.
