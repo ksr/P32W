@@ -15,7 +15,7 @@ from cardfig import Figure, Timing, AREA, ADDR, DATA, CTRL, INK, MUTED, RULE
 CARDS = [
     (0, "debug-card", "Debug", ["test equipment:", "records the bus", "and the local", "link; can run", "bus cycles"]),
     (1, "cpu-card", "CPU", ["runs the", "program; makes", "the clock CLK", "and the reset"]),
-    (2, "mmu-card", "MMU/data", ["does the CPU's", "bus reads and", "writes; maps", "its addresses", "(the MMU)"]),
+    (2, "mmu-card", "MMU/data", ["does the CPU's", "bus reads and", "writes; its MMU", "(memory", "management", "unit) maps the", "addresses"]),
     (3, "mem-card", "Memory", ["RAM for the", "first 16 MiB,", "and the boot", "ROM"]),
     (4, "mem-card", "Memory", ["RAM for the", "next 16 MiB"]),
     (5, "io-card", "I/O", ["serial ports,", "the console,", "timer, clock,", "USB, network"]),
@@ -83,10 +83,10 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
     # the local link: J3 joins slots 0, 1 and 2 only (docs/bus.md: the CPU <-> MMU/data link, the debug card a
     # third drop)
     f.path("M%g,%g L%g,%g" % (x0, LINK_Y, x0 + 3 * w + 2 * gap - 10, LINK_Y), LINK, 4)
-    f.text(x0 + 3 * w + 2 * gap + 4, LINK_Y + 5, "J3, the local link: slots 0, 1 and 2 only", size=12, color=INK,
+    f.text(x0 + 3 * w + 2 * gap + 4, LINK_Y + 5, "J3, the local link, slots 0 to 2 only: the CPU card's own wires to the MMU/data card (and the debug card)", size=12, color=INK,
            weight="bold")
     f.path("M%g,%g L%g,%g" % (right + 22, bar0 + 4, right + 22, bar1 - 4), MUTED, 1, dash="3 3")
-    f.lines(right + 30, bar0 + 15, ["the back:", "pull-ups,", "clock", "termination,", "power in"], size=11, gap=13,
+    f.lines(right + 30, bar0 + 15, ["the back:", "pull-ups,", "the resistor", "ending CLK,", "power in"], size=11, gap=13,
             color=MUTED)
     f.wire([(end - 8, 260), (end - 8, bar0 - 2)], AREA["brown"][0], 4)
     f.lines(end - 14, 226, ["+5 V", "supply"], size=12, anchor="middle", weight="bold", gap=15, color=AREA["brown"][0])
@@ -98,7 +98,7 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
                        ("wire", LINK, "the local link (J3)")]
              + ([] if board else [("mark", "the card on this page")]), size=12)
     f.text(x0, 584, "An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives "
-                    "them. A two-headed arrow: the card does both. Cards drawn without arrows are on the bus too.", size=12)
+                    "them. A two-headed arrow: the card does both. Only some arrows are drawn: every card is on the bus.", size=12)
     for i, n in enumerate(notes):
         f.text(x0, 610 + 18 * i, n, size=12, color=MUTED)
     f.save(path)
