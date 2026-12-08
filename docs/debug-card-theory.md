@@ -21,6 +21,8 @@ the card standing. **D151 (2026-11-25):** the firmware watches the card's
 5 V while it waits (§3). **D153 (2026-11-25):** the card started at 0, 1
 and at random in the gate-level simulation (§14).
 
+The same card explained with pictures, for a first reading: [debug card: how it works](debug-card-how-it-works.md).
+
 ## 1. What the card does
 
 The debug card is the machine's bus tester. It sits in **slot 0**, which
