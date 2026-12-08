@@ -19,24 +19,28 @@ every time on it is a design figure worked out from the parts' datasheets. What 
 "What is not yet confirmed".
 
 ![The debug card standing in the machine, its three connectors J1, J2 and J3 along the bottom. Each part is tinted in
-its area's colour from the table in section 4, and a few carry a label. Teal, the capture slices, fill most of the
-board in columns: the capture RAMs among them. Pink, the drive registers, are the lower rows of those columns. Yellow,
-the trigger, is a column up the right-hand edge with the trigger RAMs, and GAL DBTRIG near the top left. Violet, the
-control logic, is the left-hand columns (DBADR, DBSEQ, DBCAP, the 24 MHz oscillator) and DBDRV and DBCLK at the right.
-Orange is the Pico at the top; grey, the front edge, is the lamps, the two status digits and the MODE switch along the
-top edge](images/debug-card-render-tinted.png)
+its area's colour from the table in section 4, and a few carry a label. Teal, the capture slices, fill most of the board
+in columns: the capture RAMs among them. Pink, the drive registers, are mostly the lower rows of those columns, with a
+few elsewhere. Yellow, the trigger, is a column up the right-hand edge with the
+trigger RAMs, and GAL DBTRIG near the top left. Violet, the control logic, is mostly the left-hand columns (DBADR,
+DBSEQ, DBCAP, the 24 MHz oscillator) and DBDRV and DBCLK at the right, with a few among the slices'
+columns. Orange is the Pico at the top; grey, the front edge, is the lamps, the two status digits and the MODE switch
+along the top edge. The lamps' 3D models are generic, so their colour in the render is not the parts' (section
+15)](images/debug-card-render-tinted.png)
 
 ## 1. Where the card sits in the machine
 
-The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U, that is 366.7 mm tall, and 340 mm
-deep: the size used in industrial card racks). The cards plug into a **backplane**: a board that lies flat in the frame
-and carries the same set of wires, **the bus**, to every card. The backplane is explained on
-[its own page](backplane-how-it-works.md).
+The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U by 340 mm, the size used in industrial
+card racks: 366.7 mm along the edge with the bus connectors, and 340 mm from there to the front edge; "9U" is the rack's
+height, but standing in this machine a card is a little wider than it is tall). The cards plug into a **backplane**: a
+board that lies flat in the frame and carries the same set of wires, **the bus**, to every card. The backplane is
+explained on [its own page](backplane-how-it-works.md).
 
 ![The ten slots of the backplane with the cards standing in them: debug (slot 0, outlined heavily), CPU (1), MMU/data
 (2), memory (3 and 4), I/O (5), disk (6), video (7), and two free slots. Below them the bus as three coloured lines,
 address, data and control, and a black line, the local link J3, which runs only under slots 0, 1 and 2. The debug card
-carries all four both ways; the CPU and MMU/data cards carry the local link both ways](images/debug-card-in-the-machine.svg)
+carries all four both ways; the CPU and MMU/data cards carry the local link both
+ways](images/debug-card-in-the-machine.svg)
 
 - **Slot 0 is the debug card's own.** It is the front slot, and more is wired to it than to any other: the whole bus,
   the **bus request and grant lines of every other slot** (so it sees what the arbiter sees), a request and grant pair
@@ -71,8 +75,16 @@ when the CPU card is out, and for clocking the CPU card a step at a time.
 - **Three-state**: an output that can drive its line high or low, or let go of it. **Open-collector**: an output that
   can only pull its line low (the 7406). A resistor (a **pull-up**) holds the line high when nothing pulls it, so
   several cards can share one line.
-- A **bus cycle** is one read or write on the bus. It normally takes one clock. A **wait state** is an extra clock that
-  a slow card adds by pulling `-WAIT` low. A card answers a cycle by pulling `-ACK` low.
+- A **bus cycle** is one read or write on the bus. It normally takes one clock: the master (usually the MMU/data card)
+  puts the address and byte enables on the bus and pulls one **strobe**, `-MRD` (a read) or `-MWR` (a write); the card
+  that recognises the address answers by pulling `-ACK` low. At the end of the clock the master looks at `-WAIT`: if it
+  is high, the cycle ends there, and a read's data is taken from the bus at that edge. A **wait state** is an extra
+  clock that a slow card adds by holding `-WAIT` low. The [backplane page](backplane-how-it-works.md) shows a cycle in
+  full. The addresses on the bus are **physical** ones: the MMU/data card has already translated the program's.
+- The other lines the card records: `-IACK`, a third strobe, used instead of `-MRD` when the CPU asks the interrupting
+  device for its number (its **vector**); `-LOCK`, which keeps the bus for the next cycle too; `-FAST`, which sets the
+  machine's clock to 4 MHz instead of 3; and, on the local link, `STALL` (the MMU/data card holding the CPU back),
+  `FAULT` (an access refused, or unanswered) and `FC0`–`FC3` (why).
 - The **byte enables** `BE0`–`BE3` say which of the four bytes of the 32-bit data bus a cycle uses.
 - A **bus master** is a card that runs bus cycles; a **slave** only answers them. A card that wants to be master asks
   the **arbiter** with its **bus request** (`-BREQ`) and waits for the **bus grant** (`-BGNT`). **DMA** (direct memory
@@ -112,8 +124,10 @@ of the card's drivers needs `DRIVE`.
 - **DRIVE.** The card can drive the lines it is allowed to. It records only a **snapshot** of each bus cycle it runs
   itself.
 
-**It never drives against a card that is in its slot.** Three inputs decide what the card may drive, and none of them
-is the firmware's:
+**It never drives against a card that is in its slot, with one exception kept by the firmware.** Three inputs decide
+what the card may drive, and none of them is the firmware's. The exception is the result bus `LR0`–`LR31` with the
+MMU/data card in and the CPU card out: there the wiring allows the card to drive it, and only the firmware keeps it
+off while that card is driving it (below, and section 9):
 
 ![How the card decides what it may drive. On the left, three inputs: S1, the MODE switch, giving the net DRIVE (1 at
 DRIVE, 0 at LISTEN); the CPU card in slot 1, which ties -CPUIN (J3 B28) to its ground; and the MMU/data card in slot 2,
@@ -122,9 +136,12 @@ out. Below them the host's control register CTRL0 with ALONE and a bit for each 
 (violet), which says alone = DRIVE and ALONE and no CPU card, and "the bus is the card's" = alone and no MMU/data card.
 On the right, seven pink enables and when each is on: D (slices 0-3) when the bus is the card's and GD, or a DMA cycle
 writing; BUS (slices 4-8) when the bus is the card's and GBUS, or a DMA cycle; SYS (slices 9-10) alone and GSYS; GNT
-(slice 11) the bus is the card's and GSYS; LR and J3 (slices 12-18) alone and GLR, GJ3; CLK and -CLK alone; and -ACK,
--WAIT, -LOCK and -IRQ0-7 when DRIVE and the host's bit, with no ALONE needed. A note says the last row is driven through
-a 74HCT08 and open-collector 7406s, not through DBDRV](images/debug-card-guard.svg)
+(slice 11) the bus is the card's and GSYS; LR (slices 12-15) alone and GLR, marked: with the MMU/data card in, only
+the firmware guards it; J3 (slices 16-18) alone and GJ3; CLK and -CLK alone; -ACK, -WAIT, -LOCK and -IRQ0-7 when DRIVE
+and the host's bit, with no ALONE needed; and -BREQ0 and PWROK, DRIVE and a DMA cycle, and DRIVE and MRES. Notes say
+every enable needs DRIVE; that the last two rows' lines are pulled by 7406s gated by DRIVE, not by DBDRV; and that the
+wiring stops LR only when the CPU card is in, the firmware refusing GLR while the J3 lines it drives tell the MMU/data
+card to drive R](images/debug-card-guard.svg)
 
 - **`-CPUIN` and `-MMUIN`.** The CPU card ties a pin of J3, `-CPUIN`, straight to its ground, and the MMU/data card ties
   another, `-MMUIN`. The debug card pulls both up through 10k, so each reads low only while that card is in its slot.
@@ -137,7 +154,7 @@ a 74HCT08 and open-collector 7406s, not through DBDRV](images/debug-card-guard.s
 | Cards in | What the card may drive with ALONE set |
 |---|---|
 | neither the CPU nor the MMU/data card | everything: the clock, reset, the requests and grants, the bus cycle, the local link |
-| the MMU/data card only | the clock, reset, the other slots' requests, and the CPU's side of the local link (to test the MMU/data card); **not** the data, the bus cycle's lines or the grants, which are that card's |
+| the MMU/data card only | the clock, reset, the other slots' requests, and the CPU's side of the local link (to test the MMU/data card); **not** the data, the bus cycle's lines or the grants, which are that card's. The result bus `LR0`–`LR31` is in this list by wiring; the firmware drives it only while the J3 lines it drives tell the MMU/data card not to (section 9) |
 | the CPU card | nothing by ALONE: it may only borrow the bus through the arbiter, like any other card |
 
 **Beside a running CPU** the card's bus cycles always go through the arbiter's grant, and the grant is their protection:
@@ -154,7 +171,7 @@ card at all, which **answers no address on the P32W's bus**. Every register is o
 ![The card's registers on its local bus: the register number in hex on the left, then what a write does and what a
 read gives. 00-12: write slice 0-18's drive register (pink); read slice 0-18's sample (teal). 13-15: nothing to write;
 read slice 19-21's sample. 40: write CTRL0, ALONE, the group bits, ODACK and ODWAIT; read the status. 41: write CTRL1,
-CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN; read the capture address CA, bits 7-0. 42 and 43: write the
+ODLOCK, CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN; read the capture address CA, bits 7-0. 42 and 43: write the
 post-trigger count, bits 7-0 and 15-8; read at 42 CA bits 14-8 with bit 7 the wrapped flag. 44 GO, 45 ARM, 46 STEP, 47
 CSTEP, 4C CAPCLR: writes only. 48 and 49: the trigger setup address TS, with 49's bit 7 MRES (yellow); 4A and 4B
 trigger RAM A and B at TS (yellow). 4D: the status display, two hex digits (grey). 4E: the interrupt lines, bit n pulls
@@ -178,7 +195,10 @@ trigger RAM A and B at TS (yellow). 4D: the status display, two hex digits (grey
 | `4E` | the interrupt lines: bit n = 1 pulls `-IRQn` low | — |
 
 GO, ARM, STEP, CSTEP and CAPCLR act by being written; the value written does not matter. Register numbers `16` to `3F`
-answer nothing, and `50` to `7F` repeat `40` to `4F`. The control registers cannot be read back, so the firmware keeps a
+answer nothing, and `50` to `7F` repeat `40` to `4F`. Register `4F` has no register behind it in this revision: a
+write there does nothing. A read decodes only the register number's lowest three bits, so the reads of `48` to `4F`
+repeat those of `40` to `47`: `48` and `49` read as `40` and `41`, `4A` as `42`, and `4B` and `4F`, like `43` and
+`47`, read nothing. The control registers cannot be read back, so the firmware keeps a
 copy of each.
 
 | Bit | CTRL0 (`40`) | CTRL1 (`41`) | The status (read `40`) |
@@ -206,7 +226,7 @@ used for the areas in every picture on this page.
 <thead><tr><th>Colour</th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
-<td><b>The capture slices</b></td><td>22 × 74ACT574 sample latches; 22 × CY7C199 capture RAMs (32K × 8); 22 × 74HCT541 (U18–U20, U22–U24, … U100–U102: three in each slice)</td>
+<td><b>The capture slices</b></td><td>22 × 74ACT574 sample latches; 22 × CY7C199 capture RAMs (32K × 8); 22 × 74HCT541 (one in each slice; the slices' three capture chips are U18–U20, U22–U24, … U100–U102)</td>
 <td>Record all 167 lines, sample after sample, in a ring of 32,768 samples; give them to the Pico.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>The drive registers</b></td><td>19 × 74HCT574 (U21, U25, … U93: one in each of slices 0–18); U139, U141, U142 7406; U140 74HCT273 (the interrupt register)</td>
@@ -240,14 +260,15 @@ slices fill most of the board in columns, the drive registers in the lower rows 
 address and BE0-BE3 (blue), the data D0-D31 (green), the strobes, -ACK, -WAIT, CLK, -RES, -IRQ0-7 and every -BREQ and
 -BGNT (red), and the local link LR0-31 with the CPU card's control lines, FAULT, STALL, -CPUIN and -MMUIN (black): 167
 lines sampled. Every line goes up into the 22 slices (teal, at the right), each a 74ACT574 latch, a CY7C199 RAM and a
-74HCT541 to the local bus, with a 74HCT574 drive register in slices 0-18 (pink, inside). A2-A31 go to the trigger
-(yellow, in the middle), which sends TRIG to the slices' capture control. The control logic (violet, at the left) takes
-CLK, -CLK and -BGNT0 in and gives CLK and -CLK (alone), XCLK and -XCLKEN out; it sends the sample clock, the write, the
-capture address and the drive enables to the slices, SETUP to the trigger, and the open-collector controls to U139,
-U141 and U142, the 7406s (pink), which pull -ACK, -WAIT, -LOCK, -IRQ0-7, -BREQ0 and PWROK. Across the middle runs the
-card's local bus (XD0-7, XA0-6, -XWR, -XRD), joining the control logic, the trigger's setup, the slices, the host link
-above (the Pico and a 74LVC245, orange, with its USB to the front edge) and the status digits (grey, the front edge, at
-the top left)](images/debug-card-block-diagram.svg)
+74HCT541 to the local bus, with a 74HCT574 drive register in slices 0-18 (pink, inside). A2-A31 and the strobes -MRD,
+-MWR and -IACK go to the trigger (yellow, in the middle), which sends TRIG to the slices' capture control. The control
+logic (violet, at the left), joined to the bus both ways, takes CLK, -CLK and -BGNT0 in and gives CLK and -CLK (alone),
+XCLK and -XCLKEN out; it sends the sample clock, the write, the capture address and the drive enables to the slices,
+SETUP to the trigger, and the open-collector controls to U139, U141 and U142, the 7406s (pink), which pull -ACK, -WAIT,
+-LOCK, -IRQ0-7, -BREQ0 and PWROK. Across the middle runs the card's local bus (XD0-7, XA0-6, -XWR, -XRD), in the host
+link's orange, joining the control logic, the trigger's setup, the slices, the host link above (the Pico and a 74LVC245,
+orange, with its USB to the front edge) and the status digits (grey, the front edge, at the top
+left)](images/debug-card-block-diagram.svg)
 
 Two paths cross the card. **Up** from the bus: every one of the 167 lines goes into a slice's sample latch, and the
 capture logic decides when the latches take a sample and when the RAMs store it. **Across**, on the local bus: the
@@ -268,17 +289,18 @@ A sixth, **DBTRIG**, makes the trigger (section 7).
 
 ## 6. The slices: 167 lines in 22 pieces
 
-The card cuts its 167 lines into **22 slices of eight**. Every slice is the same little circuit:
+The card cuts its 167 lines into **22 slices of up to eight** (slices 8, 10 and 21 are not full). The register number of
+a slice's drive register and of its sample is the slice's number in hex. Every slice is the same little circuit:
 
 ![Above, one slice, slice 0 drawn (D0-D7): eight lines in to U18, a 74ACT574 sample latch that takes the lines at each
 sample; the slice's own 8-bit bus from it to U19, a CY7C199 capture RAM (32K x 8, one sample an address) addressed by
 CA14-0, the capture address shared by all the slices; then U20, a 74HCT541, onto the local bus XD0-7 for the Pico to
-read. Below, U21, a 74HCT574 drive register (slices 0-18 only), loaded from XD0-7 and driving the same eight lines
-while its group is enabled. Below that, all 22 slices in a row as tall teal columns, each numbered and labelled with its
+read. Below, U21, a 74HCT574 drive register (slices 0-18 only), loaded from XD0-7 and driving the same eight lines while
+its group is enabled. Below that, all 22 slices in a row as tall teal columns, each numbered and labelled with its
 lines, and at its foot its drive group in pink: 0-3 D (D0-31); 4-8 BUS (A2-31, BE0-3, -MRD, -MWR, -IACK); 9-10 SYS
 (-RES, -BREQ3-10, CLK, -CLK, -FAST); 11 GNT (-BGNT3-10); 12-15 LR (LR0-31); 16-18 J3 (the CPU card's control lines);
-19-21 none, listened to only (PWROK, -LOCK, -IRQ0-7, -BREQ0, -BGNT0, -ACK, -WAIT, FAULT, FC0-3, STALL, -CPUIN,
--MMUIN)](images/debug-card-slices.svg)
+19-21 none, no drive register, though 7406s of their own pull some of their lines (PWROK, -LOCK, -IRQ0-7, -BREQ0,
+-BGNT0, -ACK, -WAIT, FAULT, FC0-3, STALL, -CPUIN, -MMUIN)](images/debug-card-slices.svg)
 
 - a **sample latch** (74ACT574) takes the eight lines at each edge of the sample clock;
 - a **capture RAM** (CY7C199, 32K × 8) beside it on the slice's own 8-bit bus stores one sample at each address;
@@ -335,8 +357,8 @@ the ring, teal, holds the samples kept from before the trigger. Beside it four s
 latches take all 167 lines and the RAMs write them at CA, which steps by one; at 32,768 it goes back to 0, the oldest is
 overwritten, and bit 7 of register 42 says the ring has wrapped. 2, the trigger: a bus cycle at an address a pattern
 matches; from that edge the post-trigger counter counts. 3, n samples later, DONE: the capture stops; CA points one past
-the last sample written, and the trigger's sample is at CA - n - 1. 4, reading back: from CA round to CA - 1, the
-samples oldest first](images/debug-card-ring.svg)
+the last sample written, and the trigger's sample is at CA - n - 1. 4, reading back, oldest first: from CA round to CA -
+1 if the ring wrapped, from 0 if not](images/debug-card-ring.svg)
 
 **A capture, step by step.** GAL DBCAP runs it, clocked by the sample clock:
 
@@ -362,7 +384,8 @@ the example, B's bit 0 is 1 at 000C, A's bit 0 is 1 at 0000. Their eight bits ea
 which make M0-M7, bit i of A AND bit i of B. GAL DBTRIG (U120) takes M0-M7, -MRD, -MWR and -IACK (a bus cycle), TNOW
 (trigger now, from the host) and SETUP (no trigger while being set up), and makes TRIG = TNOW, or a bus cycle that any M
 matches; TRIG goes to GAL DBCAP. Below, a note: while SETUP is 1, eight 74HCT157s switch the RAMs' address inputs from
-the bus to the host's setup address TS, and the host writes each RAM's byte at every address](images/debug-card-trigger.svg)
+the bus to the host's setup address TS, and the host writes each RAM's byte at every
+address](images/debug-card-trigger.svg)
 
 - **RAM A** is addressed by `A16`–`A2`, **RAM B** by `A31`–`A17`. Each holds a byte at each of its 32,768 addresses,
   and **bit i of each byte belongs to pattern i**: there are eight patterns, 0 to 7.
@@ -470,7 +493,7 @@ the CPU card's clock selector then takes the card's `XCLK` as its oscillator ins
 ![Stepping the machine on XCLK, eight STEPs in a row. XCLK: one short pulse in each STEP, high for one period of the
 card's oscillator. The CPU card's phase: 0 before the first pulse, then 1, 2, 3 ... 7, 0, each changing at a pulse's
 rising edge. CLK: high in phases 0-3, falling at the pulse that starts phase 4 and rising at the pulse that starts phase
-0. Below: eight STEPs are one microcycle, one bus cycle, and nothing moves between them; with CLKRUN as well XCLK runs
+0. Below: eight STEPs are one microcycle, one bus clock, and nothing moves between them; with CLKRUN as well XCLK runs
 at 12 MHz and the machine at 1.5 MHz; the time between STEPs is the host's, milliseconds or hours. A key shows a band as
 a value on the lines and a square line as a single line](images/debug-card-xclk.svg)
 
@@ -565,8 +588,8 @@ card's local bus, step by step.
 4. Slice 8: `BE2` (bit 0) and `BE3` (bit 1) both 1; `-MRD` (bit 2) 1, not a read; `-MWR` (bit 3) 0, a write; `-IACK`
    (bit 4) 1. That is `0001 0111` in binary: `08` ← `17`.
 5. `44`: GO. Status bit 2 goes to 1.
-6. Read `40` until bit 2 is 0. On the bus, the five edges of section 8 have run: request, grant, the cycle, the
-   snapshot, the grant taken back.
+6. Read `40` until bit 2 is 0. On the bus, four of the edges of section 8 have run: request, grant, the cycle, the
+   snapshot. The arbiter takes the grant back at the next clock edge, before the Pico can start another cycle.
 
 **Reading it back.** The same, a read:
 
@@ -595,11 +618,14 @@ matches when RAM A's bit 0 is 1 at `0000` and RAM B's bit 0 is 1 at `000C`.
 1. `41` ← `08`: SETUP. The trigger is off, and the RAMs' addresses come from TS.
 2. For every setup address t from `0000` to `7FFF`: `48` ← t's low byte, `49` ← its high bits, `4A` ← RAM A's byte,
    `4B` ← RAM B's byte. Here RAM A's byte is `01` at t = `0000` and `00` everywhere else; RAM B's is `01` at t = `000C`
-   and `00` everywhere else. (That is 32,768 addresses, every byte of both RAMs: they hold anything at power-on.)
+   and `00` everywhere else. (That is 32,768 addresses, every byte of both RAMs: they hold anything at power-on. The
+   firmware writes `49` only when the high bits change, 128 times in all, so the whole fill is 3 × 32,768 + 128 =
+   98,432 writes.)
 3. `41` ← `00`: SETUP off, the sample clock `CLK` (`04` would choose 12 MHz).
 4. The count: 65,536 − 256 = 65,280 = `FF00`, so `42` ← `00`, `43` ← `FF`.
 5. `4C` (CA = 0); `45` (ARM).
-6. Read `40` until bit 4, DONE, is 1. With no trigger, `41` ← `10` (TNOW) ends it by hand; then `41` ← `00`.
+6. Read `40` until bit 4, DONE, is 1. If no cycle triggers it, `41` ← `10` (TNOW) forces the trigger by hand; the n
+   samples after it are still taken, then DONE. Then `41` ← `00`.
 
 **Reading it back.** Read `41` and `42`: the final CA, and bit 7 of `42`, whether the ring wrapped. The trigger's own
 sample is at CA − 257 (CA − n − 1 with n = 256). If the ring wrapped, the oldest sample is at CA itself; if not, at 0.
@@ -614,8 +640,8 @@ before the trigger.
 
 ### 13.3 Stepping the CPU a phase at a time
 
-The CPU card in, the switch either way. We put the CPU card on the debug card's clock, step it through one microcycle,
-run it at half speed, and give it back its own oscillator.
+The CPU card in, the switch either way (but a capture, step 5, runs only at LISTEN). We put the CPU card on the debug
+card's clock, step it through one microcycle, run it at half speed, and give it back its own oscillator.
 
 1. **Hold the machine in reset.** Hold the CPU card's RESET button; or, with the switch at DRIVE,
    `python3 tools/dbgcard.py reset --hold`, which sets MRES (bit 7 of `49`) and pulls `PWROK` low.
@@ -626,8 +652,9 @@ run it at half speed, and give it back its own oscillator.
 4. **One phase**: `46` (STEP), from the Mac `python3 tools/dbgcard.py step`. One pulse of `XCLK`, one of the CPU's
    eight phases; nothing moves until the next STEP. `step 8` gives eight: one microcycle, one bus clock.
 5. **To watch it**: `41` ← `A4` (XCLKEN, LIVE and SCLKSEL, the 12 MHz sample clock): the latches follow the lines, so
-   between STEPs a read of any slice shows its lines as they stand. Or arm a capture as in 13.2, keeping XCLKEN set in
-   every write of `41`: then each eight STEPs give one sample.
+   between STEPs a read of any slice shows its lines as they stand. Or, with the switch at LISTEN, arm a capture as in
+   13.2, keeping XCLKEN set in every write of `41`: then each eight STEPs give one sample. (At DRIVE a capture does not
+   start: section 7.)
 6. **Run at half speed**: `41` ← `82` (XCLKEN and CLKRUN): `XCLK` runs at 12 MHz, the machine at 1.5 MHz. `41` ← `80`
    stops it again.
 7. **Give the CPU card its oscillator back**: hold the reset as in step 1, then `41` ← `00` (`raw "XCLK OFF"`), then
@@ -673,7 +700,7 @@ The card has not been built. Details of every check are in section 14 of
   D101; the guard `-CPUIN` / `-MMUIN` D102; the 7406s D128; the firmware D135; the 5 V sense and MRES D136; the
   upright silkscreen D150; the firmware's 5 V watch D151; the power-up runs D153.
 
-Not covered by these tests: the trigger RAMs written whole (98,304 local-bus writes): the tests take the simulator's
+Not covered by these tests: the trigger RAMs written whole (98,432 local-bus writes): the tests take the simulator's
 RAMs, which start at 0, and set only the bytes they need.
 
 ## 15. What is not yet confirmed
@@ -683,14 +710,16 @@ RAMs, which start at 0, and set only the bytes they need.
 - **Which end of S1 is LISTEN.** The silkscreen puts LISTEN at the end of the lever's travel next to the switch's
   grounded pin, taking the usual slide switch; the maker's drawing could not be fetched. To be checked on the part with
   a meter before the board is ordered. The lamps show the true mode either way.
-- **The lamps' colours** (DRIVE red, LISTEN green) are only in the parts' descriptions; the parts list says "LED 3mm".
+- **The lamps' colours** (DRIVE red, LISTEN green) are only in the parts' descriptions; the parts list says "LED 3mm",
+  and the render's generic lamp models are all one colour.
 - **The status digits** are to be checked upright with the front edge up, and the board files in the fab's own viewer,
   before the order.
 - **The capture's last write is not cleared by the reset.** After power-on, or a capture whose sample clock stopped
   high (the machine stepped on `XCLK`), the RAMs' write can be left pending and CA does not count meanwhile. The
   firmware works round it by running the 12 MHz sample clock for a moment; no change to the card is proposed.
 - **The trigger RAMs written whole** have not been exercised (section 14).
-- **The 12 MHz mode** meets its 41.7 ns clock with 0.7 ns to spare at worst case: a thin margin, from the datasheets.
+- **The 12 MHz mode** meets the 24 MHz oscillator's 41.7 ns period with 0.7 ns to spare at worst case: a thin margin,
+  from the datasheets.
 - **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing check times only the
   latest-arriving path into each line, and that hid the memory cards' reads, which, timed on their own, miss by about
   20 to 30 ns with every part at its datasheet maximum. With typical parts the machine is in time with room to spare.

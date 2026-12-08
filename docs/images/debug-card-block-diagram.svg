@@ -7,7 +7,7 @@
 <rect x="24" y="76" width="1272" height="34" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="660" y="99" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge: the DRIVE, LISTEN and POWER lamps, two hex digits, the Pico's USB socket, the MODE switch</text>
 <rect x="40" y="140" width="260" height="80" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="170" y="168.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge</text>
+<text x="170" y="168.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">its parts</text>
 <text x="170" y="184.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">S1, D2-D4, U143-U144</text>
 <text x="170" y="199.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">switch, lamps, status digits</text>
 <rect x="340" y="140" width="280" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
@@ -17,54 +17,55 @@
 <path d="M480,138 L480,112" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
 <text x="488" y="128" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">USB</text>
 <path d="M170,138 L170,112" fill="none" stroke="#4b5563" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-4b5563)" marker-start="url(#arr-4b5563)"/>
-<path d="M40,260 L1280,260" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M40,276 L1280,276" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
-<text x="1280" y="252" font-size="12" fill="#15803d" text-anchor="end" font-weight="bold">the card's local bus: XD0-7 (data), XA0-6 (register number), -XWR, -XRD</text>
-<path d="M480,222 L480,258" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<path d="M250,258 L250,224" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<text x="258" y="244" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">the status digits</text>
+<path d="M40,268 L1280,268" fill="none" stroke="#c2410c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1280" y="252" font-size="12" fill="#c2410c" text-anchor="end" font-weight="bold">the card's local bus: XD0-7 (data), XA0-6 (register number), -XWR, -XRD</text>
+<path d="M480,222 L480,262" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
+<path d="M250,262 L250,224" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-c2410c)"/>
+<text x="258" y="244" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">the status digits</text>
 <rect x="40" y="310" width="420" height="130" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="250" y="363.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">control logic</text>
 <text x="250" y="379.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">GALs DBADR, DBCAP, DBSEQ, DBCLK, DBDRV;</text>
 <text x="250" y="394.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">the registers, counters, the 24 MHz oscillator</text>
-<path d="M250,278 L250,308" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M250,274 L250,308" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
 <rect x="500" y="310" width="300" height="130" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
 <text x="650" y="363.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the trigger</text>
 <text x="650" y="379.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">GAL DBTRIG; 2 x CY7C199,</text>
 <text x="650" y="394.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">8 x 74HCT157, 2 x 74HCT08</text>
-<path d="M650,278 L650,308" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<text x="658" y="296" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">set up from the host</text>
+<path d="M650,274 L650,308" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-c2410c)"/>
+<text x="658" y="296" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">set up from the host</text>
 <rect x="840" y="300" width="440" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="1060" y="388.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the 22 slices</text>
 <text x="1060" y="404.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">each: a 74ACT574 latch, a CY7C199 RAM,</text>
 <text x="1060" y="419.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">a 74HCT541 to the local bus</text>
 <rect x="870" y="440" width="380" height="44" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="1060" y="467" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">slices 0-18: a 74HCT574 drive register each</text>
-<path d="M1060,278 L1060,298" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<text x="1068" y="290" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">read a sample; load a drive register</text>
+<path d="M1060,274 L1060,298" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
+<text x="1068" y="290" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">read a sample; load a drive register</text>
 <path d="M462,360 L498,360" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="466" y="352" font-size="10" fill="#dc2626" text-anchor="start" font-weight="bold">SETUP</text>
 <path d="M802,400 L838,400" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="806" y="392" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">TRIG</text>
 <path d="M250,442 L250,540 L838,540 L838,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M838,480 L868,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="560" y="557" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">sample clock, write, capture address; the drive enables</text>
+<text x="572" y="557" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">sample clock, write, capture address; the drive enables</text>
 <rect x="580" y="570" width="240" height="80" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="700" y="598.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U139, U141, U142: 7406</text>
 <text x="700" y="614.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">-ACK, -WAIT, -LOCK,</text>
 <text x="700" y="629.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">-IRQ0-7, -BREQ0, PWROK</text>
 <path d="M330,442 L330,610 L578,610" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<path d="M120,442 L120,810" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
-<text x="128" y="600" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CLK, -CLK (alone),</text>
+<path d="M120,442 L120,748" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<text x="128" y="600" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">out: CLK, -CLK (alone),</text>
 <text x="128" y="614.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">XCLK, -XCLKEN;</text>
-<text x="128" y="628.6" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BGNT0 in</text>
+<text x="128" y="628.6" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">in: CLK, -CLK, -BGNT0</text>
 <path d="M540,770 L540,444" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="532" y="470" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">A2-A31</text>
-<path d="M700,652 L700,810" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<path d="M900,502 L900,770" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)" marker-start="url(#arr-2563eb)"/>
-<path d="M960,502 L960,790" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<path d="M1020,502 L1020,810" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
-<path d="M1150,502 L1150,830" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-1f2328)" marker-start="url(#arr-1f2328)"/>
+<path d="M560,748 L560,444" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="568" y="500" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR, -IACK</text>
+<path d="M700,652 L700,748" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M900,502 L900,748" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)" marker-start="url(#arr-2563eb)"/>
+<path d="M960,502 L960,748" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M1020,502 L1020,748" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<path d="M1150,502 L1150,748" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-1f2328)" marker-start="url(#arr-1f2328)"/>
 <text x="1158" y="580" font-size="11" fill="#1f2328" text-anchor="start" font-weight="bold">every line in,</text>
 <text x="1158" y="594.3" font-size="11" fill="#1f2328" text-anchor="start" font-weight="bold">slices 0-18's</text>
 <text x="1158" y="608.6" font-size="11" fill="#1f2328" text-anchor="start" font-weight="bold">groups out</text>
@@ -86,6 +87,8 @@
 <text x="236.6" y="890" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control lines</text>
 <path d="M344.4,886 L370.4,886" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
 <text x="376.4" y="890" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">local link</text>
+<path d="M464.4,886 L490.4,886" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+<text x="496.4" y="890" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the card's own local bus</text>
 <rect x="24" y="911" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="52" y="924" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">capture</text>
 <rect x="120.2" y="911" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>

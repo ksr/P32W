@@ -3,7 +3,7 @@
 <defs></defs>
 <rect x="0.5" y="0.5" width="1239" height="661" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The front edge, as the card stands</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">To scale from the board file (the left-hand 130 mm of the edge). Labels as printed on the board.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">To scale from the board file (the left-hand 130 mm of the edge). The labels in capitals are printed on the board.</text>
 <path d="M30,150 L1080,150" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
 <text x="1080" y="140" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">the front edge</text>
 <circle cx="108" cy="232.4" r="12" fill="#dc2626" stroke="#1f2328" stroke-width="1.5"/>

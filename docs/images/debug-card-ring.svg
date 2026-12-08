@@ -30,7 +30,7 @@
 <text x="660" y="342.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   sample written. The trigger's sample is at CA - n - 1.</text>
 <text x="660" y="359.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
 <text x="660" y="376.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">4. Reading back.</text>
-<text x="660" y="393.5" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   From CA round to CA - 1: the samples oldest first.</text>
+<text x="660" y="393.5" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   Oldest first: from CA round to CA - 1 if the ring wrapped; from 0 if not.</text>
 <text x="24" y="636" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Sampled on CLK, one sample a microcycle: 32,768 samples are about 11 ms at 3 MHz. Sampled at 12 MHz, four a microcycle: about 2.7 ms.</text>
 <rect x="24" y="653" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="52" y="666" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">samples kept from before the trigger</text>

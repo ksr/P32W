@@ -24,7 +24,7 @@
 <text x="702" y="222" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">status: DRIVE, -BGNT0, GO, ...</text>
 <text x="40" y="263" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">41</text>
 <rect x="140" y="238" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="152" y="260" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CTRL1: CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN</text>
+<text x="152" y="260" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CTRL1: ODLOCK, CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN</text>
 <rect x="690" y="238" width="520" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="702" y="260" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the capture address CA, bits 7-0</text>
 <text x="40" y="301" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">42, 43</text>

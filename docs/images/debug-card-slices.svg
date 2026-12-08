@@ -2,7 +2,7 @@
 <title>One slice of the debug card in detail, then all 22 slices with the lines each carries</title>
 <defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
 <rect x="0.5" y="0.5" width="1279" height="1039" rx="10" fill="#ffffff" stroke="#d0d7de"/>
-<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The slices: 167 lines in 22 pieces of eight</text>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The slices: 167 lines in 22 slices of up to eight</text>
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Above: one slice, the same little circuit 22 times. Below: what each slice carries, and which group its drive register belongs to.</text>
 <text x="24" y="100" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">One slice (slice 0 drawn: D0-D7)</text>
 <path d="M40,200 L140,200" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
@@ -151,7 +151,7 @@
 <path d="M672,916 L1046,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="859" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">the local link</text>
 <path d="M1050,916 L1208,916" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="1129" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">listened to only</text>
+<text x="1129" y="936" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">no drive register</text>
 <text x="24" y="972" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Slices 19 to 21 have no drive register: the lines in them that the card can pull have open-collector 7406s of their own, and CLK and -CLK come from GAL DBCLK.</text>
 <path d="M24,1006 L50,1006" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
 <text x="56" y="1010" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>

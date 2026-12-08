@@ -44,11 +44,11 @@ def machine():
 # ---------------------------------------------------------------------------------------------------------------
 def guard():
     """Who may drive: the mode switch, the two cards' ground ties, GAL DBDRV and its enables."""
-    f = Figure(1280, 700, "How the debug card decides what it may drive: the mode switch, the host's ALONE bit and two "
+    f = Figure(1280, 750, "How the debug card decides what it may drive: the mode switch, the host's ALONE bit and two "
                           "lines that say which cards are in, into GAL DBDRV")
-    f.title_block("What the card may drive, decided by wiring",
+    f.title_block("What the card may drive, decided by wiring (with one exception)",
                   "Three inputs the firmware cannot override: the MODE switch, and the CPU and MMU/data cards' own "
-                  "ground ties. The host's bits only ask.")
+                  "ground ties. The host's bits only ask. The exception, LR, is marked.")
     # the switch
     f.area(40, 100, 300, 150, "front", rx=6)
     f.text(190, 126, "S1, the MODE switch", size=14, anchor="middle", weight="bold")
@@ -87,20 +87,24 @@ def guard():
             ("BUS (slices 4-8)", "the bus is the card's and GBUS, or a DMA cycle"),
             ("SYS (slices 9-10)", "alone and GSYS"),
             ("GNT (slice 11)", "the bus is the card's and GSYS"),
-            ("LR, J3 (slices 12-18)", "alone and GLR, GJ3"),
+            ("LR (slices 12-15)", "alone and GLR; MMU/data card in: only the firmware guards"),
+            ("J3 (slices 16-18)", "alone and GJ3"),
             ("CLK, -CLK", "alone"),
-            ("-ACK, -WAIT, -LOCK, -IRQ0-7", "DRIVE and the host's bit (no ALONE needed)")]
+            ("-ACK, -WAIT, -LOCK, -IRQ0-7", "DRIVE and the host's bit (no ALONE needed)"),
+            ("-BREQ0; PWROK", "DRIVE and a DMA cycle (DBSEQ); DRIVE and MRES")]
     for i, (g, when) in enumerate(rows):
-        y = 140 + i * 64
+        y = 130 + i * 54
         f.wire([(674, y + 22), (740, y + 22)], CTRL, 2)
         f.area(742, y, 500, 46, "drive", rx=5)
         f.text(756, y + 20, g, size=13, weight="bold")
         f.text(756, y + 38, "on when: " + when, size=12)
-    f.text(742, 612, "Every enable also needs DRIVE: at LISTEN nothing is on, whatever the firmware does.", size=12,
+    f.text(742, 640, "Every enable also needs DRIVE: at LISTEN nothing is on, whatever the firmware does.", size=12,
            color=MUTED)
-    f.text(24, 650, "The last row's lines are driven through a 74HCT08 that needs DRIVE and by open-collector 7406s, "
-                    "not by GAL DBDRV; they are drawn here because the switch rules them too.", size=12)
-    f.legend(24, 682, [("wire", CTRL, "control lines"), ("front", "front edge"), ("control", "control logic"),
+    f.text(24, 676, "The last two rows' lines are pulled by open-collector 7406s, gated by DRIVE, not by GAL DBDRV; they "
+                    "are drawn here because the switch rules them too.", size=12)
+    f.text(24, 696, "LR: the wiring stops it only when the CPU card is in. With the MMU/data card alone in, the firmware "
+                    "refuses GLR while the J3 lines it drives tell that card to drive R.", size=12)
+    f.legend(24, 724, [("wire", CTRL, "control lines"), ("front", "front edge"), ("control", "control logic"),
                        ("drive", "drive registers and their enables")], size=12)
     f.save(out("guard.svg"))
 
@@ -117,7 +121,7 @@ def block_diagram():
     f.text(660, 99, "the front edge: the DRIVE, LISTEN and POWER lamps, two hex digits, the Pico's USB socket, the "
                     "MODE switch", size=13, anchor="middle", weight="bold")
     # the front and the host link
-    f.chip(40, 140, 260, 80, "front", "the front edge", "S1, D2-D4, U143-U144", "switch, lamps, status digits",
+    f.chip(40, 140, 260, 80, "front", "its parts", "S1, D2-D4, U143-U144", "switch, lamps, status digits",
            size=13)
     f.chip(340, 140, 280, 80, "host", "the host link", "A1 Pico 2, U1 74LVC245", "USB to a Mac; 3.3 V to 5 V",
            size=13)
@@ -126,28 +130,28 @@ def block_diagram():
     f.wire([(170, 138), (170, 112)], AREA["front"][0], 2, arrow="both")
     # the local bus
     XB = 260
-    f.wire([(40, XB), (1280, XB)], DATA, 3.5, arrow=None)
-    f.wire([(40, XB + 16), (1280, XB + 16)], ADDR, 2, arrow=None)
+    LB = AREA["host"][0]
+    f.wire([(40, XB + 8), (1280, XB + 8)], LB, 6, arrow=None)
     f.text(1280, XB - 8, "the card's local bus: XD0-7 (data), XA0-6 (register number), -XWR, -XRD", size=12,
-           anchor="end", color=DATA, weight="bold")
-    f.wire([(480, 222), (480, XB - 2)], DATA, 3, arrow="both")
-    f.wire([(250, XB - 2), (250, 224)], DATA, 2, arrow="end")
-    f.text(258, 244, "the status digits", size=11, color=DATA, weight="bold")
+           anchor="end", color=LB, weight="bold")
+    f.wire([(480, 222), (480, XB + 2)], LB, 3, arrow="both")
+    f.wire([(250, XB + 2), (250, 224)], LB, 2, arrow="end")
+    f.text(258, 244, "the status digits", size=11, color=LB, weight="bold")
     # control and trigger
     f.chip(40, 310, 420, 130, "control", "control logic", "GALs DBADR, DBCAP, DBSEQ, DBCLK, DBDRV;",
            "the registers, counters, the 24 MHz oscillator", size=13)
-    f.wire([(250, XB + 18), (250, 308)], DATA, 2.5, arrow="both")
+    f.wire([(250, XB + 14), (250, 308)], LB, 2.5, arrow="both")
     f.chip(500, 310, 300, 130, "trigger", "the trigger", "GAL DBTRIG; 2 x CY7C199,",
            "8 x 74HCT157, 2 x 74HCT08", size=13)
-    f.wire([(650, XB + 18), (650, 308)], DATA, 2.5, arrow="end")
-    f.text(658, 296, "set up from the host", size=11, color=DATA, weight="bold")
+    f.wire([(650, XB + 14), (650, 308)], LB, 2.5, arrow="end")
+    f.text(658, 296, "set up from the host", size=11, color=LB, weight="bold")
     # the slices
     f.chip(840, 300, 440, 200, "capture", "the 22 slices", "each: a 74ACT574 latch, a CY7C199 RAM,",
            "a 74HCT541 to the local bus", size=13)
     f.area(870, 440, 380, 44, "drive", rx=5)
     f.text(1060, 467, "slices 0-18: a 74HCT574 drive register each", size=12, anchor="middle")
-    f.wire([(1060, XB + 18), (1060, 298)], DATA, 3, arrow="both")
-    f.text(1068, 290, "read a sample; load a drive register", size=11, color=DATA, weight="bold")
+    f.wire([(1060, XB + 14), (1060, 298)], LB, 3, arrow="both")
+    f.text(1068, 290, "read a sample; load a drive register", size=11, color=LB, weight="bold")
     # the control's outputs
     f.wire([(462, 360), (498, 360)], CTRL, 2)
     f.text(466, 352, "SETUP", size=10, color=CTRL, weight="bold")
@@ -155,21 +159,23 @@ def block_diagram():
     f.text(806, 392, "TRIG", size=11, color=CTRL, weight="bold")
     f.wire([(250, 442), (250, 540), (838, 540), (838, 480)], CTRL, 2.5, arrow=None)
     f.wire([(838, 480), (868, 480)], CTRL, 2.5)
-    f.text(560, 557, "sample clock, write, capture address; the drive enables", size=11, color=CTRL, weight="bold")
+    f.text(572, 557, "sample clock, write, capture address; the drive enables", size=11, color=CTRL, weight="bold")
     # open-drain drivers
     f.chip(580, 570, 240, 80, "drive", "U139, U141, U142: 7406", "-ACK, -WAIT, -LOCK,", "-IRQ0-7, -BREQ0, PWROK",
            size=13)
     f.wire([(330, 442), (330, 610), (578, 610)], CTRL, 2.5)
     # wires to the bus
-    f.wire([(120, 442), (120, KY)], CTRL, 2.5, arrow="both")
-    f.lines(128, 600, ["CLK, -CLK (alone),", "XCLK, -XCLKEN;", "-BGNT0 in"], size=11, color=CTRL, weight="bold")
+    f.wire([(120, 442), (120, 748)], CTRL, 2.5, arrow="both")
+    f.lines(128, 600, ["out: CLK, -CLK (alone),", "XCLK, -XCLKEN;", "in: CLK, -CLK, -BGNT0"], size=11, color=CTRL, weight="bold")
     f.wire([(540, AY), (540, 444)], ADDR, 2.5, arrow="end")
     f.text(532, 470, "A2-A31", size=11, color=ADDR, weight="bold", anchor="end")
-    f.wire([(700, 652), (700, KY)], CTRL, 2.5, arrow="end")
-    f.wire([(900, 502), (900, AY)], ADDR, 3, arrow="both")
-    f.wire([(960, 502), (960, DY)], DATA, 3, arrow="both")
-    f.wire([(1020, 502), (1020, KY)], CTRL, 3, arrow="both")
-    f.wire([(1150, 502), (1150, LY)], LINK, 3, arrow="both")
+    f.wire([(560, 748), (560, 444)], CTRL, 2.5, arrow="end")
+    f.text(568, 500, "-MRD, -MWR, -IACK", size=11, color=CTRL, weight="bold")
+    f.wire([(700, 652), (700, 748)], CTRL, 2.5, arrow="end")
+    f.wire([(900, 502), (900, 748)], ADDR, 3, arrow="both")
+    f.wire([(960, 502), (960, 748)], DATA, 3, arrow="both")
+    f.wire([(1020, 502), (1020, 748)], CTRL, 3, arrow="both")
+    f.wire([(1150, 502), (1150, 748)], LINK, 3, arrow="both")
     f.lines(1158, 580, ["every line in,", "slices 0-18's", "groups out"], size=11, weight="bold")
     # the bus
     f.rect(24, 750, 1272, 92, stroke=INK, fill="#f6f8fa", sw=1.5, rx=4)
@@ -182,7 +188,7 @@ def block_diagram():
     f.text(660, 864, "J1, J2, J3: 167 lines sampled (all but XCLK and -XCLKEN, the card's own outputs)", size=14,
            anchor="middle", weight="bold")
     f.legend(24, 890, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "control lines"),
-                       ("wire", LINK, "local link")], size=12)
+                       ("wire", LINK, "local link"), ("wire", AREA["host"][0], "the card's own local bus")], size=12)
     f.legend(24, 924, [("capture", "capture"), ("drive", "drive"), ("trigger", "trigger"),
                         ("control", "control logic"), ("host", "host link"), ("front", "front edge")], size=12)
     f.save(out("block-diagram.svg"))
@@ -203,7 +209,7 @@ SLICES = [  # (lines, group)
 
 def slices():
     f = Figure(1280, 1040, "One slice of the debug card in detail, then all 22 slices with the lines each carries")
-    f.title_block("The slices: 167 lines in 22 pieces of eight",
+    f.title_block("The slices: 167 lines in 22 slices of up to eight",
                   "Above: one slice, the same little circuit 22 times. Below: what each slice carries, and which "
                   "group its drive register belongs to.")
     # one slice
@@ -250,7 +256,7 @@ def slices():
         else:
             f.text(x + bw / 2, 520 + bh - 16, "-", size=12, anchor="middle", color=MUTED)
     for x0, x1, lab in ((0, 8, "the bus cycle: D, BUS"), (9, 11, "the system lines"), (12, 18, "the local link"),
-                        (19, 21, "listened to only")):
+                        (19, 21, "no drive register")):
         xa, xb = 24 + x0 * (bw + gx), 24 + x1 * (bw + gx) + bw
         f.path("M%g,%g L%g,%g" % (xa, 916, xb, 916), INK, 1.5)
         f.text((xa + xb) / 2, 936, lab, size=12, anchor="middle", weight="bold")
@@ -309,7 +315,7 @@ def ring():
                        "   sample written. The trigger's sample is at CA - n - 1.",
                        "",
                        ("4. Reading back.", {"weight": "bold"}),
-                       "   From CA round to CA - 1: the samples oldest first."], size=13)
+                       "   Oldest first: from CA round to CA - 1 if the ring wrapped; from 0 if not."], size=13)
     f.text(24, 636, "Sampled on CLK, one sample a microcycle: 32,768 samples are about 11 ms at 3 MHz. Sampled at 12 MHz, "
                     "four a microcycle: about 2.7 ms.", size=13)
     f.legend(24, 666, [("capture", "samples kept from before the trigger"),
@@ -414,7 +420,7 @@ def xclk():
                weight="bold")
     t.signal("CLK", [(0, 0.15, 1), (0.15, 3.15, 1), (3.15, 7.15, 0), (7.15, 8, 1)], CTRL,
              note=("high in phases 0-3, low in 4-7", 0.2))
-    f.text(24, 432, "Eight STEPs are one microcycle, one bus cycle; nothing moves between them. With CLKRUN as well "
+    f.text(24, 432, "Eight STEPs are one microcycle, one bus clock; nothing moves between them. With CLKRUN as well "
                     "XCLK runs at 12 MHz, and the machine at 1.5 MHz.", size=13)
     f.text(24, 456, "The time between STEPs is the host's: milliseconds or hours. Each pulse's rising edge moves the phase "
                     "on by one.", size=13)
@@ -438,7 +444,7 @@ def regmap():
             ("13-15", ("nothing", None), ("slice 19-21's sample", "capture")),
             ("40", ("CTRL0: ALONE, the group bits, ODACK, ODWAIT", "control"), ("status: DRIVE, -BGNT0, GO, ...",
                                                                                   "control")),
-            ("41", ("CTRL1: CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN", "control"),
+            ("41", ("CTRL1: ODLOCK, CLKRUN, SCLKSEL, SETUP, TNOW, LIVE, DMAWR, XCLKEN", "control"),
              ("the capture address CA, bits 7-0", "control")),
             ("42, 43", ("the post-trigger count, bits 7-0, 15-8", "control"),
              ("42: CA bits 14-8; bit 7: wrapped", "control")),
@@ -497,7 +503,7 @@ def front_edge():
     f = Figure(1240, BOT + 90, "The debug card's front edge as it stands, to scale from the board: three lamps, two hex "
                           "digits, the Pico with its USB socket, and the MODE switch")
     f.title_block("The front edge, as the card stands",
-                  "To scale from the board file (the left-hand 130 mm of the edge). Labels as printed on the board.")
+                  "To scale from the board file (the left-hand 130 mm of the edge). The labels in capitals are printed on the board.")
     X = lambda by: X0 + by * S
     Y = lambda bx: EDGE + (BX - bx) * S
     f.path("M%g,%g L%g,%g" % (X0 - 10, EDGE, X(130), EDGE), INK, 3)
