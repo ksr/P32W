@@ -98,7 +98,7 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
                        ("wire", LINK, "the local link (J3)")]
              + ([] if board else [("mark", "the card on this page")]), size=12)
     f.text(x0, 584, "An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives "
-                    "them. Both ways: either. Cards drawn without arrows are on the bus too.", size=12)
+                    "them. A two-headed arrow: the card does both. Cards drawn without arrows are on the bus too.", size=12)
     for i, n in enumerate(notes):
         f.text(x0, 610 + 18 * i, n, size=12, color=MUTED)
     f.save(path)

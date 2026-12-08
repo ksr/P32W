@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="LW r1, 8(r2): the address 0x0040_1238 followed through the TLB to the bus as 0x0012_3238">
-<title>LW r1, 8(r2): the address 0x0040_1238 followed through the TLB to the bus as 0x0012_3238</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="LB r1, 9(r2) in user mode: the address 0x0040_1239 followed through the TLB to the bus as 0x0012_3239">
+<title>LB r1, 9(r2) in user mode: the address 0x0040_1239 followed through the TLB to the bus as 0x0012_3239</title>
 <defs><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
-<rect x="0.5" y="0.5" width="1239" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
-<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A load, end to end: LW r1, 8(r2), in user mode, process 5</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">r2 = 0x0040_1230, so MAR = 0x0040_1238. The page 0x00401 is in the TLB, mapped to physical page 0x00123.</text>
+<rect x="0.5" y="0.5" width="1239" height="799" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A signed byte load, end to end: LB r1, 9(r2), in user mode, process 5</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">r2 = 0x0040_1230, so MAR = 0x0040_1239. The page 0x00401 is in the TLB, mapped to physical page 0x00123.</text>
 <circle cx="40" cy="146" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="40" y="151" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <text x="62" y="151" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">MAR</text>
@@ -48,7 +48,7 @@
 <path d="M600,132 L600,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="585" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="750" y="126" width="360" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="2.5"/>
-<text x="1095" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="1095" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <path d="M1080,132 L1080,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="1065" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <path d="M1050,132 L1050,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
@@ -81,7 +81,7 @@
 <text x="360" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">all 20 are compared with the VPN</text>
 <text x="660" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the index:</text>
 <text x="660" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">000001 = entry 1</text>
-<text x="930" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the place in the page, 0x238:</text>
+<text x="930" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the place in the page, 0x239:</text>
 <text x="930" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">passes straight through</text>
 <circle cx="40" cy="300" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="40" y="305" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
@@ -108,17 +108,23 @@
 <rect x="180" y="280" width="18.4" height="46" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="2.5"/>
 <text x="189.2" y="309" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="198.4" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">50</text>
-<path d="M660,228 L660,256" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M660,228 L660,252" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="668" y="248" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">selects entry 1</text>
 <circle cx="40" cy="400" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="40" y="405" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="62" y="405" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">the comparison</text>
 <path d="M934.4,326 L934.4,380" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M676.8,326 L676.8,380" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<rect x="476.8" y="382" width="497.6" height="40" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="725.6" y="408" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">VPN = MAR's page number, ASID = 5 = the ASID register: MATCH</text>
+<rect x="536.8" y="382" width="437.6" height="40" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="755.6" y="408" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">VPN = MAR's page number, ASID = 5 = the ASID register: MATCH</text>
+<rect x="1060" y="382" width="150" height="40" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="1135" y="408" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ASID register: 5</text>
+<path d="M1058,402 L976.4,402" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <circle cx="40" cy="478" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="40" y="483" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
-<rect x="150" y="456" width="740" height="46" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="520" y="485" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">aligned; user mode, lower half; valid; a load needs neither W nor X: no fault, BUSCYC</text>
+<text x="62" y="483" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">the checks</text>
+<rect x="200" y="456" width="760" height="46" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="580" y="485" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a byte: aligned; user mode, lower half; valid; a load needs neither W nor X: no fault, BUSCYC</text>
 <circle cx="40" cy="590" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="40" y="595" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
 <text x="62" y="595" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">on the bus</text>
@@ -162,11 +168,7 @@
 <text x="195" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <path d="M180,576 L180,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="165" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<rect x="750" y="570" width="360" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="2.5"/>
-<text x="1095" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<path d="M1080,576 L1080,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
-<text x="1065" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<path d="M1050,576 L1050,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<rect x="750" y="570" width="300" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="2.5"/>
 <text x="1035" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <path d="M1020,576 L1020,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="1005" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
@@ -187,31 +189,35 @@
 <path d="M780,576 L780,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="765" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="165" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">31</text>
-<text x="555" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">18</text>
-<text x="585" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">17</text>
 <text x="735" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">12</text>
 <text x="765" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">11</text>
-<text x="1095" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<text x="1035" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">2</text>
+<rect x="1050" y="570" width="60" height="40" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="1080" y="596" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">BE1</text>
+<text x="1080" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">1-0</text>
 <path d="M419.2,326 L419.2,454" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M419.2,504 L419.2,566" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="427.2" y="548" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">the PFN, 0x00123</text>
-<path d="M930,228 L930,246 L1170,246 L1170,540 L930,540 L930,566" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="1162" y="470" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the place in</text>
-<text x="1162" y="485.6" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the page</text>
-<text x="630" y="636" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">0x0012_3238 goes out on A2-A31 with -MRD and all four byte enables;</text>
-<text x="630" y="652.9" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">the memory card for the bottom 16 MiB answers, and the word goes to R for r1</text>
-<rect x="24" y="713" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="52" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the TLB and its tag</text>
-<rect x="199.4" y="713" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="227.4" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the index</text>
-<rect x="308.8" y="713" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="336.8" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the checks</text>
-<rect x="424.8" y="713" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="452.8" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the physical page, to the bus</text>
-<rect x="666.2" y="713" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="694.2" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the place in the page, unchanged</text>
-<path d="M927.4,722 L953.4,722" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-<text x="959.4" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address bits</text>
-<path d="M1060.6,722 L1086.6,722" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
-<text x="1092.6" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">compared</text>
+<path d="M930,228 L930,240 L1220,240 L1220,540 L930,540 L930,566" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="1212" y="520" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the place in</text>
+<text x="1212" y="535.6" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the page</text>
+<text x="630" y="640" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">0x0012_3239 goes out on A2-A31 with -MRD; bits 1-0 become one byte enable, BE1.</text>
+<text x="630" y="656.9" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">The memory card for the bottom 16 MiB answers with the byte 0xF4 in lane 1;</text>
+<text x="630" y="673.8" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">the steering puts 0xFFFF_FFF4 (-12) on R for r1</text>
+<rect x="24" y="753" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the TLB, and what it compares</text>
+<rect x="265.4" y="753" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="293.4" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the index</text>
+<rect x="374.8" y="753" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="402.8" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the checks</text>
+<rect x="490.8" y="753" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="518.8" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the physical page, to the bus</text>
+<rect x="732.2" y="753" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="760.2" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the place in the page, unchanged</text>
+<rect x="993.4" y="753" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="1021.4" y="766" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a control register</text>
+<path d="M24,786 L50,786" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="790" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address bits</text>
+<path d="M157.2,786 L183.2,786" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="189.2" y="790" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">compared</text>
 </svg>

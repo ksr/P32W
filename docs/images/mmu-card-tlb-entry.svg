@@ -3,7 +3,7 @@
 <defs></defs>
 <rect x="0.5" y="0.5" width="1179" height="399" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">One TLB entry: 51 bits</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Seven 8-bit static RAMs side by side hold it (51 of their 56 bits). The index chooses the entry; these bits say whether it fits.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Seven 8-bit static RAMs side by side hold it (51 of their 56 bits). The index chooses the entry; these bits say whether it matches.</text>
 <rect x="691" y="128" width="420" height="46" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
 <text x="901" y="157" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">VPN</text>
 <text x="1111" y="120" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">0</text>
@@ -30,10 +30,10 @@
 <text x="313" y="202" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal">the physical page</text>
 <text x="71.5" y="202" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal">X, W, V</text>
 <rect x="40" y="235" width="22" height="18" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="72" y="250" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">VPN and ASID: the tag. Four 74F521 comparators check them against MAR's page number and the ASID register: MATCH.</text>
+<text x="72" y="250" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">VPN and ASID: what a lookup must match. Four 74F521 comparators check them against MAR's page number and the ASID register: MATCH.</text>
 <rect x="40" y="269" width="22" height="18" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="72" y="284" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">PFN: where the page really is. It becomes address bits 31-12 on the bus.</text>
 <rect x="40" y="303" width="22" height="18" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="72" y="318" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">V, W, X: read by GAL FAULTB. No V: a TLB miss. A store without W, or a fetch without X: a protection fault.</text>
-<text x="40" y="372" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The page's last 12 bits (the place inside the 4 KiB page) are never stored: they pass from MAR to the bus unchanged.</text>
+<text x="40" y="372" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">An address's last 12 bits (the place inside the 4 KiB page) are never stored: they pass from MAR to the bus unchanged.</text>
 </svg>

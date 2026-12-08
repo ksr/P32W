@@ -42,8 +42,11 @@
 <text x="130" y="462" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 9</text>
 <path d="M200,451 L518,451" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M520,464 L202,464" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
-<path d="M615,120 L615,148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="623" y="126" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-LOCK: while low, no new grant</text>
+<rect x="530" y="76" width="170" height="40" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="615" y="100.2" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">U46 GAL LOCKG</text>
+<path d="M615,118 L615,148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="623" y="138" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-LOCK: while low, no new grant</text>
+<text x="60" y="492" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Slots 1 and 2 (the CPU card and this card) never ask.</text>
 <text x="790" y="172" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Who wins, when several ask at once:</text>
 <circle cx="804" cy="204" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="804" y="209" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
@@ -72,5 +75,7 @@
 <text x="24" y="506" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At a rising edge of CLK, if no grant is out and -LOCK is high, ARB grants the first request in that order. The master keeps the bus while it holds its request;</text>
 <text x="24" y="526" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">when it lets go, its grant drops at the next edge. With no grant out the bus is this card's, for the CPU.</text>
 <path d="M24,546 L50,546" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
-<text x="56" y="550" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a request (-BREQ), into ARB; the dashed line, its grant (-BGNT), back</text>
+<text x="56" y="550" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a request (-BREQ), into ARB</text>
+<path d="M300,546 L336,546" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="344" y="550" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a grant (-BGNT), back to the slot</text>
 </svg>

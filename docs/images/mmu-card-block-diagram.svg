@@ -3,7 +3,7 @@
 <defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
 <rect x="0.5" y="0.5" width="1319" height="849" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The MMU/data card: block diagram</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The local link to the CPU card on the left, the bus on the right. One memory access goes through every block in one microcycle.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The local link to the CPU card on the left, the bus on the right. An access runs along the top and back through the steering in one microcycle.</text>
 <rect x="24" y="86" width="44" height="704" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
 <text x="46" y="440" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" transform="rotate(-90 46 440)">J3: the local link, to and from the CPU card</text>
 <rect x="1252" y="86" width="44" height="704" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
@@ -11,7 +11,7 @@
 <path d="M68,104 L880,104" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M250,104 L250,148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M880,104 L880,148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="300" y="98" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">MEM, SIZE, the commit: what the microword asks for</text>
+<text x="270" y="98" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">MEM, SIZE, the commit: the kind and size of access the microcode asks for</text>
 <path d="M940,150 L940,128 L68,128" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="560" y="122" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">FAULT, its cause, STALL: back to the CPU card</text>
 <path d="M68,470 L112,470" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
@@ -25,7 +25,7 @@
 <rect x="450" y="150" width="250" height="120" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="575" y="197.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the TLB</text>
 <text x="575" y="214.34" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="normal">U26-U45: 7 RAMs, 4 x 74F521</text>
-<text x="575" y="231.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">128 translations</text>
+<text x="575" y="231.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">MATCH: made in U46 LOCKG</text>
 <path d="M360,198 L448,198" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="368" y="222" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">page number</text>
 <text x="368" y="236.3" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">and index</text>
@@ -63,17 +63,25 @@
 <text x="1022" y="572" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BREQ, -BGNT</text>
 <text x="1022" y="586" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">(slots 0, 3-9), -LOCK</text>
 <path d="M900,558 L900,432" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="908" y="500" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">a grant out:</text>
-<text x="908" y="514.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">drivers off</text>
+<text x="908" y="486" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">another card has the bus:</text>
+<text x="908" y="500.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">drivers off; STALL if</text>
+<text x="908" y="514.6" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">the CPU wants it</text>
 <rect x="150" y="470" width="250" height="96" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
 <text x="275" y="505.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">control registers</text>
 <text x="275" y="522.34" font-size="14" fill="#a16207" text-anchor="middle" font-weight="normal">U67-U92</text>
 <text x="275" y="539.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TLBHI, TLBLO, ASID, BADADDR</text>
+<path d="M380,468 L380,300 L520,300 L520,272" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="388" y="330" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">ASID: compared;</text>
+<text x="388" y="344.3" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">TLBHI, TLBLO:</text>
+<text x="388" y="358.6" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">written by TLBW</text>
+<text x="800" y="266" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">a fault also loads</text>
+<text x="800" y="280.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">BADADDR, TLBHI</text>
 <path d="M112,518 L148,518" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <rect x="150" y="596" width="250" height="70" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="275" y="619.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">R's sources</text>
 <text x="275" y="635.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U93-U114</text>
-<text x="275" y="650.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">MAR, the registers onto R</text>
+<text x="275" y="650.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">MAR, a register onto R</text>
+<path d="M275,566 L275,594" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <path d="M148,631 L112,631" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <rect x="150" y="696" width="250" height="80" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
 <text x="275" y="724.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">load steering</text>
@@ -89,17 +97,17 @@
 <path d="M250.8,824 L276.8,824" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <text x="282.8" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
 <rect x="351" y="815" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="379" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">MAR</text>
-<rect x="420.8" y="815" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="448.8" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">TLB</text>
-<rect x="490.6" y="815" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="518.6" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">faults</text>
-<rect x="580.2" y="815" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="608.2" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the bus</text>
-<rect x="676.4" y="815" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
-<text x="704.4" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">steering</text>
-<rect x="779.2" y="815" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-<text x="807.2" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control registers</text>
-<rect x="941.4" y="815" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="969.4" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R's sources, glue</text>
+<text x="379" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">MAR, shadow PC</text>
+<rect x="493.4" y="815" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="521.4" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">TLB</text>
+<rect x="563.2" y="815" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="591.2" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">faults</text>
+<rect x="652.8" y="815" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="680.8" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus cycle, arbiter</text>
+<rect x="821.6" y="815" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="849.6" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">load steering</text>
+<rect x="957.4" y="815" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="985.4" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control registers</text>
+<rect x="1119.6" y="815" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="1147.6" y="828" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R's sources, glue</text>
 </svg>

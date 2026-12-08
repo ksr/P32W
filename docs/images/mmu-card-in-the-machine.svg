@@ -26,8 +26,14 @@
 <text x="49" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">and the local</text>
 <text x="49" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">link; can run</text>
 <text x="49" y="268" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus cycles</text>
-<path d="M57,395 L57,330" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-1f2328-17)" marker-start="url(#arr-1f2328-17)"/>
-<path d="M57,395 L57,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
+<path d="M57,395 L57,330" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb-17)" marker-start="url(#arr-2563eb-17)"/>
+<path d="M57,395 L57,410" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M82,395 L82,330" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d-17)" marker-start="url(#arr-15803d-17)"/>
+<path d="M82,395 L82,428" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M107,395 L107,330" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626-17)" marker-start="url(#arr-dc2626-17)"/>
+<path d="M107,395 L107,446" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<path d="M132,395 L132,330" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-1f2328-17)" marker-start="url(#arr-1f2328-17)"/>
+<path d="M132,395 L132,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
 <rect x="156" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
 <text x="164" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 1</text>
 <text x="211" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">CPU</text>
@@ -128,7 +134,7 @@
 <text x="623.4" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the local link (J3)</text>
 <rect x="770.8" y="543" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
 <text x="798.8" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the card on this page</text>
-<text x="40" y="584" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives them. Both ways: either. Cards drawn without arrows are on the bus too.</text>
-<text x="40" y="610" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">It drives the address and the strobes for every card, carries the data both ways, and hears -ACK from the card that answers (slot 3, a memory card, drawn as one example).</text>
+<text x="40" y="584" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives them. A two-headed arrow: the card does both. Cards drawn without arrows are on the bus too.</text>
+<text x="40" y="610" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The MMU/data card drives the address and the strobes for every card, carries the data both ways, and hears -ACK from the card that answers (slot 3, a memory card, drawn as one example).</text>
 <text x="40" y="628" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Its arbiter also decides which card may use the bus when the disk or debug card asks.</text>
 </svg>
