@@ -635,6 +635,7 @@ register.
   from memory (DIR = 1, memory to the drive): those reads are ordinary memory-card reads, so the same margin applies.
   The engine's own part of a bus cycle needs 261.5 ns of the 333 ns clock at worst case, 144 ns with typical parts
   (D75). With typical parts the machine meets its timing with room to spare.
+  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
 - **The read register's hold.** The register's clock comes first and the transceivers and the drive let go after it
   (section 5), but no worked figure shows by how much, and no test covers it.
 - **Some documents are out of date** about this card: the netlist's opening note, the emulator's header, the

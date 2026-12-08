@@ -144,6 +144,8 @@ At the normal clock of 3 MHz, memory is designed to answer in time, so each acce
 (With parts of typical speed it does, with room to spare; with every part at its slowest it is being checked again:
 see the last section.)
 
+*Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
+
 ## 3. The card at a glance
 
 The picture at the top of the page shows the board with every chip tinted in its area's colour. The chips of one area

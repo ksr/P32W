@@ -10,6 +10,8 @@ guaranteed** (the datasheets' worst case, D72), about **4.9 MHz at typical
 delays**, and **3.2 microcycles an instruction**: about 0.94 MIPS at
 3 MHz.
 
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+
 ## 1. The clock
 
 What the timing analysis says each step would give (worst case: every
@@ -23,6 +25,8 @@ chip at its datasheet maximum, 85 °C; typical: 25 °C):
 | The control store and the decode tables in 15 ns SRAM, loaded from the flash at reset | 3.09 MHz (other paths limit) | 5.50 MHz | 7 + 2 × CY7C199 and a loader (a counter and a GAL) |
 | Both of the above together | 4.09 MHz | 6.44 MHz | both |
 | **5 MHz at worst case** | needs the structure changed, below | | |
+
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). This table's figures predate it. The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
 
 **Why worst case stops near 4 MHz:** one path crosses the whole machine in
 one microcycle, from IR through the decode table's flash (the access size)
