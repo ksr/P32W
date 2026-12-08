@@ -50,7 +50,7 @@ def machine():
                    notes=["On the bus the CPU card drives only the clock (CLK, -CLK) and the reset (-RES), for every "
                           "card, and listens to the eight interrupt lines -IRQ0 to -IRQ7.",
                           "It never drives the bus's address or data: it asks the MMU/data card, over the local "
-                          "link, and the MMU/data card runs the bus cycle."])
+                          "link, and the MMU/data card runs the bus cycle."], j3=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------

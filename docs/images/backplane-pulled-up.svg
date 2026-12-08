@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="A shared open-drain line with one pull-up, and how fast it rises for three resistor values">
+<title>A shared open-drain line with one pull-up, and how fast it rises for three resistor values</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1239" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A pulled-up line: -ACK</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Any card can pull the line low; none drives it high. One resistor at the back pulls it up when every card has let go.</text>
+<path d="M136,150 L620,150" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<text x="136" y="136" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK: one wire past every slot</text>
+<rect x="60" y="180" width="100" height="130" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="68" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">memory</text>
+<circle cx="136" cy="150" r="5" fill="#dc2626"/>
+<path d="M136,150 L136,226" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="136" cy="226" r="3" fill="#1f2328"/>
+<path d="M136,256 L154,232" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="136" cy="256" r="3" fill="#1f2328"/>
+<path d="M136,256 L136,276" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M124,276 L148,276 M129,282 L143,282 M133,288 L139,288" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="110" y="332" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">let go</text>
+<rect x="190" y="180" width="100" height="130" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="198" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">memory</text>
+<circle cx="266" cy="150" r="5" fill="#dc2626"/>
+<path d="M266,150 L266,226" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="266" cy="226" r="3" fill="#1f2328"/>
+<path d="M266,226 L266,256" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="266" cy="256" r="3" fill="#1f2328"/>
+<path d="M266,256 L266,276" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M254,276 L278,276 M259,282 L273,282 M263,288 L269,288" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="240" y="332" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">pulling low</text>
+<rect x="320" y="180" width="100" height="130" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="328" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">I/O</text>
+<circle cx="396" cy="150" r="5" fill="#dc2626"/>
+<path d="M396,150 L396,226" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="396" cy="226" r="3" fill="#1f2328"/>
+<path d="M396,256 L414,232" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="396" cy="256" r="3" fill="#1f2328"/>
+<path d="M396,256 L396,276" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M384,276 L408,276 M389,282 L403,282 M393,288 L399,288" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="370" y="332" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">let go</text>
+<rect x="450" y="180" width="100" height="130" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="458" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">disk</text>
+<circle cx="526" cy="150" r="5" fill="#dc2626"/>
+<path d="M526,150 L526,226" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="526" cy="226" r="3" fill="#1f2328"/>
+<path d="M526,256 L544,232" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="526" cy="256" r="3" fill="#1f2328"/>
+<path d="M526,256 L526,276" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M514,276 L538,276 M519,282 L533,282 M523,288 L529,288" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="500" y="332" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">let go</text>
+<rect x="586" y="66" width="128" height="190" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<path d="M620,150 L650,150 L650,140" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<rect x="640" y="100" width="20" height="40" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<path d="M650,100 L650,88 M636,88 L664,88" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="650" y="80" font-size="12" fill="#78350f" text-anchor="middle" font-weight="bold">+5 V</text>
+<text x="668" y="124" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">R2 1k</text>
+<text x="650" y="200" font-size="11" fill="#6d28d9" text-anchor="middle" font-weight="normal">the pull-up,</text>
+<text x="650" y="214" font-size="11" fill="#6d28d9" text-anchor="middle" font-weight="normal">at the back</text>
+<text x="60" y="370" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The card that owns the address closes its switch (an open-drain output): -ACK goes low.</text>
+<text x="60" y="389" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">When every switch is open, only the resistor pulls the line up, charging its</text>
+<text x="60" y="408" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">capacitance of about 200 pF. A resistor R charging a capacitance C takes a time of</text>
+<text x="60" y="427" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">about R × C; the line passes 2.0 V, where a 74HCT input reads high, after half of that.</text>
+<path d="M760,110 L760,410 L1200,410" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M760,290 L1200,290" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="754" y="294" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">2.0 V</text>
+<text x="754" y="114" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">5 V</text>
+<text x="754" y="414" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">0 V</text>
+<path d="M760,410 L760,416" fill="none" stroke="#1f2328" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="760" y="430" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">0 ns</text>
+<path d="M882.1,410 L882.1,416" fill="none" stroke="#1f2328" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="882.1" y="430" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">333 ns</text>
+<path d="M1004.57,410 L1004.57,416" fill="none" stroke="#1f2328" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1004.57" y="430" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">667 ns</text>
+<path d="M1126.67,410 L1126.67,416" fill="none" stroke="#1f2328" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1126.67" y="430" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">1000 ns</text>
+<text x="980" y="450" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">time after the last card lets go (one clock period is 333 ns)</text>
+<path d="M760,410 L763.667,388.733 L767.333,368.973 L771,350.614 L774.667,333.557 L778.333,317.708 L782,302.984 L785.667,289.303 L789.333,276.592 L793,264.782 L796.667,253.809 L800.333,243.615 L804,234.142 L807.667,225.342 L811.333,217.165 L815,209.568 L818.667,202.51 L822.333,195.951 L826,189.858 L829.667,184.197 L833.333,178.937 L837,174.05 L840.667,169.509 L844.333,165.291 L848,161.371 L851.667,157.729 L855.333,154.346 L859,151.202 L862.667,148.281 L866.333,145.567 L870,143.046 L873.667,140.703 L877.333,138.527 L881,136.504 L884.667,134.625 L888.333,132.88 L892,131.258 L895.667,129.751 L899.333,128.351 L903,127.05 L906.667,125.841 L910.333,124.718 L914,123.675 L917.667,122.705 L921.333,121.805 L925,120.968 L928.667,120.19 L932.333,119.468 L936,118.797 L939.667,118.173 L943.333,117.594 L947,117.055 L950.667,116.555 L954.333,116.09 L958,115.659 L961.667,115.258 L965.333,114.885 L969,114.539 L972.667,114.217 L976.333,113.918 L980,113.64 L983.667,113.382 L987.333,113.142 L991,112.92 L994.667,112.713 L998.333,112.52 L1002,112.342 L1005.67,112.176 L1009.33,112.021 L1013,111.878 L1016.67,111.745 L1020.33,111.621 L1024,111.506 L1027.67,111.4 L1031.33,111.3 L1035,111.208 L1038.67,111.122 L1042.33,111.043 L1046,110.969 L1049.67,110.9 L1053.33,110.836 L1057,110.777 L1060.67,110.722 L1064.33,110.671 L1068,110.623 L1071.67,110.579 L1075.33,110.538 L1079,110.5 L1082.67,110.464 L1086.33,110.432 L1090,110.401 L1093.67,110.373 L1097.33,110.346 L1101,110.322 L1104.67,110.299 L1108.33,110.278 L1112,110.258 L1115.67,110.24 L1119.33,110.223 L1123,110.207 L1126.67,110.192 L1130.33,110.179 L1134,110.166 L1137.67,110.154 L1141.33,110.143 L1145,110.133 L1148.67,110.124 L1152.33,110.115 L1156,110.107 L1159.67,110.099 L1163.33,110.092 L1167,110.086 L1170.67,110.08 L1174.33,110.074 L1178,110.069 L1181.67,110.064 L1185.33,110.059 L1189,110.055 L1192.67,110.051 L1196.33,110.048 L1200,110.044" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="785.432" cy="290" r="4" fill="#1f2328"/>
+<path d="M760,410 L763.667,395.369 L767.333,381.451 L771,368.212 L774.667,355.619 L778.333,343.64 L782,332.245 L785.667,321.406 L789.333,311.096 L793,301.288 L796.667,291.959 L800.333,283.085 L804,274.643 L807.667,266.614 L811.333,258.976 L815,251.71 L818.667,244.799 L822.333,238.224 L826,231.971 L829.667,226.022 L833.333,220.364 L837,214.981 L840.667,209.861 L844.333,204.991 L848,200.358 L851.667,195.951 L855.333,191.76 L859,187.772 L862.667,183.979 L866.333,180.371 L870,176.939 L873.667,173.674 L877.333,170.569 L881,167.615 L884.667,164.805 L888.333,162.132 L892,159.59 L895.667,157.171 L899.333,154.871 L903,152.682 L906.667,150.601 L910.333,148.62 L914,146.737 L917.667,144.945 L921.333,143.241 L925,141.62 L928.667,140.078 L932.333,138.611 L936,137.215 L939.667,135.888 L943.333,134.625 L947,133.424 L950.667,132.282 L954.333,131.195 L958,130.162 L961.667,129.178 L965.333,128.243 L969,127.353 L972.667,126.507 L976.333,125.702 L980,124.936 L983.667,124.208 L987.333,123.515 L991,122.856 L994.667,122.229 L998.333,121.632 L1002,121.065 L1005.67,120.525 L1009.33,120.012 L1013,119.524 L1016.67,119.059 L1020.33,118.617 L1024,118.197 L1027.67,117.797 L1031.33,117.417 L1035,117.055 L1038.67,116.711 L1042.33,116.384 L1046,116.073 L1049.67,115.776 L1053.33,115.495 L1057,115.227 L1060.67,114.972 L1064.33,114.729 L1068,114.499 L1071.67,114.279 L1075.33,114.071 L1079,113.872 L1082.67,113.683 L1086.33,113.504 L1090,113.333 L1093.67,113.17 L1097.33,113.016 L1101,112.868 L1104.67,112.729 L1108.33,112.596 L1112,112.469 L1115.67,112.349 L1119.33,112.234 L1123,112.125 L1126.67,112.021 L1130.33,111.923 L1134,111.829 L1137.67,111.74 L1141.33,111.655 L1145,111.574 L1148.67,111.497 L1152.33,111.424 L1156,111.355 L1159.67,111.289 L1163.33,111.226 L1167,111.166 L1170.67,111.109 L1174.33,111.055 L1178,111.004 L1181.67,110.955 L1185.33,110.908 L1189,110.864 L1192.67,110.822 L1196.33,110.782 L1200,110.744" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="797.4" cy="290" r="4" fill="#1f2328"/>
+<path d="M760,410 L763.667,408.504 L767.333,407.015 L771,405.534 L774.667,404.06 L778.333,402.593 L782,401.134 L785.667,399.682 L789.333,398.237 L793,396.799 L796.667,395.369 L800.333,393.946 L804,392.529 L807.667,391.12 L811.333,389.718 L815,388.323 L818.667,386.935 L822.333,385.554 L826,384.179 L829.667,382.812 L833.333,381.451 L837,380.097 L840.667,378.75 L844.333,377.41 L848,376.076 L851.667,374.749 L855.333,373.429 L859,372.115 L862.667,370.807 L866.333,369.507 L870,368.212 L873.667,366.925 L877.333,365.643 L881,364.368 L884.667,363.099 L888.333,361.837 L892,360.581 L895.667,359.331 L899.333,358.088 L903,356.85 L906.667,355.619 L910.333,354.394 L914,353.175 L917.667,351.962 L921.333,350.756 L925,349.555 L928.667,348.36 L932.333,347.171 L936,345.988 L939.667,344.811 L943.333,343.64 L947,342.475 L950.667,341.315 L954.333,340.162 L958,339.014 L961.667,337.872 L965.333,336.735 L969,335.604 L972.667,334.479 L976.333,333.359 L980,332.245 L983.667,331.137 L987.333,330.034 L991,328.937 L994.667,327.845 L998.333,326.758 L1002,325.677 L1005.67,324.601 L1009.33,323.531 L1013,322.466 L1016.67,321.406 L1020.33,320.352 L1024,319.303 L1027.67,318.259 L1031.33,317.22 L1035,316.187 L1038.67,315.158 L1042.33,314.135 L1046,313.117 L1049.67,312.104 L1053.33,311.096 L1057,310.093 L1060.67,309.095 L1064.33,308.102 L1068,307.114 L1071.67,306.131 L1075.33,305.153 L1079,304.179 L1082.67,303.211 L1086.33,302.247 L1090,301.288 L1093.67,300.334 L1097.33,299.385 L1101,298.441 L1104.67,297.501 L1108.33,296.566 L1112,295.635 L1115.67,294.709 L1119.33,293.788 L1123,292.871 L1126.67,291.959 L1130.33,291.052 L1134,290.149 L1137.67,289.25 L1141.33,288.356 L1145,287.467 L1148.67,286.581 L1152.33,285.701 L1156,284.824 L1159.67,283.953 L1163.33,283.085 L1167,282.222 L1170.67,281.363 L1174.33,280.508 L1178,279.658 L1181.67,278.811 L1185.33,277.97 L1189,277.132 L1192.67,276.298 L1196.33,275.469 L1200,274.643" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1134" cy="290" r="4" fill="#1f2328"/>
+<text x="771" y="146" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">680 Ω</text>
+<text x="859" y="218" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">1k</text>
+<text x="1130.33" y="254" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">10k</text>
+<text x="760" y="484" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Each dot: the line reaches 2.0 V. 680 Ω: about 70 ns; 1k: about 100 ns;</text>
+<text x="760" y="500" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">10k: about 1 µs, three whole clock periods.</text>
+<text x="24" y="520" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">Design figures: about 200 pF of line (ten sockets, the cards' inputs and 37 to 40 cm of track); the board is not built yet.</text>
+<rect x="24" y="533" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="52" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the pull-ups at the back</text>
+<path d="M232.4,542 L258.4,542" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="264.4" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">-ACK, and the faster rises</text>
+<path d="M458,542 L484,542" fill="none" stroke="#57606a" stroke-width="3" stroke-linejoin="round"/>
+<text x="490" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the 10k rise</text>
+</svg>

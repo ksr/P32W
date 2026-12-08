@@ -1,363 +1,512 @@
 # Backplane: how it works
 
+*Designed and checked, not yet built (see "What is not yet confirmed" at the end).*
+
 The backplane is the board every other card plugs into. It has no processor, no memory and almost no chips: it is
 sockets and copper. It carries the same wires, **the bus**, to all ten slots, so that any card can talk to any other.
-It also holds the few parts that belong to the whole machine rather than to one card: the resistors that hold the
-shared lines high, the clock's termination, the power entry, and a chip that holds the machine in reset until the
-power is good.
+It also holds the few parts that belong to the whole machine rather than to one card:
 
-This page explains the backplane with pictures, for a reader who knows 74-series logic but has never seen the P32W.
-The full theory of operation, with every net and the design's history and open questions, is
-[the backplane: theory of operation](backplane-theory.md). The board's summary and parts list are
-[the backplane](backplane.md), and every pin of the bus is listed in [the bus](bus.md). The netlist (the list of
-every part and connection) is `generators/card_backplane.py`; the board is drawn and routed by
-`generators/p32backplane.py`.
+- the resistors that hold the shared lines high;
+- the **termination** at the far end of the clock line, which stops the clock's edges bouncing back;
+- the point where the power comes in;
+- a chip that holds the machine in reset until the power is good.
 
-**How the board stands today.** The backplane is designed, laid out, routed and checked, but it has not been ordered
-or built: Ken is holding it (2026-12-02). Nothing on this page has been measured on a real board. Where the page gives
-a time or a current, it is what the board **is designed to** do, from the parts' datasheets and the board file.
+This page explains the backplane with pictures. It is written both for a hobbyist who knows what a gate, a
+flip-flop and a bus are, and for a builder who reads schematics; neither needs to have seen the P32W before. For more:
 
-**A change in waiting.** A revision of the backplane is being designed on the branch `design/front-panel`
-([decisions](decisions.md), D156): slot 3 would become the front panel's own slot, with the local link run on to it.
-Nothing on this page has changed for it yet; this page describes the backplane as it is on the main branch.
-
-![The backplane lying flat, the front (slot 0) at the left: ten slots of three sockets each, and at the back (right)
-the pull-ups, the clock termination, the power-good chip and the power bolts, enlarged beside the
-board](images/backplane-render-tinted.png)
-
-*The board as it lies in the frame, the front (slot 0) at the left. Each area is outlined in its colour from the table
-in section 3; the back field is drawn again, larger, at the right.*
+- every net, the design's history and its open questions are on the page
+  [the backplane: theory of operation](backplane-theory.md);
+- a summary of the board and its parts list are on the page [the backplane](backplane.md);
+- every pin of the bus is listed on the page [the bus](bus.md).
 
 ## 1. Where the backplane sits in the machine
 
-The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U, 340 mm deep, the size used in
-industrial card racks). The backplane lies flat at the bottom of the frame. Every card stands upright in it, with its
-connectors at the bottom, like books on a shelf.
+The P32W is a 32-bit computer built from ordinary logic chips on large cards. A card is 9U high (366.7 mm, the
+length of its connector edge, in the units of industrial card racks) and 340 mm deep, front to back. The backplane
+lies flat at the bottom of the machine's frame. Every card stands upright in it, with its connectors at the bottom,
+like books on a shelf. (The frame is built to fit: the backplane is wider than a standard 19-inch card rack.)
 
-![The machine from the side: the backplane flat at the bottom, ten cards standing in it, slot 0 at the front (left),
-the +5 V supply arriving at the back (right)](images/backplane-in-the-machine.svg)
+![The machine from the side: the backplane as a bar at the bottom carrying three coloured lines, address, data and
+control, with a black line for the local link under slots 0 to 2 only; ten slots above it, eight with cards and two
+free; arrows between each card and the lines it drives or listens to; the +5 V supply arriving at the back
+(right)](images/backplane-in-the-machine.svg)
 
 | Slot | Card | What it does in the machine |
 |---|---|---|
-| 0 | [the debug card](debug-card-how-it-works.md) | lets a Mac watch every signal, or drive the machine itself |
-| 1 | [the CPU card](cpu-card-how-it-works.md) | runs the program; makes the bus clock and the reset |
-| 2 | [the MMU/data card](mmu-card-how-it-works.md) | the CPU's door to the bus; also decides who may use the bus |
-| 3 to 9 | [memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md), [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md) | any of these, in any of these slots |
+| 0 | [the debug card](debug-card-how-it-works.md) | test equipment: a Mac, connected to it by USB, can watch every signal on the bus through it, or take over and drive the machine |
+| 1 | [the CPU card](cpu-card-how-it-works.md) | runs the program; generates the clock `CLK` and the reset signal `-RES` |
+| 2 | [the MMU/data card](mmu-card-how-it-works.md) | performs every read and write the CPU makes on the bus, and decides which card may use the bus |
+| 3 to 9 | [memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md), [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md) | any of these cards, in any slot from 3 to 9 |
 
 Seven general slots are enough for a full machine: four memory cards, the I/O card, the disk card and the video card.
 
-The **front** of the backplane is slot 0's end. The **back** is the other end, past slot 9, and holds every part that
-is not a socket. Every card goes in with its parts facing the front.
+**The CPU is spread over two cards.** The CPU card works out what to do; the MMU/data card next to it does the actual
+reads and writes on the bus. The CPU card never puts an address on the bus itself: it tells the MMU/data card what it
+wants over a private set of wires, **the local link**. **MMU** stands for *memory management unit*: the part that
+turns the addresses a program uses into the addresses of real memory, so that each program can have its own.
+
+The **front** of the backplane is the end where slot 0 is. The **back** is the other end, past slot 9, and holds
+nearly every part that is not a socket. Every card goes in with its parts facing the front.
 
 **Words this page uses.**
 
-- A **bus** is a set of wires shared by several cards. On the P32W the bus carries memory cycles, interrupts, the
-  clock, reset and power.
-- A **bus cycle** is one transfer on the bus: one read or one write. It takes one tick of the clock `CLK`, 333 ns at
-  the normal 3 MHz.
-- The **bus master** is the card running the cycle: it puts out the address and says read or write. A **slave**
-  only answers. Most of the time the master is the MMU/data card, working for the CPU; the disk card and the debug
-  card can also become masters.
+- A **bus** is a set of wires shared by several cards. On the P32W the bus carries reads and writes, interrupts, the
+  clock, the reset and power. A **net** is one electrical connection: one wire, with everything joined to it.
+- A **bus cycle** is one transfer on the bus: one read or one write. It takes one **clock period** of `CLK`, 333 ns at
+  the normal 3 MHz. (Section 3 shows one.)
+- The **bus master** is the card running the cycle: it puts out the address and says read or write. The other cards
+  only answer. Most of the time the master is the MMU/data card, acting for the CPU; the disk card and the debug card
+  can also become masters.
+- **DMA** (direct memory access) is a card other than the CPU's own reading or writing memory by itself, as master.
 - A **strobe** is a signal that says "now": `-MRD` (memory read) and `-MWR` (memory write) mark a cycle as a read or
   a write.
-- **Pulled up**: a resistor to +5 V holds a line high whenever nothing else pulls it down.
+- The **arbiter** is the circuit, on the MMU/data card, that decides which card may be master.
+- An **interrupt** is a signal a device card raises to ask the CPU for attention.
+- A **bus error** is what happens when the master runs a cycle and no card answers: the MMU/data card ends the
+  cycle and tells the CPU, which stops the instruction and starts the operating system's error handling.
+- The **kernel** is the heart of the operating system, P32W Unix.
+- **Pulled up**: a resistor to +5 V holds a line high whenever nothing else pulls it down. A **resistor network**
+  (RN on the board) is several resistors in one package; "10k × 8" is eight resistors of 10 kΩ.
 - **Open-drain** (or open-collector) outputs can only pull a line low; they never drive it high. Many cards can share
   one such line, and a pull-up resistor brings it high when none of them is pulling. A normal output, which drives
   both high and low, is called **totem-pole**.
-- **Three-state** outputs can drive high, drive low, or let go of the line entirely, so that another card can drive
-  it.
-- The **local link** is a private set of wires between the CPU card and the MMU/data card, on the third connector.
-  It never reaches the other cards.
+- **Three-state** outputs can drive high, drive low, or let go of the line entirely (turn off), so that another card
+  can drive it. The address, data and strobes are driven by three-state outputs.
+- **74HCT** is the family of logic chips most of the cards use, made in **CMOS**. A 74HCT input reads high above
+  2.0 V and low below 0.8 V; an input left **floating** (connected to nothing that drives it) can sit in between,
+  waste power and read either way.
+- **Microcode** is the CPU's inner program: one step per clock period, that carries out each instruction.
 
 **Conventions.**
 
-- A signal whose name starts with a dash, such as `-ACK`, is **active-low**: it does its job when it is at 0 V.
+- A signal whose name starts with a dash, such as `-ACK`, is **active-low**: it means "yes" when the wire is at 0 V.
+  The one exception to the pattern is `-CLK`: it is simply `CLK` upside down, a second clock wire.
 - Numbers in hexadecimal are written `0x0100_0000`; the underscore only groups the digits.
-- Each socket position is named by its slot and connector: S5J1 is slot 5's J1 socket. A pin is named by its
-  connector, row and number, such as J1 B28. A pin name is a place on the connector, not a signal: the signal `-ACK`
-  is on pin J1 B28.
+- The sockets are **DIN 41612** connectors, a standard type: 96 pins in three **rows** of 32, rows **A**, **B** and
+  **C**, numbered 1 to 32 along the row. A pin is named by its connector, row and number, such as J1 B28.
+- Each socket position is named by its slot and connector: S5J1 is slot 5's J1 socket. A pin name is a place on the
+  connector, not a signal: the signal `-ACK` is on pin J1 B28.
 
 ## 2. What the backplane does
 
 The backplane does five jobs:
 
 1. **It carries the bus** to every slot: the same pin of the same connector is joined in all ten slots.
-2. **It carries the request lines**, which are not shared: each slot has its own pair of wires to the arbiter, the
-   circuit (on the MMU/data card) that decides which card may use the bus.
+2. **It carries the request lines**, which are not shared: each slot has its own pair of wires to the arbiter.
 3. **It carries the local link** between slots 0, 1 and 2 only.
-4. **It holds the parts no card can hold**: if a card held a line's pull-up resistor, the line would float with that
-   card pulled out. So the pull-ups, the clock's termination and the power-good chip are on the backplane.
+4. **It carries the parts that must not sit on a card.** If a card held a line's pull-up resistor, the line would
+   float whenever that card was removed. So the pull-ups, the clock's termination and the power-good chip are on the
+   backplane.
 5. **It brings in the power**: +5 V and ground from the supply to every card.
 
-The backplane's wiring is not drawn by hand. The file that defines the bus, `generators/p32bus.py`, gives the net of
-every pin in every slot, and the backplane's netlist is made from it. The cards take their pins from the same file,
-so the backplane and the cards cannot disagree.
+The backplane's wiring is not drawn by hand. One file defines the bus: it says which net every pin in every slot
+connects to. The backplane is made from that file, and so are the cards' connectors, so the backplane and the cards
+cannot disagree.
 
-## 3. The board at a glance
+## 3. The bus at work: one cycle
 
-The colours below are the ones used for the board's areas in every picture on this page, and in the tinted picture of
-the board at the top of the page.
+Most of what follows (why some lines have stronger pull-ups than others, why only the clock is terminated, how a card
+takes over the bus) depends on what happens during one bus cycle. Here is an ordinary read followed by an ordinary
+write, as every card sees them on the backplane.
+
+![Two clock periods of CLK, a read then a write: the address and byte enables valid from about 110 ns into each
+cycle; -MRD low through the read and -MWR low through the write; the data driven in the read by the card that answers
+and in the write by the master; -ACK pulled low by the answering card; -WAIT high throughout; each cycle ending at the
+next rising edge of CLK, where the master checks -ACK](images/backplane-bus-cycle.svg)
+
+1. **The cycle starts** when `CLK` rises. `CLK` is high in the first half of the cycle and low in the second.
+2. **The master puts out the cycle**, about 110 ns in (the MMU/data card first turns the program's address into a
+   memory address): the address on `A2`–`A31`, the byte enables `BE0`–`BE3` (which of the four bytes of the word
+   the cycle uses), and either `-MRD` or `-MWR` low. In a write it puts out the data too.
+3. **The card that owns the address answers** by pulling `-ACK` low ("I am answering"), as soon as its decoder has
+   recognised the address. In a read it then puts its data on `D0`–`D31`.
+4. **The cycle ends** at the next rising edge of `CLK`. There the master checks `-ACK`: low means the cycle worked,
+   and a read's data is taken; still high means no card answered, a bus error. The master then lets the strobe go.
+
+A slow card can pull **`-WAIT`** low ("give me another clock period"): the cycle then simply runs for another period
+of `CLK`, and the master checks `-ACK` at the end of that one.
+
+## 4. The board at a glance
+
+![The backplane lying flat, the front (slot 0) at the left, with J1, J2 and J3 labelled at the left: ten slots of
+three sockets each; at the back (right) the pull-ups, the clock termination, the power-good chip and the power
+bolts, outlined in colour and shown again, enlarged and labelled, beside the board](images/backplane-render-tinted.png)
+
+*The board as it lies in the frame. The colours, given again in the table below, are: violet the pull-ups, pink the
+clock termination, teal the power-good chip, brown the power parts. The back of the board is shown again, enlarged,
+on the right.*
+
+These colours mark the board's areas in this picture, and the same areas wherever they appear in the other pictures
+(the pull-up in the wiring and pull-up pictures, the termination in the clock picture). The sockets and mounting holes
+are left untinted.
 
 <table>
 <thead><tr><th></th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
-<td><b>Sockets</b></td><td>S0J1 to S9J3: 30 × DIN 41612, 96 pins (3 rows of 32)</td>
-<td>Three sockets per slot, mating each card's J1, J2 and J3.</td></tr>
+<tr><td></td>
+<td><b>Sockets</b></td><td>S0J1 to S9J3: 30 DIN 41612 sockets of 96 pins</td>
+<td>Three sockets per slot, one for each of a card's connectors J1, J2 and J3.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
-<td><b>Pull-ups</b></td><td>RN1 (2.2k × 8); RN2–RN12 (10k × 8); R2–R4, R6, R9–R11</td>
-<td>Hold the shared lines high when nobody drives them.</td></tr>
+<td><b>Pull-ups</b></td><td>RN1 to RN12 (resistor networks); R2–R4, R6, R9–R11</td>
+<td>Hold the shared lines high when no card drives them (section 6).</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
-<td><b>Clock termination</b></td><td>R7, C1 on <code>CLK</code>; R8, C2 on <code>-CLK</code> (100 Ω and 150 pF each)</td>
-<td>Stops the clock's edges bouncing back from the end of the line.</td></tr>
-<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
-<td><b>Power good</b></td><td>U1 TL7705A; R5 10k (<code>PWROK</code>'s pull-up); C45 100 nF, C46 10 µF, C47 100 nF</td>
-<td>Holds <code>PWROK</code> low until +5 V has been good for about 130 ms.</td></tr>
+<td><b>Clock termination</b></td><td>R7 and C1 on <code>CLK</code>; R8 and C2 on <code>-CLK</code></td>
+<td>Stops the clock's edges bouncing back from the end of the line (section 7).</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
+<td><b>Power good</b></td><td>U1 TL7705A, with R5 (<code>PWROK</code>'s own pull-up) and C45–C47</td>
+<td>Holds <code>PWROK</code> low until +5 V has been good for about 130 ms (section 8).</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
-<td><b>Power</b></td><td>P1–P4: two pairs of M4 bolts; C43, C44 1000 µF; C3–C42 (100 nF beside each socket, 10 µF a slot); D1 +5V LED and R1 1k</td>
-<td>The supply's thick wires bolt on at the back; the capacitors steady the supply at every slot; the LED, at the front edge, shows the power is on.</td></tr>
-<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffffff;border:3px solid #6b7280;border-radius:3px"></span></td>
-<td><b>Mounting holes</b></td><td>H1–H18: M3, plated, on ground</td>
-<td>Bolt the board to the frame's rails.</td></tr>
+<td><b>Power</b></td><td>P1–P4 (two pairs of bolts); C43, C44 (1000 µF); C3–C42 (a 100 nF beside each socket and one 10 µF per slot); D1 and R1</td>
+<td>The supply's thick wires bolt on at the back. The capacitors steady the supply at every slot. The LED D1, at the front edge, shows that the power is on.</td></tr>
+<tr><td></td>
+<td><b>Mounting holes</b></td><td>H1–H18: M3 holes, plated, connected to ground</td>
+<td>Where the board bolts to the frame's rails.</td></tr>
 </tbody>
 </table>
 
-**How it is laid out.** The board is 477 mm long and 394.7 mm wide. The ten slots run from left (slot 0, the front)
-to right, 1.5 inches (38.1 mm) apart. Each slot is a column of three sockets: J1, then J2, then J3. Past slot 9, at
-the back, is a field with all the other parts: the pull-ups, the termination, the TL7705A and the power bolts. The
-only parts at the front are the +5V LED and its resistor, where they can be seen.
+**How it is laid out.** The board is 477 mm long and about 395 mm wide. The ten slots run from left (slot 0, the
+front) to right, 1.5 inches (38.1 mm) apart. Each slot is a column of three sockets: J1 at the top of the picture,
+then J2, then J3. Past slot 9, at the back, is an area holding the other parts: the pull-ups, the termination, the
+TL7705A and the power bolts. The only parts at the front are the +5V LED and its resistor, where they can be seen.
 
-The board is 14 mm longer than the cards' connector edge at each end. The frame's rails bolt to those two strips,
-and most of the mounting holes are in them.
+The board extends 14 mm beyond each end of the sockets' columns, along the top and bottom edges of the picture. The
+frame's rails bolt to those two strips, and most of the mounting holes are in them.
 
-## 4. Three kinds of wire
+## 5. Three kinds of wire
 
 ![The ten slots seen from above, each a column of three sockets: an address line running straight past all ten slots
-on J1 to its pull-up; slot 5's request pair on J2 joining slots 5, 2 and 0; the local link on J3 joining slots 0, 1
-and 2 only](images/backplane-wires.svg)
+on J1 to its pull-up, with a dot at every slot; slot 5's request pair on J2, the request running to slots 2 and 0
+and the grant from slot 2 to slots 5 and 0; the local link on J3 joining slots 0, 1 and 2
+only](images/backplane-wires.svg)
 
-### 4.1 The bused lines: the same pin in every slot
+### 5.1 The bused lines: the same pin in every slot
 
-Most of the backplane is bused lines. Each one is a single straight track that passes the same pin in all ten slots.
+Most of the backplane's wiring is bused lines. Each one is a single straight track that passes the same pin in all ten
+slots.
 
 - **J1 carries the bus cycle** (70 lines): the data `D0`–`D31`, the address `A2`–`A31`, the byte enables
-  `BE0`–`BE3` (which of the four bytes a cycle uses), the strobes `-MRD` and `-MWR`, and the two answer lines
-  `-ACK` ("I am answering") and `-WAIT` ("give me another clock"). `A0` and `A1` are not on the bus: the byte enables
-  do their job.
-- **J2 carries the system's control lines** (17 lines): the clock `CLK` and its opposite `-CLK`; the reset `-RES` and
-  the power-good line `PWROK`; the eight interrupt lines `-IRQ0`–`-IRQ7`; `-IACK` (the interrupt acknowledge strobe);
-  `-LOCK` (keep the bus for one more cycle); `-FAST` (the 4 MHz clock is selected); and `XCLK`, `-XCLKEN` (the debug
-  card's clock for the CPU).
-- **J2 also has 19 spare pins**, bused like the rest, so that a later signal needs no new backplane.
+  `BE0`–`BE3`, the strobes `-MRD` and `-MWR`, and the two reply lines `-ACK` and `-WAIT`. `A0` and `A1` are not on
+  the bus: an address on the bus picks a 4-byte word, and the byte enables pick the bytes within it, so they do that
+  job instead.
+- **J2 carries the system's control lines** (17 lines; who drives each is in section 6):
+  - the clock `CLK` and its inverse `-CLK`; the reset `-RES` and the power-good line `PWROK`;
+  - the eight interrupt lines `-IRQ0`–`-IRQ7`, and `-IACK`, the strobe of the cycle in which the CPU asks which card
+    interrupted;
+  - `-LOCK`, which keeps the bus for one more cycle;
+  - `-FAST`, low when the 4 MHz clock is selected;
+  - `XCLK` and `-XCLKEN`: a clock the debug card can give the CPU card in place of its own, to run the machine slowly
+    or one step at a time.
+- **J2 also has 19 spare pins**, bused like the rest, so that a signal added later does not need a new backplane.
 
-### 4.2 The request lines: a pair of wires per slot
+### 5.2 The request lines: a pair of wires per slot
 
-A card that wants to become bus master must ask, and it must be told yes. If every card shared one request line, the
-arbiter could not tell who was asking. So each slot from 3 to 9 has its own pair:
+A card that wants to become bus master must ask, and must wait for permission. If every card shared one request line,
+the arbiter could not tell who was asking. So every card uses **the same two pins**, J2 A16 and A17, but on the
+backplane those pins are **a different pair of wires in every slot**:
 
 - **`-BREQn`**, the request, from slot *n*'s pin J2 A16;
 - **`-BGNTn`**, the grant, back to slot *n*'s pin J2 A17.
 
-Each pair runs from its slot to its own pins in **slot 2**, where the arbiter is, and in **slot 0**, so the debug card
-sees every request just as the arbiter does. The debug card has a pair of its own, `-BREQ0` and `-BGNT0`, to slot 2.
-(The bus definition also has a slot 10 and a pair for it; this backplane has no slot 10, so that pair joins only slots
-0 and 2.)
+Each pair runs from its slot to a pair of pins reserved for it in **slot 2**, where the arbiter is, and in
+**slot 0**, so the debug card sees every request just as the arbiter does. In the picture, the wires pass slots 1,
+3 and 4 without a dot: they pass by, and are not connected there. The debug card's own pair, `-BREQ0` and `-BGNT0`,
+leaves slot 0's pins J2 A16 and A17 like the others' and goes to slot 2.
 
-### 4.3 The local link: slots 0, 1 and 2 only
+### 5.3 The local link: slots 0, 1 and 2 only
 
 The third connector, J3, joins only the first three slots. In slots 1 and 2 it is the local link between the CPU card
-and the MMU/data card: 62 lines, including the 32-bit result bus and the parts of each microcode step that say what
-memory should do (**microcode** is the CPU's inner program, one step per clock, that carries out each instruction). In
-slot 0 the debug card can listen to the link, or, with the CPU card out, play the CPU's side of it. In slots 3 to 9,
-J3 carries only power.
+and the MMU/data card: 62 lines. They carry the 32-bit **result bus** (the values the CPU card computes, such as an
+address or the data to store), and the bits of each microcode step that tell the MMU/data card what to do on the bus.
+In slot 0 the debug card can listen to the link or, with the CPU card out, act as the CPU. In slots 3 to 9, J3
+carries only power.
 
-Keeping the link off the bus means that the bus carries only plain memory cycles. Any card can be a master, any number
-of memory cards can answer, and no card needs to understand the CPU's microcode.
+Keeping the link off the bus means that the bus carries only plain reads and writes. Any card designed as a master
+can run them, any number of memory cards can answer, and no card needs to understand the CPU's microcode. Today the
+masters are the MMU/data, disk and debug cards.
 
-### 4.4 Power on every connector
+## 6. The pull-ups
 
-Every socket carries power in the same pattern:
+When no card drives a line, it must not float. The backplane's rule is simple: **every bus line that no card drives
+with a totem-pole output gets a pull-up resistor here, and no other line does.** The program that generates the
+backplane reads every card's netlist (its list of parts and connections), and stops with an error if any line lacks
+a pull-up it needs, or has one it should not have.
 
-![The three rows of 32 pins of a socket, J1 and J3 above and J2 below, with the +5 V, ground and signal pins
-coloured](images/backplane-pins.svg)
+![Four cards on one -ACK wire, each with a switch to ground (its open-drain output), one of them closed and pulling
+the line low; a 1k resistor to +5 V at the back; beside them, the line rising from 0 to 5 V after the last card lets
+go, through 680 ohms, 1k and 10k, each reaching 2.0 V at a marked dot: about 70 ns, 100 ns and 1 microsecond](images/backplane-pulled-up.svg)
 
-- pins 1 and 2 of every row: +5 V;
-- pins 31 and 32 of every row: ground;
-- row B's odd pins 3 to 29: ground, a guard between rows A and C;
-- on J2, row B's even pins 4 to 30: +5 V as well.
+**How fast a pulled-up line rises.** An open-drain line has no driver to pull it high: only the resistor, charging the
+line's capacitance. Each of these lines has about 200 pF of capacitance, from ten sockets, the cards' inputs and 37
+to 40 cm of track. A resistor R charging a capacitance C takes a time of about R × C, and the line passes 2.0 V,
+where a 74HCT input reads high, after about half of that:
 
-So each card has 32 +5 V pins and 60 ground pins, spread along its whole edge.
-
-## 5. The pull-ups
-
-When no card drives a line, it must not float: a floating CMOS input can sit half way and waste power or read
-randomly. The backplane's rule is simple: **every bus line that no card drives with a totem-pole output gets a pull-up
-resistor here, and no other line does.** The generator reads every card's netlist and fails if a line breaks the rule
-either way.
+- 680 Ω: about 70 ns;
+- 1k: about 100 ns;
+- 10k: about 1 µs, three whole clock periods.
 
 The resistor values differ because the lines do different jobs:
 
 | Lines | Value | Why that value |
 |---|---|---|
-| `-WAIT` | 680 Ω | It is let go half way through a cycle and must be high before the cycle ends: the fastest of all. |
-| `-ACK`, `-LOCK` | 1k | They have a whole clock to rise. |
-| `-MRD`, `-MWR`, `-IACK` | 1k | A strobe must end before the lines it goes with drift (below). |
-| `-IRQ0`–`-IRQ7` | 2.2k | Interrupts are levels that stay put for many clocks. |
-| `PWROK`, `-FAST` | 10k | Slow, steady levels. |
+| `-WAIT` | 680 Ω | It is released halfway through a cycle and must be high before the cycle ends, so it must rise fastest of all. |
+| `-ACK`, `-LOCK` | 1k | They have a whole clock period to rise. |
+| `-MRD`, `-MWR`, `-IACK` | 1k | A strobe must go high before the address and data lines start to drift (section 9). |
+| `-IRQ0`–`-IRQ7` | 2.2k | An interrupt line stays at one level for many clock periods. |
+| `PWROK`, `-FAST` | 10k | Levels that change rarely. |
 | `D0`–`D31`, `A2`–`A31`, `BE0`–`BE3` | 10k | Only to stop the inputs floating between cycles. |
 
-**How fast a pulled-up line rises.** An open-drain line has no driver to pull it high: only the resistor, charging the
-line's capacitance. Each of these lines is about 200 pF: ten sockets, the cards' inputs and about 40 cm of track. A
-74HCT input reads high above 2.0 V, which the line reaches in about half of R × C. For 680 Ω that is about 70 ns; for
-1k about 100 ns; for 10k about 1 µs, three whole clocks.
+The 10k networks RN2–RN12 hold 88 resistors; 66 of them are used, for the data, address and byte-enable lines, and the
+other 22 are left unconnected. The 19 spare lines have no pull-ups.
 
-**Why the strobes have 1k, not 10k.** This is the step that makes the bus safe when one master hands over to another.
-A master lets go of its strobe **while it is still low**: it turns its drivers off rather than first driving the
-strobe high. With only 10k, `-MWR` would take about 1 µs to rise. Meanwhile the memory card, which writes whenever
-`-MWR` is low in the second half of a clock, would write again, with an address and data nobody was driving any more.
-It might be the same word again, or, once a line had drifted, a different one. With 1k the strobe is high in about
-0.1 µs, while the 10k address and data lines have moved only a few tenths of a volt: the strobe always ends first.
-(The gate-level simulations treat a pull-up as instant, so they could not show this; the reasoning is from the
-netlists and the datasheets.)
+**Who drives each control line.** The pull-up tells you how a line is driven, so here are J2's lines with their
+drivers and their listeners (the bus page has every pin):
 
-**The lines with no pull-up** are those a card always drives: `CLK`, `-CLK` and `-RES` (from the CPU card), `XCLK` and
-`-XCLKEN` (from the debug card). The request lines' pull-ups are on the MMU/data card, beside the arbiter, not here.
-J3 has none.
+| Line | Driven by | Read by |
+|---|---|---|
+| `CLK`, `-CLK` | the CPU card (totem-pole); with no CPU card, the debug card | every card |
+| `-RES` | the CPU card (totem-pole); with no CPU card, the debug card | every card |
+| `PWROK` | U1 on the backplane, and the debug card (both open-drain) | the CPU card |
+| `-IRQ0`–`-IRQ7` | the device cards, I/O, disk and video (open-drain); the debug card can too | the CPU card |
+| `-IACK` | the MMU/data card, or the debug card (three-state) | the device cards |
+| `-LOCK` | the MMU/data card, or the debug card (open-drain) | the arbiter |
+| `-FAST` | the CPU card's CLOCK jumper: fitted, it ties the line to ground | the CPU card, and the I/O card's timer |
+| `XCLK`, `-XCLKEN` | the debug card (totem-pole) | the CPU card |
 
-## 6. The clock
+**`-LOCK`** is for the CPU's `SWAP` instruction, which reads a word and writes it back as one step: while `-LOCK` is
+low the arbiter gives the bus to no one else, so no other master can come between the read and the write.
+
+**The lines with no pull-up** are those that one card drives totem-pole: `CLK`, `-CLK` and `-RES` from the CPU card,
+`XCLK` and `-XCLKEN` from the debug card. What holds them when that card is out:
+
+- **No debug card:** the CPU card has its own resistors on `XCLK` (pulled low) and `-XCLKEN` (pulled high), so it
+  keeps its own clock.
+- **No CPU card:** the debug card, working alone, makes `CLK`, `-CLK` and `-RES` itself (section 10.1). Nothing else
+  holds them: they float while the debug card is not set to drive them. This is listed under "What is not yet
+  confirmed".
+
+The request lines' pull-ups are on the MMU/data card, beside the arbiter, not here: the arbiter is the only thing that
+reads them, so without that card nothing needs them held. The local link's lines on J3 have no pull-ups either: they
+run only between the CPU card and the MMU/data card, which drive them.
+
+## 7. The clock
 
 `CLK` and `-CLK` come from the CPU card in slot 1, near one end of the board. One period of `CLK` is one bus cycle:
-333 ns at 3 MHz, or 250 ns at 4 MHz with the CPU card's clock jumper. `CLK` is high in the first half of the cycle
-and low in the second. Every card works from it.
+333 ns at 3 MHz, or 250 ns at 4 MHz with the CPU card's CLOCK jumper fitted. `CLK` is high in the first half of the
+cycle and low in the second. Every card works from it. `-CLK` is the same clock upside down, sent on its own wire
+from the same chip: cards that act at the middle of a cycle use its rising edge (the CPU card samples the interrupt
+lines there, for example).
 
-![The CLK track from the CPU card in slot 1 straight past slot 9 to R7 and C1 at the back; below it, a sketch of a
-clock edge ringing without the termination and clean with it](images/backplane-clock.svg)
+![The CLK track from slot 0 past all ten slots, driven by the CPU card in slot 1, ending past slot 9 at R7 and C1 to
+ground; below it, a sketch of a clock edge ringing without the termination, its ringing dipping back below 2.0 V and
+marked as a second edge, and a clean edge with it](images/backplane-clock.svg)
 
 **The termination.** A fast edge travelling along a long track bounces back from an open end, and the reflection can
-make a card see two edges where there was one. So at the far end, past slot 9, each clock line has **100 Ω in series
-with 150 pF to ground**. While an edge passes, the capacitor looks like a short and the 100 Ω soaks up the edge's
-energy; once the line has settled, the capacitor is charged and no current flows, so the termination is no steady load
-on the CPU card's driver. These values are a starting point, to be settled with a scope on the bench.
+make a card see two edges where there was only one. So at the far end, past slot 9, each clock line has **100 Ω in
+series with 150 pF to ground**. For the brief moment of an edge a capacitor passes current freely, so while an edge
+passes, the 100 Ω absorbs its energy. Once the line has settled, the capacitor is charged and no current flows, so the
+termination draws no current from the CPU card's driver once the line is steady. These values are a starting point,
+to be adjusted with an oscilloscope when the board is built.
 
-The other lines are not terminated: they change while the clock is steady and are only read at its edges, by which
-time they have settled.
+The other lines are not terminated. Most of them are read at a clock edge, by which time they have settled. The
+strobes are the exception: a card watches them as levels (the memory card writes while `-MWR` is low in the second
+half of a cycle), so how cleanly their edges arrive is one of the things to check on the bench.
 
-## 7. Power and reset
+## 8. Power and reset
 
-### 7.1 The supply
+### 8.1 The supply
 
-The machine runs from **one +5 V supply**, a switching supply of at least 30 A; 40 A is recommended. A full machine,
-with four memory cards, is expected to draw about 17 A typically and about 30 A at the parts' datasheet worst case
-([power budget](power-budget.md)). The supply is switched on its mains side: the backplane has no power switch. The
-disk drives' +12 V does not go through the backplane; it comes from the supply's own 12 V output, or a second supply.
+The machine runs from **one +5 V supply**, a switching supply; 40 A is recommended. A full machine, with four memory
+cards, is expected to draw about 17 A in normal use, and 30 A if every part drew its datasheet maximum
+([power budget](power-budget.md)); 30 A is therefore the bare minimum, with nothing in hand. The supply is switched on
+and off at the mains: the backplane has no power switch. The disk drives' +12 V does not go through the backplane; it
+comes from the supply's own 12 V output, or a second supply.
 
 The power comes in at the back on **two pairs of M4 bolts**: P1 (+5 V) and P2 (ground) between the J1 and J2 rows,
-and P3 (+5 V) and P4 (ground) between the J2 and J3 rows. Each takes a ring lug on thick (10 AWG) wire, and each pair
-carries about half the current. Inside the board, two whole copper layers, one ground and one +5 V, carry it to every
-socket's power pins. A 1000 µF capacitor stands beside each pair of bolts, and every slot has a 10 µF and a 100 nF
-beside each socket.
+and P3 (+5 V) and P4 (ground) between the J2 and J3 rows. Each takes a ring lug on thick wire (10 AWG, about 5 mm²),
+and each pair carries about half the current. Inside the board, two whole copper layers, one ground and one +5 V,
+carry it to every socket's power pins. A 1000 µF capacitor stands beside each pair of bolts; each socket has a 100 nF
+beside it, and each slot one 10 µF.
 
-### 7.2 Power good: the TL7705A
+### 8.2 Power on every connector
 
-When the supply is switched on, +5 V rises over a few milliseconds. Chips started before it is steady can start in a
-muddle. So **U1, a TL7705A supply supervisor**, watches +5 V and drives the bus line `PWROK`:
+Every socket carries power in the same pattern:
+
+![The three rows of 32 pins of a socket, J1 and J3 above and J2 below, numbered 1 to 32, with the +5 V, ground and
+signal pins coloured; four signal pins marked as examples: J1 B28 -ACK, J2 A3 CLK, J2 A16 -BREQ and J2 A17
+-BGNT](images/backplane-pins.svg)
+
+- pins 1 and 2 of every row: +5 V;
+- pins 31 and 32 of every row: ground;
+- row B's odd pins 3 to 29: ground, between rows A and C, which keeps the signals on either side apart;
+- on J2, row B's even pins 4 to 30: +5 V as well.
+
+So each card has 32 +5 V pins and 60 ground pins, spread along its whole edge.
+
+### 8.3 Power good: the TL7705A
+
+When the supply is switched on, +5 V rises over a few milliseconds. Chips that power up before the supply is steady
+can begin in an unpredictable state. So **U1, a TL7705A supply supervisor**, watches +5 V and drives the bus line
+`PWROK`:
 
 - `PWROK` stays low while +5 V is below **4.55 V**;
 - once +5 V is above 4.55 V, `PWROK` stays low for about **130 ms** more (set by C46, 10 µF), then goes high;
 - if +5 V ever dips below 4.55 V, `PWROK` goes low again at once.
 
-![+5 V rising at switch-on and PWROK going high about 130 ms after +5 V passes 4.55 V; a dip below 4.55 V pulls
+![+5 V rising at switch-on and PWROK going high about 130 ms after +5 V passes 4.55 V; a dip below 4.55 V sends
 PWROK low at once, and it goes high again 130 ms after the supply recovers](images/backplane-power-good.svg)
 
-The CPU card turns "not `PWROK`, or the RESET button" into the bus reset `-RES`, so every card is held in reset until
-the power is good ([boot](boot.md) §1). `PWROK` is open-collector with a 10k pull-up, so the debug card can also pull
-it low, to hold the whole machine in reset from the Mac.
+The CPU card pulls `-RES` low whenever `PWROK` is low or its RESET button is pressed, so every card is held in reset
+until the power is good ([boot](boot.md) §1). `PWROK` is open-collector with a 10k pull-up, so the debug card can
+also pull it low, to hold the whole machine in reset from the Mac.
 
-## 8. A worked example: the disk card takes the bus
+## 9. A worked example: the disk card takes the bus
 
-Here is the backplane at work when the disk card, in slot 5, wants to copy a sector into memory by itself (DMA, direct
-memory access).
+Here is the backplane at work when the disk card, in slot 5, wants to copy a sector into memory without the CPU's
+help (DMA).
 
-![Five panels: the disk card in slot 5 pulls -BREQ5 low; the arbiter in slot 2 pulls -BGNT5 low; for an instant
-nobody drives the bus; the disk card drives it; both lines go high and the MMU/data card drives the bus
+![Five panels: the disk card in slot 5 pulls -BREQ5 low; the arbiter on the MMU/data card in slot 2 pulls -BGNT5 low
+at a rising edge of CLK; after that edge nobody drives J1; from the next rising edge the disk card drives it and a
+memory card in slot 3 answers on -ACK; both lines high again and the MMU/data card drives the bus
 again](images/backplane-dma.svg)
 
-1. **The request.** The disk card pulls its pin J2 A16 low. On the backplane that pin is the net `-BREQ5`, which runs
-   to slot 2 (and slot 0) and nowhere else.
-2. **The grant.** The arbiter on the MMU/data card looks at all the requests at each rising edge of `CLK`. When no
-   grant is out and `-LOCK` is high (no card is in the middle of a locked pair of cycles), it grants the highest
-   priority request: slot 0 first, then the highest-numbered slot. It pulls `-BGNT5` low, which the backplane carries
-   back to slot 5's pin J2 A17.
-3. **The hand-over.** The MMU/data card's address, byte-enable, data and strobe drivers let go of the bus. For an
-   instant nobody drives those lines. The 10k pull-ups hold the address and data; the 1k pull-ups take the strobes
-   high quickly, so no memory card sees a stray write (section 5).
-4. **The disk card is master from the next clock.** It drives the address, the byte enables, `-MWR` and the data on
-   J1. These lines are bused, so every card sees them, but only the memory card whose window holds the address answers.
-   It pulls `-ACK` low (open-drain, through the backplane's 1k).
-5. **Giving the bus back.** When it is done, the disk card lets go of the bus and releases `-BREQ5`, and the arbiter
-   drops `-BGNT5`. The MMU/data card takes the bus back for the CPU.
+1. **The request** (at any time). The disk card pulls its pin J2 A16 low. On the backplane that pin is the net
+   `-BREQ5`, which runs to slot 2 (and slot 0) and nowhere else.
+2. **The grant** (at a rising edge of `CLK`). The arbiter on the MMU/data card looks at all the requests at each
+   rising edge of `CLK`. When no grant is active and `-LOCK` is high, it grants the highest-priority request: slot 0
+   first, then the highest-numbered slot. It pulls `-BGNT5` low, which the backplane carries back to slot 5's pin
+   J2 A17.
+3. **The hand-over** (just after that edge). The MMU/data card turns off its address, byte-enable, data and strobe
+   drivers. Until the next rising edge nobody drives those lines: the 1k pull-ups take the strobes high in about
+   100 ns, so no memory card sees a stray write, while the address and data drift only slowly on their 10k
+   (section 9.1).
+4. **The disk card is master** (from the next rising edge). It drives the address, the byte enables, `-MWR` and the
+   data on J1. These lines are bused, so every card sees them, but only the memory card that owns that address
+   answers. It pulls `-ACK` low (open-drain, against the backplane's 1k pull-up).
+5. **Giving the bus back.** When it is done, the disk card turns off its drivers and releases `-BREQ5`. At the next
+   rising edge the arbiter releases `-BGNT5`, which goes high, and the MMU/data card takes the bus back for the CPU.
 
-The slot matters only in step 2: among slots 3 to 9, the card in the higher slot wins when two ask at the same edge. Nothing else about a card
-depends on the slot it is in.
+For the general cards, the slot matters only in step 2: if two ask at the same clock edge, the one in the
+higher-numbered slot wins. (The debug, CPU and MMU/data cards each have their own slot, 0, 1 and 2.)
 
-## 9. An empty slot
+### 9.1 Why the strobes have 1k, not 10k
 
-Nothing need be fitted in any slot from 3 to 9. An empty socket stays on every bused line and harms nothing:
+Step 3 is the moment that makes the bus safe or unsafe when one master hands over to another. **A master lets go of
+its strobe while it is still low**: it does not first drive the strobe high, it simply turns its drivers off. That is
+how a cycle ends on this bus:
 
-- **No answer.** An address that the missing card would answer gets no `-ACK`; the 1k holds it high, and the MMU /
-  data card makes the cycle a **bus error**, so a missing card never hangs the machine. The kernel finds out which
-  cards are fitted this way.
+- on the MMU/data card, the strobe chip's outputs turn off as soon as a grant is given;
+- on the debug card, the strobe is a bit in a register whose outputs are turned on for exactly the one clock period
+  of its cycle.
+
+In both cases turning the drivers off *is* the end of the cycle, so there is no separate moment in which to drive the
+strobe high first. From then on, only the pull-up brings it high.
+
+![The clock period after a master lets go, with the second half of each clock period shaded: -MWR rising through 1k
+past 2.0 V in about 100 ns, before the first shaded half; -MWR on 10k still below 2.0 V for about 1 microsecond,
+through three shaded halves; an address line that was low drifting up only a few tenths of a volt in the first 100
+ns](images/backplane-handover.svg)
+
+With only 10k, `-MWR` would take about 1 µs to rise. Meanwhile the memory card, which writes whenever `-MWR` is low in
+the second half of a clock period, would write again, using an address and data that no card was driving any longer.
+At first it would rewrite the same word; once an address line had drifted across a threshold, it would write to a
+different one. With 1k the strobe is high in about 0.1 µs, before the next second half begins, while the 10k address
+and data lines have moved only a few tenths of a volt: the strobe always ends first.
+
+This is worked out from the netlists and the parts' datasheets; the simulations of the cards cannot show it, because
+they treat a pull-up as instant.
+
+## 10. An empty slot
+
+Any of slots 3 to 9 may be left empty. An empty socket is still connected to every bused line, and does no harm:
+
+- **No answer.** An address that the missing card would answer gets no `-ACK`; the 1k holds it high, and the MMU/data
+  card ends the cycle and reports a bus error, so a missing card never hangs the machine. This is how the kernel
+  finds out which cards are fitted: at start-up it reads from each card's addresses and sees which ones answer.
 - **No wait** (`-WAIT` held high by its 680 Ω) and **no interrupt** (`-IRQ` lines held high by RN1).
 - **No request.** The MMU/data card's own 10k holds the slot's `-BREQ` high, so the slot is never granted.
 
-Three slots are special. With **slot 0** empty, the CPU card keeps its own clock. With **slot 1** empty (the debug
-card alone), the debug card makes the clock itself, and `-FAST` reads high: the 3 MHz setting. **Slot 2** must hold
-the MMU/data card for anything but the debug card working alone: without it, nothing drives the grants.
+### 10.1 The three special slots
 
-## 10. Inside the board
+Slots 0, 1 and 2 each belong to one card.
 
-![A cross-section of the six copper layers: F.Cu column a's tracks, In1 the ground plane, In2 column b's tracks, In3
-short links, In4 the +5 V plane, B.Cu column c's tracks](images/backplane-layers.svg)
+- **Slot 0 empty** (no debug card) is the normal machine. The CPU card's own resistors hold `XCLK` low and `-XCLKEN`
+  high, so the CPU card keeps its own clock.
+- **Slot 1 empty** (no CPU card) is for testing. The debug card can then run the machine on its own: set by the Mac
+  to drive "alone", it makes `CLK`, `-CLK` and `-RES` itself, and runs bus cycles so that a memory, I/O, disk or video
+  card can be tested without a CPU. `-FAST` reads high (the backplane's 10k), the 3 MHz setting.
+- **Slot 2 empty** (no MMU/data card) is only for the debug card working entirely on its own. Without the MMU/data
+  card there is no arbiter, so nothing else drives the grants.
 
-The board has **six copper layers**, 1.6 mm thick. Each socket has three columns of pins, a, b and c, and each
-column's bused tracks run on their own layer:
+The debug card cannot drive against a card that is fitted: the CPU card and the MMU/data card each tell it, by a line
+on J3 tied to ground, that they are there.
+
+## 11. Inside the board
+
+![A cross-section of the six copper layers: F.Cu row A's tracks, In1 the ground plane, In2 row B's tracks, In3 the
+request lines' short links, In4 the +5 V plane, B.Cu row C's tracks; a socket pin passing through all six in a
+plated hole, joined to its track on F.Cu and clear of both planes](images/backplane-layers.svg)
+
+The board has **six copper layers** and is 1.6 mm thick. Each row of a socket's pins has its bused tracks on its own
+layer:
 
 | Layer | What is on it |
 |---|---|
-| F.Cu (top) | column a's tracks |
+| F.Cu (top) | row A's tracks |
 | In1 | the ground plane |
-| In2 | column b's tracks |
-| In3 | the request lines' short climbs to their pins, and a few short links |
+| In2 | row B's tracks |
+| In3 | short tracks that take each request line from its long run to its own pins, and a few short links at the back |
 | In4 | the +5 V plane |
-| B.Cu (bottom) | column c's tracks |
+| B.Cu (bottom) | row C's tracks (and the request lines' long runs) |
 
-So a solid plane lies between any two layers of long bus tracks. That keeps two parallel lines, 37 cm long, from
-coupling into each other.
+**A socket pin through six layers.** Each socket pin goes through the board in a plated hole: a hole whose wall is
+lined with copper, joining every layer it touches. The pin's track joins it on its own layer. Each solid plane has a
+clear ring cut around the hole, so the pin touches neither ground nor +5 V; the ground and +5 V pins are the ones
+whose holes are joined to their plane.
 
-Each pin drops a short stub into the channel between its row and the next, and one straight track runs the length of
-the channel past all ten slots, to its pull-up in the field at the back. The board was laid out and routed by its own
-program, not by an autorouter, and KiCad's design-rule check finds no violations and nothing unconnected.
+**The tracks.** On the board the sockets stand in columns, so the pins with the same number, such as every slot's
+J1 B28, lie in a line across the board. A short track leads from each pin into the gap beside it, and one straight
+track runs along that gap past all ten slots to its pull-up at the back.
 
-**Which way round the sockets go.** The socket is 96 contacts straight through, so electrically it would work either
-way round; but its shell is keyed, so it decides which way a card can be pushed in. The board prints "a1" beside the
-hole wired as pin a1 in every socket, and each socket is soldered with its own a1 there. Turned the other way, a card
-would go in with every signal on the wrong pin and +5 V and ground swapped. This is to be checked with a real card
-connector and socket before the board is ordered ([the backplane](backplane.md) §4).
+A solid plane lies between any two layers of long bus tracks, so a signal on one long track does not disturb the track
+above or below it. Tracks on the same layer lie side by side, each with a plane close beneath it, which helps too.
 
-## 11. How it was checked
+The board was laid out and routed by a program written for this board, not by an autorouter.
 
-The backplane has not been built. Its design was checked in these ways (details on
+## 12. How it was checked
+
+The backplane has not been built. Its design was checked in these ways (details in
 [the theory of operation](backplane-theory.md) §10):
 
 - **Against the bus definition and every card**: every pin of every socket in every slot is checked against the bus
-  file, and every card's netlist is plugged into every slot it may use, each pin the card uses checked to be wired
-  there. The pull-up rule is checked against every card's drivers.
-- **The board file itself**: KiCad's design-rule check (no violations, nothing unconnected), and a program that checks
-  each socket's pins sit where the cards put theirs.
-- **A program run on the board's own wiring**: `generators/sim_backplane.py` reads the finished board file pad by pad,
-  plugs in the gate-level models of all the cards (four memory cards among them) in different slot orders, and runs a
-  test program that ends with a DMA by the disk card, checked instruction by instruction against the emulator up to
-  the DMA; the debug card's part is then run by hand. A second
-  part plants over a hundred faults in the board's wiring and checks that each one is caught.
+  file; every card's netlist is tried in every slot it may use, and every pin the card uses is checked to be wired.
+  The pull-up rule is checked against every card's drivers.
+- **The board file itself**: KiCad's design-rule check finds no violations and nothing unconnected, and a program
+  checks that each socket's pins sit where the cards put theirs.
+- **A simulation that uses the finished board's wiring.** It reads the board file pad by pad, plugs in gate-level
+  models of all the cards (four memory cards among them) in different slot orders, and runs a test program that ends
+  with a DMA by the disk card. A second test plants over a hundred faults in the board's wiring and checks that each
+  one is caught.
 
-What is still to be settled on the bench: the clock termination's values, and which way round the sockets go.
+## 13. What is not yet confirmed
+
+- **Not built.** The board is designed, laid out, routed and checked, but has not been ordered: the order is on hold
+  (since 2026-12-02). Every time and current on this page is a design figure, from the parts' datasheets and the
+  board file; nothing has been measured.
+- **To be settled on the bench:** the clock termination's values (100 Ω and 150 pF), how cleanly the strobes' edges
+  arrive, and which way round the sockets go. The socket's contacts go straight through, so the board alone works
+  either way round, but its shell is keyed: the way the socket is soldered decides which way round a card fits. The
+  board prints "a1" beside the hole wired as pin A1, and each socket is to be soldered with its pin A1 in that hole.
+  This is to be checked with a real card connector and socket before the board is ordered
+  ([the backplane](backplane.md) §4).
+- **Lines that can float with no CPU card.** `CLK`, `-CLK` and `-RES` have no pull-up, and with no MMU/data card the
+  grants have none either. With the CPU card out they are driven only while the debug card is set to drive alone; at
+  other times (in its LISTEN mode, or while its own processor is starting up) they float on every card fitted. This
+  is with Ken.
+- **A grant during a stretched cycle.** The arbiter can grant at any clock edge with no grant active; what becomes of
+  a CPU cycle stretched by `-WAIT` when a grant falls on one of its edges is still to be settled, on the MMU/data
+  card.
+- **`XCLK` is not terminated**, though it is a clock (up to 12 MHz) running the length of the board.
+- **A planned change.** A revision of the backplane is being designed, in which slot 3 would become the front panel's
+  own slot, with the local link extended to it ([decisions](decisions.md), D156). This page does not cover that
+  change.
+- **The frame** that holds the backplane and the cards is not described in the repository.

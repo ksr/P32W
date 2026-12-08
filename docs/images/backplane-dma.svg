@@ -1,113 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The disk card in slot 5 takes the bus, in five steps">
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="590" viewBox="0 0 1300 590" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The disk card in slot 5 takes the bus, in five steps">
 <title>The disk card in slot 5 takes the bus, in five steps</title>
 <defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
-<rect x="0.5" y="0.5" width="1199" height="469" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="1299" height="589" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A worked example: the disk card takes the bus</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Slot 2 holds the arbiter (on the MMU/data card); slot 5 the disk card. A thick red line is low, a thin one high.</text>
-<rect x="24" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<circle cx="46" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
-<text x="46" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="66" y="110" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The request</text>
-<rect x="38" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="73" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
-<text x="73" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">arbiter</text>
-<rect x="162" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="197" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
-<text x="197" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
-<path d="M162,226 L108,226" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="135" y="216" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
-<path d="M108,262 L162,262" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="135" y="252" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BGNT5 high</text>
-<path d="M38,300 L232,300" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-<path d="M38,308 L232,308" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
-<path d="M73,196 L73,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="135" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
-<text x="38" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the disk card pulls</text>
-<text x="38" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BREQ5 low</text>
-<path d="M247,250 L257,250" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
-<rect x="258" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<circle cx="280" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
-<text x="280" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="300" y="110" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The grant</text>
-<rect x="272" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="307" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
-<text x="307" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">arbiter</text>
-<rect x="396" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="431" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
-<text x="431" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
-<path d="M396,226 L342,226" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="369" y="216" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
-<path d="M342,262 L396,262" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="369" y="252" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
-<path d="M272,300 L466,300" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-<path d="M272,308 L466,308" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
-<path d="M307,196 L307,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="369" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
-<text x="272" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the arbiter pulls</text>
-<text x="272" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BGNT5 low</text>
-<path d="M481,250 L491,250" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
-<rect x="492" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<circle cx="514" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
-<text x="514" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="534" y="110" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The hand-over</text>
-<rect x="506" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="541" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
-<text x="541" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">arbiter</text>
-<rect x="630" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="665" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
-<text x="665" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
-<path d="M630,226 L576,226" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="603" y="216" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
-<path d="M576,262 L630,262" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="603" y="252" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
-<path d="M506,300 L700,300" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
-<path d="M506,308 L700,308" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
-<text x="603" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
-<text x="506" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the bus;</text>
-<text x="506" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the pull-ups hold it</text>
-<path d="M715,250 L725,250" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
-<rect x="726" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<circle cx="748" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
-<text x="748" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
-<text x="768" y="110" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Disk is master</text>
-<rect x="740" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="775" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
-<text x="775" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">arbiter</text>
-<rect x="864" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="899" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
-<text x="899" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
-<path d="M864,226 L810,226" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="837" y="216" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
-<path d="M810,262 L864,262" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="837" y="252" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
-<path d="M740,300 L934,300" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-<path d="M740,308 L934,308" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
-<path d="M899,196 L899,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="837" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
-<text x="740" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the disk card drives</text>
-<text x="740" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">J1; a memory card</text>
-<text x="740" y="392" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">answers on -ACK</text>
-<path d="M949,250 L959,250" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
-<rect x="960" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<circle cx="982" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
-<text x="982" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
-<text x="1002" y="110" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Giving it back</text>
-<rect x="974" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="1009" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
-<text x="1009" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">arbiter</text>
-<rect x="1098" y="136" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="1133" y="162" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
-<text x="1133" y="178" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
-<path d="M1098,226 L1044,226" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="1071" y="216" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BREQ5 high</text>
-<path d="M1044,262 L1098,262" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="1071" y="252" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BGNT5 high</text>
-<path d="M974,300 L1168,300" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-<path d="M974,308 L1168,308" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
-<path d="M1009,196 L1009,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="1071" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
-<text x="974" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BREQ5 and -BGNT5</text>
-<text x="974" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">high; the MMU/data</text>
-<text x="974" y="392" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">card drives again</text>
-<text x="24" y="448" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The slot matters only in step 2: when two cards ask at the same clock edge, slot 0 wins, then the highest-numbered slot.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Slot 2 holds the MMU/data card, with the arbiter on it; slot 5 the disk card. A thick red arrow is a line pulled low; a thin red line is one left high.</text>
+<rect x="24" y="88" width="242" height="428" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="46" cy="112" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="46" y="117" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="66" y="118" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The request</text>
+<rect x="36" y="144" width="78" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="75" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
+<text x="75" y="184" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">MMU/data</text>
+<text x="75" y="197" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">+ arbiter</text>
+<rect x="184" y="144" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="219" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<text x="219" y="186" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
+<path d="M184,238 L114,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="145" y="228" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
+<path d="M114,274 L184,274" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="145" y="264" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BGNT5 high</text>
+<path d="M36,314 L254,314" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<path d="M36,322 L254,322" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M36,330 L254,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M75,204 L75,310" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="38" y="414" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the disk card pulls</text>
+<text x="38" y="432" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BREQ5 low</text>
+<text x="38" y="500" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">when: any time</text>
+<path d="M267,258 L277,258" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="278" y="88" width="242" height="428" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="300" cy="112" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="300" y="117" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="320" y="118" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The grant</text>
+<rect x="290" y="144" width="78" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="329" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
+<text x="329" y="184" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">MMU/data</text>
+<text x="329" y="197" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">+ arbiter</text>
+<rect x="438" y="144" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="473" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<text x="473" y="186" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
+<path d="M438,238 L368,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="399" y="228" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
+<path d="M368,274 L438,274" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="399" y="264" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
+<path d="M290,314 L508,314" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<path d="M290,322 L508,322" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M290,330 L508,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M329,204 L329,310" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="292" y="414" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the arbiter pulls</text>
+<text x="292" y="432" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BGNT5 low</text>
+<text x="292" y="500" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">when: at a rising edge of CLK</text>
+<path d="M521,258 L531,258" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="532" y="88" width="242" height="428" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="554" cy="112" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="554" y="117" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="574" y="118" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The hand-over</text>
+<rect x="544" y="144" width="78" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="583" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
+<text x="583" y="184" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">MMU/data</text>
+<text x="583" y="197" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">+ arbiter</text>
+<rect x="692" y="144" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="727" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<text x="727" y="186" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
+<path d="M692,238 L622,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="653" y="228" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
+<path d="M622,274 L692,274" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="653" y="264" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
+<path d="M544,314 L762,314" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M544,322 L762,322" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M544,330 L762,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="546" y="414" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives J1:</text>
+<text x="546" y="432" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the strobes rise</text>
+<text x="546" y="450" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">fast (1k), the rest</text>
+<text x="546" y="468" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">drift (10k)</text>
+<text x="546" y="500" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">when: after that edge</text>
+<path d="M775,258 L785,258" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="786" y="88" width="242" height="428" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="808" cy="112" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="808" y="117" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="828" y="118" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Disk is master</text>
+<rect x="798" y="144" width="78" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="837" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
+<text x="837" y="184" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">MMU/data</text>
+<text x="837" y="197" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">+ arbiter</text>
+<rect x="946" y="144" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="981" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<text x="981" y="186" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
+<path d="M946,238 L876,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="907" y="228" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BREQ5 low</text>
+<path d="M876,274 L946,274" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="907" y="264" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">-BGNT5 low</text>
+<path d="M798,314 L1016,314" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<path d="M798,322 L1016,322" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M798,330 L1016,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M981,204 L981,310" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<rect x="867" y="350" width="80" height="40" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="907" y="366" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 3</text>
+<text x="907" y="381" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">memory</text>
+<path d="M907,350 L907,334" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="953" y="374" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK</text>
+<text x="800" y="414" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the disk card drives</text>
+<text x="800" y="432" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">J1; the memory card</text>
+<text x="800" y="450" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">answers on -ACK</text>
+<text x="800" y="500" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">when: from the next rising edge</text>
+<path d="M1029,258 L1039,258" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="1040" y="88" width="242" height="428" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="1062" cy="112" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="1062" y="117" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="1082" y="118" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Giving it back</text>
+<rect x="1052" y="144" width="78" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1091" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 2</text>
+<text x="1091" y="184" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">MMU/data</text>
+<text x="1091" y="197" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">+ arbiter</text>
+<rect x="1200" y="144" width="70" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1235" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<text x="1235" y="186" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">disk</text>
+<path d="M1200,238 L1130,238" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1161" y="228" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BREQ5 high</text>
+<path d="M1130,274 L1200,274" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1161" y="264" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-BGNT5 high</text>
+<path d="M1052,314 L1270,314" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1052,322 L1270,322" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1052,330 L1270,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1091,204 L1091,310" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="1054" y="414" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BREQ5 and -BGNT5</text>
+<text x="1054" y="432" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">high; the MMU/data</text>
+<text x="1054" y="450" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">card drives again</text>
+<text x="1054" y="500" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">when: the edge after -BREQ5 rises</text>
+<path d="M24,544 L50,544" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="548" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address (J1)</text>
+<path d="M157.2,544 L183.2,544" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="189.2" y="548" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M237.6,544 L263.6,544" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="269.6" y="548" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control: the strobes and -ACK; the request pair</text>
+<path d="M640,544 L666,544" fill="none" stroke="#57606a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="672" y="548" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">dashed: nobody drives these lines</text>
+<text x="24" y="576" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Among slots 3 to 9 the slot matters only in step 2: when two cards ask at the same clock edge, slot 0 wins, then the highest-numbered slot.</text>
 </svg>

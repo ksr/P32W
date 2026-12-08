@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="520" viewBox="0 0 1180 520" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="+5 V rising at switch-on and PWROK following it, with a dip">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="540" viewBox="0 0 1180 540" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="+5 V rising at switch-on and PWROK following it, with a dip">
 <title>+5 V rising at switch-on and PWROK following it, with a dip</title>
 <defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
-<rect x="0.5" y="0.5" width="1179" height="519" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="1179" height="539" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Power good: the TL7705A holds PWROK low until +5 V is good</text>
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Time runs left to right, not to scale: the rise takes a few ms, the delay about 130 ms.</text>
 <text x="24" y="185" font-size="15" fill="#78350f" text-anchor="start" font-weight="bold">+5 V</text>
 <path d="M170,250 L1130,250" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round"/>
-<path d="M170,122.6 L1130,122.6" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
-<text x="162" y="126.6" font-size="12" fill="#c2410c" text-anchor="end" font-weight="bold">4.55 V</text>
+<path d="M170,122.6 L1130,122.6" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="162" y="126.6" font-size="12" fill="#57606a" text-anchor="end" font-weight="bold">4.55 V</text>
 <text x="162" y="254" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">0 V</text>
 <path d="M170,250 L240,250 L310,115.6 L330,110 L700,110 L730,132.4 L760,132.4 L790,110 L1130,110" fill="none" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
 <text x="24" y="370" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">PWROK</text>
+<text x="162" y="334" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">high</text>
+<text x="162" y="404" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">low</text>
 <path d="M170,400 L606.354,400 L606.354,330 L718,330 L718,400 L1078,400 L1078,330 L1130,330" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <path d="M306.354,100 L306.354,410" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 3"/>
 <path d="M606.354,100 L606.354,410" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 3"/>
@@ -20,14 +22,14 @@
 <text x="456.354" y="444" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">about 130 ms</text>
 <path d="M778,426 L1078,426" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)" marker-start="url(#arr-1f2328)"/>
 <text x="928" y="444" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">about 130 ms</text>
-<text x="456.354" y="460" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">(set by C46, 10 µF)</text>
+<text x="456.354" y="460" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(set by C46, 10 µF)</text>
 <text x="745" y="94" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">a dip below 4.55 V</text>
-<text x="714" y="320" font-size="12" fill="#dc2626" text-anchor="end" font-weight="normal">low at once</text>
-<text x="24" y="486" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">While PWROK is low, the CPU card holds -RES low: every card stays in reset. PWROK is open-collector, so the debug card can also pull it low.</text>
-<path d="M24,506 L50,506" fill="none" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
-<text x="56" y="510" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">+5 V</text>
-<path d="M104.4,506 L130.4,506" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
-<text x="136.4" y="510" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">PWROK</text>
-<path d="M191.4,506 L217.4,506" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
-<text x="223.4" y="510" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the 4.55 V threshold</text>
+<text x="712" y="422" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold">goes low at once</text>
+<text x="24" y="500" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">While PWROK is low, the CPU card holds -RES low: every card stays in reset. PWROK is open-collector, so the debug card can also pull it low.</text>
+<path d="M24,524 L50,524" fill="none" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="528" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">+5 V</text>
+<path d="M104.4,524 L130.4,524" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="136.4" y="528" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">PWROK</text>
+<path d="M191.4,524 L217.4,524" fill="none" stroke="#57606a" stroke-width="3" stroke-linejoin="round"/>
+<text x="223.4" y="528" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the 4.55 V threshold (dashed)</text>
 </svg>
