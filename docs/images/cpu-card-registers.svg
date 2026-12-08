@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="828" viewBox="0 0 1040 828" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The 32 physical registers of the CPU card and what each holds">
+<title>The 32 physical registers of the CPU card and what each holds</title>
+<defs><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1039" height="827" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">32 registers: what each address holds</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The program sees r0 to r15; the rest are kept for the trap handler and the microcode.</text>
+<rect x="150" y="110" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="123" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0</text>
+<text x="158" y="123" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">r0 (always 0)</text>
+<rect x="150" y="129" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="142" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">1</text>
+<text x="158" y="142" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r1</text>
+<rect x="150" y="148" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="161" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">2</text>
+<text x="158" y="161" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r2</text>
+<rect x="150" y="167" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="180" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">3</text>
+<text x="158" y="180" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r3</text>
+<rect x="150" y="186" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="199" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">4</text>
+<text x="158" y="199" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r4</text>
+<rect x="150" y="205" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="218" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">5</text>
+<text x="158" y="218" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r5</text>
+<rect x="150" y="224" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="237" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">6</text>
+<text x="158" y="237" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r6</text>
+<rect x="150" y="243" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="256" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">7</text>
+<text x="158" y="256" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r7</text>
+<rect x="150" y="262" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="275" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">8</text>
+<text x="158" y="275" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r8</text>
+<rect x="150" y="281" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="294" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">9</text>
+<text x="158" y="294" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r9</text>
+<rect x="150" y="300" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="313" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">10</text>
+<text x="158" y="313" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r10</text>
+<rect x="150" y="319" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="332" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">11</text>
+<text x="158" y="332" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r11</text>
+<rect x="150" y="338" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="351" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">12</text>
+<text x="158" y="351" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r12</text>
+<rect x="150" y="357" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="370" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">13</text>
+<text x="158" y="370" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r13</text>
+<rect x="150" y="376" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="389" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">14</text>
+<text x="158" y="389" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r14</text>
+<rect x="150" y="395" width="210" height="17" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="408" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">15</text>
+<text x="158" y="408" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">r15: the user's stack pointer</text>
+<rect x="150" y="414" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="427" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">16</text>
+<text x="158" y="427" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">EPC</text>
+<rect x="150" y="433" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="446" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">17</text>
+<text x="158" y="446" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">CAUSE</text>
+<rect x="150" y="452" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="465" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">18</text>
+<text x="158" y="465" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">BADADDR</text>
+<rect x="150" y="471" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="484" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">19</text>
+<text x="158" y="484" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">VBR</text>
+<rect x="150" y="490" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="503" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">20</text>
+<text x="158" y="503" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T0</text>
+<rect x="150" y="509" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="522" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">21</text>
+<text x="158" y="522" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T1</text>
+<rect x="150" y="528" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="541" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">22</text>
+<text x="158" y="541" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T2</text>
+<rect x="150" y="547" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="560" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">23</text>
+<text x="158" y="560" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T3</text>
+<rect x="150" y="566" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="579" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">24</text>
+<text x="158" y="579" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T4</text>
+<rect x="150" y="585" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="598" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">25</text>
+<text x="158" y="598" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T5</text>
+<rect x="150" y="604" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="617" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">26</text>
+<text x="158" y="617" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T6</text>
+<rect x="150" y="623" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="636" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">27</text>
+<text x="158" y="636" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">T7</text>
+<rect x="150" y="642" width="210" height="17" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="140" y="655" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">28</text>
+<text x="158" y="655" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the sink</text>
+<rect x="150" y="661" width="210" height="17" rx="3" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="140" y="674" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">29</text>
+<text x="158" y="674" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">not used</text>
+<rect x="150" y="680" width="210" height="17" rx="3" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="140" y="693" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">30</text>
+<text x="158" y="693" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">not used</text>
+<rect x="150" y="699" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="140" y="712" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">31</text>
+<text x="158" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">r15: the system's stack pointer</text>
+<text x="140" y="100" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">address</text>
+<path d="M374,110 L382,110 L382,412 L374,412" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="392" y="262" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the program's registers, r0 to r15</text>
+<text x="392" y="278" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">what instructions name in their A, B and C fields</text>
+<path d="M374,414 L382,414 L382,488 L374,488" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="392" y="452" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the control registers</text>
+<text x="392" y="468" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the trap handler reads and writes them</text>
+<path d="M374,490 L382,490 L382,640 L374,640" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="392" y="566" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the microcode's scratch registers</text>
+<text x="392" y="582" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">never seen by a program</text>
+<path d="M364,118 L760,118 L760,650 L364,650" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="770" y="344" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">a write to r0</text>
+<text x="770" y="362" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">goes to 28, the sink:</text>
+<text x="770" y="380" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">so r0 stays 0</text>
+<text x="770" y="398" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">(GAL REGW)</text>
+<path d="M364,405 L690,405 L690,707 L364,707" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="682" y="670" font-size="13" fill="#2563eb" text-anchor="end" font-weight="bold">in supervisor mode, r15 is address 31:</text>
+<text x="682" y="688" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">each mode has its own stack pointer</text>
+<path d="M24,754 L50,754" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="758" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">which address a port uses (GALs REGA, REGB, REGW)</text>
+<path d="M401.4,754 L427.4,754" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="433.4" y="758" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the write port only</text>
+<text x="24" y="794" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Both copies of the register file (A and B) hold all 32; every write goes to both.</text>
+</svg>

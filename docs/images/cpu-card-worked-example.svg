@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="560" viewBox="0 0 1300 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Three instructions as rows of microcycles, each cycle coloured by the part of the card doing the work">
+<title>Three instructions as rows of microcycles, each cycle coloured by the part of the card doing the work</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1299" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Three instructions, cycle by cycle</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Each box is one 333 ns microcycle; the red ticks are the commit edges between them.</text>
+<text x="24" y="142" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">ADD r1, r2, r3</text>
+<text x="24" y="164" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">3 cycles, 1 µs</text>
+<rect x="250" y="110" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="260" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">FETCH</text>
+<text x="260" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card</text>
+<text x="260" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">reads the instruction</text>
+<rect x="500" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="510" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
+<text x="510" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">A = r2, B = r3;</text>
+<text x="510" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the ALU starts: ADD</text>
+<path d="M493,102 L493,194" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="750" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="760" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, END</text>
+<text x="760" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R = the ALU's result,</text>
+<text x="760" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">latched for r1</text>
+<path d="M743,102 L743,194" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1000" y="110" width="236" height="76" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1010" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">(next FETCH)</text>
+<text x="1010" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">phases 0-2:</text>
+<text x="1010" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r1 is written</text>
+<path d="M993,102 L993,194" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="24" y="272" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">LW r1, 8(r2)</text>
+<text x="24" y="294" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">3 cycles</text>
+<rect x="250" y="240" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="260" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">FETCH</text>
+<text x="260" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">as above</text>
+<rect x="500" y="240" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="510" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
+<text x="510" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the address adder:</text>
+<text x="510" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r2 + 8 to the MMU</text>
+<path d="M493,232 L493,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="750" y="240" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="760" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, END</text>
+<text x="760" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card</text>
+<text x="760" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">loads; R into r1</text>
+<path d="M743,232 L743,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1000" y="240" width="236" height="76" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1010" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">(next FETCH)</text>
+<text x="1010" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">phases 0-2:</text>
+<text x="1010" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r1 is written</text>
+<path d="M993,232 L993,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="24" y="402" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">BEQ r1, r2, label</text>
+<text x="24" y="424" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">4 cycles taken, 3 not</text>
+<rect x="250" y="370" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="260" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">FETCH</text>
+<text x="260" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">as above</text>
+<rect x="500" y="370" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="510" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
+<text x="510" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the comparator:</text>
+<text x="510" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r1 = r2 ? to bit 0</text>
+<path d="M493,362 L493,454" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="750" y="370" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="760" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, true</text>
+<text x="760" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the ALU adds the PC</text>
+<text x="760" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">and the distance</text>
+<path d="M743,362 L743,454" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1000" y="370" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1010" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 3, END</text>
+<text x="1010" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R = the target:</text>
+<text x="1010" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">into the PC</text>
+<path d="M993,362 L993,454" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="760" y="468" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">not taken: step 2's "false" word ends the instruction</text>
+<path d="M24,528 L50,528" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a commit</text>
+<rect x="135.2" y="519" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="163.2" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the arithmetic</text>
+<rect x="285.3" y="519" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="313.3" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the registers</text>
+<rect x="428.25" y="519" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="456.25" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card, over the local link (dashed)</text>
+</svg>

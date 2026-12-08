@@ -18,11 +18,15 @@ upright with the card standing in the machine, and the pre-order check holds it 
 on this page has been measured on a real card. Where the page gives a time, it is what the card **is designed to** do,
 from the parts' datasheets.
 
-> **Pictures to come.** The pictures on this page are marked *Picture to come* until the shared drawing style for
-> these pages is settled. The text says what each picture will show.
+**A change in waiting.** A revision of the CPU card is being designed on the branch `design/front-panel`
+([decisions](decisions.md), D156), for a front panel card in slot 3: two more GALs (CONSOLE and CONREQ) give the
+microcode a console mode, so that after a HALT the panel can examine the registers. With no panel card fitted the
+card works as before. Nothing on this page has changed for it yet; this page describes the card as it is on the main
+branch.
 
-*Picture to come: the board (the KiCad render), standing as it does in the machine with its bus connectors at the
-bottom, each area tinted in its colour from the table in section 3.*
+![The CPU card standing in the machine, bus connectors at the bottom and the front edge with its lamps and buttons at
+the top. Each chip is tinted in its area's colour from the table in section 3; the areas are spread across the board,
+not in blocks](images/cpu-card-render-tinted.png)
 
 ## 1. Where the card sits in the machine
 
@@ -30,22 +34,24 @@ The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U
 industrial card racks). The cards stand in a **backplane**, a board lying flat in the frame that carries the same wires,
 **the bus**, to every card.
 
-*Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card
-(highlighted), slot 2 the MMU / data card, slots 3 to 9 memory, I/O, disk and video. The local link drawn as a separate
-band joining slots 0, 1 and 2 only; the bus drawn past all ten. Arrows: the clock and reset from the CPU card to every
-card; the interrupt lines from the device cards to the CPU card.*
+![The ten slots of the backplane with the cards standing in them: debug, CPU (outlined heavily), MMU / data, two
+memory cards, I/O, disk, video and two free slots. The local link joins slots 0, 1 and 2 only. The CPU card has only
+control arrows to the bus (the clock and reset out, the interrupts in); the MMU / data card drives the address and the
+data](images/cpu-card-in-the-machine.svg)
 
 - **The CPU card** (slot 1) runs the program.
-- **The MMU / data card** (slot 2) does everything to do with memory for the CPU: it holds the memory address,
+- **[The MMU / data card](mmu-card-how-it-works.md)** (slot 2) does everything to do with memory for the CPU: it holds the memory address,
   translates it (the MMU, memory management unit, turns the addresses a program uses into the physical addresses of
   the memory chips), runs the bus cycle and sorts the bytes of a load into place.
 - **The local link** joins the two. It is the third connector, J3, wired only between slots 0, 1 and 2. On it the CPU
   card tells the MMU / data card what each step needs from memory, and the MMU / data card answers with the data, a
   "wait" (`STALL`) or a fault (`FAULT`).
-- **The other cards** (memory, I/O, disk, video) are on the bus. The CPU card never drives the bus's address or data
+- **The other cards** ([memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md),
+  [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md)) are on the bus, which runs through
+  [the backplane](backplane-how-it-works.md). The CPU card never drives the bus's address or data
   itself. It does drive three bus lines for everybody: the clock `CLK` (and its opposite `-CLK`) and the reset `-RES`.
   It also listens to the eight interrupt lines, `-IRQ0`–`-IRQ7`.
-- **The debug card** (slot 0) can watch the local link, or, with the CPU card pulled out, play the CPU's side of it.
+- **[The debug card](debug-card-how-it-works.md)** (slot 0) can watch the local link, or, with the CPU card pulled out, play the CPU's side of it.
 
 **The connectors.** Each card has three 96-pin connectors (DIN 41612) along its bottom edge: J1 (the bus cycle: address,
 data, strobes), J2 (the clock, reset, interrupts and bus requests) and J3 (the local link here; power only in other
@@ -84,12 +90,11 @@ slots). The CPU card uses J2 and J3, and J1 only for power.
 
 ## 2. The idea: three buses and one edge
 
-*Picture to come: the block diagram. Three horizontal 32-bit buses: A and B (the two operands) on the left feeding the
-ALU, the address adder and the comparator; R (the result) along the bottom, feeding back into the registers, the PC,
-the IR and the store data, and running off the card on the local link to the MMU / data card. The register file
-drives A and B; the PC drives A; the immediate unit drives B. The microcode block at the top, with its control lines
-fanning down to every block. Three line colours: data (A, B, R), addresses (register addresses, the microaddress),
-control (the microword's fields, the clocks).*
+![The block diagram: the sequencer, the control store and the clock along the top; the microword's fields as a red
+rail down to the blocks; the registers driving buses A and B, the PC driving A and the immediate unit driving B; the
+ALU, the address adder and the comparator reading A and B; the ALU, the address adder, the store data and the status
+driving R; R feeding back into the registers, the PC and the IR, and running off the card as the local
+link](images/cpu-card-block-diagram.svg)
 
 The card is built around **three 32-bit buses**:
 
@@ -113,47 +118,34 @@ cancelled before the commit, and then nothing has changed at all (section 7).
 
 ## 3. The card at a glance
 
-*Picture to come: the tinted render again, labelled with the area names below, the front panel's buttons and lamps at
-the front edge.*
-
+The picture at the top of the page shows the board with every chip tinted in its area's colour. The areas are not
+blocks of the board: an area's chips are spread across it, among the others.
 The colours below are the ones used for the card's areas in every picture on this page.
 
 <table>
 <thead><tr><th></th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#be185d;border:2px solid #be185d;border-radius:3px"></span></td>
-<td><b>Clock and control</b></td><td>24 MHz and 32 MHz oscillators; GALs CKSEL, CLKGEN, PANEL; 74HCT14</td>
-<td>Makes the eight phases of each microcycle and the bus clock; reset; holds the clock for stepping, HALT and WAIT.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#6d28d9;border:2px solid #6d28d9;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
+<td><b>Clock and front panel</b></td><td>24 MHz and 32 MHz oscillators; GALs CKSEL, CLKGEN, PANEL; 74HCT14; the buttons, switches and lamps at the front edge; the CLOCK jumper</td>
+<td>Makes the eight phases of each microcycle and the bus clock; reset; holds the clock for stepping, HALT and WAIT. Reset, run, step and the clock's speed from the front panel.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fef08a;border:3px solid #a16207;border-radius:3px"></span></td>
 <td><b>Microcode</b></td><td>7 × SST39SF010A flash and 7 × 74ACT574 (the control store); 74HCT574, 4 × 74F153, GALs NEXT, COND, EVENTS, 74HCT138 (the sequencer)</td>
 <td>Holds the 56-bit microwords, and chooses the next one each cycle.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#a16207;border:2px solid #a16207;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
 <td><b>Instruction decode</b></td><td>4 × 74ABT377 IR; 2 × SST39SF010A decode tables; 4 × 74HCT4002; GAL DECODE</td>
 <td>Holds the instruction; checks it is legal and allowed in this mode.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#0f766e;border:2px solid #0f766e;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
 <td><b>Registers</b></td><td>8 × CY7C199 static RAM in two copies, their write latches, address multiplexers and output buffers; GALs REGA, REGB, REGW</td>
 <td>The 32 registers: two read at once, one written, every cycle.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#1d4ed8;border:2px solid #1d4ed8;border-radius:3px"></span></td>
-<td><b>PC and addresses</b></td><td>8 × 74HCT161 PC; GALs IMM0–IMM5; 8 × 74F283 address adder, GALs IDX0–IDX3 and its buffers</td>
-<td>The program counter; numbers from the instruction; load and store addresses.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#0e7490;border:2px solid #0e7490;border-radius:3px"></span></td>
-<td><b>Comparator</b></td><td>GALs CMP0–CMP7, CMPH, CMPF</td>
-<td>Compares A with B directly, for branches.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#c2410c;border:2px solid #c2410c;border-radius:3px"></span></td>
-<td><b>ALU</b></td><td>Tang Nano 20K module; 13 × 74LVC574 latches, 74LVC244, LD1117 3.3 V regulator</td>
-<td>The arithmetic, in an FPGA, behind latches.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4d7c0f;border:2px solid #4d7c0f;border-radius:3px"></span></td>
-<td><b>Store data</b></td><td>4 × 74HCT377 MDR and the multiplexers that copy its bytes</td>
-<td>Holds the value a store writes, its bytes copied into every lane they may go to.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#9f1239;border:2px solid #9f1239;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
+<td><b>Arithmetic</b></td><td>the ALU: Tang Nano 20K module, 13 × 74LVC574 latches, 74LVC244, LD1117 3.3 V regulator; the PC: 8 × 74HCT161; GALs IMM0–IMM5; the address adder: 8 × 74F283, GALs IDX0–IDX3 and its buffers; the comparator: GALs CMP0–CMP7, CMPH, CMPF</td>
+<td>The sums: the ALU (in an FPGA, behind latches), the program counter, numbers from the instruction, load and store addresses, and comparing A with B for branches.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
 <td><b>Status and interrupts</b></td><td>GALs STATUS, IMASK, ANYP; 74ACT574 synchroniser; 74HCT148; the cause latch and buffers</td>
 <td>Supervisor or user mode; which interrupts are allowed; what caused a trap.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4b5563;border:2px solid #4b5563;border-radius:3px"></span></td>
-<td><b>R bus glue</b></td><td>decoders for R's sources and destinations, GALs RDEC and ABDEC, the zero-fill buffers, the gates on the local link</td>
-<td>Picks who drives R and who takes it; cancels a cycle's effects when it is aborted.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#78716c;border:2px solid #78716c;border-radius:3px"></span></td>
-<td><b>Front panel</b></td><td>buttons, switches and lamps at the front edge; the CLOCK jumper</td>
-<td>Reset, run, step, and the clock's speed.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
+<td><b>R glue and store data</b></td><td>decoders for R's sources and destinations, GALs RDEC and ABDEC, the zero-fill buffers, the gates on the local link; 4 × 74HCT377 MDR and the multiplexers that copy its bytes</td>
+<td>Picks who drives R and who takes it; cancels a cycle's effects when it is aborted. Holds the value a store writes, its bytes copied into every lane they may go to.</td></tr>
 </tbody>
 </table>
 
@@ -165,10 +157,9 @@ A 24 MHz oscillator drives **GAL CLKGEN**, which counts it in eights. So each mi
 41.7 ns: 333 ns, 3 MHz. Every clock signal on the card is an output of CLKGEN, made on the same oscillator edge, so
 none of them can glitch.
 
-*Picture to come: the eight phases, 0 to 7, as a strip, with the waveforms below drawn against them: `CLK` (high in
-phases 0–3), `CCLK` (rises at phase 0: the commit), `WPH` (high in phases 0–2: the register file's write window),
-`-WSTB` (low in phase 1: the write itself), and a band marking the register reads in phases 3–7. A key for a single
-line, a band, and an edge that may be held.*
+![One microcycle as eight phases of the 24 MHz oscillator: CLK high in phases 0-3; CCLK rising as phase 0 starts
+(the commit, left out when the clock is held) and high in phases 0-3; WPH high in phases 0-2; -WSTB low in phase 1;
+the register RAMs writing in phases 0-2 and reading A and B in phases 3-7](images/cpu-card-clock.svg)
 
 | Phase | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
@@ -213,8 +204,8 @@ The microword's fields, grouped:
 
 The flash chips are addressed by a **14-bit microaddress**:
 
-*Picture to come: the 14 microaddress bits as a coloured strip: bit 13 USEQ, bits 12–5 the opcode, bits 4–1 the step,
-bit 0 the condition.*
+![The 14 microaddress bits for ADD's step 2 with the condition false: bit 13 USEQ = 0, bits 12-5 the opcode 0x10,
+bits 4-1 the step 2, bit 0 the condition 0; as one number, 0x0204](images/cpu-card-microaddress.svg)
 
 | Bits | 13 | 12–5 | 4–1 | 0 |
 |---|---|---|---|---|
@@ -251,8 +242,9 @@ comparator's live output, so the very next word already knows the answer.
 
 The program's sixteen registers, and the microcode's own, are **32 physical registers**:
 
-*Picture to come: the 32 register addresses as a coloured column: r0, r1–r14, r15 (user), EPC, CAUSE, BADADDR, VBR,
-T0–T7, the sink, and r15 (supervisor), each group in its own shade.*
+![The 32 register addresses as a column: r0 to r15 for the program, EPC, CAUSE, BADADDR and VBR, the scratch
+registers T0 to T7, the sink at 28, two unused, and r15 for supervisor mode at 31. Arrows: a write to r0 goes to 28;
+in supervisor mode r15 is address 31](images/cpu-card-registers.svg)
 
 | Address | Register |
 |---|---|
@@ -278,9 +270,9 @@ phases of the next cycle**:
 3. In phase 1, in the middle of that window, `-WSTB` strobes the write.
 4. In phases 3–7 the address lines switch back to the read addresses, and the RAMs drive A and B.
 
-*Picture to come: two consecutive microcycles drawn as eight phases each. In the first, `ADD r1, ...` puts its result
-on R. In the second, phases 0–2 write r1 and phases 3–7 read r1 for the next instruction. Arrows show the value going
-from R into the latch at the commit, then into the RAM.*
+![Two microcycles of eight phases each. In the first, ADD's last step, R carries r2 + r3. At the commit the write
+latch takes it; in the second cycle's phases 0-2 the RAMs are at r1's address and -WSTB writes it in phase 1; from
+phase 3 a read of r1 gets the new value](images/cpu-card-late-write.svg)
 
 The reason for this arrangement: the write is finished before the next cycle's reads start. An instruction can use
 the register the one before it has just written with no special path to bypass the register file. The cost is that the
@@ -296,8 +288,8 @@ the microcode can name a fixed register directly (EPC, a scratch register).
 Every P32W instruction is 32 bits, and its fields never move: the opcode in bits 31–24, then 4-bit register fields A,
 B and C, or an immediate number.
 
-*Picture to come: the instruction `ADD r1, r2, r3` = `0x1012_3000` as 32 bits in a coloured strip: opcode `0x10`, field
-A = 1, field B = 2, field C = 3, and twelve bits that must be zero.*
+![The instruction ADD r1, r2, r3 = 0x1012_3000 as 32 bits: the opcode 0x10 in bits 31-24, A = 1, B = 2 and C = 3 in
+the next three groups of four, and twelve bits that must be zero](images/cpu-card-instruction.svg)
 
 At FETCH's commit the instruction goes into the **IR** (four 74ABT377s). Then two small tables in flash look it up:
 
@@ -375,8 +367,10 @@ Entering a trap saves S and IE in PS and PIE, then sets supervisor mode with int
 
 **The interrupt path:**
 
-*Picture to come: the eight `-IRQ` lines entering from the bus, through the synchroniser, the mask, the priority
-encoder, to GAL EVENTS, with the clock edge at which each step happens.*
+![The interrupt path in four steps: the eight -IRQ lines into the 74ACT574 synchroniser (sampled as -CLK rises), GAL
+IMASK and its OR gates (is the level allowed?), the 74HCT148 priority encoder (the lowest level wins), and GAL EVENTS,
+which at the end of an instruction with interrupts enabled sends the sequencer to INTR instead of
+FETCH](images/cpu-card-interrupts.svg)
 
 1. A **74ACT574** samples `-IRQ0`–`-IRQ7` at the middle of each microcycle (when `-CLK` rises). A device's request can
    arrive at any time; sampling it on a clock edge means the rest of the card never sees it half-changed.
@@ -396,9 +390,10 @@ for CAUSE.
 
 Each row is one 333 ns microcycle; "at the commit" is the edge that ends it.
 
-*Picture to come: the three instructions as rows of microcycles, each cycle a box coloured by the area that does the
-work in it (microcode, registers, ALU, address adder, memory through the local link), with the commit edges drawn
-between them.*
+![The three instructions as rows of cycle boxes with the commits between them. ADD: FETCH, step 1 (the ALU starts),
+step 2 (the result latched for r1), then r1 written in the next FETCH. LW: FETCH, step 1 (the address adder), step 2
+(the MMU / data card loads), then r1 written. BEQ: FETCH, step 1 (the comparator), step 2 true (the ALU adds the PC and
+the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.svg)
 
 **`ADD r1, r2, r3`** (`0x1012_3000`; 3 cycles, 1 µs):
 
@@ -437,7 +432,9 @@ Not taken, step 2's "false" word simply ends the instruction: three cycles.
 The front edge of the card (the edge farthest from the bus connectors) has the controls, each labelled on the
 silkscreen:
 
-*Picture to come: the front edge with its buttons, switches and lamps, as they sit on the card, each labelled.*
+![The front edge drawn to scale, from the left: the RUN, HALT and POWER lamps (D1-D3), the RESET and STEP buttons
+(S1, S2), the two-lever switch S3 (RUN / STEP, INSTR / MICRO), the CLOCK switch S4, the CLOCK STEP button S5, and the
+ALU module U162 with its USB socket at the edge](images/cpu-card-front-panel.svg)
 
 | Control | What it does |
 |---|---|
