@@ -12,6 +12,8 @@ strobes (§5), column c's tracks on the bottom layer (§10).** Since then:
 1.6 mm thick with 1 oz inner copper (D133, D134, §8), and the cards and a
 program run on the board's own netlist (D152, 2026-11-25: §10).
 
+The same board explained with pictures, for a first reading: [backplane: how it works](backplane-how-it-works.md).
+
 ## 1. What the backplane does
 
 The backplane is **passive**: sockets, copper and the parts no card can
