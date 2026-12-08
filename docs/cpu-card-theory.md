@@ -198,7 +198,7 @@ A **74HCT138** decodes the step into `FIRST_N` (step 0, the fetch) and
 
 ## 6. The instruction unit
 
-- **IR**: four 74HCT377s loaded from R at the commit when `RDST = IR` (the
+- **IR**: four 74ABT377s (D72) loaded from R at the commit when `RDST = IR` (the
   FETCH word).
 - **The opcode decode table**: an SST39SF010A addressed by IR[31:24]. For
   each opcode it gives `LEGAL`, `PRIV` (privileged), a 3-bit **zero class**
@@ -315,16 +315,18 @@ read, without the ALU. That makes a load three cycles, not four.
 - **Onto R**: four 74HCT541s when `RSRC = AGU`. Usually `RDST = MAR`, so
   the address goes to the MMU / data card at the commit.
 
-## 11. The comparator (D58)
+## 11. The comparator (D58, D72)
 
-Fourteen **74HCT85** magnitude comparators in a tree compare A with B
-directly, without waiting for the ALU:
-- eight compare bits 3:0 … 31:28 (A > B, A < B per nibble);
-- one more compares bits 31:28 with both sign bits inverted (GAL ABDEC
-  inverts them), for the signed result;
-- two compare the eight nibble results in two halves (bits 15:0, 31:16),
-  and one more does the signed upper half;
-- the last two give **`CMPEQ`**, **`CMPLTU`** (unsigned) and **`CMPLT`**
+Ten **GALs** compare A with B directly, without waiting for the ALU (about
+40 ns; D72 replaced the first design's fourteen 74HCT85s, which took
+150 ns):
+- **CMP0–CMP7** compare bits 3:0 … 31:28, giving A > B and A < B for each
+  nibble; CMP7 also gives the signed result for the top nibble (bit 31 the
+  sign);
+- **CMPH** combines the nibbles of the high half (bits 31:16), unsigned
+  and signed;
+- **CMPF** combines the low half (bits 15:0) with the high half's results
+  and gives **`CMPEQ`**, **`CMPLTU`** (unsigned) and **`CMPLT`**
   (signed).
 
 Branches use them through GAL COND (§5). So does `SLT`, which latches them
