@@ -17,11 +17,16 @@ every part and connection) is `generators/card_backplane.py`; the board is drawn
 or built: Ken is holding it (2026-12-02). Nothing on this page has been measured on a real board. Where the page gives
 a time or a current, it is what the board **is designed to** do, from the parts' datasheets and the board file.
 
-> **Pictures to come.** The pictures on this page are marked *Picture to come* until the shared drawing style for
-> these pages is settled. The text says what each picture will show.
+**A change in waiting.** A revision of the backplane is being designed on the branch `design/front-panel`
+([decisions](decisions.md), D156): slot 3 would become the front panel's own slot, with the local link run on to it.
+Nothing on this page has changed for it yet; this page describes the backplane as it is on the main branch.
 
-*Picture to come: the board (the KiCad render), lying flat as it does in the frame, the front (slot 0) at the left,
-each area tinted in its colour from the table in section 3.*
+![The backplane lying flat, the front (slot 0) at the left: ten slots of three sockets each, and at the back (right)
+the pull-ups, the clock termination, the power-good chip and the power bolts, enlarged beside the
+board](images/backplane-render-tinted.png)
+
+*The board as it lies in the frame, the front (slot 0) at the left. Each area is outlined in its colour from the table
+in section 3; the back field is drawn again, larger, at the right.*
 
 ## 1. Where the backplane sits in the machine
 
@@ -29,15 +34,15 @@ The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U
 industrial card racks). The backplane lies flat at the bottom of the frame. Every card stands upright in it, with its
 connectors at the bottom, like books on a shelf.
 
-*Picture to come: the machine from the side: the backplane flat, ten cards standing in it, slot 0 at the front
-(left), the power supply's cables arriving at the back (right). Each card named.*
+![The machine from the side: the backplane flat at the bottom, ten cards standing in it, slot 0 at the front (left),
+the +5 V supply arriving at the back (right)](images/backplane-in-the-machine.svg)
 
 | Slot | Card | What it does in the machine |
 |---|---|---|
-| 0 | the debug card | lets a Mac watch every signal, or drive the machine itself |
-| 1 | the CPU card | runs the program; makes the bus clock and the reset |
-| 2 | the MMU / data card | the CPU's door to the bus; also decides who may use the bus |
-| 3 to 9 | memory, I/O, disk, video | any of these, in any of these slots |
+| 0 | [the debug card](debug-card-how-it-works.md) | lets a Mac watch every signal, or drive the machine itself |
+| 1 | [the CPU card](cpu-card-how-it-works.md) | runs the program; makes the bus clock and the reset |
+| 2 | [the MMU / data card](mmu-card-how-it-works.md) | the CPU's door to the bus; also decides who may use the bus |
+| 3 to 9 | [memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md), [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md) | any of these, in any of these slots |
 
 Seven general slots are enough for a full machine: four memory cards, the I/O card, the disk card and the video card.
 
@@ -90,32 +95,28 @@ so the backplane and the cards cannot disagree.
 
 ## 3. The board at a glance
 
-*Picture to come: the tinted render again, labelled with the area names below.*
-
-The colours below are the ones used for the board's areas in every picture on this page.
+The colours below are the ones used for the board's areas in every picture on this page, and in the tinted picture of
+the board at the top of the page.
 
 <table>
 <thead><tr><th></th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4b5563;border:2px solid #4b5563;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
 <td><b>Sockets</b></td><td>S0J1 to S9J3: 30 × DIN 41612, 96 pins (3 rows of 32)</td>
 <td>Three sockets per slot, mating each card's J1, J2 and J3.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#0f766e;border:2px solid #0f766e;border-radius:3px"></span></td>
-<td><b>Pull-ups</b></td><td>RN1 (2.2k × 8); RN2–RN12 (10k × 8); R2–R6, R9–R11</td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
+<td><b>Pull-ups</b></td><td>RN1 (2.2k × 8); RN2–RN12 (10k × 8); R2–R4, R6, R9–R11</td>
 <td>Hold the shared lines high when nobody drives them.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#be185d;border:2px solid #be185d;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>Clock termination</b></td><td>R7, C1 on <code>CLK</code>; R8, C2 on <code>-CLK</code> (100 Ω and 150 pF each)</td>
 <td>Stops the clock's edges bouncing back from the end of the line.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#6d28d9;border:2px solid #6d28d9;border-radius:3px"></span></td>
-<td><b>Power good</b></td><td>U1 TL7705A; R5 10k; C45 100 nF, C46 10 µF, C51 100 nF</td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
+<td><b>Power good</b></td><td>U1 TL7705A; R5 10k (<code>PWROK</code>'s pull-up); C45 100 nF, C46 10 µF, C47 100 nF</td>
 <td>Holds <code>PWROK</code> low until +5 V has been good for about 130 ms.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#a16207;border:2px solid #a16207;border-radius:3px"></span></td>
-<td><b>Power entry</b></td><td>P1–P4: two pairs of M4 bolts; C43, C44 1000 µF</td>
-<td>Where the supply's thick wires bolt on, at the back.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4d7c0f;border:2px solid #4d7c0f;border-radius:3px"></span></td>
-<td><b>Bypass and LED</b></td><td>C3–C42 (100 nF beside each socket, 10 µF a slot); D1 +5V LED and R1 1k</td>
-<td>Steady the supply at every slot; the LED shows the power is on, at the front edge.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#c2410c;border:2px solid #c2410c;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
+<td><b>Power</b></td><td>P1–P4: two pairs of M4 bolts; C43, C44 1000 µF; C3–C42 (100 nF beside each socket, 10 µF a slot); D1 +5V LED and R1 1k</td>
+<td>The supply's thick wires bolt on at the back; the capacitors steady the supply at every slot; the LED, at the front edge, shows the power is on.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffffff;border:3px solid #6b7280;border-radius:3px"></span></td>
 <td><b>Mounting holes</b></td><td>H1–H18: M3, plated, on ground</td>
 <td>Bolt the board to the frame's rails.</td></tr>
 </tbody>
@@ -131,9 +132,9 @@ and most of the mounting holes are in them.
 
 ## 4. Three kinds of wire
 
-*Picture to come: the ten slots as columns of three sockets, with three kinds of wire drawn in three colours: a bused
-line running straight past all ten slots; one slot's request pair running from that slot to slots 2 and 0; and the
-local link joining slots 0, 1 and 2 only.*
+![The ten slots seen from above, each a column of three sockets: an address line running straight past all ten slots
+on J1 to its pull-up; slot 5's request pair on J2 joining slots 5, 2 and 0; the local link on J3 joining slots 0, 1
+and 2 only](images/backplane-wires.svg)
 
 ### 4.1 The bused lines: the same pin in every slot
 
@@ -177,7 +178,8 @@ of memory cards can answer, and no card needs to understand the CPU's microcode.
 
 Every socket carries power in the same pattern:
 
-*Picture to come: one connector's 3 × 32 pins as a grid, coloured: +5 V, ground, and signal pins.*
+![The three rows of 32 pins of a socket, J1 and J3 above and J2 below, with the +5 V, ground and signal pins
+coloured](images/backplane-pins.svg)
 
 - pins 1 and 2 of every row: +5 V;
 - pins 31 and 32 of every row: ground;
@@ -228,9 +230,8 @@ J3 has none.
 333 ns at 3 MHz, or 250 ns at 4 MHz with the CPU card's clock jumper. `CLK` is high in the first half of the cycle
 and low in the second. Every card works from it.
 
-*Picture to come: the `CLK` track as a straight line from slot 1 to past slot 9, with the termination (a resistor and
-capacitor to ground) drawn at the far end. Below it, a clock edge drawn arriving at the end with and without the
-termination: without it, a ringing edge; with it, a clean one. A key for the two traces.*
+![The CLK track from the CPU card in slot 1 straight past slot 9 to R7 and C1 at the back; below it, a sketch of a
+clock edge ringing without the termination and clean with it](images/backplane-clock.svg)
 
 **The termination.** A fast edge travelling along a long track bounces back from an open end, and the reflection can
 make a card see two edges where there was one. So at the far end, past slot 9, each clock line has **100 Ω in series
@@ -265,8 +266,8 @@ muddle. So **U1, a TL7705A supply supervisor**, watches +5 V and drives the bus 
 - once +5 V is above 4.55 V, `PWROK` stays low for about **130 ms** more (set by C46, 10 µF), then goes high;
 - if +5 V ever dips below 4.55 V, `PWROK` goes low again at once.
 
-*Picture to come: +5 V rising and `PWROK` following it, with the 4.55 V threshold and the 130 ms delay marked, and a
-dip that pulls `PWROK` low again. A key for the two traces and the threshold line.*
+![+5 V rising at switch-on and PWROK going high about 130 ms after +5 V passes 4.55 V; a dip below 4.55 V pulls
+PWROK low at once, and it goes high again 130 ms after the supply recovers](images/backplane-power-good.svg)
 
 The CPU card turns "not `PWROK`, or the RESET button" into the bus reset `-RES`, so every card is held in reset until
 the power is good ([boot](boot.md) §1). `PWROK` is open-collector with a 10k pull-up, so the debug card can also pull
@@ -277,8 +278,9 @@ it low, to hold the whole machine in reset from the Mac.
 Here is the backplane at work when the disk card, in slot 5, wants to copy a sector into memory by itself (DMA, direct
 memory access).
 
-*Picture to come: the steps below as a sequence of small drawings of slots 2 and 5 and the lines between them, each
-line drawn in its state (low, high, let go).*
+![Five panels: the disk card in slot 5 pulls -BREQ5 low; the arbiter in slot 2 pulls -BGNT5 low; for an instant
+nobody drives the bus; the disk card drives it; both lines go high and the MMU / data card drives the bus
+again](images/backplane-dma.svg)
 
 1. **The request.** The disk card pulls its pin J2 A16 low. On the backplane that pin is the net `-BREQ5`, which runs
    to slot 2 (and slot 0) and nowhere else.
@@ -314,8 +316,8 @@ the MMU / data card for anything but the debug card working alone: without it, n
 
 ## 10. Inside the board
 
-*Picture to come: a cross-section of the six copper layers, each named and coloured: F.Cu (column a's tracks), In1
-ground plane, In2 (column b's tracks), In3 (short links), In4 +5 V plane, B.Cu (column c's tracks).*
+![A cross-section of the six copper layers: F.Cu column a's tracks, In1 the ground plane, In2 column b's tracks, In3
+short links, In4 the +5 V plane, B.Cu column c's tracks](images/backplane-layers.svg)
 
 The board has **six copper layers**, 1.6 mm thick. Each socket has three columns of pins, a, b and c, and each
 column's bused tracks run on their own layer:

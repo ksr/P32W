@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The clock line and its termination at the far end, and a clock edge with and without it">
+<title>The clock line and its termination at the far end, and a clock edge with and without it</title>
+<defs><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1179" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The clock line and its termination</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">CLK runs from the CPU card in slot 1 to the back of the board, past slot 9; -CLK runs beside it the same way.</text>
+<rect x="80" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="93" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">0</text>
+<rect x="164" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="177" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">1</text>
+<rect x="248" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="261" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">2</text>
+<rect x="332" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="345" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">3</text>
+<rect x="416" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="429" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">4</text>
+<rect x="500" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="513" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">5</text>
+<rect x="584" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="597" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">6</text>
+<rect x="668" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="681" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">7</text>
+<rect x="752" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="765" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">8</text>
+<rect x="836" y="110" width="26" height="60" rx="3" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="849" y="102" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">9</text>
+<text x="60" y="102" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">slot</text>
+<rect x="76" y="186" width="120" height="42" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="136" y="211.2" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">CPU card</text>
+<path d="M177,186 L177,140" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M177,140 L920,140" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<text x="320" y="196" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">CLK: one straight track past every slot</text>
+<rect x="910" y="90" width="220" height="160" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<path d="M920,140 L950,140" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<rect x="950" y="131" width="44" height="18" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="972" y="124" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">R7 100 Ω</text>
+<path d="M994,140 L1030,140 L1030,162" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1016,162 L1044,162 M1016,170 L1044,170" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
+<text x="1052" y="170" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">C1 150 pF</text>
+<path d="M1030,170 L1030,190 M1018,190 L1042,190 M1022,195 L1038,195 M1026,200 L1034,200" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="1020" y="226" font-size="11" fill="#be185d" text-anchor="middle" font-weight="normal">past slot 9, at the back</text>
+<text x="60" y="290" font-size="14" fill="#57606a" text-anchor="start" font-weight="bold">without the termination: the edge rings</text>
+<path d="M60,420 L120,420 L132,330 L150,364 L168,310.416 L186,347.626 L204,319.848 L222,339.137 L240,324.737 L258,334.737 L276,327.272 L500,330" fill="none" stroke="#57606a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M60,375 L500,375" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="504" y="379" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">2.0 V</text>
+<text x="640" y="290" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">with it: one clean edge</text>
+<path d="M640,420 L700,420 L712,330 L1080,330" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M640,375 L1080,375" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1084" y="379" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">2.0 V</text>
+<text x="60" y="470" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">When the ringing dips back below 2.0 V, a card's 74HCT input can see a second edge where there was one.</text>
+<text x="60" y="490" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">While an edge passes, C1 looks like a short and R7 soaks up the edge; once the line is steady, no current flows.</text>
+<text x="60" y="520" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">Sketches of the shape, not measurements: the values 100 Ω and 150 pF are to be settled with a scope on the bench.</text>
+<path d="M60,542 L86,542" fill="none" stroke="#57606a" stroke-width="3" stroke-linejoin="round"/>
+<text x="92" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">an edge with no termination</text>
+<path d="M292.2,542 L318.2,542" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="324.2" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the terminated clock</text>
+<rect x="478.2" y="533" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="506.2" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the termination (R7, C1; R8, C2 for -CLK)</text>
+</svg>

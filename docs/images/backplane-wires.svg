@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The backplane's three kinds of wire: bused lines, a slot's request pair, and the local link">
+<title>The backplane's three kinds of wire: bused lines, a slot's request pair, and the local link</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1179" height="719" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Three kinds of wire</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Seen from above: ten slots, each a column of three sockets (J1, J2, J3). Slot 0, the front, is at the left.</text>
+<text x="104" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 0</text>
+<rect x="90" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="90" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="90" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="200" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 1</text>
+<rect x="186" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="186" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="186" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="296" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 2</text>
+<rect x="282" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="282" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="282" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="392" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 3</text>
+<rect x="378" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="378" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="378" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="488" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 4</text>
+<rect x="474" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="474" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="474" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="584" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 5</text>
+<rect x="570" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="570" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="570" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="680" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 6</text>
+<rect x="666" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="666" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="666" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="776" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 7</text>
+<rect x="762" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="762" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="762" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="872" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 8</text>
+<rect x="858" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="858" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="858" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="968" y="108" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">slot 9</text>
+<rect x="954" y="130" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="954" y="300" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="954" y="470" width="28" height="90" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="78" y="180" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">J1</text>
+<text x="78" y="350" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">J2</text>
+<text x="78" y="520" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">J3</text>
+<path d="M84,170 L1014,170" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="104" cy="170" r="5" fill="#2563eb"/>
+<circle cx="200" cy="170" r="5" fill="#2563eb"/>
+<circle cx="296" cy="170" r="5" fill="#2563eb"/>
+<circle cx="392" cy="170" r="5" fill="#2563eb"/>
+<circle cx="488" cy="170" r="5" fill="#2563eb"/>
+<circle cx="584" cy="170" r="5" fill="#2563eb"/>
+<circle cx="680" cy="170" r="5" fill="#2563eb"/>
+<circle cx="776" cy="170" r="5" fill="#2563eb"/>
+<circle cx="872" cy="170" r="5" fill="#2563eb"/>
+<circle cx="968" cy="170" r="5" fill="#2563eb"/>
+<rect x="1014" y="156" width="48" height="28" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1038" y="175" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">10k</text>
+<text x="1038" y="148" font-size="11" fill="#6d28d9" text-anchor="middle" font-weight="normal">pull-up</text>
+<text x="84" y="246" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A5, one of the 87 bused lines: one straight track past the same pin in all ten slots, to its pull-up at the back</text>
+<path d="M584,336 L104,336" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M296,362 L584,362" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<circle cx="584" cy="336" r="5" fill="#dc2626"/>
+<circle cx="296" cy="336" r="5" fill="#dc2626"/>
+<circle cx="104" cy="336" r="5" fill="#dc2626"/>
+<circle cx="584" cy="362" r="5" fill="#dc2626"/>
+<circle cx="296" cy="362" r="5" fill="#dc2626"/>
+<text x="84" y="416" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">solid: -BREQ5, slot 5's request, to slot 2 (the arbiter) and slot 0 (the debug card)</text>
+<text x="84" y="434" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">dashed: -BGNT5, the grant, from slot 2 back to slot 5, seen in slot 0 too</text>
+<path d="M104,362 L296,362" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<circle cx="104" cy="362" r="5" fill="#dc2626"/>
+<path d="M104,520 L296,520" fill="none" stroke="#1f2328" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="104" cy="520" r="6" fill="#1f2328"/>
+<circle cx="200" cy="520" r="6" fill="#1f2328"/>
+<circle cx="296" cy="520" r="6" fill="#1f2328"/>
+<text x="84" y="586" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">the local link: 62 lines between the CPU card (slot 1) and the MMU / data card (slot 2); the debug card (slot 0) can listen.</text>
+<text x="84" y="604" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">In slots 3 to 9, J3 carries only power.</text>
+<path d="M24,652 L50,652" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="656" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a bused line (here an address line)</text>
+<path d="M309,652 L335,652" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="341" y="656" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a request pair</text>
+<path d="M455.4,652 L481.4,652" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
+<text x="487.4" y="656" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the local link</text>
+<text x="24" y="690" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Drawn: one line of each kind. The real board has 87 bused lines plus 19 bused spares, a request pair for each slot 3 to 9 and one for slot 0, and the 62-line link.</text>
+</svg>
