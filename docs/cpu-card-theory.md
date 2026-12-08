@@ -8,6 +8,8 @@ The datapath it implements is [the microarchitecture](microarch.md) (D56).
 This chapter explains how the circuit works, block by block, and then
 follows three instructions through it cycle by cycle.
 
+The same card explained with pictures, for a first reading: [CPU card: how it works](cpu-card-how-it-works.md).
+
 ## 1. What the card does
 
 The CPU card is the whole processor **except memory access**. It holds:
