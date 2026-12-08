@@ -3,7 +3,7 @@
 <defs></defs>
 <rect x="0.5" y="0.5" width="1279" height="899" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">An access to the chip takes four clocks: 1.33 µs at 3 MHz</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">A halfword read of DF04. Design figures; the card is not built. Edges marked 'after the decode' are drawn, not timed.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">A halfword read of DF04, with a write's CS beneath. Design figures; the card is not built. Edges marked 'after the decode' are drawn, not timed.</text>
 <path d="M194,140 L194,740" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <path d="M424,140 L424,740" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <path d="M654,140 L654,740" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
@@ -66,7 +66,7 @@
 <path d="M1120.9,426 L1148.5,426" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M545.9,426 L545.9,458" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M1120.9,426 L1120.9,458" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="552.8" y="472" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">a read: low from mid clock 2 to the end, 833 ns</text>
+<text x="552.8" y="472" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">a read: low from mid clock 2 until RUN clears it at the end, 833 ns</text>
 <text x="24" y="501" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">CS, a write</text>
 <path d="M159.5,480 L545.9,480" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M545.9,512 L1005.9,512" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
@@ -79,7 +79,7 @@
 <path d="M550.5,550 L556.5,534 L780.045,534 L786.045,550 L780.045,566 L556.5,566 Z" fill="#e5e7eb" stroke="#0e7490" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M786.045,550 L792.045,534 L1121.8,534 L1127.8,550 L1121.8,566 L792.045,566 Z" fill="none" stroke="#0e7490" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M1127.8,550 L1148.5,550" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="557.4" y="580" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the chip's data within 358 ns of CS</text>
+<text x="557.4" y="580" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the chip's data valid within 358 ns of CS falling</text>
 <text x="24" y="609" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D0-D15</text>
 <path d="M159.5,604 L555.1,604" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
 <path d="M555.1,604 L561.1,588 L791.545,588 L797.545,604 L791.545,620 L561.1,620 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
@@ -110,7 +110,7 @@
 <path d="M1114,748 L1114,756" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="1114" y="772" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">1333 ns</text>
 <text x="24" y="806" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The chip asks for CS low at least 477 ns, and gives its read data up to 358 ns after CS falls. At 4 MHz a write's CS is 500 ns, the tightest figure.</text>
-<text x="24" y="826" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">CS comes from a flip-flop clocked by -CLK (the middle of each clock), never from gates: it cannot flicker while an address settles.</text>
+<text x="24" y="826" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">CS comes from a flip-flop clocked by -CLK (the middle of each clock), never from gates: it cannot flicker while an address settles. RUN, a register of GAL VWT, clears it as clock 4 ends.</text>
 <path d="M24,870 L30,861 L58,861 L64,870 L58,879 L30,879 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="72" y="875" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
 <path d="M224,870 L230,861 L258,861 L264,870 L258,879 L230,879 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>

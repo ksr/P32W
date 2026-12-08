@@ -6,8 +6,8 @@
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The chip owns the frame buffer. In each of its memory cycles it reads a word to show, or works on a drawing.</text>
 <rect x="40" y="110" width="260" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="170" y="163.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U15 the ACRTC</text>
-<text x="170" y="179.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the screen's addresses;</text>
-<text x="170" y="194.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">drawing in between</text>
+<text x="170" y="179.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">screen addresses, with</text>
+<text x="170" y="194.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">drawing in the gaps</text>
 <rect x="380" y="110" width="230" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="495" y="163.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U28, U29</text>
 <text x="495" y="179.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">74ACT573: hold the</text>
@@ -34,7 +34,7 @@
 <rect x="380" y="430" width="260" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="510" y="478.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U36, U37: 74F299</text>
 <text x="510" y="494.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">the word loaded once, then</text>
-<text x="510" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">shifted a dot a tick</text>
+<text x="510" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">shifted out a dot a clock</text>
 <path d="M720,242 L720,410 L510,410 L510,428" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="712" y="404" font-size="11" fill="#15803d" text-anchor="end" font-weight="bold">DL0-7, DH0-7: the word read to show</text>
 <rect x="40" y="430" width="260" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
@@ -44,30 +44,31 @@
 <path d="M302,490 L378,490" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="340" y="480" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">the dot clock</text>
 <path d="M130,428 L130,242" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="138" y="340" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">2CLK: a quarter</text>
+<text x="138" y="340" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">2CLK = dot clock / 4</text>
 <rect x="720" y="430" width="230" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="835" y="478.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U38, U41</text>
-<text x="835" y="494.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">the dot delayed into step;</text>
-<text x="835" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">gated by colour</text>
+<text x="835" y="494.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">the dot delayed to line up,</text>
+<text x="835" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">then gated by colour</text>
 <path d="M642,490 L718,490" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="680" y="480" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">a dot</text>
 <rect x="720" y="590" width="230" height="90" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="835" y="623.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U39, U40</text>
-<text x="835" y="639.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">the colour register:</text>
-<text x="835" y="654.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">R, G, B off; sync polarity</text>
+<text x="835" y="639.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">the colour register: which</text>
+<text x="835" y="654.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">of R, G, B light; sync polarity</text>
 <path d="M835,588 L835,552" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <rect x="1030" y="430" width="230" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="1145" y="478.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">J4: VGA (DE-15)</text>
 <text x="1145" y="494.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">R, G, B through 470 ohms;</text>
-<text x="1145" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">HSYNC, VSYNC through 68</text>
+<text x="1145" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">HSYNC, VSYNC through 68 ohms</text>
 <path d="M952,490 L1028,490" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="990" y="480" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">R G B</text>
 <path d="M250,242 L250,380 L1180,380 L1180,428" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="1010" y="374" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">HSYNC, VSYNC (U42 sets their polarity)</text>
 <text x="24" y="612" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">One screen is 640 x 480 dots,</text>
 <text x="24" y="631" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">one bit a dot: 19,200 words.</text>
-<text x="24" y="650" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The RAMs hold six screens,</text>
-<text x="24" y="669" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">and the font below them.</text>
+<text x="24" y="650" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The RAMs have room for six;</text>
+<text x="24" y="669" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in use: one, and the font's</text>
+<text x="24" y="688" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">eight pictures below it.</text>
 <text x="380" y="612" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">25.175 million dots a second:</text>
 <text x="380" y="631" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a word every 16 dots,</text>
 <text x="380" y="650" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">four of the chip's cycles.</text>

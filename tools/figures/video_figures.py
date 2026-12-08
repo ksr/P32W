@@ -4,7 +4,7 @@ who has never seen the P32W.
     python3 tools/figures/video_figures.py          writes docs/images/video-card-*.svg and the tinted render
 
 Every fact drawn here is from docs/video-card-acrtc.md (sections 4.1 to 4.6: the register page, the four-clock
-cycle and its table of times, the interrupts, the PS/2 latches and flags), the netlist generators/card_video.py (the
+cycle and its table of times, the interrupts, the PS/2 registers and flags), the netlist generators/card_video.py (the
 parts and their jobs, KEPT_ICS and TEXT_A, the jumpers' order and nets, the 74LS145s' and the 74F138's wiring, the
 dot path's nets) and the board hardware/video-card/kicad/video-card.kicad_pcb (the part positions are read from it).
 The card is not built: the times are the design's.
@@ -109,7 +109,7 @@ def register_map():
     f.lines(24, y, ["The chip's 16 data lines are wired to lanes 0 and 1, so each of its two registers is one "
                     "halfword access: four bus clocks, three of them wait states.",
                     "The card's own registers answer in one clock, but a PS/2 command (a write of DF08) takes two.",
-                    "Any other address in the page, or a right address at the wrong size, gets no -ACK: a bus "
+                    "Any other address in the page, or a valid address at the wrong size, gets no -ACK: a bus "
                     "error. So does a write to DF0C."], size=13, gap=21)
     f.legend(24, y + 90, [("chip", "the chip (the ACRTC)"), ("ps2", "the PS/2 section"),
                           ("irq", "ID, interrupt status")], size=13)
@@ -132,16 +132,16 @@ def block_diagram():
     f.wire([(750, 168), (750, 112)], AREA["dots"][0], 3)
     f.text(758, 146, "R, G, B, HSYNC, VSYNC", size=11, color=AREA["dots"][0], weight="bold")
     # the PS/2 section, under its sockets
-    f.chip(1000, 170, 290, 110, "ps2", "the PS/2 section", "U51 ATmega328P, U52 data latch,",
-           "U53 command latch, U54 FULL, BUSY", size=13)
+    f.chip(1000, 170, 290, 110, "ps2", "the PS/2 section", "U51 ATmega328P, U52 data register,",
+           "U53 command register, U54 FULL, BUSY", size=13)
     f.wire([(1145, 168), (1145, 112)], AREA["ps2"][0], 3, arrow="both")
     f.text(1153, 146, "keyboard, mouse", size=11, color=AREA["ps2"][0], weight="bold")
     # the font, text method A
-    f.chip(330, 170, 200, 110, "font", "the font", "U34 27C256,", "U35 onto the word", size=13)
+    f.chip(330, 170, 200, 110, "font", "the font", "U34 27C256; U35 puts", "its byte on the word", size=13)
     f.chip(40, 170, 260, 110, "texta", "text method A", "U43-U50: eight sockets, its own", "character ROM; empty for now",
            size=13)
     # the chip and its memory
-    f.chip(40, 340, 300, 130, "chip", "U15 HD63484 ACRTC", "the chip: the raster, drawing,", "the memory cycles",
+    f.chip(40, 340, 300, 130, "chip", "U15 HD63484 ACRTC", "the chip: screen timing,", "drawing, memory cycles",
            size=13)
     f.chip(400, 340, 540, 130, "chip", "the frame buffer", "U28, U29 74ACT573 address latches; U30, U31 RAMs,",
            "128K x 8 each; U32, U33 74ACT245 to the chip", size=13)
@@ -164,7 +164,7 @@ def block_diagram():
     f.text(1052, 500, "PS/2 data, command", size=11, color=HD, weight="bold", anchor="end")
     # the bus side
     f.chip(40, 600, 540, 130, "bus", "the bus side", "U1-U14: buffers, 2 x 74HCT688,",
-           "GALs VSEL, VDEC, VWT, VRD; U9 CS; U10, U11 lanes", size=13)
+           "GALs VSEL, VDEC, VWT, VRD; U9 makes CS; U10, U11", size=13)
     f.wire([(500, HY + 4), (500, 598)], HD, 3, arrow="both")
     f.text(508, 576, "lanes 0, 1", size=11, color=HD, weight="bold")
     f.wire([(70, 598), (70, 472)], CTRL, 2.5, arrow="end")
@@ -173,7 +173,7 @@ def block_diagram():
     f.text(1148, 466, "the PS/2 strobes", size=11, color=CTRL, weight="bold")
     # the jumpers and the interrupts
     f.chip(640, 600, 200, 130, "jump", "the jumpers", "JP1-JP10: the window,", "the levels, TEXT", size=13)
-    f.chip(900, 600, 390, 130, "irq", "the interrupts", "U55, U56 74LS145, U57 74F138,", "U58 GAL VINT", size=13)
+    f.chip(900, 600, 390, 130, "irq", "the interrupts", "U55, U56 74LS145, U57 74F138,", "U58 GAL VINT: tells VRD the device", size=13)
     f.wire([(638, 690), (582, 690)], CTRL, 2.5, arrow="end")
     f.text(610, 680, "window", size=11, color=CTRL, weight="bold", anchor="middle")
     f.wire([(842, 690), (898, 690)], CTRL, 2.5, arrow="end")
@@ -186,14 +186,16 @@ def block_diagram():
     AY, DY, KY = 800, 822, 844
     f.wire([(120, 774), (120, 732)], ADDR, 3)
     f.text(128, 772, "A2-A31, BE0-BE3", size=11, color=ADDR, weight="bold")
-    f.wire([(280, 732), (280, 768)], DATA, 3, arrow="both")
-    f.text(288, 760, "D0-D15", size=11, color=DATA, weight="bold")
-    f.wire([(400, 774), (400, 732)], CTRL, 3, arrow="end")
-    f.lines(408, 750, ["-MRD, -MWR, -IACK,", "CLK, -CLK, -RES"], size=11, color=CTRL, weight="bold")
+    f.wire([(250, 732), (250, 768)], DATA, 3, arrow="both")
+    f.lines(258, 750, ["D0-D15; zeros on", "D16-D31 (U12, U13)"], size=11, color=DATA, weight="bold")
+    f.wire([(392, 774), (392, 732)], CTRL, 3, arrow="end")
+    f.lines(400, 750, ["-MRD, -MWR, -IACK,", "CLK, -CLK, -RES"], size=11, color=CTRL, weight="bold")
     f.wire([(530, 732), (530, 768)], CTRL, 3)
     f.text(538, 760, "-ACK, -WAIT", size=11, color=CTRL, weight="bold")
     f.wire([(1090, 732), (1090, 768)], CTRL, 3)
     f.text(1098, 760, "-IRQ0-7", size=11, color=CTRL, weight="bold")
+    f.wire([(1190, 774), (1190, 732)], CTRL, 3, arrow="end")
+    f.text(1198, 760, "-IACK, A4-A2", size=11, color=CTRL, weight="bold")
     f.rect(24, 776, 1272, 80, stroke=INK, fill="#f6f8fa", sw=1.5, rx=4)
     for y, c, label in ((AY, ADDR, "the address, BE0-BE3"), (DY, DATA, "the data D0-D31"),
                         (KY, CTRL, "the strobes, CLK, -CLK, -RES, -ACK, -WAIT, -IRQ0-7, -IACK")):
@@ -213,7 +215,7 @@ def chip_access():
     """A read of the chip over four clocks, in half clocks of 167 ns at 3 MHz; a write's CS drawn below it."""
     f = Figure(1280, 900, "A read of the chip on the video card: four clocks, three of them wait states")
     f.title_block("An access to the chip takes four clocks: 1.33 µs at 3 MHz",
-                  "A halfword read of DF04. Design figures; the card is not built. Edges marked 'after the decode' "
+                  "A halfword read of DF04, with a write's CS beneath. Design figures; the card is not built. Edges marked 'after the decode' "
                   "are drawn, not timed.")
     T = lambda ns: ns / 333.3
     t = Timing(f, 24, 150, 230, row_h=54, name_w=170)
@@ -233,11 +235,11 @@ def chip_access():
     t.signal("RS, R/W", [(-0.15, 1.03, "x"), (1.03, 4.15, "bus")], CTRL,
              note=("held from the end of clock 1 until a clock after the cycle", 1.06))
     t.signal("CS", [(-0.15, 1.53, 1), (1.53, 4.03, 0), (4.03, 4.15, 1)], CTRL,
-             note=("a read: low from mid clock 2 to the end, 833 ns", 1.56))
+             note=("a read: low from mid clock 2 until RUN clears it at the end, 833 ns", 1.56))
     t.signal("CS, a write", [(-0.15, 1.53, 1), (1.53, 3.53, 0), (3.53, 4.15, 1)], CTRL,
              note=("a write: high from mid clock 4, 667 ns", 1.56))
     t.signal("HD0-15", [(-0.15, 1.55, "z"), (1.55, 1.5 + T(358), "x"), (1.5 + T(358), 4.06, "bus"), (4.06, 4.15, "z")],
-             HD, note=("the chip's data within 358 ns of CS", 1.58), label_color=HD)
+             HD, note=("the chip's data valid within 358 ns of CS falling", 1.58), label_color=HD)
     t.signal("D0-D15", [(-0.15, 1.57, "z"), (1.57, 1.55 + T(358), "x"), (1.55 + T(358), 4.08, "bus"),
                         (4.08, 4.15, "z")], DATA, note=("lanes 0, 1: the buffers open from mid clock 2", 1.6))
     f.wire([(t.X(4), 600), (t.X(4), 726)], INK, 1.5, dash="3 3", arrow=None)
@@ -262,8 +264,8 @@ def chip_access():
         f.text(xx, 772, ["0", "333", "667", "1000", "1333 ns"][k], size=12, anchor="middle")
     f.lines(24, 806, ["The chip asks for CS low at least 477 ns, and gives its read data up to 358 ns after CS falls. "
                       "At 4 MHz a write's CS is 500 ns, the tightest figure.",
-                      "CS comes from a flip-flop clocked by -CLK (the middle of each clock), never from gates: it "
-                      "cannot flicker while an address settles."], size=13, gap=20)
+                      "CS comes from a flip-flop clocked by -CLK (the middle of each clock), never from gates: it cannot flicker while an "
+                      "address settles. RUN, a register of GAL VWT, clears it as clock 4 ends."], size=13, gap=20)
     t.key(24, 870)
     f.save(out("chip-access.svg"))
 
@@ -276,7 +278,7 @@ def dot_path():
                   "The chip owns the frame buffer. In each of its memory cycles it reads a word to show, or works on a "
                   "drawing.")
     # the chip and the memory
-    f.chip(40, 110, 260, 130, "chip", "U15 the ACRTC", "the screen's addresses;", "drawing in between", size=13)
+    f.chip(40, 110, 260, 130, "chip", "U15 the ACRTC", "screen addresses, with", "drawing in the gaps", size=13)
     f.chip(380, 110, 230, 130, "chip", "U28, U29", "74ACT573: hold the", "address (VA0-VA15)", size=13)
     f.wire([(302, 160), (378, 160)], ADDR, 3)
     f.text(340, 150, "MA, MAD", size=11, color=ADDR, weight="bold", anchor="middle")
@@ -290,27 +292,27 @@ def dot_path():
     f.chip(760, 270, 240, 80, "font", "U34 the font, U35", "where MA19 is high: a", "character's shape", size=13)
     f.wire([(880, 268), (880, 242)], DATA, 3, arrow="end")
     # the shift registers
-    f.chip(380, 430, 260, 120, "dots", "U36, U37: 74F299", "the word loaded once, then", "shifted a dot a tick", size=13)
+    f.chip(380, 430, 260, 120, "dots", "U36, U37: 74F299", "the word loaded once, then", "shifted out a dot a clock", size=13)
     f.wire([(720, 242), (720, 410), (510, 410), (510, 428)], DATA, 3)
     f.text(712, 404, "DL0-7, DH0-7: the word read to show", size=11, color=DATA, weight="bold", anchor="end")
     f.chip(40, 430, 260, 120, "dots", "U16 25.175 MHz", "U17 74F163: counts the dots,", "makes the chip's 2CLK", size=13)
     f.wire([(302, 490), (378, 490)], CTRL, 2.5)
     f.text(340, 480, "the dot clock", size=11, color=CTRL, weight="bold", anchor="middle")
     f.wire([(130, 428), (130, 242)], CTRL, 2.5)
-    f.text(138, 340, "2CLK: a quarter", size=11, color=CTRL, weight="bold")
-    f.chip(720, 430, 230, 120, "dots", "U38, U41", "the dot delayed into step;", "gated by colour", size=13)
+    f.text(138, 340, "2CLK = dot clock / 4", size=11, color=CTRL, weight="bold")
+    f.chip(720, 430, 230, 120, "dots", "U38, U41", "the dot delayed to line up,", "then gated by colour", size=13)
     f.wire([(642, 490), (718, 490)], DATA, 3)
     f.text(680, 480, "a dot", size=11, color=DATA, weight="bold", anchor="middle")
-    f.chip(720, 590, 230, 90, "dots", "U39, U40", "the colour register:", "R, G, B off; sync polarity", size=13)
+    f.chip(720, 590, 230, 90, "dots", "U39, U40", "the colour register: which", "of R, G, B light; sync polarity", size=13)
     f.wire([(835, 588), (835, 552)], CTRL, 2.5)
-    f.chip(1030, 430, 230, 120, "dots", "J4: VGA (DE-15)", "R, G, B through 470 ohms;", "HSYNC, VSYNC through 68",
+    f.chip(1030, 430, 230, 120, "dots", "J4: VGA (DE-15)", "R, G, B through 470 ohms;", "HSYNC, VSYNC through 68 ohms",
            size=13)
     f.wire([(952, 490), (1028, 490)], DATA, 3)
     f.text(990, 480, "R G B", size=11, color=DATA, weight="bold", anchor="middle")
     f.wire([(250, 242), (250, 380), (1180, 380), (1180, 428)], CTRL, 2.5)
     f.text(1010, 374, "HSYNC, VSYNC (U42 sets their polarity)", size=11, color=CTRL, weight="bold")
-    f.lines(24, 612, ["One screen is 640 x 480 dots,", "one bit a dot: 19,200 words.", "The RAMs hold six screens,",
-                      "and the font below them."], size=13, gap=19)
+    f.lines(24, 612, ["One screen is 640 x 480 dots,", "one bit a dot: 19,200 words.", "The RAMs have room for six;",
+                      "in use: one, and the font's", "eight pictures below it."], size=13, gap=19)
     f.lines(380, 612, ["25.175 million dots a second:", "a word every 16 dots,", "four of the chip's cycles."],
             size=13, gap=19)
     f.legend(24, 706, [("wire", ADDR, "address"), ("wire", DATA, "data, dots"), ("wire", CTRL, "clocks, syncs"),
@@ -320,35 +322,35 @@ def dot_path():
 
 # ---------------------------------------------------------------------------------------------------------------
 def ps2():
-    f = Figure(1280, 560, "The PS/2 section of the video card: two latches and two flags between the P32W and the "
+    f = Figure(1280, 560, "The PS/2 section of the video card: two registers and two flags between the P32W and the "
                           "ATmega")
-    f.title_block("The keyboard and the mouse: two latches, two flags",
-                  "The ATmega never touches the P32W's bus. Each side leaves a byte in a latch and sets a flag; the "
+    f.title_block("The keyboard and the mouse: two registers, two flags",
+                  "The ATmega never touches the P32W's bus. Each side leaves a byte in a register and sets a flag; the "
                   "other side takes it and clears the flag.")
     f.chip(40, 140, 250, 300, "bus", "the P32W", "through the bus side:", "reads DF0C, writes DF08", size=13)
     f.chip(990, 140, 250, 300, "ps2", "U51 ATmega328P", "16 MHz; firmware from", "the YACC1 design", size=13)
-    # the data latch and FULL
-    f.chip(440, 130, 360, 90, "ps2", "U52 the data latch", "74HCT574: the byte the", "ATmega leaves", size=13)
+    # the data register and FULL
+    f.chip(440, 130, 360, 90, "ps2", "U52 the data register", "74HCT574: holds the byte", "the ATmega leaves", size=13)
     f.wire([(988, 175), (802, 175)], DATA, 3)
     f.text(895, 166, "a byte; LDDATA", size=11, color=DATA, weight="bold", anchor="middle")
     f.wire([(438, 175), (292, 175)], DATA, 3)
     f.text(365, 166, "read DF0C", size=11, color=DATA, weight="bold", anchor="middle")
-    f.circle(620, 268, 18, stroke=INK, fill="#fbbf24", sw=2)
-    f.text(650, 266, "FULL", size=14, weight="bold")
+    f.rect(602, 250, 36, 36, stroke=INK, fill="#fbbf24", sw=2, rx=3)
+    f.text(650, 266, "FULL (U54, a flip-flop)", size=14, weight="bold")
     f.text(650, 284, "set by the load; cleared a clock after DF0C is read", size=12, color=MUTED)
     f.wire([(988, 250), (640, 250)], CTRL, 2.5, arrow="end")
     f.text(900, 244, "sets", size=11, color=CTRL, weight="bold")
     f.wire([(292, 250), (600, 250)], CTRL, 2.5, arrow="end")
     f.text(330, 244, "clears", size=11, color=CTRL, weight="bold")
-    # the command latch and BUSY
-    f.chip(440, 330, 360, 90, "ps2", "U53 the command latch", "74HCT574: a command for", "the ATmega", size=13)
+    # the command register and BUSY
+    f.chip(440, 330, 360, 90, "ps2", "U53 the command register", "74HCT574: holds a command", "for the ATmega", size=13)
     f.wire([(292, 375), (438, 375)], DATA, 3)
     f.text(365, 366, "write DF08", size=11, color=DATA, weight="bold", anchor="middle")
     f.wire([(802, 375), (988, 375)], DATA, 3)
     f.text(895, 366, "-RDCMD", size=11, color=DATA, weight="bold", anchor="middle")
-    f.circle(620, 468, 18, stroke=INK, fill="#fbbf24", sw=2)
-    f.text(650, 466, "BUSY", size=14, weight="bold")
-    f.text(650, 484, "set when the command is taken; cleared by the ATmega", size=12, color=MUTED)
+    f.rect(602, 450, 36, 36, stroke=INK, fill="#fbbf24", sw=2, rx=3)
+    f.text(650, 466, "BUSY (U54, a flip-flop)", size=14, weight="bold")
+    f.text(650, 484, "set when the P32W writes a command; cleared when the ATmega reads it", size=12, color=MUTED)
     f.wire([(292, 450), (600, 450)], CTRL, 2.5, arrow="end")
     f.text(330, 444, "sets", size=11, color=CTRL, weight="bold")
     f.wire([(988, 450), (640, 450)], CTRL, 2.5, arrow="end")
@@ -367,7 +369,7 @@ def interrupts():
                   "default jumpers: window 5, both on level 4.")
     for d, (kind, name, asks, jp) in enumerate((("ps2", "device 0: PS/2", "FULL, with the ATmega's interrupts on",
                                                  ("JP6 PL2", "JP5 PL1", "JP4 PL0")),
-                                                ("chip", "device 1: the chip", "its IRQ pin: what the chip enables",
+                                                ("chip", "device 1: the chip", "its IRQ pin, for the events software enabled",
                                                  ("JP9 CL2", "JP8 CL1", "JP7 CL0")))):
         y = 100 + d * 200
         f.area(40, y, 300, 60, kind, rx=4)
@@ -384,16 +386,17 @@ def interrupts():
             f.text(577, yy - 5, pin, size=11, color=CTRL, weight="bold", anchor="middle")
     f.wire([(772, 185), (880, 185), (880, 285)], CTRL, 2.5, arrow=None)
     f.wire([(772, 385), (880, 385), (880, 285), (940, 285)], CTRL, 2.5)
-    f.text(950, 290, "-IRQ4: the output the jumpers name", size=13, color=CTRL, weight="bold")
+    f.text(950, 290, "-IRQ4: the line the jumpers choose", size=13, color=CTRL, weight="bold")
     f.lines(950, 326, ["Level 4 is CBA = 100: A and B fitted (0),", "C open (1). While a device is not asking,",
-                       "its D is 1: code 8 or more, no line."], size=12, color=MUTED)
+                       "its D is 1: code 12 here, no output.", "At levels 0 and 1 the code is 8 or 9,",
+                       "outputs that are not connected."], size=12, color=MUTED)
     # the acknowledge
     y = 530
     f.text(24, y - 14, "Who is it? The acknowledge cycle for level 4", size=15, weight="bold")
     steps = [("irq", "U57 74F138", "-IACK low, A4-A2 = 4:", "line 4 of 8 goes low"),
              ("irq", "U58 GAL VINT", "which device asks on", "that level, by its jumpers"),
              ("bus", "U14 GAL VRD", "the vector on HD0-HD7:", "window x 16 + device"),
-             ("bus", "lane 0's 245", "the vector on D0-D7;", "-ACK from VDEC")]
+             ("bus", "U10, lane 0's buffer", "the vector on D0-D7;", "-ACK from VDEC")]
     for i, (k, a, b, c) in enumerate(steps):
         x = 40 + i * 306
         f.chip(x, y + 10, 260, 100, k, a, b, c, size=13)
@@ -455,7 +458,7 @@ def jumpers():
     f.rect(x + 50, y, 20, 36, stroke=INK, fill=INK, sw=1, rx=3)
     f.text(x + 60, y + 82, "JP11", size=11, anchor="middle", mono=True)
     f.lines(x + 60, y + 110, ["1-2: 128K RAMs", "(2-3: 512K)"], size=12, anchor="middle")
-    f.lines(24, 380, ["Bit 2 on the left, as a number is written. Window 5 is 101: WIN1 fitted, WIN0 and WIN2 open. "
+    f.lines(24, 380, ["Drawn with bit 2 on the left, as a binary number is written (on the board JP1 is nearest the bus). Window 5 is 101: WIN1 fitted, WIN0 and WIN2 open. "
                       "Level 4 is 100: bits 0 and 1 fitted, bit 2 open.",
                       "No other card may use the same window, or the same level; the card's own two devices may share one level."], size=13, gap=20)
     f.save(out("jumpers.svg"))
@@ -463,15 +466,15 @@ def jumpers():
 
 # ---------------------------------------------------------------------------------------------------------------
 def key_press():
-    f = Figure(1300, 516, "A key press on the video card, from the keyboard to the console: six steps")
+    f = Figure(1300, 566, "A key press on the video card, from the keyboard to the console: six steps")
     f.title_block("A key press reaches the console",
                   "Section 11's example at the default jumpers: the user presses A; the kernel echoes a.")
-    steps = [("ps2", "1. the key", ["the ATmega makes", "0x61 ('a'), loads", "the data latch: FULL"]),
-             ("irq", "2. the request", ["FULL asks: U55", "pulls -IRQ4 low"]),
+    steps = [("ps2", "1. the key", ["the ATmega makes", "0x61 ('a'), loads", "the data register: FULL"]),
+             ("irq", "2. the request", ["FULL set: U55", "pulls -IRQ4 low"]),
              ("irq", "3. acknowledge", ["-IACK, A4-A2 = 4:", "the card gives the", "vector 0x50"]),
              ("ps2", "4. the read", ["the handler reads", "DF0C: 0x61; FULL", "clears: -IRQ4 let go"]),
-             ("chip", "5. the echo", ["AGCPY, five words,", "to DF04: the chip", "copies the shape"]),
-             ("chip", "6. FIFO empty", ["the chip asks on", "level 4: vector", "0x51, the next words"])]
+             ("chip", "5. the echo", ["about 20 words: the", "cursor off, AGCPY,", "the cursor back"]),
+             ("chip", "6. FIFO empty", ["words still wait: the", "chip asks, vector", "0x51; eight more"])]
     w, g = 186, 22
     for i, (k, head, rows) in enumerate(steps):
         x = 30 + i * (w + g)
@@ -484,14 +487,16 @@ def key_press():
     rows = [("step 3", "an acknowledge cycle: one clock", "-IACK low, A4-A2 = 4; the card puts 0x50 on D0-D7 and "
                                                            "pulls -ACK"),
             ("step 4", "a byte read of 0xFFFF_DF0C: one clock", "the byte 0x61 on D0-D7; FULL clears a clock later"),
-            ("step 5", "five halfword writes of 0xFFFF_DF04", "each four clocks, three of them waits: 20 clocks, "
-                                                              "6.7 µs at 3 MHz")]
+            ("step 5", "DF00 = 0, a status read of DF00, eight halfword writes of DF04",
+             "each a four-clock chip access, three clocks of it waits: ten of them, 40 clocks, 13.3 µs at 3 MHz"),
+            ("step 6", "DF00 = CCR, DF04 = the interrupt mask",
+             "the chip's \"write FIFO empty\" interrupt on while words wait in the kernel, off again when none do")]
     for i, (a, b, c) in enumerate(rows):
         y = 322 + i * 50
         f.text(30, y, a, size=13, weight="bold", mono=True)
         f.text(120, y, b, size=13, weight="bold")
         f.text(120, y + 20, c, size=12, color=MUTED)
-    f.legend(30, 494, [("ps2", "the PS/2 section"), ("irq", "interrupts"), ("chip", "the chip")], size=12)
+    f.legend(30, 544, [("ps2", "the PS/2 section"), ("irq", "interrupts"), ("chip", "the chip")], size=12)
     f.save(out("key-press.svg"))
 
 

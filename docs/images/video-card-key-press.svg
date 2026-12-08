@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="516" viewBox="0 0 1300 516" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="A key press on the video card, from the keyboard to the console: six steps">
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="566" viewBox="0 0 1300 566" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="A key press on the video card, from the keyboard to the console: six steps">
 <title>A key press on the video card, from the keyboard to the console: six steps</title>
 <defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
-<rect x="0.5" y="0.5" width="1299" height="515" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="1299" height="565" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A key press reaches the console</text>
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Section 11's example at the default jumpers: the user presses A; the kernel echoes a.</text>
 <rect x="30" y="110" width="186" height="130" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="123" y="138" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">1. the key</text>
 <text x="123" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the ATmega makes</text>
 <text x="123" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0x61 ('a'), loads</text>
-<text x="123" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the data latch: FULL</text>
+<text x="123" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the data register: FULL</text>
 <rect x="238" y="110" width="186" height="130" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="331" y="138" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">2. the request</text>
-<text x="331" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">FULL asks: U55</text>
+<text x="331" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">FULL set: U55</text>
 <text x="331" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">pulls -IRQ4 low</text>
 <path d="M218,175 L236,175" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
 <rect x="446" y="110" width="186" height="130" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
@@ -28,15 +28,15 @@
 <path d="M634,175 L652,175" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
 <rect x="862" y="110" width="186" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="955" y="138" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">5. the echo</text>
-<text x="955" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">AGCPY, five words,</text>
-<text x="955" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">to DF04: the chip</text>
-<text x="955" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">copies the shape</text>
+<text x="955" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">about 20 words: the</text>
+<text x="955" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">cursor off, AGCPY,</text>
+<text x="955" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the cursor back</text>
 <path d="M842,175 L860,175" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
 <rect x="1070" y="110" width="186" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="1163" y="138" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">6. FIFO empty</text>
-<text x="1163" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">the chip asks on</text>
-<text x="1163" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">level 4: vector</text>
-<text x="1163" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0x51, the next words</text>
+<text x="1163" y="168" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">words still wait: the</text>
+<text x="1163" y="187" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">chip asks, vector</text>
+<text x="1163" y="206" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0x51; eight more</text>
 <path d="M1050,175 L1068,175" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
 <text x="30" y="290" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">On the bus</text>
 <text x="30" y="322" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">step 3</text>
@@ -46,12 +46,15 @@
 <text x="120" y="372" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">a byte read of 0xFFFF_DF0C: one clock</text>
 <text x="120" y="392" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the byte 0x61 on D0-D7; FULL clears a clock later</text>
 <text x="30" y="422" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">step 5</text>
-<text x="120" y="422" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">five halfword writes of 0xFFFF_DF04</text>
-<text x="120" y="442" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">each four clocks, three of them waits: 20 clocks, 6.7 µs at 3 MHz</text>
-<rect x="30" y="481" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="58" y="494" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the PS/2 section</text>
-<rect x="185.6" y="481" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="213.6" y="494" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">interrupts</text>
-<rect x="301.6" y="481" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="329.6" y="494" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the chip</text>
+<text x="120" y="422" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">DF00 = 0, a status read of DF00, eight halfword writes of DF04</text>
+<text x="120" y="442" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">each a four-clock chip access, three clocks of it waits: ten of them, 40 clocks, 13.3 µs at 3 MHz</text>
+<text x="30" y="472" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">step 6</text>
+<text x="120" y="472" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">DF00 = CCR, DF04 = the interrupt mask</text>
+<text x="120" y="492" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the chip's "write FIFO empty" interrupt on while words wait in the kernel, off again when none do</text>
+<rect x="30" y="531" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="58" y="544" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the PS/2 section</text>
+<rect x="185.6" y="531" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="213.6" y="544" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">interrupts</text>
+<rect x="301.6" y="531" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="329.6" y="544" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the chip</text>
 </svg>

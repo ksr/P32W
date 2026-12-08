@@ -32,7 +32,7 @@
 <text x="577" y="251" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">A</text>
 <rect x="40" y="300" width="300" height="60" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="190" y="325" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">device 1: the chip</text>
-<text x="190" y="345" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">its IRQ pin: what the chip enables</text>
+<text x="190" y="345" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">its IRQ pin, for the events software enabled</text>
 <path d="M340,330 L598,330" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="360" y="322" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">D: 0 while asking</text>
 <rect x="600" y="300" width="170" height="170" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
@@ -58,10 +58,12 @@
 <text x="577" y="451" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">A</text>
 <path d="M772,185 L880,185 L880,285" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M772,385 L880,385 L880,285 L940,285" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="950" y="290" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ4: the output the jumpers name</text>
+<text x="950" y="290" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ4: the line the jumpers choose</text>
 <text x="950" y="326" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Level 4 is CBA = 100: A and B fitted (0),</text>
 <text x="950" y="341.6" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">C open (1). While a device is not asking,</text>
-<text x="950" y="357.2" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">its D is 1: code 8 or more, no line.</text>
+<text x="950" y="357.2" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">its D is 1: code 12 here, no output.</text>
+<text x="950" y="372.8" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">At levels 0 and 1 the code is 8 or 9,</text>
+<text x="950" y="388.4" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">outputs that are not connected.</text>
 <text x="24" y="516" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Who is it? The acknowledge cycle for level 4</text>
 <rect x="40" y="540" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="170" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U57 74F138</text>
@@ -84,7 +86,7 @@
 <text x="666" y="559" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
 <path d="M608,590 L650,590" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <rect x="958" y="540" width="260" height="100" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="1088" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lane 0's 245</text>
+<text x="1088" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U10, lane 0's buffer</text>
 <text x="1088" y="594.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">the vector on D0-D7;</text>
 <text x="1088" y="609.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">-ACK from VDEC</text>
 <circle cx="972" cy="554" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>

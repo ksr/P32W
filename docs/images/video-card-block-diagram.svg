@@ -14,22 +14,22 @@
 <text x="758" y="146" font-size="11" fill="#be185d" text-anchor="start" font-weight="bold">R, G, B, HSYNC, VSYNC</text>
 <rect x="1000" y="170" width="290" height="110" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="1145" y="213.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the PS/2 section</text>
-<text x="1145" y="229.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U51 ATmega328P, U52 data latch,</text>
-<text x="1145" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U53 command latch, U54 FULL, BUSY</text>
+<text x="1145" y="229.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U51 ATmega328P, U52 data register,</text>
+<text x="1145" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U53 command register, U54 FULL, BUSY</text>
 <path d="M1145,168 L1145,112" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
 <text x="1153" y="146" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">keyboard, mouse</text>
 <rect x="330" y="170" width="200" height="110" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
 <text x="430" y="213.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the font</text>
-<text x="430" y="229.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">U34 27C256,</text>
-<text x="430" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U35 onto the word</text>
+<text x="430" y="229.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">U34 27C256; U35 puts</text>
+<text x="430" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">its byte on the word</text>
 <rect x="40" y="170" width="260" height="110" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
 <text x="170" y="213.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">text method A</text>
 <text x="170" y="229.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U43-U50: eight sockets, its own</text>
 <text x="170" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">character ROM; empty for now</text>
 <rect x="40" y="340" width="300" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="190" y="393.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U15 HD63484 ACRTC</text>
-<text x="190" y="409.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the chip: the raster, drawing,</text>
-<text x="190" y="424.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">the memory cycles</text>
+<text x="190" y="409.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the chip: screen timing,</text>
+<text x="190" y="424.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">drawing, memory cycles</text>
 <rect x="400" y="340" width="540" height="130" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="670" y="393.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the frame buffer</text>
 <text x="670" y="409.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U28, U29 74ACT573 address latches; U30, U31 RAMs,</text>
@@ -52,7 +52,7 @@
 <rect x="40" y="600" width="540" height="130" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="310" y="653.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the bus side</text>
 <text x="310" y="669.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U1-U14: buffers, 2 x 74HCT688,</text>
-<text x="310" y="684.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GALs VSEL, VDEC, VWT, VRD; U9 CS; U10, U11 lanes</text>
+<text x="310" y="684.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GALs VSEL, VDEC, VWT, VRD; U9 makes CS; U10, U11</text>
 <path d="M500,544 L500,598" fill="none" stroke="#0e7490" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0e7490)" marker-start="url(#arr-0e7490)"/>
 <text x="508" y="576" font-size="11" fill="#0e7490" text-anchor="start" font-weight="bold">lanes 0, 1</text>
 <path d="M70,598 L70,472" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
@@ -66,7 +66,7 @@
 <rect x="900" y="600" width="390" height="130" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="1095" y="653.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupts</text>
 <text x="1095" y="669.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U55, U56 74LS145, U57 74F138,</text>
-<text x="1095" y="684.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U58 GAL VINT</text>
+<text x="1095" y="684.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U58 GAL VINT: tells VRD the device</text>
 <path d="M638,690 L582,690" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="610" y="680" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">window</text>
 <path d="M842,690 L898,690" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
@@ -77,15 +77,18 @@
 <text x="1262" y="330" font-size="11" fill="#dc2626" text-anchor="end" font-weight="bold">FULL</text>
 <path d="M120,774 L120,732" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="128" y="772" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">A2-A31, BE0-BE3</text>
-<path d="M280,732 L280,768" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<text x="288" y="760" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">D0-D15</text>
-<path d="M400,774 L400,732" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="408" y="750" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR, -IACK,</text>
-<text x="408" y="764.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CLK, -CLK, -RES</text>
+<path d="M250,732 L250,768" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="258" y="750" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">D0-D15; zeros on</text>
+<text x="258" y="764.3" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">D16-D31 (U12, U13)</text>
+<path d="M392,774 L392,732" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="400" y="750" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR, -IACK,</text>
+<text x="400" y="764.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CLK, -CLK, -RES</text>
 <path d="M530,732 L530,768" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="538" y="760" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK, -WAIT</text>
 <path d="M1090,732 L1090,768" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="1098" y="760" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ0-7</text>
+<path d="M1190,774 L1190,732" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1198" y="760" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IACK, A4-A2</text>
 <rect x="24" y="776" width="1272" height="80" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <path d="M34,800 L1286,800" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="1280" y="795" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">the address, BE0-BE3</text>
