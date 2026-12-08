@@ -469,7 +469,7 @@ def timing(write):
                color=INK)
     f.text(24, 660, "Design figures, from the parts' datasheets and the gate-by-gate simulation.", size=12,
            color=MUTED)
-    t.key(24, 696, level="a single line: high or low")
+    t.key(24, 696)
     f.save(out("write-cycle.svg" if write else "read-cycle.svg"))
 
 

@@ -80,8 +80,6 @@
 <text x="72" y="701" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
 <path d="M224,696 L230,687 L258,687 L264,696 L258,705 L230,705 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="272" y="701" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
-<path d="M444,696 L484,696" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="492" y="701" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
-<path d="M664,687 L678,687 L678,705 L704,705" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
-<text x="712" y="701" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a single line: high or low</text>
+<path d="M444,687 L458,687 L458,705 L484,705" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="492" y="701" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
 </svg>

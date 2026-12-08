@@ -172,6 +172,7 @@ class Timing:
     def __init__(self, fig, x0, y0, step_w, row_h=46, name_w=170):
         self.f, self.x0, self.y0, self.sw, self.rh, self.nw = fig, x0, y0, step_w, row_h, name_w
         self.row = 0
+        self.used = set()       # the shapes the rows draw, so that the key shows only those
 
     def X(self, t): return self.x0 + self.nw + t * self.sw
 
@@ -182,22 +183,27 @@ class Timing:
         for i, l in enumerate(labels):
             f.text((self.X(i) + self.X(i + 1)) / 2, y_top - 8, l, size=13, anchor="middle", color=MUTED, weight="bold")
 
-    def key(self, x, y, level="high, then low"):
-        """The key to the waveform shapes, in one line. level: the words for the single-line shape."""
+    def key(self, x, y, level="a line, high or low"):
+        """The key to the waveform shapes, in one line: only the shapes the picture uses (call it after the rows).
+        level: the words for the single-line shape."""
         f, e = self.f, 6
-        f.path("M%g,%g L%g,%g L%g,%g L%g,%g L%g,%g L%g,%g Z" % (x, y, x + e, y - 9, x + 40 - e, y - 9, x + 40, y,
-                                                         x + 40 - e, y + 9, x + e, y + 9), INK, 1.8)
-        f.text(x + 48, y + 5, "a value on the lines", size=12)
-        x += 200
-        f.path("M%g,%g L%g,%g L%g,%g L%g,%g L%g,%g L%g,%g Z" % (x, y, x + e, y - 9, x + 40 - e, y - 9, x + 40, y,
-                                                         x + 40 - e, y + 9, x + e, y + 9), INK, 1.8, fill="#e5e7eb")
-        f.text(x + 48, y + 5, "changing: not valid yet", size=12)
-        x += 220
-        f.path("M%g,%g L%g,%g" % (x, y, x + 40, y), MUTED, 1.6, dash="5 4")
-        f.text(x + 48, y + 5, "nobody drives the lines", size=12)
-        x += 220
-        f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (x, y - 9, x + 14, y - 9, x + 14, y + 9, x + 40, y + 9), CTRL, 2)
-        f.text(x + 48, y + 5, level, size=12)
+        if "bus" in self.used:
+            f.path("M%g,%g L%g,%g L%g,%g L%g,%g L%g,%g L%g,%g Z" % (x, y, x + e, y - 9, x + 40 - e, y - 9, x + 40, y,
+                                                             x + 40 - e, y + 9, x + e, y + 9), INK, 1.8)
+            f.text(x + 48, y + 5, "a value on the lines", size=12)
+            x += 200
+        if "x" in self.used:
+            f.path("M%g,%g L%g,%g L%g,%g L%g,%g L%g,%g L%g,%g Z" % (x, y, x + e, y - 9, x + 40 - e, y - 9, x + 40, y,
+                                                             x + 40 - e, y + 9, x + e, y + 9), INK, 1.8, fill="#e5e7eb")
+            f.text(x + 48, y + 5, "changing: not valid yet", size=12)
+            x += 220
+        if "z" in self.used:
+            f.path("M%g,%g L%g,%g" % (x, y, x + 40, y), MUTED, 1.6, dash="5 4")
+            f.text(x + 48, y + 5, "nobody drives the lines", size=12)
+            x += 220
+        if self.used & {0, 1}:
+            f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (x, y - 9, x + 14, y - 9, x + 14, y + 9, x + 40, y + 9), CTRL, 2)
+            f.text(x + 48, y + 5, level, size=12)
 
     def signal(self, name, pieces, color=INK, note=None, label_color=None):
         f = self.f
@@ -207,6 +213,7 @@ class Timing:
         f.text(self.x0, mid + 5, name, size=14, color=label_color or color, weight="bold", mono=True)
         e = 6       # the slope of an edge, in pixels
         for a, b, lv in pieces:
+            self.used.add(lv)
             xa, xb = self.X(a), self.X(b)
             if lv in (0, 1):
                 yy = hi if lv == 1 else lo

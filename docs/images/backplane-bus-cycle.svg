@@ -91,5 +91,5 @@
 <path d="M444,662 L484,662" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
 <text x="492" y="667" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
 <path d="M664,653 L678,653 L678,671 L704,671" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
-<text x="712" y="667" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a single line: high or low</text>
+<text x="712" y="667" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
 </svg>

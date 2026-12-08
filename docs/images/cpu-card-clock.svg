@@ -95,12 +95,8 @@
 <text x="24" y="556" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">When STALL or HOLD is raised, CCLK's rising edge is left out: the same microword runs again and nothing has changed.</text>
 <path d="M24,592 L30,583 L58,583 L64,592 L58,601 L30,601 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="72" y="597" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
-<path d="M224,592 L230,583 L258,583 L264,592 L258,601 L230,601 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
-<text x="272" y="597" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
-<path d="M444,592 L484,592" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="492" y="597" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
-<path d="M664,583 L678,583 L678,601 L704,601" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
-<text x="712" y="597" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">high, then low</text>
+<path d="M224,583 L238,583 L238,601 L264,601" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="272" y="597" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
 <path d="M44,629 L44,609" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#arr-dc2626)"/>
 <text x="58" y="625" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">an edge that is left out when the clock is held</text>
 </svg>

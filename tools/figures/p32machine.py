@@ -145,5 +145,5 @@ def bus_cycle(path, notes=()):
                       "-WAIT low, and the cycle takes another period of CLK."], size=12, gap=16, color=MUTED)
     for i, n in enumerate(notes):
         f.text(24, 636 + 18 * i, n, size=12, color=MUTED)
-    t.key(24, 662 + 18 * len(notes), level="a single line: high or low")
+    t.key(24, 662 + 18 * len(notes))
     f.save(path)
