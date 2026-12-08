@@ -8,6 +8,8 @@ and `generators/card_video.py` is revision 2's netlist since D106
 (2026-11-12): the generator this page describes is in the repository's
 history, last in commit `78473d7`.
 
+Revision 2 explained with pictures, for a first reading: [video card: how it works](video-card-how-it-works.md).
+
 **Status:** DESCRIBES THE NETLIST AS BUILT AND VERIFIED (2026-10-30),
 `generators/card_video.py` (every chip and GAL equation comes from there;
 the font from `generators/gen_font.py`). The card's summary, its parts by

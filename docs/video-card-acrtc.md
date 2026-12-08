@@ -21,6 +21,8 @@ in commit `5d447f7`) have made way for this card's in
 `hardware/video-card/kicad`.
 D103, D104, D105, D106, D107, D108, D109, D110; D50, D52, D53, D57, D72, D98.
 
+Revision 2 explained with pictures, for a first reading: [video card: how it works](video-card-how-it-works.md).
+
 The card is YACC1-D's video card V3, which is not being built for the YACC1
 (YACC1-D's `docs/cards/video-v3.md`; its section 13 sorts the
 design for another bus). **The memory side and the dot path are taken as
