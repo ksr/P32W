@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="950" viewBox="0 0 1320 950" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W disk card: the bus at the bottom, the card bus CD in the middle, the four ports and the front edge at the top">
+<title>Block diagram of the P32W disk card: the bus at the bottom, the card bus CD in the middle, the four ports and the front edge at the top</title>
+<defs><marker id="arr-0f766e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1319" height="949" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The disk card: block diagram</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Drawn as the card stands: the bus connectors at the bottom, the drive connectors along the front edge at the top.</text>
+<rect x="24" y="76" width="1272" height="34" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="660" y="99" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge: J4, J5 (CompactFlash adapters), J6, J7 (IDE ribbon cables), the DISK lamps</text>
+<rect x="40" y="190" width="190" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="135" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 0</text>
+<text x="135" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U24-U26</text>
+<text x="135" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">J4: CompactFlash 0</text>
+<path d="M135,188 L135,112" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0f766e)" marker-start="url(#arr-0f766e)"/>
+<rect x="250" y="190" width="190" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="345" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 1</text>
+<text x="345" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U27-U29</text>
+<text x="345" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">J5: CompactFlash 1</text>
+<path d="M345,188 L345,112" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0f766e)" marker-start="url(#arr-0f766e)"/>
+<rect x="460" y="190" width="190" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="555" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 2</text>
+<text x="555" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U30-U32</text>
+<text x="555" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">J6: IDE channel A</text>
+<path d="M555,188 L555,112" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0f766e)" marker-start="url(#arr-0f766e)"/>
+<rect x="670" y="190" width="190" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="765" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 3</text>
+<text x="765" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U33-U35</text>
+<text x="765" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">J7: IDE channel B</text>
+<path d="M765,188 L765,112" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0f766e)" marker-start="url(#arr-0f766e)"/>
+<text x="146" y="140" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">DD0-DD15, DA2-0,</text>
+<text x="146" y="154.3" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">-CS0, -CS1, -DIOR, -DIOW</text>
+<rect x="890" y="190" width="190" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="985" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port control</text>
+<text x="985" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U21-U23</text>
+<text x="985" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">DKPORT0/1, 74HCT153</text>
+<path d="M888,240 L862,240" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M40,380 L1080,380" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
+<text x="790" y="370" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold">the card bus CD0-CD15</text>
+<path d="M135,292 L135,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M345,292 L345,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M555,292 L555,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M765,292 L765,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="300" y="430" width="190" height="80" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="395" y="458.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the read latch</text>
+<text x="395" y="474.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U19, U20: 74HCT574</text>
+<text x="395" y="489.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">holds a drive's data</text>
+<path d="M395,384 L395,428" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="530" y="430" width="230" height="80" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="645" y="458.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lane transceivers</text>
+<text x="645" y="474.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U11-U15: 5 x 74HCT245</text>
+<text x="645" y="489.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">CD to the right lanes</text>
+<path d="M645,384 L645,428" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M560,512 L560,802" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="590" y="560" width="170" height="60" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="675" y="586.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U16-U18: 74HCT541</text>
+<text x="675" y="602.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">zeros onto D8-D31</text>
+<path d="M675,622 L675,802" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<rect x="40" y="560" width="330" height="130" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="205" y="613.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the decode and the sequencer</text>
+<text x="205" y="629.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U1-U10: buffers, 2 x 74HCT688,</text>
+<text x="205" y="644.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GALs DKSEL, DKBE, DKDEC, DKSEQ, DKSTB</text>
+<path d="M120,780 L120,692" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="128" y="740" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">A2-A31, BE0-BE3</text>
+<path d="M240,824 L240,692" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="248" y="722" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR,</text>
+<text x="248" y="736.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IACK, CLK</text>
+<path d="M345,692 L345,824" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="353" y="740" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK, -WAIT</text>
+<path d="M280,558 L280,340 L985,340 L985,292" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="993" y="312" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">the port's number,</text>
+<text x="993" y="326.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">its register, S</text>
+<path d="M372,600 L510,600 L510,470 L528,470" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="442" y="594" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">lanes</text>
+<rect x="40" y="430" width="220" height="80" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="150" y="458.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupts</text>
+<text x="150" y="474.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U36-U39</text>
+<text x="150" y="489.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">DKIRQ, DKVEC, 74LS145, '85</text>
+<path d="M150,428 L150,384" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="158" y="410" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">ID, status, vector</text>
+<path d="M40,470 L12,470 L12,852 L500,852 L500,836" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="40" y="870" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ (one level for the card)</text>
+<rect x="860" y="420" width="430" height="200" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1075" y="508.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the DMA engine</text>
+<text x="1075" y="524.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U40-U80</text>
+<text x="1075" y="539.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">6 GALs, 12 x 74F163, 8 x 74HCT574 word buffers, drivers</text>
+<text x="1075" y="560" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">GALs DKDMA, DKDCTL, DKENG, DKEOUT, DKPSEL, DKMWD</text>
+<path d="M1040,384 L1040,418" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="1048" y="404" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">halfwords</text>
+<path d="M1080,622 L1080,802" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="1088" y="700" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">words; its registers</text>
+<path d="M960,622 L960,780" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="952" y="700" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">as a master: the address</text>
+<path d="M1220,622 L1220,824" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<text x="1228" y="700" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BREQ out,</text>
+<text x="1228" y="714.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BGNT in,</text>
+<text x="1228" y="728.6" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR</text>
+<path d="M1180,418 L1180,292 L1082,292" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1188" y="330" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">its port</text>
+<text x="1188" y="344.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">steps</text>
+<rect x="24" y="756" width="1272" height="80" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<path d="M34,780 L1286,780" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="760" y="775" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">the address, BE0-BE3</text>
+<path d="M34,802 L1286,802" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="760" y="797" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">the data D0-D31</text>
+<path d="M34,824 L1286,824" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="760" y="819" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">the strobes, CLK, -ACK, -WAIT, -IRQ0-7, -IACK, -BREQ, -BGNT</text>
+<text x="900" y="874" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">J1, J2: the bus (J3 brings only power in this slot)</text>
+<path d="M24,902 L50,902" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,902 L150.2,902" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M204.6,902 L230.6,902" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="236.6" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
+<rect x="304.8" y="893" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="332.8" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus and decode</text>
+<rect x="447.2" y="893" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="475.2" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">card bus</text>
+<rect x="550" y="893" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="578" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ports</text>
+<rect x="633" y="893" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="661" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">interrupts</text>
+<rect x="749" y="893" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="777" y="906" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">DMA engine</text>
+</svg>

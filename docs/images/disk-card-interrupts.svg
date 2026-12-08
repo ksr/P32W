@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Interrupts on the disk card: five sources share one level; the acknowledge cycle returns a vector naming the source">
+<title>Interrupts on the disk card: five sources share one level; the acknowledge cycle returns a vector naming the source</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Interrupts: five sources, one level, a vector for each</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Above: asking. Below: the acknowledge cycle, in which the card says which source asked. At the default jumpers: window 6, level 1.</text>
+<rect x="40" y="100" width="220" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="150" y="122" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 0: INTRQ0</text>
+<path d="M260,117 L338,117" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="40" y="144" width="220" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="150" y="166" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 1: INTRQ1</text>
+<path d="M260,161 L338,161" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="40" y="188" width="220" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="150" y="210" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 2: INTRQ2</text>
+<path d="M260,205 L338,205" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="40" y="232" width="220" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="150" y="254" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 3: INTRQ3</text>
+<path d="M260,249 L338,249" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="40" y="276" width="220" height="34" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="150" y="298" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">the engine: DMAIRQ</text>
+<path d="M260,293 L338,293" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="340" y="100" width="140" height="210" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="410" y="201.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U36 GAL DKIRQ</text>
+<text x="410" y="217.09" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">anyone asking?</text>
+<rect x="600" y="100" width="200" height="250" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="700" y="213.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U38 74LS145</text>
+<text x="700" y="229.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">a 4-to-10 decoder,</text>
+<text x="700" y="244.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">open-collector outputs</text>
+<path d="M482,150 L598,150" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="500" y="142" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">D: ANYN</text>
+<rect x="540" y="236" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="252" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="232" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="255" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6 L2</text>
+<path d="M556,250 L598,250" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="243" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">C</text>
+<rect x="540" y="270" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="286" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="266" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="289" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP5 L1</text>
+<path d="M556,284 L598,284" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="277" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">B</text>
+<rect x="540" y="304" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="320" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="323" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4 L0</text>
+<path d="M556,318 L598,318" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="311" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">A</text>
+<path d="M802,112 L900,112" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="117" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ0</text>
+<path d="M802,136 L900,136" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="910" y="141" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ1</text>
+<path d="M802,160 L900,160" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="165" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ2</text>
+<path d="M802,184 L900,184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="189" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ3</text>
+<path d="M802,208 L900,208" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="213" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ4</text>
+<path d="M802,232 L900,232" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="237" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ5</text>
+<path d="M802,256 L900,256" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="261" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ6</text>
+<path d="M802,280 L900,280" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="910" y="285" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ7</text>
+<path d="M802,304 L830,304" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round"/>
+<text x="838" y="309" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">output 8: not connected</text>
+<path d="M802,328 L830,328" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round"/>
+<text x="838" y="333" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">output 9: not connected</text>
+<text x="1000" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Asking:</text>
+<text x="1000" y="146.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">D = 0, the code is CBA = 1:</text>
+<text x="1000" y="163.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-IRQ1 is pulled low.</text>
+<text x="1000" y="180.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
+<text x="1000" y="197.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Nobody asking:</text>
+<text x="1000" y="214.5" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">D = 1, the code is 9:</text>
+<text x="1000" y="231.4" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">wired to nothing.</text>
+<text x="24" y="406" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Who is it? The acknowledge cycle for level 1</text>
+<rect x="40" y="430" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="170" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U39 74HCT85</text>
+<text x="170" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">-IACK, A4-A2 = 1</text>
+<text x="170" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">equals the jumpers: EQ</text>
+<circle cx="54" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="54" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="346" y="430" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="476" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U36 GAL DKIRQ</text>
+<text x="476" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">EQ and a source asking</text>
+<text x="476" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">VHIT: answer</text>
+<circle cx="360" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="360" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<path d="M302,480 L344,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="652" y="430" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="782" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U37 GAL DKVEC</text>
+<text x="782" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">window x 16 + the</text>
+<text x="782" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">lowest asking source</text>
+<circle cx="666" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="666" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<path d="M608,480 L650,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="958" y="430" width="260" height="100" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="1088" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lane 0's 245</text>
+<text x="1088" y="484.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">the vector on D0-D7</text>
+<text x="1088" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">-ACK from DKSTB</text>
+<circle cx="972" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="972" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<path d="M914,480 L956,480" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="24" y="570" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Port 2 asking, at the default jumpers: the vector is 6 x 16 + 2 = 0x62, and the CPU's CAUSE register becomes 0x8000_6201.</text>
+<text x="24" y="592" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">If no source is asking any more, the card does not answer.</text>
+<text x="24" y="636" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The interrupt status register, EFF4: a bit per source</text>
+<rect x="640" y="654" width="140" height="50" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="710" y="676" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="710" y="694" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 0</text>
+<rect x="490" y="654" width="140" height="50" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="560" y="676" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
+<text x="560" y="694" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 1</text>
+<rect x="340" y="654" width="140" height="50" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="410" y="676" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="410" y="694" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 2</text>
+<rect x="190" y="654" width="140" height="50" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="260" y="676" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 3</text>
+<text x="260" y="694" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port 3</text>
+<rect x="40" y="654" width="140" height="50" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="110" y="676" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 4</text>
+<text x="110" y="694" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the engine</text>
+<text x="800" y="684" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Bits 5 to 31 read 0.</text>
+</svg>

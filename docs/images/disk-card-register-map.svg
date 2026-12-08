@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The disk card's registers: the top 256 bytes of its window, a row per 32-bit word">
+<title>The disk card's registers: the top 256 bytes of its window, a row per 32-bit word</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1199" height="899" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The registers: the top 256 bytes of the card's window</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">At the default jumpers, window 6: EF00 below means 0xFFFF_EF00. A row is one 32-bit word; a column is one byte lane.</text>
+<text x="815" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+0: lane 0</text>
+<text x="815" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D0-D7</text>
+<text x="625" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+1: lane 1</text>
+<text x="625" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D8-D15</text>
+<text x="435" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+2: lane 2</text>
+<text x="435" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D16-D23</text>
+<text x="245" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+3: lane 3</text>
+<text x="245" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D24-D31</text>
+<text x="138" y="177" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF00</text>
+<rect x="722" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="815" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">data, low byte</text>
+<rect x="532" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="625" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">error / features</text>
+<rect x="342" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="435" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">sector count</text>
+<rect x="152" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="245" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LBA 7-0</text>
+<text x="924" y="177" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the task file (-CS0)</text>
+<rect x="527" y="147" width="386" height="50" rx="6" fill="none" stroke="#1f2328" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="138" y="225" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF04</text>
+<rect x="722" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="815" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LBA 15-8</text>
+<rect x="532" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="625" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LBA 23-16</text>
+<rect x="342" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="435" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">drive / head</text>
+<rect x="152" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="245" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">status / command</text>
+<text x="924" y="225" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the task file (-CS0)</text>
+<text x="138" y="273" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF08</text>
+<rect x="722" y="248" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="815" y="273" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<rect x="532" y="248" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="625" y="273" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<rect x="342" y="248" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="435" y="273" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<rect x="152" y="248" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="245" y="273" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<text x="924" y="273" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the control block (-CS1)</text>
+<text x="138" y="321" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF0C</text>
+<rect x="722" y="296" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="815" y="321" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<rect x="532" y="296" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="625" y="321" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<rect x="342" y="296" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="435" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">alt. status / control</text>
+<rect x="152" y="296" width="186" height="40" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="245" y="321" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">(not used by ATA)</text>
+<text x="924" y="321" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the control block (-CS1)</text>
+<text x="720" y="360" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">The dashed outline: a halfword at EF00 is the 16-bit data register, through which a sector passes.</text>
+<text x="138" y="396" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF00</text>
+<rect x="152" y="376" width="756" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="530" y="396" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 0: CompactFlash 0, the boot disk: 16 bytes, as above</text>
+<text x="138" y="432" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF10</text>
+<rect x="152" y="412" width="756" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="530" y="432" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 1: CompactFlash 1: 16 bytes, as above</text>
+<text x="138" y="468" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF20</text>
+<rect x="152" y="448" width="756" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="530" y="468" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 2: IDE channel A, master and slave: 16 bytes, as above</text>
+<text x="138" y="504" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF30</text>
+<rect x="152" y="484" width="756" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="530" y="504" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">port 3: IDE channel B, master and slave: 16 bytes, as above</text>
+<text x="138" y="553" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF40</text>
+<rect x="152" y="528" width="756" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="530" y="553" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMAADR: the address of the next word</text>
+<text x="924" y="553" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the DMA engine</text>
+<text x="138" y="601" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF44</text>
+<rect x="152" y="576" width="756" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="530" y="601" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMACNT: the words left</text>
+<text x="924" y="601" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the DMA engine</text>
+<text x="138" y="649" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EF48</text>
+<rect x="152" y="624" width="756" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="530" y="649" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMACTL: the engine's control and status</text>
+<text x="924" y="649" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the DMA engine</text>
+<rect x="150" y="670" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="688" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">EF4C-EFEF: nothing answers, a bus error</text>
+<text x="138" y="731" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EFF0</text>
+<rect x="722" y="706" width="186" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="815" y="731" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">ID: 2</text>
+<rect x="532" y="706" width="186" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="625" y="731" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">rev.: 1</text>
+<rect x="342" y="706" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="706" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="731" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">every device card has these</text>
+<text x="138" y="779" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">EFF4</text>
+<rect x="152" y="754" width="756" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="530" y="779" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupt status: bits 0-3 the ports, bit 4 the engine</text>
+<text x="24" y="824" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Every byte of EF00-EF3F answers a byte access, and reaches the drive; the data register also answers a halfword. The DMA registers and EFF4 answer only words.</text>
+<text x="24" y="844" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Every other byte, and the right one at the wrong size, is a bus error.</text>
+<rect x="24" y="863" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="876" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a port's registers (the drive's own)</text>
+<rect x="331.4" y="863" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="359.4" y="876" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the DMA engine</text>
+<rect x="481.5" y="863" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="509.5" y="876" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">ID, interrupt status</text>
+</svg>

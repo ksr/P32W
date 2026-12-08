@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="One word from the drive to memory: twelve clocks, two port reads and one bus write">
+<title>One word from the drive to memory: twelve clocks, two port reads and one bus write</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1279" height="599" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">One word, drive to memory: 12 clocks</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">DIR = 0, nothing else using the card or the bus. The bus is the engine's for clocks 10 to 12 only.</text>
+<rect x="136" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="179" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
+<text x="179" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">1st read</text>
+<rect x="226" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="269" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">2</text>
+<text x="269" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal"></text>
+<rect x="316" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="359" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">3</text>
+<text x="359" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal"></text>
+<rect x="406" y="110" width="86" height="70" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="449" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">4</text>
+<text x="449" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">pause</text>
+<rect x="496" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="539" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">5</text>
+<text x="539" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">2nd read</text>
+<rect x="586" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="629" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">6</text>
+<text x="629" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal"></text>
+<rect x="676" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="719" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">7</text>
+<text x="719" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal"></text>
+<rect x="766" y="110" width="86" height="70" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="809" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">8</text>
+<text x="809" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">pause</text>
+<rect x="856" y="110" width="86" height="70" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="899" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">9</text>
+<text x="899" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">ask</text>
+<rect x="946" y="110" width="86" height="70" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="989" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">10</text>
+<text x="989" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">grant</text>
+<rect x="1036" y="110" width="86" height="70" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1079" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">11</text>
+<text x="1079" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">write</text>
+<rect x="1126" y="110" width="86" height="70" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1169" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">12</text>
+<text x="1169" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">let go</text>
+<text x="269" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">the low halfword</text>
+<text x="629" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">the high halfword</text>
+<text x="1034" y="98" font-size="12" fill="#c2410c" text-anchor="middle" font-weight="bold">the bus side</text>
+<path d="M134,196 L134,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M224,196 L224,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M314,196 L314,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M404,196 L404,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M494,196 L494,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M584,196 L584,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M674,196 L674,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M764,196 L764,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M854,196 L854,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M944,196 L944,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1034,196 L1034,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1124,196 L1124,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1214,196 L1214,480" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="179" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="269" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="359" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="449" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="539" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="629" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="719" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="809" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="899" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="989" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="1079" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="1169" y="188" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="24" y="259" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-DIOR</text>
+<path d="M116,236 L224,236" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M224,272 L314,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314,236 L584,236" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M584,272 L674,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M674,236 L1232,236" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M224,236 L224,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314,236 L314,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M584,236 L584,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M674,236 L674,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="228.5" y="286" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">clock 2: the low half</text>
+<text x="24" y="317" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-BREQ</text>
+<path d="M116,294 L854,294" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M854,330 L1124,330" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1124,294 L1232,294" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M854,294 L854,330" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1124,294 L1124,330" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="858.5" y="344" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the engine asks</text>
+<text x="24" y="375" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-BGNT</text>
+<path d="M116,352 L944,352" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M944,388 L1214,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1214,352 L1232,352" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M944,352 L944,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1214,352 L1214,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="948.5" y="402" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the arbiter grants</text>
+<text x="24" y="433" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MWR</text>
+<path d="M116,410 L1061,410" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1061,446 L1125.8,446" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1125.8,410 L1232,410" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1061,410 L1061,446" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1125.8,410 L1125.8,446" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1061" y="470" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the write</text>
+<text x="24" y="520" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">A sector of 512 bytes is 128 words: 1,536 clocks, about 0.5 ms at 3 MHz. While -BGNT is high the bus is free for the CPU.</text>
+<path d="M24,547 L38,547 L38,565 L64,565" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="72" y="561" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+<rect x="560" y="548" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="588" y="561" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a port step</text>
+<rect x="682.6" y="548" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="710.6" y="561" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a pause</text>
+<rect x="778.8" y="548" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="806.8" y="561" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the bus side</text>
+</svg>

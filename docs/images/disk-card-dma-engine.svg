@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The DMA engine moving a word from a drive to memory: two port reads into the in buffer, then one bus write">
+<title>The DMA engine moving a word from a drive to memory: two port reads into the in buffer, then one bus write</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="619" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The DMA engine: a sector a word at a time, drive to memory</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">DIR = 0. From memory to the drive the arrows turn round: a bus read into the out buffer, then two port writes.</text>
+<rect x="30" y="120" width="200" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="130" y="158.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the drive</text>
+<text x="130" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">on DMACTL's port</text>
+<text x="130" y="189.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">its data register</text>
+<rect x="300" y="120" width="260" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="430" y="158.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the port side</text>
+<text x="430" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the same circuits as the CPU's</text>
+<text x="430" y="189.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">three clocks a halfword</text>
+<path d="M232,170 L298,170" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="240" y="160" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">DD</text>
+<rect x="650" y="100" width="240" height="60" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="770" y="126.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">in buffer, high half</text>
+<text x="770" y="142.09" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">2 x 74HCT574</text>
+<rect x="650" y="180" width="240" height="60" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="770" y="206.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">in buffer, low half</text>
+<text x="770" y="222.09" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">2 x 74HCT574</text>
+<path d="M562,150 L600,150 L600,130 L648,130" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M600,150 L600,210 L648,210" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="568" y="260" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">CD: 1st read into the low half,</text>
+<text x="568" y="275.6" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">2nd into the high half</text>
+<rect x="960" y="100" width="290" height="140" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1105" y="158.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the bus side</text>
+<text x="1105" y="174.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">-BREQ, -BGNT; one write cycle:</text>
+<text x="1105" y="189.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">the address, BE0-3, -MWR</text>
+<path d="M892,170 L958,170" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="900" y="160" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">D0-D31</text>
+<rect x="960" y="300" width="290" height="80" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1105" y="336.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a memory card</text>
+<text x="1105" y="352.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">answers with -ACK</text>
+<path d="M1105,242 L1105,298" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="1113" y="276" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">the word</text>
+<rect x="30" y="430" width="280" height="90" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="170" y="463.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMAADR</text>
+<text x="170" y="479.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">8 x 74F163: A31-A2,</text>
+<text x="170" y="494.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">counts up a word at a time</text>
+<rect x="340" y="430" width="280" height="90" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="480" y="463.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMACNT</text>
+<text x="480" y="479.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">4 x 74F163: the count,</text>
+<text x="480" y="494.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">inverted, counts up</text>
+<rect x="650" y="430" width="280" height="90" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="790" y="463.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DMACTL</text>
+<text x="790" y="479.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">GAL DKDCTL:</text>
+<text x="790" y="494.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">RUN, DIR, port, IE, DONE, ERR</text>
+<rect x="960" y="430" width="280" height="90" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1100" y="463.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the sequence</text>
+<text x="1100" y="479.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">GAL DKENG:</text>
+<text x="1100" y="494.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">which step, PH = 0, 1, 2</text>
+<path d="M1105,384 L1105,426" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1113" y="410" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK: the next step</text>
+<path d="M170,428 L170,400 L940,400 L940,200 L958,200" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="200" y="394" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">the address, onto A2-A31 in the bus cycle</text>
+<text x="24" y="560" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">After each word the address counts up by one word and the words left go down by one; at a count of 0 the engine stops, sets DONE and, if IE is 1, asks for an interrupt.</text>
+<text x="24" y="582" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">A bus cycle that no card answers stops it with ERR: DMAADR then holds the failing address.</text>
+<rect x="24" y="593" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="606" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the port circuits, shared with the CPU</text>
+<rect x="324.8" y="593" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="352.8" y="606" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the DMA engine</text>
+<path d="M467.2,602 L493.2,602" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="499.2" y="606" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M547.6,602 L573.6,602" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="579.6" y="606" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M647.8,602 L673.8,602" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="679.8" y="606" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
+</svg>
