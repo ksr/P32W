@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The P32W video card, revision 2 (any of slots 3-10): docs/video-card-acrtc.md;
-D103, D104, D106; D50, D52, D53, D57.
+"""The P32W video card, revision 2 (any general slot: 3-9, or 4-9 when a front panel card
+takes slot 3, D156): docs/video-card-acrtc.md; D103, D104, D106; D50, D52, D53, D57.
 
 Hitachi's HD63484 ACRTC draws VGA, 640 x 480 at 60 Hz, one bit a dot, into a
 frame buffer of two 128K x 8 RAMs on its own memory bus; the CPU sends it
