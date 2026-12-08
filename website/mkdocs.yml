@@ -69,30 +69,37 @@ nav:
       - The books (PDF): books.md
   - Cards:
       - Backplane:
+          - How it works: docs/backplane-how-it-works.md
           - The backplane: docs/backplane.md
           - Theory of operation: docs/backplane-theory.md
           - The board: hardware/backplane/board.md
       - CPU card:
+          - How it works: docs/cpu-card-how-it-works.md
           - The CPU card: docs/cpu-card.md
           - Theory of operation: docs/cpu-card-theory.md
           - The board: hardware/cpu-card/board.md
       - MMU / data card:
+          - How it works: docs/mmu-card-how-it-works.md
           - The MMU / data card: docs/mmu-card.md
           - Theory of operation: docs/mmu-card-theory.md
           - The board: hardware/mmu-card/board.md
       - Memory card:
+          - How it works: docs/mem-card-how-it-works.md
           - The memory card: docs/mem-card.md
           - Theory of operation: docs/mem-card-theory.md
           - The board: hardware/mem-card/board.md
       - Disk card:
+          - How it works: docs/disk-card-how-it-works.md
           - The disk card: docs/disk-card.md
           - Theory of operation: docs/disk-card-theory.md
           - The board: hardware/disk-card/board.md
       - I/O card:
+          - How it works: docs/io-card-how-it-works.md
           - The I/O card: docs/io-card.md
           - Theory of operation: docs/io-card-theory.md
           - The board: hardware/io-card/board.md
       - Video card:
+          - How it works: docs/video-card-how-it-works.md
           - "Revision 2: the ACRTC": docs/video-card-acrtc.md
           - Theory of operation: docs/video-card-theory.md
           - The board: hardware/video-card/board.md
@@ -100,6 +107,7 @@ nav:
           - "Revision 0 (never built)": docs/video-card.md
           - "YACC1-D's video card V3": hardware/video-card/yacc1-v3/README.md
       - Debug card:
+          - How it works: docs/debug-card-how-it-works.md
           - The debug card: docs/debug-card.md
           - Theory of operation: docs/debug-card-theory.md
           - The board: hardware/debug-card/board.md
