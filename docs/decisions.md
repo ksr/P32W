@@ -6441,3 +6441,41 @@ line, the cards note and the LED's +5V at 270; BACK at 90.
 - **Silk only:** tracks, vias, pads, parts, planes and outline compared with the
   board at 4b4775f: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
   The backplane is not built or ordered (on the next order).
+
+## D157 — The timing pass times every path (2026-12-08; Ken: "Fix the tool")
+
+`generators/p32timing.py` kept only the latest arrival at each net and
+judged the exceptions on that one path. A later path that an exception
+relaxed (the I/O card's two clocks, D72) or excused (a false path) then
+hid every other path into the same register: the machine's single-cycle
+reads from the memory card were not timed at all, and "0 failing" at
+3 MHz worst case was not true.
+
+- **The tool.** Each net now keeps its latest arrival for each set of
+  exceptions the path has met so far (where it started, which nets and
+  parts it passed), so a relaxed or excused path never hides another.
+  Every pairing of a tag with an exception is checked against the
+  path's own match as it runs. `--failing FILE` writes every failing
+  endpoint with its worst path. The run takes about a minute, as before.
+- **Exceptions the old pass never needed**, because the hidden paths were
+  never seen; each from the design's own rule, in `p32timing_config.py`:
+  the video card's chip access, four clocks (D104); a disk port access,
+  three clocks (D66); a load's size never shapes a fetch, and a load's
+  data never reaches the opcode mux or the IR; a load's or store's size
+  from the IR has two cycles (no access in the step after a fetch); a
+  read step's data goes only to the IR, the register file or (RET's
+  LOADW) the MAR; the disk card's vector goes to CAUSE, not the MAR; and
+  the video card named with the device cards that are never fetched
+  from. The two that rest on the microcode are checked against it on
+  every run.
+- **What it shows** (docs/timing.md): at 3 MHz worst case **182
+  endpoints fail**, all in read cycles: a fetch's data through the opcode
+  mux and the control store to the pipeline register (−88 ns), RET's
+  stack read into the MAR (−73), the IR (−35), and the disk card's vector
+  into CAUSE (−39). The typical corner passes at 3 MHz; at 4 MHz typical
+  the fetch's decode fails (56 endpoints, −17 ns). A device's read data
+  must be on D 142.5 ns before the cycle ends (RET's read into the MAR),
+  over the 140 ns the video card's chip gives, so the pass's read-data
+  check fails until that is decided.
+- **Nothing in the design is changed here.** The choice (faster parts, a
+  wait state, a lower clock) is Ken's, after this list.
