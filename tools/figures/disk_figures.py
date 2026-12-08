@@ -36,7 +36,7 @@ def jumper(f, x, y, fitted):
 
 # ---------------------------------------------------------------------------------------------------------------
 def machine():
-    links = {1: [(CTRL, "in", "-IRQ1")],
+    links = {1: [(CTRL, "out"), (CTRL, "in", "-IRQ1")],
              2: [(ADDR, "out"), (DATA, "both"), (CTRL, "both")],
              3: [(ADDR, "in"), (DATA, "both"), (CTRL, "both")],
              6: [(ADDR, "both"), (DATA, "both"), (CTRL, "both")]}
@@ -47,7 +47,7 @@ def machine():
                    notes=["As a slave the disk card (slot 6, one possible place) hears the address from the MMU/data "
                           "card and answers. As a master, while its DMA engine copies,",
                           "it drives the address and strobes itself, to a memory card (slot 3 drawn as the example); the "
-                          "MMU/data card's arbiter grants it the bus. Its interrupt goes to the CPU card."])
+                          "MMU/data card's arbiter grants it the bus. Its interrupt goes to the CPU card, which drives the clock CLK and reset."])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -64,8 +64,8 @@ PORT_ROWS = [  # (offset, [(first byte, bytes, label)], note)
 def register_map():
     f = Figure(1200, 900, "The disk card's registers: the top 256 bytes of its window, a row per 32-bit word")
     f.title_block("The registers: the top 256 bytes of the card's window",
-                  "At the default jumpers, window 6: EF00 below means 0xFFFF_EF00. A row is one 32-bit word; a column "
-                  "is one byte lane.")
+                  "At the default jumpers, window 6: EF00 means 0xFFFF_EF00. A row is one 32-bit word; a column is one "
+                  "byte lane. The first four rows are one port's 16 bytes, from its first address +0.")
     x0, cw, rh, y0 = 150, 190, 44, 150
     for k in range(4):
         cx = x0 + (3 - k) * cw + cw / 2
@@ -73,7 +73,7 @@ def register_map():
         f.text(cx, y0 - 12, "D%d-D%d" % (8 * k, 8 * k + 7), size=12, anchor="middle", color=MUTED, mono=True)
     y = y0
     for off, cells, note in PORT_ROWS:
-        f.text(x0 - 12, y + rh / 2 + 5, "EF%02X" % off, size=14, anchor="end", mono=True, weight="bold")
+        f.text(x0 - 12, y + rh / 2 + 5, "+%X" % off, size=14, anchor="end", mono=True, weight="bold")
         for first, n, label in cells:
             xa = x0 + (3 - first) * cw
             dim = label == "-"
@@ -86,8 +86,8 @@ def register_map():
             # the 16-bit data register: lanes 0 and 1 together
             f.rect(x0 + 2 * cw - 3, y - 3, 2 * cw + 6, rh + 6, stroke=INK, sw=2, rx=6, dash="7 4")
         y += rh + 4
-    f.text(x0 + 3 * cw, y + 18, "The dashed outline: a halfword at EF00 is the 16-bit data register, through which a "
-                                "sector passes.", size=12, anchor="middle", color=MUTED)
+    f.text(x0 + 3 * cw, y + 18, "The dashed outline: a halfword at +0 is the 16-bit data register, through which a "
+                                "sector passes; a byte at +1 is the error / features register.", size=12, anchor="middle", color=MUTED)
     y += 30
     for i, (base, what) in enumerate(((0x00, "port 0: CompactFlash 0, the boot disk"),
                                       (0x10, "port 1: CompactFlash 1"),
@@ -110,7 +110,7 @@ def register_map():
            italic=True)
     y += 34
     f.text(x0 - 12, y + rh / 2 + 5, "EFF0", size=14, anchor="end", mono=True, weight="bold")
-    for k, label in ((0, "ID: 2"), (1, "rev.: 1")):
+    for k, label in ((0, "ID: 2"), (1, "revision: 1")):
         xa = x0 + (3 - k) * cw
         f.area(xa + 2, y + 2, cw - 4, rh - 4, "irq", rx=4)
         f.text(xa + cw / 2, y + rh / 2 + 5, label, size=13, anchor="middle")
@@ -125,7 +125,7 @@ def register_map():
     y += rh + 4
     f.text(24, y + 24, "Every byte of EF00-EF3F answers a byte access, and reaches the drive; the data register also "
                        "answers a halfword. The DMA registers and EFF4 answer only words.", size=13)
-    f.text(24, y + 44, "Every other byte, and the right one at the wrong size, is a bus error.", size=13)
+    f.text(24, y + 44, "Any other address, or a right address at the wrong size, gives a bus error.", size=13)
     f.legend(24, y + 76, [("ports", "a port's registers (the drive's own)"), ("dma", "the DMA engine"),
                           ("irq", "ID, interrupt status")], size=13)
     f.save(out("register-map.svg"))
@@ -151,7 +151,10 @@ def block_diagram():
     f.lines(146, 140, ["DD0-DD15, DA2-0,", "-CS0, -CS1, -DIOR, -DIOW"], size=11, color=MUTED)
     # the port control
     f.chip(890, PY, 190, PH, "ports", "port control", "U21-U23", "DKPORT0/1, 74HCT153", size=13)
-    f.wire([(888, 240), (862, 240)], CTRL, 2.5)
+    f.wire([(985, 188), (985, 168), (200, 168)], CTRL, 2.5, arrow=None)
+    for xp, _a, _b, _c in ports:
+        f.wire([(xp + PW - 30, 168), (xp + PW - 30, PY - 2)], CTRL, 2.5, arrow="end")
+    f.lines(1000, 140, ["each port's chip", "selects, strobes"], size=11, color=CTRL, weight="bold")
     # the card bus
     CY = 380
     f.wire([(40, CY), (1080, CY)], DATA, 6, arrow=None)
@@ -163,9 +166,9 @@ def block_diagram():
     f.wire([(395, CY + 4), (395, 428)], DATA, 3, arrow="both")
     f.chip(530, 430, 230, 80, "cardbus", "lane transceivers", "U11-U15: 5 x 74HCT245", "CD to the right lanes", size=13)
     f.wire([(645, CY + 4), (645, 428)], DATA, 3, arrow="both")
-    f.wire([(560, 512), (560, DY)], DATA, 3, arrow="both")
-    f.chip(590, 560, 170, 60, "cardbus", "U16-U18: 74HCT541", None, "zeros onto D8-D31", size=13)
-    f.wire([(675, 622), (675, DY)], DATA, 2.5, arrow="end")
+    f.wire([(560, 512), (560, 754)], DATA, 3, arrow="both")
+    f.chip(590, 560, 250, 60, "cardbus", "U16-U18: 74HCT541, zeros", None, "U16: D8-D15; U17, U18: D16-D31", size=13)
+    f.wire([(675, 622), (675, 754)], DATA, 2.5, arrow="end")
     # the decode and the sequencer
     f.chip(40, 560, 330, 130, "bus", "the decode and the sequencer", "U1-U10: buffers, 2 x 74HCT688,",
            "GALs DKSEL, DKBE, DKDEC, DKSEQ, DKSTB", size=13)
@@ -184,6 +187,8 @@ def block_diagram():
     f.chip(40, 430, 220, 80, "irq", "the interrupts", "U36-U39", "DKIRQ, DKVEC, 74LS145, '85", size=13)
     f.wire([(150, 428), (150, CY + 4)], DATA, 2.5, arrow="end")
     f.text(158, 410, "ID, status, vector", size=11, color=DATA, weight="bold")
+    f.wire([(200, 558), (200, 512)], CTRL, 2.5, arrow="end")
+    f.text(192, 540, "-IACK, A4-A2", size=11, color=CTRL, weight="bold", anchor="end")
     f.wire([(40, 470), (12, 470), (12, 852), (500, 852), (500, BB)], CTRL, 2.5, arrow="end")
     f.text(40, 870, "-IRQ (one level for the card)", size=11, color=CTRL, weight="bold")
     # the DMA engine
@@ -192,14 +197,16 @@ def block_diagram():
     f.text(1075, 560, "GALs DKDMA, DKDCTL, DKENG, DKEOUT, DKPSEL, DKMWD", size=11, color=MUTED, anchor="middle")
     f.wire([(1040, CY + 4), (1040, 418)], DATA, 3, arrow="both")
     f.text(1048, 404, "halfwords", size=11, color=DATA, weight="bold")
-    f.wire([(1080, 622), (1080, DY)], DATA, 3, arrow="both")
+    f.wire([(1080, 622), (1080, 754)], DATA, 3, arrow="both")
     f.text(1088, 700, "words; its registers", size=11, color=DATA, weight="bold")
     f.wire([(960, 622), (960, AY)], ADDR, 3)
     f.text(952, 700, "as a master: the address", size=11, color=ADDR, weight="bold", anchor="end")
-    f.wire([(1220, 622), (1220, KY)], CTRL, 3, arrow="both")
+    f.wire([(1220, 622), (1220, 754)], CTRL, 3, arrow="both")
     f.lines(1228, 700, ["-BREQ out,", "-BGNT in,", "-MRD, -MWR"], size=11, color=CTRL, weight="bold")
-    f.wire([(1180, 418), (1180, 292), (1082, 292)], CTRL, 2.5)
-    f.lines(1188, 330, ["its port", "steps"], size=11, color=CTRL, weight="bold")
+    f.wire([(1180, 418), (1180, 292), (1082, 292)], CTRL, 2.5, arrow="end")
+    f.lines(1188, 330, ["which port", "(DKPSEL)"], size=11, color=CTRL, weight="bold")
+    f.wire([(900, 622), (900, 660), (373, 660)], CTRL, 2.5, arrow="end")
+    f.text(700, 654, "the engine's port step (EACC)", size=11, color=CTRL, weight="bold")
     # the bus
     f.rect(24, 756, 1272, 80, stroke=INK, fill="#f6f8fa", sw=1.5, rx=4)
     for y, c, label in ((AY, ADDR, "the address, BE0-BE3"), (DY, DATA, "the data D0-D31"),
@@ -221,8 +228,8 @@ def port_timing():
     dec = a + 0.25      # after the decode: drawn, not timed
     f = Figure(1240, 900, "A read of a drive's data register on the disk card: three clocks, with -WAIT holding the "
                            "first two")
-    f.title_block("A port read takes three clocks: 1 us at 3 MHz",
-                  "The halfword read of 14.1 below. Design figures; the card is not built. Edges marked 'after the "
+    f.title_block("A port read takes three clocks: 1 \u00b5s at 3 MHz",
+                  "The halfword read of section 10.1. Design figures; the card is not built. Edges marked 'after the "
                   "decode' are drawn, not timed.")
     t = Timing(f, 24, 150, 168, row_h=58, name_w=170)
     t.steps(6, [""] * 6, 140, 770)
@@ -233,7 +240,7 @@ def port_timing():
     t.signal("-MRD", [(-0.3, a, 1), (a, 6.05, 0), (6.05, 6.3, 1)], CTRL)
     t.signal("-ACK", [(-0.3, dec, 1), (dec, 6.1, 0), (6.1, 6.3, 1)], CTRL, note=("after the decode", dec + 0.05))
     t.signal("-WAIT", [(-0.3, dec, 1), (dec, 4.08, 0), (4.08, 6.3, 1)], CTRL,
-             note=("low in S = 0 and S = 1: two more clocks", dec + 0.05))
+             note=("low in S = 0 and S = 1: adds two clocks", dec + 0.05))
     t.signal("DA2-0, -CS0", [(-0.3, dec + 0.1, "x"), (dec + 0.1, 6.15, "bus"), (6.15, 6.3, "x")], AREA["ports"][0],
              note=("on port 2's cable: register 0", dec + 0.15), label_color=AREA["ports"][0])
     t.signal("-DIOR", [(-0.3, 2.06, 1), (2.06, 4.06, 0), (4.06, 6.3, 1)], CTRL,
@@ -250,8 +257,8 @@ def port_timing():
         x = t.X(k)
         f.path("M%g,%g L%g,%g" % (x, 768, x, 776), INK, 1.5)
         f.text(x, 792, ["0", "167", "333", "500", "667", "833", "1000 ns"][k], size=12, anchor="middle")
-    f.text(24, 828, "The MMU/data card runs the cycle again at the end of clocks 1 and 2 (-WAIT low), and takes the "
-                    "halfword at the end of clock 3.", size=13)
+    f.text(24, 828, "-WAIT is low at the end of clocks 1 and 2, so the MMU/data card stretches the cycle by a clock each time; it "
+                    "takes the halfword at the end of clock 3.", size=13)
     t.key(24, 866)
     f.save(out("port-timing.svg"))
 
@@ -268,7 +275,7 @@ def jumpers():
         f.area(x - 10, y - 40, 200, 200, "jump", rx=6)
         f.text(x + 90, y - 18, name, size=13, anchor="middle", weight="bold")
         for b in range(3):
-            jx = x + 20 + b * 56
+            jx = x + 20 + (2 - b) * 56
             fitted = not (value >> b & 1)
             jumper(f, jx + 6, y + 10, fitted)
             f.text(jx + 12, y + 64, "JP%d" % (jp + b), size=11, anchor="middle", mono=True)
@@ -278,7 +285,7 @@ def jumpers():
         f.text(x + 90, y + 140, ("window %d" if jp == 1 else "level %d") % value, size=14, anchor="middle",
                weight="bold")
         x += 240
-    f.lines(530, 150, ["Read each group from the right: bit 2, bit 1, bit 0.", "",
+    f.lines(530, 150, ["Bit 2 on the left, as a number is written.", "",
                        "Window 6 is 110: WIN0 fitted,", "WIN1 and WIN2 open.", "",
                        "Level 1 is 001: L0 open,", "L1 and L2 fitted.", "",
                        "No other card may use this card's level."], size=13)
@@ -326,8 +333,8 @@ def interrupts():
     # the acknowledge
     y = 420
     f.text(24, y - 14, "Who is it? The acknowledge cycle for level 1", size=15, weight="bold")
-    steps = [("irq", "U39 74HCT85", "-IACK, A4-A2 = 1", "equals the jumpers: EQ"),
-             ("irq", "U36 GAL DKIRQ", "EQ and a source asking", "VHIT: answer"),
+    steps = [("irq", "U39 74HCT85", "-IACK low, A4-A2 = 1:", "they match the jumpers: EQ"),
+             ("irq", "U36 GAL DKIRQ", "EQ and a source asking:", "VHIT, the card answers"),
              ("irq", "U37 GAL DKVEC", "window x 16 + the", "lowest asking source"),
              ("cardbus", "lane 0's 245", "the vector on D0-D7", "-ACK from DKSTB")]
     for i, (k, a, b, c) in enumerate(steps):
@@ -359,8 +366,8 @@ def dma_engine():
                   "DIR = 0. From memory to the drive the arrows turn round: a bus read into the out buffer, then two "
                   "port writes.")
     # the drive and the port side
-    f.chip(30, 120, 200, 100, "ports", "the drive", "on DMACTL's port", "its data register", size=13)
-    f.chip(300, 120, 260, 100, "ports", "the port side", "the same circuits as the CPU's", "three clocks a halfword",
+    f.chip(30, 120, 200, 100, "ports", "the drive", "the port DMACTL picks:", "its data register", size=13)
+    f.chip(300, 120, 260, 100, "ports", "the port side", "the circuits the CPU uses", "three clocks a halfword",
            size=13)
     f.wire([(232, 170), (298, 170)], DATA, 3)
     f.text(240, 160, "DD", size=12, color=DATA, weight="bold")
@@ -405,7 +412,7 @@ def dma_engine():
 def dma_word():
     f = Figure(1280, 600, "One word from the drive to memory: twelve clocks, two port reads and one bus write")
     f.title_block("One word, drive to memory: 12 clocks",
-                  "DIR = 0, nothing else using the card or the bus. The bus is the engine's for clocks 10 to 12 only.")
+                  "Drive to memory (DIR = 0), with nothing else using the card or the bus. The bus is the engine's for clocks 10 to 12 only.")
     t = Timing(f, 24, 230, 90, row_h=58, name_w=110)
     kinds = ["ports"] * 3 + ["off"] + ["ports"] * 3 + ["off"] + ["dma"] * 4
     words = ["1st read", "", "", "pause", "2nd read", "", "", "pause", "ask", "grant", "write", "let go"]
@@ -512,7 +519,7 @@ def tinted_render():
     full = Image.new("RGBA", (im.width + 40, im.height + top + 40 + lh * rows), (255, 255, 255, 255))
     full.paste(im, (20, top))
     d = ImageDraw.Draw(full)
-    d.text((24, 22), "The card standing in the machine, its connectors along the bottom. (The board's own printing "
+    d.text((24, 22), "The card standing in the machine, its connectors along the bottom. (The board's silkscreen text "
                      "still reads sideways.)", font=lf, fill=(87, 96, 106, 255))
     for i, (k, t) in enumerate(legend):
         x = 30 + (i % cols) * (full.width - 30) / cols

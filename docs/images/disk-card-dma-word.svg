@@ -3,7 +3,7 @@
 <defs></defs>
 <rect x="0.5" y="0.5" width="1279" height="599" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">One word, drive to memory: 12 clocks</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">DIR = 0, nothing else using the card or the bus. The bus is the engine's for clocks 10 to 12 only.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Drive to memory (DIR = 0), with nothing else using the card or the bus. The bus is the engine's for clocks 10 to 12 only.</text>
 <rect x="136" y="110" width="86" height="70" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="179" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
 <text x="179" y="160" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">1st read</text>

@@ -6,44 +6,44 @@
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Fitted reads 0, open reads 1. On the card they run up its right-hand edge as it stands, JP1 nearest the bus.</text>
 <rect x="30" y="110" width="200" height="200" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
 <text x="130" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the window</text>
-<rect x="66" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="66" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="62" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="72" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP1</text>
-<text x="72" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN0</text>
-<text x="72" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="178" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="178" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="174" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="184" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP1</text>
+<text x="184" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN0</text>
+<text x="184" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="122" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="122" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="128" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP2</text>
 <text x="128" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN1</text>
 <text x="128" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="178" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="178" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="184" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP3</text>
-<text x="184" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN2</text>
-<text x="184" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="66" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="66" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="72" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP3</text>
+<text x="72" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN2</text>
+<text x="72" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="130" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">window 6</text>
 <rect x="270" y="110" width="200" height="200" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
 <text x="370" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupt level</text>
-<rect x="306" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="306" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="312" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4</text>
-<text x="312" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">L0</text>
-<text x="312" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="418" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="418" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="424" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4</text>
+<text x="424" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">L0</text>
+<text x="424" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="362" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="362" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="358" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
 <text x="368" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP5</text>
 <text x="368" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">L1</text>
 <text x="368" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<rect x="418" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="418" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="414" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="424" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6</text>
-<text x="424" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">L2</text>
-<text x="424" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="306" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="306" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="302" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="312" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6</text>
+<text x="312" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">L2</text>
+<text x="312" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="370" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 1</text>
-<text x="530" y="150" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Read each group from the right: bit 2, bit 1, bit 0.</text>
+<text x="530" y="150" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Bit 2 on the left, as a number is written.</text>
 <text x="530" y="166.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal"></text>
 <text x="530" y="183.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Window 6 is 110: WIN0 fitted,</text>
 <text x="530" y="200.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">WIN1 and WIN2 open.</text>

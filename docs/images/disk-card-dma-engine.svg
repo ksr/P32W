@@ -6,11 +6,11 @@
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">DIR = 0. From memory to the drive the arrows turn round: a bus read into the out buffer, then two port writes.</text>
 <rect x="30" y="120" width="200" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="130" y="158.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the drive</text>
-<text x="130" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">on DMACTL's port</text>
+<text x="130" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the port DMACTL picks:</text>
 <text x="130" y="189.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">its data register</text>
 <rect x="300" y="120" width="260" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="430" y="158.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the port side</text>
-<text x="430" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the same circuits as the CPU's</text>
+<text x="430" y="174.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">the circuits the CPU uses</text>
 <text x="430" y="189.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">three clocks a halfword</text>
 <path d="M232,170 L298,170" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="240" y="160" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">DD</text>

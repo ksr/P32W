@@ -32,7 +32,13 @@
 <text x="985" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">port control</text>
 <text x="985" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U21-U23</text>
 <text x="985" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">DKPORT0/1, 74HCT153</text>
-<path d="M888,240 L862,240" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M985,188 L985,168 L200,168" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M200,168 L200,188" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M410,168 L410,188" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M620,168 L620,188" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M830,168 L830,188" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1000" y="140" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">each port's chip</text>
+<text x="1000" y="154.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">selects, strobes</text>
 <path d="M40,380 L1080,380" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
 <text x="790" y="370" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold">the card bus CD0-CD15</text>
 <path d="M135,292 L135,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
@@ -49,11 +55,11 @@
 <text x="645" y="474.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U11-U15: 5 x 74HCT245</text>
 <text x="645" y="489.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">CD to the right lanes</text>
 <path d="M645,384 L645,428" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<path d="M560,512 L560,802" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<rect x="590" y="560" width="170" height="60" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
-<text x="675" y="586.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U16-U18: 74HCT541</text>
-<text x="675" y="602.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">zeros onto D8-D31</text>
-<path d="M675,622 L675,802" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M560,512 L560,754" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="590" y="560" width="250" height="60" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="715" y="586.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U16-U18: 74HCT541, zeros</text>
+<text x="715" y="602.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">U16: D8-D15; U17, U18: D16-D31</text>
+<path d="M675,622 L675,754" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <rect x="40" y="560" width="330" height="130" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="205" y="613.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the decode and the sequencer</text>
 <text x="205" y="629.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U1-U10: buffers, 2 x 74HCT688,</text>
@@ -76,6 +82,8 @@
 <text x="150" y="489.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">DKIRQ, DKVEC, 74LS145, '85</text>
 <path d="M150,428 L150,384" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="158" y="410" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">ID, status, vector</text>
+<path d="M200,558 L200,512" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="192" y="540" font-size="11" fill="#dc2626" text-anchor="end" font-weight="bold">-IACK, A4-A2</text>
 <path d="M40,470 L12,470 L12,852 L500,852 L500,836" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="40" y="870" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ (one level for the card)</text>
 <rect x="860" y="420" width="430" height="200" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
@@ -85,17 +93,19 @@
 <text x="1075" y="560" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">GALs DKDMA, DKDCTL, DKENG, DKEOUT, DKPSEL, DKMWD</text>
 <path d="M1040,384 L1040,418" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <text x="1048" y="404" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">halfwords</text>
-<path d="M1080,622 L1080,802" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M1080,622 L1080,754" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <text x="1088" y="700" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">words; its registers</text>
 <path d="M960,622 L960,780" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="952" y="700" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">as a master: the address</text>
-<path d="M1220,622 L1220,824" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<path d="M1220,622 L1220,754" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
 <text x="1228" y="700" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BREQ out,</text>
 <text x="1228" y="714.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BGNT in,</text>
 <text x="1228" y="728.6" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR</text>
 <path d="M1180,418 L1180,292 L1082,292" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="1188" y="330" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">its port</text>
-<text x="1188" y="344.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">steps</text>
+<text x="1188" y="330" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">which port</text>
+<text x="1188" y="344.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">(DKPSEL)</text>
+<path d="M900,622 L900,660 L373,660" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="700" y="654" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">the engine's port step (EACC)</text>
 <rect x="24" y="756" width="1272" height="80" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <path d="M34,780 L1286,780" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="760" y="775" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">the address, BE0-BE3</text>

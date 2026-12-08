@@ -75,14 +75,14 @@
 <text x="24" y="406" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Who is it? The acknowledge cycle for level 1</text>
 <rect x="40" y="430" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="170" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U39 74HCT85</text>
-<text x="170" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">-IACK, A4-A2 = 1</text>
-<text x="170" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">equals the jumpers: EQ</text>
+<text x="170" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">-IACK low, A4-A2 = 1:</text>
+<text x="170" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">they match the jumpers: EQ</text>
 <circle cx="54" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="54" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <rect x="346" y="430" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="476" y="468.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U36 GAL DKIRQ</text>
-<text x="476" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">EQ and a source asking</text>
-<text x="476" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">VHIT: answer</text>
+<text x="476" y="484.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">EQ and a source asking:</text>
+<text x="476" y="499.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">VHIT, the card answers</text>
 <circle cx="360" cy="444" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="360" y="449" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <path d="M302,480 L344,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
