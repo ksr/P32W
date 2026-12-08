@@ -8,6 +8,8 @@ The card's summary, its parts by block and its jumpers are in
 mastership and interrupts in [the bus](bus.md). D26, D50, D52, D57, D66,
 D75.
 
+The same card explained with pictures, for a first reading: [disk card: how it works](disk-card-how-it-works.md).
+
 ## 1. What the card does
 
 The disk card is a **bus slave** for its registers and, while its DMA
