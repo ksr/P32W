@@ -57,6 +57,7 @@ DISKWIN = 0xFFFFE000                                    # the disk card's, 6
 VIDWIN = 0xFFFFD000                                     # the video card's, 5
 
 class SystemSim(sim_cpu.CPU):
+    holds = None                                        # (--holds: the hold-time cures' watch, D161)
     def __init__(self, image, trace=None, limit=0, memcard=False, iocard=False, ioargs=(), diskcard=False, extra=(),
                  fast=False, videocard=False):
         self.lib = sim_cpu.library()
@@ -540,6 +541,53 @@ class SystemSim(sim_cpu.CPU):
             self.pending_trace = False
             if self.trace:
                 self.write_trace()
+        if self.holds is not None:
+            self.check_holds()
+
+    # ---- the hold-time cures (D161), watched at every oscillator period
+    HOLD_CLOCK = 8                                      # oscillator periods in a bus clock
+
+    def check_holds(self):
+        """The disk card's read latch: its outputs go on CD (RLOEN falls) a whole bus clock after its clock
+        (DIORN rises), never at the same edge. The I/O card's clock: the register number on ID, and the
+        write (-MWR low), held for a whole bus clock after AS falls."""
+        h, t = self.holds, self.osc_ticks
+        val = lambda n: self.sim.val.get(n)
+        if self.diskcard:
+            dior, rlo = val("DSK.DIORN"), val("DSK.RLOEN")
+            if h["dior"] == 0 and dior == 1:
+                h["dior_t"] = t
+            if h["rlo"] == 1 and rlo == 0:
+                gap = t - h.get("dior_t", -10 ** 9)
+                h["reads"] += 1
+                h["read_gap"] = min(h["read_gap"], gap)
+                if gap < self.HOLD_CLOCK:
+                    self.stop("HOLD: the disk card's read latch went on CD %d oscillator periods after its clock" % gap, 254)
+            h["dior"], h["rlo"] = dior, rlo
+        if self.iocard:
+            a = val("IO.RTCAS")
+            idb = tuple(val("IO.ID%d" % i) for i in range(8))
+            mwr = val("-MWR")
+            if h["as"] == 1 and a == 0:
+                h["as_t"], h["as_id"] = t, idb
+            if "as_t" in h:
+                held = t - h["as_t"]
+                if idb != h["as_id"] or mwr != 0:
+                    h["writes"] += 1
+                    h["as_gap"] = min(h["as_gap"], held)
+                    if held < self.HOLD_CLOCK:
+                        self.stop("HOLD: the clock's register number held %d oscillator periods after AS fell" % held, 254)
+                    del h["as_t"]
+            h["as"] = a
+
+    def stop(self, msg, status):
+        if self.holds is not None and status != 254:
+            h = self.holds
+            sys.stderr.write("holds: %d disk-port reads, the latch on CD %s periods after its clock at the least; "
+                             "%d clock AS, the number held %s periods after AS fell at the least\n"
+                             % (h["reads"], h["read_gap"] if h["reads"] else "-", h["writes"],
+                                h["as_gap"] if h["writes"] else "-"))
+        super().stop(msg, status)
 
     def hook(self, phase):
         """Each oscillator period, before its edge (a harness's own work)."""
@@ -606,10 +654,14 @@ def main():
     ap.add_argument("--disk", action="store_true", help="the disk card at gate level too (two wait states: compare with p32uemu -C)")
     ap.add_argument("--video", action="store_true", help="the video card at gate level too (compare with p32uemu -C)")
     ap.add_argument("--fast", action="store_true", help="the CPU card's clock jumper fitted (D74): compare with p32uemu -C -F")
+    ap.add_argument("--holds", action="store_true", help="watch the hold-time cures (D161): the disk read latch, the clock's AS")
     ap.add_argument("--opt", action="append", default=[], help="an emulator I/O option for the devices, e.g. --opt=-p --opt=0x5A")
     ap.add_argument("image")
     a = ap.parse_args()
-    SystemSim(a.image, a.trace, a.limit, a.mem, a.io, a.opt, a.disk, fast=a.fast, videocard=a.video).run()
+    sim = SystemSim(a.image, a.trace, a.limit, a.mem, a.io, a.opt, a.disk, fast=a.fast, videocard=a.video)
+    sim.holds = {"dior": None, "rlo": None, "as": None, "reads": 0, "read_gap": 10 ** 9, "writes": 0,
+                 "as_gap": 10 ** 9} if a.holds else None
+    sim.run()
 
 if __name__ == "__main__":
     main()

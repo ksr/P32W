@@ -403,13 +403,13 @@ else bad "I/O card" "$out"; fi
 if asm iocard_test; then
     $UEMU -C -s iocard_test.c.trace iocard_test.bin </dev/null >/dev/null 2>iocard_test.c.err; rs=$?
     uc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' iocard_test.c.err)
-    python3 ../../generators/sim_sys.py --mem --io -s iocard_test.i.trace iocard_test.bin </dev/null >iocard_test.i.out 2>iocard_test.i.err; gs=$?
+    python3 ../../generators/sim_sys.py --holds --mem --io -s iocard_test.i.trace iocard_test.bin </dev/null >iocard_test.i.out 2>iocard_test.i.err; gs=$?
     gc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' iocard_test.i.err)
     if [ $rs -ne 0 ]; then bad "iocard_test" "case $rs failed on p32uemu -C: $(head -1 iocard_test.c.err)"
     elif [ $gs -ne 0 ]; then bad "four cards: iocard_test" "exit status $gs: $(tail -1 iocard_test.i.err)"
     elif ! cmp -s iocard_test.c.trace iocard_test.i.trace; then bad "four cards: iocard_test" "state differs at instruction $(cmp iocard_test.c.trace iocard_test.i.trace | sed 's/.*line //')"
     elif [ "$uc" != "$gc" ]; then bad "four cards: iocard_test" "$gc cycles, p32uemu -C $uc"
-    else ok "cpu + mmu + memory + I/O cards, gate level: iocard_test (timer, vectored interrupt, clock, USB, bus errors: $(wc -l < iocard_test.i.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C)"; fi
+    else ok "cpu + mmu + memory + I/O cards, gate level: iocard_test (timer, vectored interrupt, clock, USB, bus errors: $(wc -l < iocard_test.i.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C; the clock's AS: $(sed -n 's/.*; \([0-9]* clock AS\), the number held \([0-9]*\) periods.*/\1, the register number held \2 oscillator periods after it, D161/p' iocard_test.i.err))"; fi
 fi
 # the CPU card's clock jumper fitted (D74): -FAST low, the 4 MHz oscillator,
 # the I/O card's timer dividing by 4 (p32uemu -C -F)
@@ -434,7 +434,8 @@ fi
 
 # 6c5. the disk card (docs/disk-card.md): its GALs and netlist; then five
 #      cards at gate level (only the drives' insides modelled), against
-#      p32uemu -C, which adds the card's two wait states per port access
+#      p32uemu -C, which adds the card's two wait states per port access (three
+#      for a CPU read, D161); --holds: the read latch on CD a clock after its clock
 if out=$(python3 ../../generators/card_disk.py 2>&1); then ok "${out}"
 else bad "disk card" "$out"; fi
 if asm disk_test; then
@@ -445,7 +446,7 @@ for n, tag in (('dkA', b'MASTER'), ('dkB', b'SLAVE!'), ('dk1', b'')):
     $UEMU -C -s disk_test.c.trace -d2 disk_test.dkA.c.img -d2s disk_test.dkB.c.img -d1 disk_test.dk1.c.img \
         disk_test.bin </dev/null >/dev/null 2>disk_test.c.err; rs=$?
     uc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' disk_test.c.err)
-    python3 ../../generators/sim_sys.py --mem --io --disk -s disk_test.g.trace --opt=-d2 --opt=disk_test.dkA.g.img \
+    python3 ../../generators/sim_sys.py --holds --mem --io --disk -s disk_test.g.trace --opt=-d2 --opt=disk_test.dkA.g.img \
         --opt=-d2s --opt=disk_test.dkB.g.img --opt=-d1 --opt=disk_test.dk1.g.img disk_test.bin </dev/null >/dev/null 2>disk_test.g.err; gs=$?
     gc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' disk_test.g.err)
     if [ $rs -ne 0 ]; then bad "disk_test" "case $rs failed on p32uemu -C"
@@ -453,7 +454,7 @@ for n, tag in (('dkA', b'MASTER'), ('dkB', b'SLAVE!'), ('dk1', b'')):
     elif ! cmp -s disk_test.c.trace disk_test.g.trace; then bad "five cards: disk_test" "state differs at instruction $(cmp disk_test.c.trace disk_test.g.trace | sed 's/.*line //')"
     elif [ "$uc" != "$gc" ]; then bad "five cards: disk_test" "$gc cycles, p32uemu -C $uc"
     elif ! cmp -s disk_test.dk1.c.img disk_test.dk1.g.img; then bad "five cards: disk_test" "the written CF image differs"
-    else ok "cpu + mmu + memory + I/O + disk cards, gate level: disk_test (four ports, master and slave, write and read back, the vector: $(wc -l < disk_test.g.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C)"; fi
+    else ok "cpu + mmu + memory + I/O + disk cards, gate level: disk_test (four ports, master and slave, write and read back, the vector: $(wc -l < disk_test.g.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C; $(sed -n 's/^holds: \([0-9]* disk-port reads\), the latch on CD \([0-9]*\) periods.*/\1, the read latch on CD \2 oscillator periods after its clock, D161/p' disk_test.g.err))"; fi
 fi
 # the disk card's DMA engine (D75): diskdma_test on p32emu and p32uemu -C,
 # then at gate level (the engine a bus master through the MMU / data card's

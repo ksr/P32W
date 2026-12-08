@@ -15,11 +15,11 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2843 | 182 | oscillator 52.7 ns: a **2.37 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2843 | 0 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2843 | 56 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 4 MHz) |
-| the disk card's DMA cycles (3 MHz) | worst case | 1293 | 0 | 253.5 ns (design 333.3 ns) |
-| the disk card's DMA cycles (3 MHz) | typical | 1293 | 0 | 150.3 ns (design 333.3 ns) |
+| the machine at 3 MHz | worst case | 2846 | 182 | oscillator 52.7 ns: a **2.37 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2846 | 0 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2846 | 56 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 4 MHz) |
+| the disk card's DMA cycles (3 MHz) | worst case | 1296 | 0 | 253.5 ns (design 333.3 ns) |
+| the disk card's DMA cycles (3 MHz) | typical | 1296 | 0 | 150.3 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 41.0 ns (design 41.7 ns) |
 | the debug card alone (12 MHz timing mode) | typical | 536 | 0 | 22.6 ns (design 41.7 ns) |
 

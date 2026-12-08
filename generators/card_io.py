@@ -208,13 +208,14 @@ def gal_timctl():
 
 def gal_nstb():
     """The mailbox's strobes (FF52 NDATA, FF53 NSTAT / NCTRL), the output
-    port's, the clock's AS (FF40 written: a pulse in the second half, the
-    address settled -- a pulse from the decode while it settles could fall
-    on a wrong address and latch a wrong register number; the chip takes the
-    number as AS falls, with CLK's rise, as a UART takes a write)."""
+    port's, the clock's AS (FF40 written: a pulse in the first clock's
+    second half, the address settled -- a pulse from the decode while it
+    settles could fall on a wrong address and latch a wrong register number;
+    the chip takes the number as AS falls, with CLK's rise at the first
+    clock's end, D161)."""
     b = GB("NSTB", "I/O card: mailbox, port and clock strobes").inp("NETDS", "NETSS", "SPIN", "SPOUT", "SRTCI", "CRD", "CWR", "BCLK", "W1")
-    # (D72: these are byte devices, two clocks an access; the latches and the
-    # clock's AS act in the second (W1), the mailbox's flags see one clock of it)
+    # (D72: these are byte devices, two clocks an access; the latches act in the
+    # second (W1), the clock's AS in the first (D161), the mailbox's flags see one clock of W1)
     b.com("REQCLK", ["NETDS", "CWR", "BCLK", "W1"], lambda v: v["NETDS"] and v["CWR"] and not v["BCLK"] and v["W1"])
     b.com("REPOEN", ["NETDS", "CRD"], lambda v: not (v["NETDS"] and v["CRD"]))
     b.com("STATOEN", ["NETSS", "CRD"], lambda v: not (v["NETSS"] and v["CRD"]))
@@ -224,7 +225,12 @@ def gal_nstb():
     b.com("POCLK", ["SPOUT", "CWR", "BCLK", "W1"], lambda v: v["SPOUT"] and v["CWR"] and not v["BCLK"] and v["W1"])
     b.com("PORDN", ["SPOUT", "CRD"], lambda v: not (v["SPOUT"] and v["CRD"]))
     b.com("PINRDN", ["SPIN", "CRD"], lambda v: not (v["SPIN"] and v["CRD"]))
-    b.com("RTCAS", ["SRTCI", "CWR", "BCLK", "W1"], lambda v: v["SRTCI"] and v["CWR"] and not v["BCLK"] and v["W1"])
+    # the clock's AS in the FIRST clock's second half, falling as that clock ends (D161, Ken: "Make both cures"):
+    # the chip takes the register number as AS falls, a whole clock before the bus moves on, so the number is
+    # held for that clock. (BCLK & W1, in the second clock's first half, would pulse as the cycle ends: BCLK rises
+    # there while W1, another GAL's register, still reads 1 for its clock-to-output time. Here W1 changes only
+    # while BCLK is high, when AS is already low: no pulse.)
+    b.com("RTCAS", ["SRTCI", "CWR", "BCLK", "W1"], lambda v: v["SRTCI"] and v["CWR"] and not v["BCLK"] and not v["W1"])
     return b.build()
 
 def gal_mbox():

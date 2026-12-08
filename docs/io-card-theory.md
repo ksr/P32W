@@ -92,13 +92,16 @@ mid clock 2, a whole clock with half a clock of hold.
 | `-WAIT` | low, from the decode | low | high | high |
 | `-RD` (a read) | high | low | low | low |
 | `-WR` (a write) | high | low | low | high |
-| NSTB's `REQCLK`, `POCLK`, `RTCAS` (a write) | low | low | low | high |
+| NSTB's `REQCLK`, `POCLK` (a write) | low | low | low | high |
+| NSTB's `RTCAS` (a write of `FF40`, D161) | low | high | low | low |
 | NSTB's `NDWR`, `NDRD`, `CTLWR` | 0 | 0 | 1 | 1 |
 
 At the edge ending clock 1 the master sees `-WAIT` and holds everything
 for another clock (bus.md); the MMU / data card holds the CPU with `STALL`
 (mmu-card-theory §6). The edge ending clock 2 ends the cycle: a read's
-data is taken, AS falls, GAL MBOX acts, `W1` clears. `-RD` and `-WR` reach
+data is taken, GAL MBOX acts, `W1` clears. AS has fallen a clock before,
+at the edge ending clock 1, so the register number on the byte bus is held
+for the whole of clock 2 after it (D161). `-RD` and `-WR` reach
 every UART, the clock and both USB modules; only the selected one acts.
 
 ## 5. The UARTs and RS-232

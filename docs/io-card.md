@@ -80,8 +80,10 @@ level, and the acknowledge cycle still tells them apart.
   (a 74HC05 gate) holds the first. `-RD` runs from the first clock's
   middle to the cycle's end, so the data stays until the master takes it;
   `-WR` from the first clock's middle to the second's, a whole clock with
-  half a clock of hold. GAL NSTB's latch clocks and AS act in the second
-  clock; the mailbox's flags see one clock of the access. Without it a read
+  half a clock of hold. GAL NSTB's latch clocks act in the second clock,
+  the clock's AS in the first clock's second half, falling as that clock
+  ends, a whole clock before the bus moves on (D161); the mailbox's flags
+  see one clock of the access. Without it a read
   could not get back to the CPU in time (docs/timing.md, D71).
 - **The timer's reload latch takes D at the cycle's end** (D72), and its
   counters are 74F163s: their carry chain to ALLONES (eight stages) must

@@ -54,7 +54,7 @@ BBE = ["BBE%d" % k for k in range(4)]
 LNS = ["LN0", "LN1"]
 WINJ = ["WIN0", "WIN1", "WIN2"]
 LVL = ["L0", "L1", "L2"]
-ST = ["S0", "S1"]                       # the access sequence: 0 address, 1 strobe, 2 recovery
+ST = ["S0", "S1"]                       # the access sequence: 0 address, 1 strobe, 2 recovery, 3 the CPU's read (D161)
 WINDOW, LEVEL = 6, 1                    # the default jumpers (D52)
 
 def onehot(v):
@@ -110,9 +110,14 @@ def gal_dkdec():
 def gal_dkseq():
     """The port access's sequence, clocked by CLK (reset by -RES): S = 0 the
     first clock (address and chip select out, -WAIT), 1 the strobe (held
-    while the port's IORDY is low), 2 the recovery (the strobe off, -WAIT
-    released: the cycle ends at its end). -DIOR / -DIOW in state 1; the read
-    latch onto CD in state 2; STRB (state 1) for the port transceivers.
+    while the port's IORDY is low), 2 the recovery (the strobe off; -WAIT
+    released, so the cycle ends at its end, except for the CPU's read), 3
+    the CPU's read only: the read latch onto CD, -WAIT released. -DIOR /
+    -DIOW in state 1; STRB (state 1) for the port transceivers. The latch
+    takes CD as -DIOR ends (1 -> 2) and its outputs go on CD a whole clock
+    later (2 -> 3), not at the same edge: its own old byte can never reach
+    its D inside its hold time (D161, Ken: "Make both cures"). So a CPU
+    read of a port takes four clocks, a write and the engine's three.
     PACC: the CPU's access (PSEL) or the DMA engine's (EACC, D75), which
     goes first: a CPU access that comes during one waits (-WAIT) and runs
     after it; PWR: that access's direction."""
@@ -122,14 +127,17 @@ def gal_dkseq():
     def nxt(v):
         if not v["PACC"]:
             return 0
-        return {0: 1, 1: 1 if not v["IORDYS"] else 2, 2: 0, 3: 0}[s(v)]
-    b.reg("S0", ["PACC", "IORDYS"] + ST, lambda v: nxt(v) & 1)
-    b.reg("S1", ["PACC", "IORDYS"] + ST, lambda v: nxt(v) >> 1)
-    b.com("WAIT", ["PSEL", "EACC"] + ST, lambda v: v["PSEL"] and (v["EACC"] or s(v) in (0, 1)))
+        cpu_read = v["PSEL"] and v["CRD"] and not v["EACC"]
+        return {0: 1, 1: 1 if not v["IORDYS"] else 2, 2: 3 if cpu_read else 0, 3: 0}[s(v)]
+    SQ = ["PACC", "PSEL", "EACC", "CRD", "IORDYS"] + ST
+    b.reg("S0", SQ, lambda v: nxt(v) & 1)
+    b.reg("S1", SQ, lambda v: nxt(v) >> 1)
+    b.com("WAIT", ["PSEL", "EACC", "CRD"] + ST,
+          lambda v: v["PSEL"] and (v["EACC"] or s(v) in (0, 1) or (s(v) == 2 and v["CRD"])))
     b.com("DIORN", ["PACC", "PWR"] + ST, lambda v: not (v["PACC"] and not v["PWR"] and s(v) == 1))
     b.com("DIOWN", ["PACC", "PWR"] + ST, lambda v: not (v["PACC"] and v["PWR"] and s(v) == 1))
     b.com("STRB", ST, lambda v: s(v) == 1)
-    b.com("RLOEN", ["PSEL", "EACC", "CRD"] + ST, lambda v: not (v["PSEL"] and v["CRD"] and not v["EACC"] and s(v) == 2))
+    b.com("RLOEN", ["PSEL", "EACC", "CRD"] + ST, lambda v: not (v["PSEL"] and v["CRD"] and not v["EACC"] and s(v) == 3))
     return b.build()
 
 def gal_dkports(g):

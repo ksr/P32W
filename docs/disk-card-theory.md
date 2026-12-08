@@ -107,18 +107,22 @@ DMACTL) and D16–31 (`ZO2N`: those and DMACNT).
 
 ATA's slowest PIO mode (0) wants the address 70 ns before the strobe, a
 strobe of 165 ns, and write data held 30 ns after it (disk-card.md §4).
-The card gives every port access **three clocks: two wait states** (D66).
+The card gives every port access **three clocks: two wait states** (D66),
+and the CPU's read **four: three wait states** (D161).
 
 | S | Clock | What happens |
 |---|---|---|
 | 0 | 1: address | DA2–0 and `-CS0` or `-CS1` come out; `-WAIT` (a CPU access) |
 | 1 | 2: strobe | `-DIOR` or `-DIOW` low for the whole clock; `-WAIT`; repeated while IORDY is low |
-| 2 | 3: recovery | the strobe off; a write's data still held; a CPU read's data from the read latch, `-WAIT` released, so its cycle ends with this clock |
+| 2 | 3: recovery | the strobe off; a write's data still held; `-WAIT` released for a write, so its cycle ends with this clock; held for a CPU read |
+| 3 | 4: a CPU read only | the read latch onto CD, `-WAIT` released: the cycle ends with this clock |
 
 **GAL DKSEQ**, clocked by CLK and cleared by `-RES`, holds S: 0 → 1 → 2 →
-0 while a port access is asked (`PACC`), 0 whenever none is. It makes
-`WAIT` (a CPU port access in S = 0 or 1, or any while the engine's runs),
-`-DIOR` / `-DIOW` and `STRB` in S = 1, `RLOEN` for a CPU read in S = 2.
+0 while a port access is asked (`PACC`), through 3 for a CPU read, 0
+whenever none is. It makes `WAIT` (a CPU port access in S = 0 or 1, a CPU
+read in S = 2 too, or any while the engine's runs), `-DIOR` / `-DIOW` and
+`STRB` in S = 1, `RLOEN` for a CPU read in S = 3: a whole clock after the
+latch's clock, never at the same edge (D161).
 
 **GAL DKPSEL**, *whose access?* `PACC` is the CPU's (`PSEL`) or the
 engine's (`EACC`). The CPU's: port BA5:4 (`PS1:PS0`), block BA3 (`PA3`),
@@ -135,7 +139,7 @@ addressed port only: `-CS0` or `-CS1` for the whole access, `-DIOR` /
 looks at it as the strobe clock ends, and while it is low the strobe lasts
 another clock. **The read latch:** two 74HCT574s across CD0–15, clocked by
 DKSEQ's `-DIOR`, take the drive's data as the strobe ends, so the drive
-can let go, and drive it back onto CD in S = 2 (`RLOEN`). The drive's own
+can let go, and drive it back onto CD in S = 3 (`RLOEN`), a clock later. The drive's own
 `-DIOR` passes DKPORT and the 541 first, so it rises after that clock.
 
 ## 6. A register access, end to end
@@ -152,12 +156,14 @@ can let go, and drive it back onto CD in S = 2 (`RLOEN`). The drive's own
    DD0–15 onto CD0–15. With IORDY low at the clock's end, it repeats.
 3. **The edge.** S = 2: DKSEQ's `-DIOR` rises and the read latch takes
    CD0–15; the port's transceivers turn off.
-4. **Clock 3** (S = 2). The latch drives CD0–15, lanes 0–1 carry it to
+4. **Clock 3** (S = 2). The recovery: the latch holds the halfword, its
+   outputs still off; `-WAIT` still low.
+5. **Clock 4** (S = 3). The latch drives CD0–15, lanes 0–1 carry it to
    D0–15 (DD0–7 on D0–7: the first byte in bits 7:0). `-WAIT` is released.
-5. **The edge that ends clock 3** ends the cycle: the MMU / data card
+6. **The edge that ends clock 4** ends the cycle: the MMU / data card
    steers the halfword onto R, and the CPU commits. S returns to 0.
 
-**A write** takes the same three clocks, the lane transceivers toward the
+**A write** takes three clocks, the lane transceivers toward the
 card (`LDIR`) and the port's toward the drive in all three; the master
 holds D through the waits (bus.md), so the data stays a clock after
 `-DIOW` rises. **A byte register**: `lbu r2, 0xFFFFEF27(r0)` (port 2's

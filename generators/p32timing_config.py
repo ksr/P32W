@@ -30,7 +30,7 @@ MACHINE_EXC = [
         thru=["io/ID[0-9]", "io/IORDN", "io/IOWRN", "io/REQCLK", "io/POCLK", "io/RTCAS",
               "io/REPOEN", "io/STATOEN", "io/PORDN", "io/PINRDN"]),
     Exc(1, "the I/O card's byte devices: two clocks, -WAIT holding the first (D72)",
-        clock=["io/IOWRN", "io/REQCLK", "io/POCLK", "io/RTCAS"]),
+        clock=["io/IOWRN", "io/REQCLK", "io/POCLK"]),     # (not the clock's AS: it falls as the first clock ends, D161)
     # the register file is written in phases 0-2, its address multiplexers then
     # selecting the write address (WPH high): the read address does not reach it
     Exc(None, "a register-file write uses the write address (WPH selects it in phases 0-2)",

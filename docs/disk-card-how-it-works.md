@@ -256,6 +256,10 @@ also turns the right lane transceivers on, pointing toward the bus for a read an
 
 ## 5. A port access takes three clocks
 
+*Changed 2026-12-08 (D161): a **CPU read** of a port now takes four clocks: the read register goes onto CD in a
+fourth clock, a whole clock after it took the drive's data. A write and the DMA engine's accesses keep the three
+clocks described here.*
+
 **An ordinary bus cycle first.** On the P32W a bus cycle normally takes one clock. The MMU/data card puts the address
 and byte enables on the bus and pulls `-MRD` (a read) or `-MWR` (a write); the card that recognises the address pulls
 `-ACK` to say "this is mine". At the end of the clock the MMU/data card looks at `-WAIT`. If `-WAIT` is high, the cycle
@@ -638,6 +642,10 @@ register.
   *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
 - **The read register's hold.** The register's clock comes first and the transceivers and the drive let go after it
   (section 5), but no worked figure shows by how much, and no test covers it.
+  *Changed 2026-12-08 (D161): a CPU read of a port now takes four clocks, the register's outputs going onto CD in
+  the fourth, a whole clock after its clock, so its own old byte can never reach its inputs in time to be taken
+  again; `sim_sys.py --holds` checks that at gate level. Section 5's three clocks and its picture are a write's and
+  the DMA engine's; a CPU read has one clock more. The drive's own hold (as above) is unchanged.*
 - **Some documents are out of date** about this card: the netlist's opening note, the emulator's header, the
   programmer's guide's table of the status word (no bit 4), and parts of the card's summary page. They are listed in
   section 10 of the theory page.
