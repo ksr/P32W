@@ -230,8 +230,9 @@ for an interrupt (section 11). Running the same microword twice is harmless: it 
 **The faster clock.** With the CLOCK jumper (JP1, at the bottom of the card beside J3) fitted, **GAL CKSEL** (which
 chooses the clock source) takes a 32 MHz oscillator instead of the 24 MHz one. There are still eight phases, but a
 microcycle now lasts 250 ns (4 MHz). The jumper also pulls the bus line `-FAST` low; the I/O card reads it, so that its
-timer still ticks at 1 MHz. The design meets 3 MHz even if every part is as slow as its datasheet allows. At 4 MHz it
-should work with parts of typical speed, with about 20% to spare. Move the jumper only with the power off.
+timer still ticks at 1 MHz. With parts of typical speed the design has room to spare at 3 MHz, and should work at
+4 MHz with about 20% to spare; whether it meets 3 MHz with every part as slow as its datasheet allows is being checked
+again (section 15). Move the jumper only with the power off.
 
 ## 6. The microcode and the sequencer
 
@@ -566,8 +567,9 @@ At 3 MHz each cycle has 333 ns. The path with the least time to spare is the one
 | bus A and bus B carry the two registers | 165 ns |
 | the comparison and GAL COND, then the flash chips' 55 ns, then the time the pipeline register needs its inputs steady before the commit | 315 ns |
 
-A program adds up the datasheet delays along every path of the card as it is wired ([timing](timing.md)). With every
-part at its slowest, every path is fast enough for 3 MHz; with typical parts, for about 4.9 MHz. For 5 MHz the
+A program adds up the datasheet delays along every path of the card as it is wired ([timing](timing.md)). With
+typical parts, every path is fast enough for about 4.9 MHz. With every part at its slowest, 3 MHz is no longer shown:
+see the last section. For 5 MHz the
 register reads would have to start earlier, and the condition path would need faster parts.
 
 ## 15. What is not yet confirmed
@@ -590,6 +592,12 @@ change to the design.
   is designed and simulated, and 167 ns for a division is the time allowed it, not a result.
 - **The ALU module's USB socket:** until it has been confirmed that the module's 5 V is isolated from its USB socket,
   never plug a USB cable into the module while the card is powered.
+- **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing program reported
+  every path in time, but it times only the latest-arriving path into each line, and a slower card's path hid the
+  memory card's faster one. Timed on their own, some paths miss with every part at its datasheet maximum. The example
+  is the instruction fetch: the instruction comes from memory onto R, through the opcode multiplexers and the flash
+  chips into the pipeline register, and arrives about 27 ns after the pipeline register needs it. With typical parts it
+  has about 98 ns to spare.
 - **4 MHz** (the CLOCK jumper) is expected at the parts' typical speeds and is to be tried on a real card.
 - **A revision is being designed** (D156, recorded on the branch where it is being designed). It adds two GALs
   (CONSOLE and CONREQ) so that the card can work with a future front panel card, in slot 3 (today a general slot):
