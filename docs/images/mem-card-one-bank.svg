@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="600" viewBox="0 0 1260 600" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="How the RAM chips are wired: a column shares a select, a row shares its data lines and -WE">
+<title>How the RAM chips are wired: a column shares a select, a row shares its data lines and -WE</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1259" height="599" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The RAM wired: columns share a select, rows share data and -WE</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The 32 RAM chips as they stand on the card, bank 0 at the left, lane 0 at the bottom. Bank 2 and lane 0 are marked.</text>
+<text x="205" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 0</text>
+<rect x="170" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="205" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U12</text>
+<rect x="170" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="205" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U13</text>
+<rect x="170" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="205" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U14</text>
+<rect x="170" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="205" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U15</text>
+<text x="289" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 1</text>
+<rect x="254" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="289" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U16</text>
+<rect x="254" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="289" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U17</text>
+<rect x="254" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="289" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U18</text>
+<rect x="254" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="289" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U19</text>
+<text x="373" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 2</text>
+<rect x="338" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="3.5"/>
+<text x="373" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U20</text>
+<rect x="338" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="373" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U21</text>
+<rect x="338" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="373" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U22</text>
+<rect x="338" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="373" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U23</text>
+<text x="457" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 3</text>
+<rect x="422" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="457" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U24</text>
+<rect x="422" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="457" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U25</text>
+<rect x="422" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="457" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U26</text>
+<rect x="422" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="457" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U27</text>
+<text x="541" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 4</text>
+<rect x="506" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="541" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U28</text>
+<rect x="506" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="541" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U29</text>
+<rect x="506" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="541" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U30</text>
+<rect x="506" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="541" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U31</text>
+<text x="625" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 5</text>
+<rect x="590" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U32</text>
+<rect x="590" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U33</text>
+<rect x="590" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U34</text>
+<rect x="590" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U35</text>
+<text x="709" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 6</text>
+<rect x="674" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="709" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U36</text>
+<rect x="674" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="709" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U37</text>
+<rect x="674" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="709" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U38</text>
+<rect x="674" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="709" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U39</text>
+<text x="793" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 7</text>
+<rect x="758" y="366" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="793" y="399" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U40</text>
+<rect x="758" y="288" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="793" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U41</text>
+<rect x="758" y="210" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="793" y="243" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U42</text>
+<rect x="758" y="132" width="70" height="56" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="793" y="165" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">U43</text>
+<text x="156" y="392" font-size="12" fill="#0f766e" text-anchor="end" font-weight="bold">lane 0</text>
+<text x="156" y="407" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">MD0-MD7</text>
+<text x="156" y="314" font-size="12" fill="#0f766e" text-anchor="end" font-weight="bold">lane 1</text>
+<text x="156" y="329" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">MD8-MD15</text>
+<text x="156" y="236" font-size="12" fill="#0f766e" text-anchor="end" font-weight="bold">lane 2</text>
+<text x="156" y="251" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">MD16-MD23</text>
+<text x="156" y="158" font-size="12" fill="#0f766e" text-anchor="end" font-weight="bold">lane 3</text>
+<text x="156" y="173" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">MD24-MD31</text>
+<rect x="332" y="124" width="82" height="306" rx="8" fill="none" stroke="#dc2626" stroke-width="3"/>
+<text x="373" y="118" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">BANK2_N</text>
+<rect x="162" y="360" width="674" height="68" rx="8" fill="none" stroke="#15803d" stroke-width="3"/>
+<text x="170" y="452" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">Bank 2's column: one select, BANK2_N, goes to all four of its chips (their -CE pins).</text>
+<text x="170" y="473" font-size="13" fill="#15803d" text-anchor="start" font-weight="normal">Lane 0's row: the eight data lines MD0-MD7 and one write strobe, WE0N, go to all eight of its chips, one in each bank.</text>
+<text x="170" y="494" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">MA0-MA18 and the read enable RDOEN go to every chip.</text>
+<text x="170" y="515" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Only U20, where the column and the row cross, takes part in lane 0 of a cycle in bank 2:</text>
+<text x="170" y="536" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in a write that enables lane 0, it stores the byte on MD0-MD7 as WE0N rises; in a read, it puts out its byte onto MD0-MD7.</text>
+<rect x="1050" y="150" width="120" height="220" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="3.5"/>
+<text x="1110" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">One chip's pins: U20</text>
+<text x="1110" y="137" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">(AS6C4008, bank 2, lane 0)</text>
+<path d="M980,180 L1050,180" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="974" y="184" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">MA0-MA18: every chip</text>
+<text x="1056" y="184" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">19 address pins</text>
+<path d="M980,240 L1050,240" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="974" y="244" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold">BANK2_N: its column</text>
+<text x="1056" y="244" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">-CE</text>
+<path d="M980,290 L1050,290" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="974" y="294" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold">RDOEN: every chip</text>
+<text x="1056" y="294" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">-OE</text>
+<path d="M980,340 L1050,340" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="974" y="344" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold">WE0N: its row</text>
+<text x="1056" y="344" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">-WE</text>
+<path d="M1170,210 L1210,210" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="1164" y="214" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">8 data</text>
+<text x="1176" y="236" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">MD0-MD7:</text>
+<text x="1176" y="251" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">its row</text>
+<path d="M24,576 L50,576" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="580" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,576 L150.2,576" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="580" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M204.6,576 L230.6,576" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="236.6" y="580" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">selects and strobes</text>
+<rect x="384" y="567" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="412" y="580" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">RAM</text>
+</svg>

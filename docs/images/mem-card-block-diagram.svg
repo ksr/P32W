@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="740" viewBox="0 0 1240 740" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W memory card: address path, data path and control signals">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="770" viewBox="0 0 1240 770" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W memory card: address path, data path and control signals">
 <title>Block diagram of the P32W memory card: address path, data path and control signals</title>
-<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
-<rect x="0.5" y="0.5" width="1239" height="739" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1239" height="769" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The memory card: block diagram</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Signals flow left to right from the bus connectors. On the card itself the connectors are along the bottom edge.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The bus connectors are at the left and signals flow to the right. On the card itself the connectors are along the bottom edge.</text>
 <rect x="24" y="96" width="52" height="580" rx="4" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
-<text x="56" y="386" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" transform="rotate(-90 56 386)">J1, J2: the bus connectors</text>
+<text x="56" y="386" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" transform="rotate(-90 56 386)">J1, J2: the bus connectors (J3: power only)</text>
 <rect x="280" y="110" width="150" height="96" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="355" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U1  GAL MSEL</text>
 <text x="355" y="162.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">ATF22V10C</text>
@@ -24,18 +24,18 @@
 <text x="660" y="222" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">the card answer?</text>
 <path d="M430,135 L580,135" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M430,165 L580,165" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="450" y="129" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDRD</text>
-<text x="450" y="159" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDWR</text>
-<circle cx="440" cy="135" r="3.5" fill="#dc2626"/>
-<rect x="456" y="184" width="106" height="36" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="509" y="199" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="bold">JP3-JP6:</text>
-<text x="509" y="212" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="bold">BANKS, ROMEN</text>
+<text x="474" y="129" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDWR</text>
+<text x="474" y="159" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDRD</text>
+<circle cx="450" cy="165" r="3.5" fill="#dc2626"/>
+<rect x="470" y="184" width="92" height="36" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="516" y="199" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="bold">JP3-JP6:</text>
+<text x="516" y="212" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="bold">BANKS, ROMEN</text>
 <path d="M562,206 L580,206" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M76,244 L580,244" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="82" y="236" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A20-A23</text>
 <rect x="800" y="96" width="130" height="56" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="865" y="120.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U48  7406</text>
-<text x="865" y="136.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">open collector</text>
+<text x="865" y="136.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">open-collector</text>
 <path d="M740,125 L800,125" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="748" y="119" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">ACK</text>
 <path d="M865,96 L865,80 L90,80 L90,104 L76,104" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
@@ -46,11 +46,11 @@
 <text x="865" y="283.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">which bank?</text>
 <path d="M740,245 L800,245" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="746" y="239" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">RAMENN</text>
-<path d="M865,332 L865,306" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="873" y="330" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">A21-A23 from the bus</text>
+<path d="M76,300 L443,300 A7,7 0 0 1 457,300 L493,300 A7,7 0 0 1 507,300 L673,300 A7,7 0 0 1 687,300 L780,300 L780,290 L800,290" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="82" y="292" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A21-A23</text>
 <path d="M930,268 L1010,268" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="936" y="260" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">bank selects</text>
-<text x="936" y="286" font-size="10" fill="#dc2626" text-anchor="start" font-weight="bold">BANK0_N-7_N</text>
+<text x="936" y="260" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">BANK0_N to</text>
+<text x="936" y="286" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">BANK7_N</text>
 <path d="M740,180 L1010,180" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="946" y="174" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">ROMCSN</text>
 <rect x="1010" y="130" width="200" height="80" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
@@ -61,42 +61,39 @@
 <text x="1110" y="436.65" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">U12-U43</text>
 <text x="1110" y="454.65" font-size="15" fill="#0f766e" text-anchor="middle" font-weight="normal">32 x AS6C4008</text>
 <text x="1110" y="472.65" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">8 banks x 4 lanes</text>
-<path d="M1110,212 L1110,238" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)" marker-start="url(#arr-1f2328)"/>
-<text x="1102" y="229" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">MA, MD, -OE shared</text>
-<rect x="600" y="340" width="140" height="92" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="670" y="373.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U3  GAL MWE</text>
-<text x="670" y="390.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">ATF22V10C</text>
-<text x="670" y="407.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">strobes</text>
-<path d="M660,260 L660,340" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="666" y="290" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">RAMWR</text>
-<path d="M570,356 L600,356" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="566" y="360" font-size="11" fill="#dc2626" text-anchor="end" font-weight="normal">BE0-BE3</text>
-<path d="M570,386 L600,386" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="566" y="390" font-size="11" fill="#dc2626" text-anchor="end" font-weight="normal">CLK</text>
-<path d="M440,135 L440,416 L600,416" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="448" y="410" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDRD</text>
-<path d="M740,370 L1010,370" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="750" y="362" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">WE0N-WE3N: each lane's -WE</text>
-<path d="M740,414 L1010,414" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="750" y="406" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">RDOEN: every chip's -OE</text>
-<rect x="280" y="470" width="150" height="70" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="355" y="493.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U7-U10</text>
-<text x="355" y="509.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">4 x 74HCT245</text>
-<text x="355" y="524.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">data, one per lane</text>
-<path d="M76,505 L280,505" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<text x="82" y="497" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">D0-D31</text>
-<path d="M430,505 L1010,505" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
-<text x="450" y="497" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">MD0-MD31: each lane's 8 lines to the chips of that lane</text>
-<path d="M590,260 L590,300 L470,300 L470,452 L355,452 L355,470" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
-<text x="367" y="446" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">XOEN, DIRW</text>
-<rect x="280" y="580" width="150" height="70" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="355" y="603.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U4-U6</text>
-<text x="355" y="619.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">3 x 74HCT541</text>
-<text x="355" y="634.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">address buffers</text>
-<path d="M76,615 L280,615" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="82" y="607" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A2-A20</text>
-<path d="M430,615 L1010,615" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="450" y="607" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">MA0-MA18: the same 19 lines to every chip (the ROM uses 18)</text>
+<text x="1110" y="228" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">the ROM shares the RAM's MA, MD and -OE lines</text>
+<rect x="600" y="350" width="140" height="92" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="670" y="383.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U3  GAL MWE</text>
+<text x="670" y="400.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">ATF22V10C</text>
+<text x="670" y="417.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">strobes</text>
+<path d="M680,260 L680,350" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="686" y="334" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">RAMWR</text>
+<path d="M450,165 L450,237 A7,7 0 0 1 450,251 L450,330 L493,330 A7,7 0 0 1 507,330 L630,330 L630,350" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="520" y="324" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">CARDRD</text>
+<path d="M76,372 L493,372 A7,7 0 0 1 507,372 L600,372" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="82" y="364" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">BE0-BE3, CLK</text>
+<path d="M740,380 L1010,380" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="750" y="372" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">WE0N to WE3N: each lane's -WE</text>
+<path d="M740,424 L1010,424" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="750" y="416" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">RDOEN: every chip's -OE</text>
+<rect x="280" y="480" width="150" height="70" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="355" y="503.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U7-U10</text>
+<text x="355" y="519.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">4 x 74HCT245</text>
+<text x="355" y="534.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">data, one per lane</text>
+<path d="M76,515 L280,515" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="82" y="507" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">D0-D31</text>
+<path d="M430,515 L1010,515" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="450" y="507" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">MD0-MD31: each lane's 8 lines to the chips of that lane</text>
+<path d="M600,260 L600,280 L500,280 L500,462 L355,462 L355,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="367" y="456" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">XOEN, DIRW</text>
+<rect x="280" y="590" width="150" height="70" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="355" y="613.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U4-U6</text>
+<text x="355" y="629.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">3 x 74HCT541</text>
+<text x="355" y="644.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">address buffers</text>
+<path d="M76,625 L280,625" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="82" y="617" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A2-A20</text>
+<path d="M430,625 L1010,625" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="450" y="617" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">MA0-MA18: the same 19 lines to every chip (the ROM uses 18)</text>
 <path d="M24,708 L50,708" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
 <text x="56" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
 <path d="M124.2,708 L150.2,708" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
@@ -115,4 +112,12 @@
 <text x="763.8" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ROM</text>
 <rect x="805.6" y="699" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="833.6" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">jumpers</text>
+<path d="M30,742 L43,742 A7,7 0 0 1 57,742 L70,742" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50,732 L50,752" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="80" y="746" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a hop: the wires cross without joining</text>
+<path d="M380,742 L420,742" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M400,742 L400,752" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="400" cy="742" r="3.5" fill="#1f2328"/>
+<text x="430" y="746" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a dot: they join</text>
+<text x="600" y="746" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">A name ending in N is active when low (BANK2_N low selects bank 2).</text>
 </svg>

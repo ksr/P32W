@@ -10,7 +10,7 @@ part positions are read from it).
 import math, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cardfig import Figure, name_areas, Timing, AREA, RENDER as RENDER_LINE, ADDR, DATA, CTRL, INK, MUTED, RULE, PAPER  # noqa: E402
+from cardfig import Figure, name_areas, Timing, AREA, RENDER, RENDER as RENDER_LINE, ADDR, DATA, CTRL, INK, MUTED, RULE, PAPER  # noqa: E402
 from p32machine import in_the_machine  # noqa: E402
 
 # the memory card's areas and their colours (the key of the page's table in section 3)
@@ -20,7 +20,7 @@ name_areas(ram="teal", rom="yellow", decode="violet", strobes="pink", buffers="g
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(REPO, "docs", "images")
 PCB = os.path.join(REPO, "hardware", "mem-card", "kicad", "mem-card.kicad_pcb")
-RENDER = os.path.join(REPO, "hardware", "mem-card", "kicad", "mem-card-render-top.png")
+RENDER_PNG = os.path.join(REPO, "hardware", "mem-card", "kicad", "mem-card-render-top.png")
 LIGHTBLUE = "#dbeafe"
 
 
@@ -30,102 +30,124 @@ def out(name): return os.path.join(OUT, "mem-card-" + name)
 # ---------------------------------------------------------------------------------------------------------------
 def machine():
     links = {2: [(ADDR, "out"), (DATA, "both"), (CTRL, "both")],
-             1: [(CTRL, "out")],
+             1: [(CTRL, "out", "CLK")],
              3: [(ADDR, "in"), (DATA, "both"), (CTRL, "both")],
              4: [(ADDR, "in"), (DATA, "both"), (CTRL, "both")]}
     in_the_machine(out("in-the-machine.svg"), "mem-card", links,
                    "Where the memory card sits in the machine",
-                   "Up to four memory cards share the bus. The MMU / data card runs each cycle; a memory card only answers.",
-                   notes=["The MMU / data card drives the address and the strobes; the memory card answers on -ACK "
-                          "and, for a read, drives the data. The CPU card makes CLK.",
+                   "Up to four memory cards share the bus. The MMU/data card runs each cycle; a memory card only answers.",
+                   notes=["Arrows are drawn only for an ordinary memory cycle: the MMU/data card drives the address and "
+                          "the strobes; the memory card answers on -ACK and, for a read, drives the data.",
                           "The disk and debug cards can also run cycles of their own (DMA); the memory card answers "
-                          "them in just the same way."])
+                          "them exactly as it answers the MMU/data card."])
 
 
 # ---------------------------------------------------------------------------------------------------------------
 def memory_map():
-    f = Figure(1060, 720, "The bottom 64 MiB of the P32W's physical addresses: four windows, and window 0's banks")
+    f = Figure(1120, 740, "The bottom 64 MiB of the P32W's physical addresses: four windows, and window 0's banks")
     f.title_block("Memory: four windows of 16 MiB, each window eight banks of 2 MiB",
-                  "Left: the bottom 64 MiB, one window per memory card. Right: window 0 opened up, on a card with "
-                  "four banks fitted.")
+                  "Left: the bottom 64 MiB, one window per memory card. Right: window 0 enlarged, for a card with two "
+                  "banks fitted.")
     # the four windows
-    x, w, top, bot = 150, 190, 130, 620
+    x, w, top, bot = 150, 190, 150, 640
     k = (bot - top) / 4.0
     for win in range(4):
         y0 = bot - (win + 1) * k
         f.area(x, y0, w, k, "ram", rx=0)
         f.text(x + w / 2, y0 + k / 2 - 4, "window %d" % win, size=16, anchor="middle", weight="bold",
                color=AREA["ram"][0])
-        f.text(x + w / 2, y0 + k / 2 + 16, "one memory card", size=12, anchor="middle")
+        f.text(x + w / 2, y0 + k / 2 + 16, "(one card)", size=12, anchor="middle")
         f.text(x - 12, bot - win * k + 5, "0x%04X_0000" % (win * 0x100), size=13, anchor="end", mono=True)
     f.text(x - 12, top + 5, "0x0400_0000", size=13, anchor="end", mono=True)
-    f.rect(x, top - 60, w, 52, stroke=MUTED, fill="#ffffff", rx=0, dash="5 4")
-    f.text(x + w / 2, top - 38, "above 64 MiB: not memory", size=12, anchor="middle", color=MUTED, weight="bold")
-    f.text(x + w / 2, top - 20, "(the other cards answer high up)", size=11, anchor="middle", color=MUTED)
+    f.rect(x, top - 76, w, 66, stroke=MUTED, fill="#ffffff", rx=0, dash="5 4")
+    f.text(x + w / 2, top - 54, "above 64 MiB: not memory", size=12, anchor="middle", color=MUTED, weight="bold")
+    f.text(x + w / 2, top - 36, "the I/O, disk and video cards'", size=11, anchor="middle", color=MUTED)
+    f.text(x + w / 2, top - 21, "registers are at the very top", size=11, anchor="middle", color=MUTED)
     f.rect(x, top, w, bot - top, stroke=INK, sw=2, rx=0)
-    # window 0 opened up
-    bx, bw = 640, 210
+    # window 0 enlarged: the zoom lines run in the clear space between the two columns
+    bx, bw = 560, 210
     kb = (bot - top) / 8.0
     f.path("M%g,%g L%g,%g M%g,%g L%g,%g" % (x + w, bot - k, bx, top, x + w, bot, bx, bot), MUTED, 1.2, dash="4 4")
-    fitted = 4
+    fitted = 2
+    lx = bx + bw + 10                       # the addresses, at the right of the banks
     for b in range(8):
         y0 = bot - (b + 1) * kb
         if b < fitted:
             f.area(bx, y0, bw, kb, "ram", rx=0)
         else:
             f.rect(bx, y0, bw, kb, stroke=MUTED, fill="#ffffff", rx=0, dash="5 4")
-        f.text(bx - 12, bot - b * kb + 5, "0x00%X0_0000" % (b * 2), size=12, anchor="end", mono=True)
+        f.text(lx, bot - b * kb + 5, "0x00%X0_0000" % (b * 2), size=12, mono=True)
         if b == 0:
             f.area(bx, y0 + kb / 2, bw, kb / 2, "rom", rx=0)
             f.text(bx + bw / 2, y0 + kb * 0.75 + 5, "boot ROM: the first MiB", size=12, anchor="middle",
                    weight="bold", color=AREA["rom"][0])
-            f.text(bx + bw / 2, y0 + kb * 0.25 + 5, "bank 0 (its first MiB is hidden)", size=12, anchor="middle",
+            f.text(bx + bw / 2, y0 + kb * 0.25 + 5, "bank 0: RAM from here", size=12, anchor="middle",
                    weight="bold", color=AREA["ram"][0])
+            f.text(lx, y0 + kb / 2 + 5, "0x0010_0000", size=12, mono=True, weight="bold", color=AREA["rom"][0])
         else:
             lab = "bank %d" % b if b < fitted else "bank %d: not fitted" % b
             f.text(bx + bw / 2, y0 + kb / 2 + 5, lab, size=13, anchor="middle", weight="bold",
                    color=AREA["ram"][0] if b < fitted else MUTED)
-    f.text(bx - 12, top + 5, "0x0100_0000", size=12, anchor="end", mono=True)
+    f.text(lx, top + 5, "0x0100_0000", size=12, mono=True)
     f.rect(bx, top, bw, bot - top, stroke=INK, sw=2, rx=0)
-    nx = bx + bw + 22
+    nx = lx + 120
     by0, by1 = bot - fitted * kb + 4, bot - 4
     f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (nx - 8, by0, nx - 2, by0, nx - 2, by1, nx - 8, by1), INK, 1.5)
-    f.lines(nx + 6, (by0 + by1) / 2 - 20, ["fitted: the card answers", "(BANKS jumpers = 3,", "one less than four)"],
-            size=12)
+    f.lines(nx + 6, (by0 + by1) / 2 - 10, ["fitted: the card answers", "(BANKS = 1: banks 0 and 1)"], size=12)
     by0, by1 = top + 4, bot - fitted * kb - 4
     f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (nx - 8, by0, nx - 2, by0, nx - 2, by1, nx - 8, by1), MUTED, 1.5)
-    f.lines(nx + 6, (by0 + by1) / 2 - 20, ["not fitted: nobody", "answers, and the", "MMU / data card reports",
+    f.lines(nx + 6, (by0 + by1) / 2 - 20, ["not fitted: nobody", "answers, and the", "MMU/data card reports",
                                            "a bus error"], size=12, color=MUTED)
-    f.lines(nx + 6, bot + 18, ["the ROM is on window 0's card only", "(ROMEN open)"], size=11, color=AREA["rom"][0])
-    f.legend(24, 702, [("ram", "RAM"), ("rom", "boot ROM"), ("off", "not memory, or not fitted: no answer")], size=13)
-    f.text(640, 702, "each address marks the start of its block", size=12, color=MUTED)
+    f.lines(bx, bot + 24, ["The ROM is on the card whose ROMEN jumper is open,", "which must be window 0's card."],
+            size=12, color=AREA["rom"][0])
+    f.legend(24, 718, [("ram", "RAM"), ("rom", "boot ROM"), ("off", "not memory, or not fitted: no answer")], size=13)
+    f.text(560, 718, "Each address is where the block above it starts.", size=12, color=MUTED)
     f.save(out("map.svg"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
-def stub(f, x, y, label, color, side="left", length=34, arrow="end", size=12):
-    """A short wire into a box with the signal's name on it (instead of a long wire across the drawing)."""
-    if side == "left":
-        f.wire([(x - length, y), (x, y)], color, 2, arrow)
-        f.text(x - length - 4, y + 4, label, size=size, anchor="end", color=color)
+def hopwire(f, pts, color, sw, hops=(), arrow=None, r=7):
+    """A wire through pts that hops over other wires at the points in hops (each on one of its segments): a small
+    half circle, so a crossing can never be taken for a join (a join has a dot)."""
+    d = "M%g,%g" % pts[0]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        on = [h for h in hops if (x0 == x1 == h[0] and min(y0, y1) < h[1] < max(y0, y1)) or
+              (y0 == y1 == h[1] and min(x0, x1) < h[0] < max(x0, x1))]
+        if x0 == x1:
+            sgn = 1 if y1 > y0 else -1
+            for hx, hy in sorted(on, key=lambda h: sgn * h[1]):
+                d += " L%g,%g A%g,%g 0 0 %d %g,%g" % (x0, hy - sgn * r, r, r, 1 if sgn > 0 else 0, x0, hy + sgn * r)
+        else:
+            sgn = 1 if x1 > x0 else -1
+            for hx, hy in sorted(on, key=lambda h: sgn * h[0]):
+                d += " L%g,%g A%g,%g 0 0 %d %g,%g" % (hx - sgn * r, y0, r, r, 1 if sgn > 0 else 0, hx + sgn * r, y0)
+        d += " L%g,%g" % (x1, y1)
+    f.path(d, color, sw, arrow)
+
+
+def block_diagram(example=False):
+    if example:
+        f = Figure(1240, 770, "The read of 0x0154_3210 followed through the memory card's block diagram")
+        f.title_block("Following a read of 0x0154_3210 through the card",
+                      "A card jumpered for window 1 with four banks (BANKS = 3) and ROMEN fitted. The boxes give each "
+                      "line's value in this read; the numbers are the steps in the text.")
     else:
-        f.wire([(x, y), (x + length, y)], color, 2, arrow)
-        f.text(x + length + 4, y + 4, label, size=size, color=color)
-
-
-def block_diagram():
-    f = Figure(1240, 740, "Block diagram of the P32W memory card: address path, data path and control signals")
-    f.title_block("The memory card: block diagram",
-                  "Signals flow left to right from the bus connectors. On the card itself the connectors are along "
-                  "the bottom edge.")
+        f = Figure(1240, 770, "Block diagram of the P32W memory card: address path, data path and control signals")
+        f.title_block("The memory card: block diagram",
+                      "The bus connectors are at the left and signals flow to the right. On the card itself the "
+                      "connectors are along the bottom edge.")
     f.rect(24, 96, 52, 580, stroke=MUTED, fill="#f3f4f6", rx=4)
-    f.text(56, 386, "J1, J2: the bus connectors", size=14, anchor="middle", weight="bold", rotate=-90)
+    f.text(56, 386, "J1, J2: the bus connectors (J3: power only)", size=14, anchor="middle", weight="bold",
+           rotate=-90)
 
     def jumper_box(x, y, w, h, rows, to):
         f.area(x, y, w, h, "jumpers", rx=4)
         f.lines(x + w / 2, y + 15, rows, size=11, anchor="middle", gap=13, weight="bold", color=AREA["jumpers"][0])
         f.wire([(x + w, to), (x + w + 18, to)], CTRL, 2)
 
+    XR, XX = 450, 500          # the CARDRD branch down to MWE; the XOEN, DIRW run down to the 74HCT245s
+    YB = 372                   # BE0-BE3 and CLK from the bus into MWE
+    YA = 300                   # A21-A23 from the bus to the 74HCT138
     # ---- MSEL: is it for this card? ----
     f.chip(280, 110, 150, 96, "decode", "U1  GAL MSEL", "ATF22V10C", "is it for this card?")
     f.wire([(76, 128), (280, 128)], ADDR, 3)
@@ -139,89 +161,130 @@ def block_diagram():
     f.text(660, 222, "the card answer?", size=12, anchor="middle", color=MUTED, italic=True)
     f.wire([(430, 135), (580, 135)], CTRL, 2.5)
     f.wire([(430, 165), (580, 165)], CTRL, 2.5)
-    f.text(450, 129, "CARDRD", size=11, color=CTRL, weight="bold")
-    f.text(450, 159, "CARDWR", size=11, color=CTRL, weight="bold")
-    f.dot(440, 135, CTRL)
-    jumper_box(456, 184, 106, 36, ["JP3-JP6:", "BANKS, ROMEN"], 206)
+    f.text(474, 129, "CARDWR", size=11, color=CTRL, weight="bold")
+    f.text(474, 159, "CARDRD", size=11, color=CTRL, weight="bold")
+    f.dot(XR, 165, CTRL)
+    jumper_box(470, 184, 92, 36, ["JP3-JP6:", "BANKS, ROMEN"], 206)
     f.wire([(76, 244), (580, 244)], ADDR, 3)
     f.text(82, 236, "A20-A23", size=12, color=ADDR, weight="bold")
 
     # ---- -ACK out through the 7406 ----
-    f.chip(800, 96, 130, 56, "decode", "U48  7406", None, "open collector", size=13)
+    f.chip(800, 96, 130, 56, "decode", "U48  7406", None, "open-collector", size=13)
     f.wire([(740, 125), (800, 125)], CTRL, 2.5)
     f.text(748, 119, "ACK", size=11, color=CTRL, weight="bold")
     f.wire([(865, 96), (865, 80), (90, 80), (90, 104), (76, 104)], CTRL, 2.5)
     f.text(300, 74, "-ACK: \"this card answers\" (pulls the shared line low)", size=12, color=CTRL, weight="bold")
 
-    # ---- the bank decoder ----
+    # ---- the bank decoder: A21-A23 from the bus, under MBANK ----
     f.chip(800, 222, 130, 84, "decode", "U11", "74HCT138", "which bank?", size=13)
     f.wire([(740, 245), (800, 245)], CTRL, 2.5)
     f.text(746, 239, "RAMENN", size=11, color=CTRL, weight="bold")
-    f.wire([(865, 332), (865, 306)], ADDR, 2.5)
-    f.text(873, 330, "A21-A23 from the bus", size=11, color=ADDR)
+    hopwire(f, [(76, YA), (780, YA), (780, 290), (800, 290)], ADDR, 2.5, hops=[(XR, YA), (XX, YA), (680, YA)])
+    f.text(82, YA - 8, "A21-A23", size=12, color=ADDR, weight="bold")
     f.wire([(930, 268), (1010, 268)], CTRL, 4)
-    f.text(936, 260, "bank selects", size=11, color=CTRL, weight="bold")
-    f.text(936, 286, "BANK0_N-7_N", size=10, color=CTRL, weight="bold")
+    f.text(936, 260, "BANK0_N to", size=11, color=CTRL, weight="bold")
+    f.text(936, 286, "BANK7_N", size=11, color=CTRL, weight="bold")
     f.wire([(740, 180), (1010, 180)], CTRL, 2.5)
     f.text(946, 174, "ROMCSN", size=11, color=CTRL, weight="bold")
 
     # ---- the chips ----
     f.chip(1010, 130, 200, 80, "rom", "U44-U47", "4 x SST39SF020A", "boot ROM, window 0 only", size=13)
     f.chip(1010, 240, 200, 420, "ram", "U12-U43", "32 x AS6C4008", "8 banks x 4 lanes", size=15)
-    f.wire([(1110, 212), (1110, 238)], INK, 2, arrow="both")
-    f.text(1102, 229, "MA, MD, -OE shared", size=11, anchor="end", color=MUTED)
+    f.text(1110, 228, "the ROM shares the RAM's MA, MD and -OE lines", size=10, anchor="middle", color=MUTED)
 
     # ---- MWE: the strobes ----
-    f.chip(600, 340, 140, 92, "strobes", "U3  GAL MWE", "ATF22V10C", "strobes", size=14)
-    f.wire([(660, 260), (660, 340)], CTRL, 2.5)
-    f.text(666, 290, "RAMWR", size=11, color=CTRL, weight="bold")
-    stub(f, 600, 356, "BE0-BE3", CTRL, length=30, size=11)
-    stub(f, 600, 386, "CLK", CTRL, length=30, size=11)
-    f.wire([(440, 135), (440, 416), (600, 416)], CTRL, 2.5)
-    f.text(448, 410, "CARDRD", size=11, color=CTRL, weight="bold")
-    f.wire([(740, 370), (1010, 370)], CTRL, 3)
-    f.text(750, 362, "WE0N-WE3N: each lane's -WE", size=12, color=CTRL, weight="bold")
-    f.wire([(740, 414), (1010, 414)], CTRL, 3)
-    f.text(750, 406, "RDOEN: every chip's -OE", size=12, color=CTRL, weight="bold")
+    f.chip(600, 350, 140, 92, "strobes", "U3  GAL MWE", "ATF22V10C", "strobes", size=14)
+    hopwire(f, [(680, 260), (680, 350)], CTRL, 2.5, arrow="end")
+    f.text(686, 334, "RAMWR", size=11, color=CTRL, weight="bold")
+    hopwire(f, [(XR, 165), (XR, 330), (630, 330), (630, 350)], CTRL, 2.5, hops=[(XR, 244), (XX, 330)],
+            arrow="end")
+    f.text(520, 324, "CARDRD", size=11, color=CTRL, weight="bold")
+    hopwire(f, [(76, YB), (600, YB)], CTRL, 3, hops=[(XX, YB)], arrow="end")
+    f.text(82, YB - 8, "BE0-BE3, CLK", size=12, color=CTRL, weight="bold")
+    f.wire([(740, 380), (1010, 380)], CTRL, 3)
+    f.text(750, 372, "WE0N to WE3N: each lane's -WE", size=12, color=CTRL, weight="bold")
+    f.wire([(740, 424), (1010, 424)], CTRL, 3)
+    f.text(750, 416, "RDOEN: every chip's -OE", size=12, color=CTRL, weight="bold")
 
     # ---- data path ----
-    f.chip(280, 470, 150, 70, "buffers", "U7-U10", "4 x 74HCT245", "data, one per lane", size=13)
-    f.wire([(76, 505), (280, 505)], DATA, 4, arrow="both")
-    f.text(82, 497, "D0-D31", size=12, color=DATA, weight="bold")
-    f.wire([(430, 505), (1010, 505)], DATA, 4, arrow="both")
-    f.text(450, 497, "MD0-MD31: each lane's 8 lines to the chips of that lane", size=12, color=DATA, weight="bold")
-    f.wire([(590, 260), (590, 300), (470, 300), (470, 452), (355, 452), (355, 470)], CTRL, 2.5)
-    f.text(367, 446, "XOEN, DIRW", size=11, color=CTRL, weight="bold")
+    f.chip(280, 480, 150, 70, "buffers", "U7-U10", "4 x 74HCT245", "data, one per lane", size=13)
+    f.wire([(76, 515), (280, 515)], DATA, 4, arrow="both")
+    f.text(82, 507, "D0-D31", size=12, color=DATA, weight="bold")
+    f.wire([(430, 515), (1010, 515)], DATA, 4, arrow="both")
+    f.text(450, 507, "MD0-MD31: each lane's 8 lines to the chips of that lane", size=12, color=DATA, weight="bold")
+    hopwire(f, [(600, 260), (600, 280), (XX, 280), (XX, 462), (355, 462), (355, 480)], CTRL, 2.5, arrow="end")
+    f.text(367, 456, "XOEN, DIRW", size=11, color=CTRL, weight="bold")
 
     # ---- address buffers ----
-    f.chip(280, 580, 150, 70, "buffers", "U4-U6", "3 x 74HCT541", "address buffers", size=13)
-    f.wire([(76, 615), (280, 615)], ADDR, 4)
-    f.text(82, 607, "A2-A20", size=12, color=ADDR, weight="bold")
-    f.wire([(430, 615), (1010, 615)], ADDR, 4)
-    f.text(450, 607, "MA0-MA18: the same 19 lines to every chip (the ROM uses 18)", size=12, color=ADDR, weight="bold")
+    f.chip(280, 590, 150, 70, "buffers", "U4-U6", "3 x 74HCT541", "address buffers", size=13)
+    f.wire([(76, 625), (280, 625)], ADDR, 4)
+    f.text(82, 617, "A2-A20", size=12, color=ADDR, weight="bold")
+    f.wire([(430, 625), (1010, 625)], ADDR, 4)
+    f.text(450, 617, "MA0-MA18: the same 19 lines to every chip (the ROM uses 18)", size=12, color=ADDR, weight="bold")
 
     f.legend(24, 712, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "control and selects"),
                        ("decode", "decode"), ("strobes", "strobes"), ("buffers", "buffers"), ("ram", "RAM"),
                        ("rom", "ROM"), ("jumpers", "jumpers")], size=12)
-    f.save(out("block-diagram.svg"))
+    hopwire(f, [(30, 742), (70, 742)], INK, 2, hops=[(50, 742)])
+    f.path("M50,732 L50,752", INK, 2)
+    f.text(80, 746, "a hop: the wires cross without joining", size=12)
+    f.wire([(380, 742), (420, 742)], INK, 2, arrow=None)
+    f.path("M400,742 L400,752", INK, 2)
+    f.dot(400, 742, INK)
+    f.text(430, 746, "a dot: they join", size=12)
+    f.text(600, 746, "A name ending in N is active when low (BANK2_N low selects bank 2).", size=12)
+    if not example:
+        f.save(out("block-diagram.svg"))
+        return
+
+    def tag(x, y, text, color):
+        w = len(text) * 6.6 + 14
+        f.rect(x, y - 13, w, 19, stroke=color, fill="#ffffff", rx=4, sw=1.6)
+        f.text(x + 7, y + 1, text, size=11, color=color, weight="bold")
+
+    tag(150, 116, "= 0x01: window 1", ADDR)
+    tag(150, 210, "-MRD low: a read", CTRL)
+    tag(90, 162, "WIN = 1", AREA["jumpers"][0])
+    tag(530, 157, "high", CTRL)
+    tag(150, 260, "= 0101: bank 2", ADDR)
+    tag(150, 316, "= 010", ADDR)
+    tag(748, 140, "high", CTRL)
+    tag(300, 92, "low: the card answers", CTRL)
+    tag(760, 198, "high: ROMEN fitted", CTRL)
+    tag(746, 262, "low", CTRL)
+    tag(800, 326, "BANK2_N low: U20-U23 selected", CTRL)
+    tag(750, 396, "all high: a read", CTRL)
+    tag(750, 440, "low: the chips put out", CTRL)
+    tag(367, 478 - 40, "on; DIRW: toward the bus", CTRL)
+    tag(82, 534, "the word, by about 200 ns", DATA)
+    tag(450, 642, "= 0x50C84 in every chip", ADDR)
+    for n, (bx, by) in enumerate([(286, 104), (586, 104), (806, 216), (286, 584), (606, 344)], 1):
+        f.badge(bx, by, n, INK)
+    f.badge(286, 474, 5, INK)
+    f.save(out("worked-example.svg"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
 ADDR_EX = 0x0154_3210
 FIELDS = [  # (high bit, low bit, name, fill, stroke)
-    (31, 26, "must be 0", "#f3f4f6", "#9ca3af"),
-    (25, 24, "window", LIGHTBLUE, ADDR),
+    (31, 26, "must be 0", "#f3f4f6", "#4b5563"),
+    (25, 24, "window", AREA["jumpers"][1], AREA["jumpers"][0]),
     (23, 21, "bank", AREA["decode"][1], AREA["decode"][0]),
     (20, 2, "word in the bank: MA0-MA18", AREA["ram"][1], AREA["ram"][0]),
-    (1, 0, "byte", "#ffffff", "#9ca3af"),
+    (1, 0, "byte", "#ffffff", "#4b5563"),
 ]
 
 
 def address_fields():
-    f = Figure(1180, 330, "The 32 address bits as the memory card cuts them, with 0x0154_3210 written out")
-    f.title_block("How the card reads an address: 0x0154_3210",
-                  "Bits 31 to 0, high bit at the left. Each field is used by a different part of the card.")
-    x0, y, cw = 40, 112, 33
+    f = Figure(1180, 350, "The 32 address bits as the memory card splits them, with 0x0154_3210 written out")
+    f.title_block("How the card splits an address: 0x0154_3210",
+                  "Bits 31 to 0, high bit at the left; each group of four bits is one hex digit. Each field is used by "
+                  "a different part of the card.")
+    x0, y, cw = 40, 132, 33
+    for g in range(8):                              # the hex digit over each group of four bits
+        xg = x0 + g * 4 * cw + g * 4
+        f.text(xg + 2 * cw - 2, y - 26, "%X" % ((ADDR_EX >> (28 - 4 * g)) & 15), size=17, anchor="middle",
+               mono=True, weight="bold", color=ADDR)
     for i in range(32):
         bit = 31 - i
         x = x0 + i * cw + (i // 4) * 4
@@ -229,7 +292,7 @@ def address_fields():
         dash = "4 3" if bit < 2 else None
         f.rect(x, y, cw - 3, 36, stroke=fld[4], fill=fld[3], rx=3, sw=1.8, dash=dash)
         v = (ADDR_EX >> bit) & 1
-        f.text(x + (cw - 3) / 2, y + 25, str(v) if bit >= 2 else "-", size=16, anchor="middle", mono=True,
+        f.text(x + (cw - 3) / 2, y + 25, str(v), size=16, anchor="middle", mono=True,
                weight="bold", color=INK if bit >= 2 else MUTED)
         f.text(x + (cw - 3) / 2, y - 6, str(bit), size=10, anchor="middle", color=MUTED)
     for hi, lo, name, fill, stroke in FIELDS:
@@ -240,50 +303,16 @@ def address_fields():
     rows = [("A31-A26", "000000", "all 0: the address is memory (the bottom 64 MiB)", "GAL MSEL"),
             ("A25-A24", "01", "window 1: must match the card's WIN jumpers", "GAL MSEL"),
             ("A23-A21", "010", "bank 2", "GAL MBANK and the 74HCT138"),
-            ("A20-A2", "0x50C84", "the word inside the bank: the same byte number in each of the four chips",
+            ("A20-A2", "0x50C84", "the word inside the bank: the same position in each of the four chips",
              "the 74HCT541s, then every chip"),
-            ("A1-A0", "", "not on the bus: the byte enables BE0-BE3 say which bytes", "")]
+            ("A1-A0", "(00)", "not on the bus: BE0-BE3 say which bytes instead", "")]
     for i, (bits, val, mean, who) in enumerate(rows):
-        yy = 222 + i * 20
+        yy = 242 + i * 20
         f.text(40, yy, bits, size=12, mono=True, weight="bold", color=FIELDS[i][4])
         f.text(120, yy, val, size=12, mono=True, weight="bold")
         f.text(200, yy, mean, size=12)
         f.text(800, yy, who, size=12, color=MUTED)
     f.save(out("address-fields.svg"))
-
-
-def address_walk():
-    f = Figure(1200, 380, "The read of 0x0154_3210 followed through the memory card, step by step")
-    f.title_block("Following a read of 0x0154_3210",
-                  "On a card jumpered for window 1 with four banks fitted. Each step is drawn in its area's colour.")
-    steps = [
-        ("decode", "The window", "U1 MSEL", ["A31-A26 = 0, and", "A25-A24 = 01: window 1.", "The WIN jumpers say 1,",
-                                            "so the cycle is for", "this card. -MRD is low:", "CARDRD goes high."]),
-        ("decode", "The bank", "U2 MBANK", ["A23-A21 = 010: bank 2.", "BANKS = 3, and 2 is", "3 or below: fitted.",
-                                           "Not window 0: not", "the ROM. ACK goes high,", "the 7406 pulls -ACK low."]),
-        ("decode", "The chips", "U11 74HCT138", ["Bank 2 → BANK2_N low.", "Its four chips are", "selected:",
-                                                "U20 (lane 0), U21,", "U22, U23 (lane 3)."]),
-        ("buffers", "The word", "U4-U6 74HCT541", ["A20-A2 = 0x50C84 goes", "onto MA0-MA18: each", "of the four chips",
-                                                  "looks at its own", "byte 0x50C84."]),
-        ("strobes", "The data", "U3 MWE, U7-U10", ["A read: -OE low. Each", "chip puts out its byte;", "the 74HCT245s pass",
-                                                  "them to D0-D31,", "one chip per lane."]),
-    ]
-    pw, gap, x0, y0 = 220, 14, 24, 76
-    for i, (kind, title, who, words) in enumerate(steps):
-        x = x0 + i * (pw + gap)
-        col = AREA[kind][0]
-        f.area(x, y0, pw, 240, kind, rx=8)
-        f.badge(x + 24, y0 + 26, i + 1, col)
-        f.text(x + 46, y0 + 32, title, size=16, weight="bold", color=col)
-        f.rect(x + 10, y0 + 50, pw - 20, 28, stroke=RULE, fill=PAPER, rx=4, sw=1)
-        f.text(x + pw / 2, y0 + 69, who, size=13, anchor="middle", mono=True, weight="bold")
-        f.lines(x + 14, y0 + 108, words, size=13, gap=20)
-        if i < 4:
-            f.wire([(x + pw + 1, y0 + 120), (x + pw + gap - 1, y0 + 120)], INK, 2)
-    f.text(24, 342, "Had the card only two banks (BANKS = 1), bank 2 would not be fitted: MBANK would not raise ACK, "
-                    "nothing would answer,", size=12, color=MUTED)
-    f.text(24, 360, "and the CPU would get a bus error.", size=12, color=MUTED)
-    f.save(out("address-walk.svg"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -300,104 +329,200 @@ def two_pin(f, x, y, fitted, s=1.0):
 
 
 def jumpers():
-    f = Figure(1000, 560, "The six jumpers of the memory card, set for window 0's card with two banks and the boot ROM")
+    f = Figure(1000, 600, "The six jumpers of the memory card, set for window 0's card with two banks and the boot ROM")
     f.title_block("The jumpers: window 0's card, two banks, the boot ROM",
-                  "Drawn as they sit on the card standing in the machine: a column at the right-hand edge, near the "
-                  "bottom.")
+                  "Drawn as they are on the card when it stands in the machine: in a column at the right-hand edge, "
+                  "near the bottom.")
     setting = {"WIN0": 1, "WIN1": 1, "BANKS0": 0, "BANKS1": 1, "BANKS2": 1, "ROMEN": 0}
-    meaning = {"WIN0": "window bit 0 = 0", "WIN1": "window bit 1 = 0", "BANKS0": "banks bit 0 = 1",
-               "BANKS1": "banks bit 1 = 0", "BANKS2": "banks bit 2 = 0", "ROMEN": "open: this card has the ROM"}
-    f.rect(170, 92, 170, 6 * 58 + 20, stroke=INK, fill="#f6f8fa", rx=6)
-    f.text(255, 86, "the card's edge →", size=11, color=MUTED, anchor="middle")
+    meaning = {"WIN0": "window bit 0 = 0", "WIN1": "window bit 1 = 0", "BANKS0": "BANKS bit 0 = 1",
+               "BANKS1": "BANKS bit 1 = 0", "BANKS2": "BANKS bit 2 = 0", "ROMEN": "ROMEN = 1: this card has the ROM"}
+    col = AREA["jumpers"][0]
+    # a strip of the card, its right-hand side the card's edge
+    f.rect(170, 92, 150, 6 * 58 + 20, stroke=RULE, fill="#f6f8fa", rx=0, sw=1)
+    f.path("M320,92 L320,%g" % (92 + 6 * 58 + 20), INK, 4)
+    f.text(338, 92 + (6 * 58 + 20) / 2, "the right-hand edge of the card", size=12, anchor="middle", color=MUTED,
+           rotate=90)
     for i, name in enumerate(reversed(JUMPERS)):
         y = 130 + i * 58
         jp = 6 - i
-        kind = "rom" if name == "ROMEN" else "jumpers"
-        f.text(150, y + 5, "JP%d %s" % (jp, name), size=14, anchor="end", weight="bold", color=AREA[kind][0])
-        two_pin(f, 240, y, setting[name])
-        f.text(360, y - 2, "fitted: reads 0" if setting[name] else "open: reads 1", size=13, weight="bold",
+        f.text(150, y + 5, "JP%d %s" % (jp, name), size=14, anchor="end", weight="bold", color=col)
+        two_pin(f, 230, y, setting[name])
+        f.text(370, y - 2, "fitted: reads 0" if setting[name] else "open: reads 1", size=13, weight="bold",
                color=INK if setting[name] else MUTED)
-        f.text(360, y + 15, meaning[name], size=12, color=MUTED)
-    nx = 600
-    f.area(nx, 100, 370, 130, "jumpers")
-    f.lines(nx + 16, 126, [("WIN1, WIN0 = 0, 0: window 0", {"weight": "bold"}),
-                           "BANKS2-0 = 0, 0, 1 = 1: two banks", "(the count is one less than the banks)",
-                           ("ROMEN open: the ROM is on this card", {"weight": "bold"})], size=13, gap=22)
-    f.area(nx, 250, 370, 128, "off")
-    f.lines(nx + 16, 276, ["Each jumper joins its line to ground.", "When it is off, a 10k resistor in RN1",
-                           "pulls the line up to +5 V. So a fitted", "jumper reads 0, an open one reads 1."],
-            size=13, gap=22)
-    f.text(24, 520, "On the board the six are JP1 to JP6, labelled on the silkscreen beside each one, with RN1 "
-                    "(10k x 8) beside them, to their left.", size=12, color=MUTED)
-    f.legend(24, 546, [("jumpers", "window and bank count"), ("rom", "the ROM jumper")], size=12)
+        f.text(370, y + 15, meaning[name], size=12, color=MUTED)
+    nx = 620
+    f.area(nx, 100, 350, 112, "jumpers")
+    f.lines(nx + 16, 126, [("WIN = 00 = 0: window 0", {"weight": "bold"}),
+                           ("BANKS = 001 = 1: banks 0 and 1 fitted", {"weight": "bold"}),
+                           "(BANKS is the number of the highest bank)",
+                           ("ROMEN = 1: the ROM is on this card", {"weight": "bold"})], size=13, gap=22)
+    # one jumper's circuit: +5 V, the 10k, the line to the GAL, the jumper to ground
+    cx, top = 700, 262
+    f.text(nx, top, "One jumper's circuit:", size=13, weight="bold")
+    f.text(cx, top + 26, "+5 V", size=13, anchor="middle", weight="bold")
+    f.path("M%g,%g L%g,%g" % (cx - 18, top + 34, cx + 18, top + 34), INK, 2)
+    f.path("M%g,%g L%g,%g" % (cx, top + 34, cx, top + 50), INK, 2)
+    f.rect(cx - 9, top + 50, 18, 46, stroke=INK, fill="#ffffff", rx=2, sw=2)
+    f.text(cx - 16, top + 78, "10k (RN1)", size=12, anchor="end")
+    f.path("M%g,%g L%g,%g" % (cx, top + 96, cx, top + 160), INK, 2)
+    f.dot(cx, top + 124, INK)
+    f.wire([(cx, top + 124), (cx + 150, top + 124)], CTRL, 2)
+    f.text(cx + 156, top + 128, "to the GAL", size=12, color=CTRL)
+    two_pin(f, cx + 11, top + 172, True, s=0.8)
+    f.text(cx - 26, top + 176, "jumper", size=12, anchor="end")
+    f.path("M%g,%g L%g,%g" % (cx, top + 184, cx, top + 200), INK, 2)
+    for k, hw in enumerate((16, 10, 4)):
+        f.path("M%g,%g L%g,%g" % (cx - hw, top + 200 + 5 * k, cx + hw, top + 200 + 5 * k), INK, 2)
+    f.lines(cx + 62, top + 166, ["fitted: the line is", "held at 0 V, reads 0;", "open: the 10k pulls",
+                                 "it to +5 V, reads 1"], size=12, gap=16, color=MUTED)
+    f.text(24, 520, "On the board the jumpers are JP1 to JP6, each with its name printed beside it on the silkscreen "
+                    "(the white", size=12, color=MUTED)
+    f.text(24, 538, "lettering on the board). Their pull-up resistors, RN1 (eight 10k in one package), are above "
+                    "them and to the left.", size=12, color=MUTED)
+    f.legend(24, 574, [("jumpers", "the jumpers")], size=12)
     f.save(out("jumpers.svg"))
 
 
 def jumper_examples():
-    cases = [("Window 0, 2 banks (4 MiB), the ROM", (1, 1, 1, 1, 0, 0)),
-             ("Window 0, 8 banks (16 MiB), the ROM", (1, 1, 0, 0, 0, 0)),
-             ("Window 1, 4 banks (8 MiB)", (1, 0, 1, 0, 0, 1)),
-             ("Window 3, 1 bank (2 MiB)", (0, 0, 1, 1, 1, 1))]
-    f = Figure(1100, 120 + 62 * len(cases) + 40, "Four example cards and their jumper settings")
-    f.title_block("Four example cards", "A black link is a fitted jumper (reads 0); bare pins are open (reads 1).")
-    xs = [420 + i * 110 for i in range(6)]
-    order = ["WIN1", "WIN0", "BANKS2", "BANKS1", "BANKS0", "ROMEN"]   # as the page's table
-    for x, name in zip(xs, order):
-        f.text(x + 11, 104, name, size=13, anchor="middle", weight="bold",
-               color=AREA["rom" if name == "ROMEN" else "jumpers"][0])
-    for r, (label, fit) in enumerate(cases):
-        y = 140 + r * 62
-        f.rect(16, y - 26, 1068, 54, stroke=RULE, fill="#fafafa" if r % 2 else PAPER, rx=4, sw=1)
-        f.text(30, y + 5, label, size=14, weight="bold")
-        for x, v in zip(xs, fit):
-            two_pin(f, x, y, v)
-    f.text(24, 120 + 62 * len(cases) + 22, "Every card on the bus needs its own window. Only window 0's card has "
-                                          "ROMEN open; on every other card it is fitted.", size=12, color=MUTED)
+    cases = [("Window 0, 2 banks", "4 MiB fitted, 3 usable;", "the ROM", (1, 1, 1, 1, 0, 0)),
+             ("Window 0, 8 banks", "16 MiB fitted, 15 usable;", "the ROM", (1, 1, 0, 0, 0, 0)),
+             ("Window 1, 4 banks", "8 MiB", "", (1, 0, 1, 0, 0, 1)),
+             ("Window 3, 1 bank", "2 MiB", "", (0, 0, 1, 1, 1, 1))]
+    f = Figure(1100, 620, "Four example cards and their jumper settings")
+    f.title_block("Four example cards",
+                  "Each drawn as on the card, JP6 at the top. A black link is a fitted jumper (reads 0); two bare pins "
+                  "are an open one (reads 1).")
+    order = ["WIN1", "WIN0", "BANKS2", "BANKS1", "BANKS0", "ROMEN"]
+    col = AREA["jumpers"][0]
+    for i, name in enumerate(reversed(JUMPERS)):        # JP6 at the top
+        y = 200 + i * 52
+        f.text(180, y + 5, "JP%d %s" % (6 - i, name), size=14, anchor="end", weight="bold", color=col)
+    for c, (l1, l2, l3, fit) in enumerate(cases):
+        x = 230 + c * 215
+        f.rect(x, 96, 195, 480, stroke=RULE, fill="#fafafa" if c % 2 else PAPER, rx=4, sw=1)
+        f.lines(x + 97, 120, [(l1, {"weight": "bold"}), l2, l3], size=13, anchor="middle", gap=18)
+        v = dict(zip(order, fit))
+        for i, name in enumerate(reversed(JUMPERS)):
+            two_pin(f, x + 86, 200 + i * 52, v[name])
+        win = (0 if v["WIN1"] else 2) + (0 if v["WIN0"] else 1)
+        banks = (0 if v["BANKS2"] else 4) + (0 if v["BANKS1"] else 2) + (0 if v["BANKS0"] else 1)
+        f.lines(x + 97, 528, ["WIN = %d, BANKS = %d" % (win, banks), "ROMEN = %d" % (0 if v["ROMEN"] else 1)],
+                size=13, anchor="middle", gap=18, weight="bold", mono=True)
+    f.text(24, 604, "Every card on the bus needs its own window. Only window 0's card has ROMEN open; on every other "
+                    "card it is fitted.", size=12, color=MUTED)
     f.save(out("jumper-examples.svg"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
 def timing(write):
     # time in half-cycles of CLK: 1 = 166.7 ns at 3 MHz; 0.66 = 110 ns, 0.84 = 140 ns, 1.2 = 200 ns
-    if write:
-        f = Figure(1100, 600, "A write to the memory card: one bus cycle")
-        f.title_block("A write: one bus cycle, 333 ns at 3 MHz",
-                      "CLK is high in the first half of the cycle, low in the second. A name starting with - is "
-                      "active when low.")
-    else:
-        f = Figure(1100, 600, "A read from the memory card: one bus cycle")
-        f.title_block("A read: one bus cycle, 333 ns at 3 MHz",
-                      "CLK is high in the first half of the cycle, low in the second. A name starting with - is "
-                      "active when low.")
+    ns = lambda t: t * 1000 / 6.0
+    kind = "write" if write else "read"
+    f = Figure(1100, 730, "A %s on the memory card: one bus cycle" % kind)
+    f.title_block("A %s: one bus cycle, 333 ns at 3 MHz" % kind,
+                  "CLK is high in the first half of the cycle, low in the second. A name that starts with a dash "
+                  "(-ACK) is active when low.")
     t = Timing(f, 24, 120, 330, row_h=52, name_w=190)
-    t.steps(2, ["first half: 0-167 ns", "second half: 167-333 ns"], 104, 470)
-    f.text(t.X(2.2), 96, "next", size=13, anchor="middle", color=MUTED, weight="bold")
-    t.signal("CLK", [(0, 1, 1), (1, 2, 0), (2, 2.4, 1)], CTRL)
-    t.signal("A2-A31, BE0-3", [(0, 0.66, "x"), (0.66, 2.1, "bus"), (2.1, 2.4, "x")], ADDR,
-             note=("valid by ~110 ns: the MMU / data card translates first", 0.68))
+    t.steps(2, ["first half: 0-167 ns", "second half: 167-333 ns"], 104, 520)
+    f.text(t.X(2.2), 96, "next cycle", size=13, anchor="middle", color=MUTED, weight="bold")
+    t.signal("CLK", [(-0.1, 0, 0), (0, 1, 1), (1, 2, 0), (2, 2.4, 1)], CTRL)
+    t.signal("A2-A31", [(0, 0.66, "x"), (0.66, 2.1, "bus"), (2.1, 2.4, "x")], ADDR,
+             note=("valid from about 110 ns: the MMU/data card translates the address first", 0.68))
+    t.signal("BE0-BE3", [(0, 0.66, "x"), (0.66, 2.1, "bus"), (2.1, 2.4, "x")], CTRL,
+             note=("which lanes; with the address" if write else "a read puts out all four lanes", 0.68))
+    strobe = "-MWR" if write else "-MRD"
+    t.signal(strobe, [(0, 0.66, 1), (0.66, 2.05, 0), (2.05, 2.4, 1)], CTRL,
+             note=("low from about 110 ns, with the address", 0.68))
     if write:
-        t.signal("-MWR", [(0, 0.05, 1), (0.05, 2.05, 0), (2.05, 2.4, 1)], CTRL)
-        t.signal("D0-D31", [(0, 0.2, "x"), (0.2, 2.12, "bus"), (2.12, 2.4, "x")], DATA,
-                 note=("the CPU's data, from the start of the cycle", 0.22))
-        t.signal("-ACK", [(0, 0.84, 1), (0.84, 2.1, 0), (2.1, 2.4, 1)], CTRL, note=("~30 ns of decoding", 0.86))
-        t.signal("chip -WE", [(0, 1.04, 1), (1.04, 2.02, 0), (2.02, 2.4, 1)], CTRL,
+        t.signal("D0-D31", [(0, 0.66, "x"), (0.66, 2.12, "bus"), (2.12, 2.4, "x")], DATA,
+                 note=("the data to store, from the MMU/data card, with the address", 0.68))
+    y_ack, _, lo_ack = t.signal("-ACK", [(0, 0.84, 1), (0.84, 2.1, 0), (2.1, 2.4, 1)], CTRL)
+    # the decode: from the address valid to -ACK low
+    xa, xb = t.X(0.66), t.X(0.84)
+    f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (xa, lo_ack + 4, xa, lo_ack + 9, xb, lo_ack + 9, xb, lo_ack + 4), MUTED, 1.5)
+    f.text(xb + 6, lo_ack + 14, "about 30 ns of decoding (two GALs)", size=12, color=MUTED, italic=True)
+    # a line between the bus and the card's own signals
+    t.row += 0.5
+    yd = t.y0 + t.row * t.rh - 8
+    f.path("M%g,%g L%g,%g" % (24, yd, t.X(2.4), yd), MUTED, 1, dash="2 3")
+    f.text(t.X(2.4), yd - 5, "above: on the bus; below: inside the card", size=11, color=MUTED, anchor="end")
+    if write:
+        t.signal("-WE", [(0, 1.04, 1), (1.04, 2.02, 0), (2.02, 2.4, 1)], CTRL,
                  note=("only for the enabled lanes", 1.06))
-        f.wire([(t.X(2.02), 474), (t.X(2.02), 430)], CTRL, 2.5)
-        f.lines(t.X(2.02) - 8, 492, ["the RAM stores the data here:", "-WE rises with CLK"], size=13, weight="bold",
-                color=CTRL, anchor="end")
+        xa, xb = t.X(0.66), t.X(1.04)
+        yb = t.y0 + (t.row - 1) * t.rh + 18
+        f.path("M%g,%g L%g,%g" % (xa, yb, xb, yb), MUTED, 1.5, arrow="both")
+        f.text((xa + xb) / 2, yb + 15, "about 60 ns", size=11, anchor="middle", color=MUTED)
+        words = ["At this edge -WE rises and the", "RAM stores; the MMU/data card", "checks -ACK (high: a bus error)."]
     else:
-        t.signal("-MRD", [(0, 0.05, 1), (0.05, 2.05, 0), (2.05, 2.4, 1)], CTRL)
-        t.signal("-ACK", [(0, 0.84, 1), (0.84, 2.1, 0), (2.1, 2.4, 1)], CTRL, note=("~30 ns of decoding", 0.86))
-        t.signal("chip -OE", [(0, 0.84, 1), (0.84, 2.1, 0), (2.1, 2.4, 1)], CTRL)
+        t.signal("-OE", [(0, 0.84, 1), (0.84, 2.1, 0), (2.1, 2.4, 1)], CTRL)
         t.signal("D0-D31", [(0, 0.84, "z"), (0.84, 1.2, "x"), (1.2, 2.12, "bus"), (2.12, 2.4, "z")], DATA,
-                 note=("the chips' data, on the bus by ~200 ns", 1.22))
-        f.wire([(t.X(2), 474), (t.X(2), 430)], CTRL, 2.5)
-        f.lines(t.X(2) - 8, 492, ["the CPU card takes the data here:", "the rising edge of CLK"], size=13,
-                weight="bold", color=CTRL, anchor="end")
-    f.text(24, 548, "Times are the design's, from the parts' datasheets and the simulation; the card has not been "
-                    "built.", size=12, color=MUTED)
-    t.key(24, 578)
+                 note=("the chips' data, on the bus by about 200 ns", 1.22))
+        words = ["At this edge the MMU/data card checks", "-ACK (high: a bus error), and the", "CPU card takes the data."]
+    f.wire([(t.X(2), 600), (t.X(2), 562)], CTRL, 2.5)
+    f.lines(t.X(2) - 10, 590, words, size=13, weight="bold", color=CTRL, anchor="end", gap=17)
+    # the time scale
+    for tt in (0, 0.66, 0.84, 1, 1.2, 2):
+        x = t.X(tt)
+        f.path("M%g,%g L%g,%g" % (x, 520, x, 528), INK, 1.5)
+        f.text(x, 542 if tt not in (0.84, 1.2) else 556, "%d ns" % round(ns(tt)), size=11, anchor="middle",
+               color=INK)
+    f.text(24, 660, "Design figures, from the parts' datasheets and the gate-by-gate simulation.", size=12,
+           color=MUTED)
+    t.key(24, 696, level="a single line: high or low")
     f.save(out("write-cycle.svg" if write else "read-cycle.svg"))
+
+
+def one_bank():
+    f = Figure(1260, 600, "How the RAM chips are wired: a column shares a select, a row shares its data lines and -WE")
+    f.title_block("The RAM wired: columns share a select, rows share data and -WE",
+                  "The 32 RAM chips as they stand on the card, bank 0 at the left, lane 0 at the bottom. Bank 2 and "
+                  "lane 0 are marked.")
+    x0, y0, cw, ch, gx, gy = 170, 132, 70, 56, 14, 22
+    X = lambda b: x0 + b * (cw + gx)
+    Y = lambda l: y0 + (3 - l) * (ch + gy)
+    for b in range(8):
+        f.text(X(b) + cw / 2, y0 - 34, "bank %d" % b, size=12, anchor="middle", weight="bold", color=AREA["ram"][0])
+        for l in range(4):
+            sel = (b, l) == (2, 0)
+            f.area(X(b), Y(l), cw, ch, "ram", rx=4, sw=3.5 if sel else 1.5)
+            f.text(X(b) + cw / 2, Y(l) + ch / 2 + 5, "U%d" % (12 + 4 * b + l), size=13, anchor="middle",
+                   weight="bold" if sel else "normal")
+    for l in range(4):
+        f.text(x0 - 14, Y(l) + ch / 2 - 2, "lane %d" % l, size=12, anchor="end", weight="bold", color=AREA["ram"][0])
+        f.text(x0 - 14, Y(l) + ch / 2 + 13, "MD%d-MD%d" % (8 * l, 8 * l + 7), size=11, anchor="end", color=MUTED)
+    # the column: one select; the row: one set of data lines and one -WE
+    f.rect(X(2) - 6, Y(3) - 8, cw + 12, 4 * ch + 3 * gy + 16, stroke=CTRL, sw=3, rx=8)
+    f.text(X(2) + cw / 2, y0 - 14, "BANK2_N", size=12, anchor="middle", weight="bold", color=CTRL)
+    f.rect(X(0) - 8, Y(0) - 6, 8 * cw + 7 * gx + 16, ch + 12, stroke=DATA, sw=3, rx=8)
+    f.lines(x0, Y(0) + ch + 30, [("Bank 2's column: one select, BANK2_N, goes to all four of its chips (their -CE pins).",
+                                  {"color": CTRL}),
+                                 ("Lane 0's row: the eight data lines MD0-MD7 and one write strobe, WE0N, go to all "
+                                  "eight of its chips, one in each bank.", {"color": DATA}),
+                                 "MA0-MA18 and the read enable RDOEN go to every chip.",
+                                 ("Only U20, where the column and the row cross, takes part in lane 0 of a cycle in "
+                                  "bank 2:", {"weight": "bold"}),
+                                 "in a write that enables lane 0, it stores the byte on MD0-MD7 as WE0N rises; in a read, "
+                                 "it puts out its byte onto MD0-MD7."], size=13, gap=21)
+    # one chip's pins
+    cx, cy, w, h = 1050, 150, 120, 220
+    f.area(cx, cy, w, h, "ram", sw=3.5)
+    f.lines(cx + w / 2, cy - 30, [("One chip's pins: U20", {"weight": "bold"}), "(AS6C4008, bank 2, lane 0)"],
+            size=13, anchor="middle", gap=17)
+    pins = [(cy + 30, "19 address pins", "MA0-MA18: every chip", ADDR, 4),
+            (cy + 90, "-CE", "BANK2_N: its column", CTRL, 2.5),
+            (cy + 140, "-OE", "RDOEN: every chip", CTRL, 2.5),
+            (cy + 190, "-WE", "WE0N: its row", CTRL, 2.5)]
+    for y, pin, net, c, sw in pins:
+        f.wire([(cx - 70, y), (cx, y)], c, sw)
+        f.text(cx - 76, y + 4, net, size=12, anchor="end", color=c, weight="bold")
+        f.text(cx + 6, y + 4, pin, size=11, color=MUTED)
+    f.wire([(cx + w, cy + 60), (cx + w + 40, cy + 60)], DATA, 4, arrow="both")
+    f.text(cx + w - 6, cy + 64, "8 data", size=11, anchor="end", color=MUTED)
+    f.lines(cx + w + 6, cy + 86, ["MD0-MD7:", "its row"], size=12, color=DATA, weight="bold", gap=15)
+    f.legend(24, 580, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "selects and strobes"),
+                       ("ram", "RAM")], size=12)
+    f.save(out("one-bank.svg"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -408,10 +533,12 @@ GROUPS = {
     "strobes": ["U3"],
     "buffers": ["U4", "U5", "U6", "U7", "U8", "U9", "U10"],
     "jumpers": ["JP1", "JP2", "JP3", "JP4", "JP5", "JP6", "RN1"],
-    "power": ["D1", "R1", "C49"],
+    "power": ["D1", "R1", "C49"] + ["C%d" % i for i in range(1, 49)],
 }
-TAG = {"U1": "U1 MSEL", "U2": "U2 MBANK", "U3": "U3 MWE", "D1": "D1 POWER"}
-NO_TAG = {"R1", "JP2", "JP3", "JP4", "JP5"}
+TAG = {"U1": "U1 MSEL", "U2": "U2 MBANK", "U3": "U3 MWE", "D1": "D1 POWER", "R1": "R1",
+       "U4": "U4 address", "U5": "U5 address", "U6": "U6 address",
+       "U7": "U7 data", "U8": "U8 data", "U9": "U9 data", "U10": "U10 data"}
+NO_TAG = {"JP2", "JP3", "JP4", "JP5"} | {"C%d" % i for i in range(1, 49)}
 TAG_AT = {"JP1": "JP1-JP6"}
 
 
@@ -434,9 +561,11 @@ def pad_boxes():
 
 
 def tinted_render():
-    """The KiCad render turned to stand connector down, each area outlined and tinted in its colour."""
+    """The KiCad render turned to stand connector down, each area outlined and tinted in its colour, the connectors
+    labelled, the card's size marked, and the jumper corner enlarged beside it."""
     from PIL import Image, ImageDraw, ImageFont
-    im = Image.open(RENDER).convert("RGBA")
+    RENDER["power"] = AREA["power"][0]          # a dark brown on the board, clearly not the jumpers' orange
+    im = Image.open(RENDER_PNG).convert("RGBA")
     W, H = im.size
     # board mm -> pixels of the render as drawn (bus at the left): the board's green spans x 76-2248, y 29-2371
     # for 340 x 366.7 mm. The picture is then turned a quarter turn counter-clockwise: drawn (x, y) -> (y, W - x).
@@ -444,6 +573,7 @@ def tinted_render():
         x, y = 76 + 6.388 * bx, 29 + 6.387 * by
         return y, W - 1 - x
     im = im.rotate(90, expand=True)
+    plain = im.copy()
     boxes = pad_boxes()
     over = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(over)
@@ -460,9 +590,14 @@ def tinted_render():
             x0, y0, x1, y1 = boxes[ref]
             (ax, ay), (bx, by) = P(x0 - 1.2, y0 - 1.2), P(x1 + 1.2, y1 + 1.2)
             l, r_, t, b = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
-            d.rounded_rectangle([l, t, r_, b], 8, fill=hexrgb(line) + (80,), outline=hexrgb(line) + (255,), width=5)
+            d.rounded_rectangle([l, t, r_, b], 8, fill=hexrgb(line) + (80,), outline=hexrgb(line) + (255,),
+                                width=5 if kind != "power" or not ref.startswith("C") or ref == "C49" else 4)
             if ref not in NO_TAG:
                 tags.append(((l + r_) / 2, t, TAG_AT.get(ref, TAG.get(ref, ref)), line))
+    for j in ("J1", "J2", "J3"):        # the bus connectors, labelled on themselves
+        x0, y0, x1, y1 = boxes[j]
+        (ax, ay), (bx, by) = P(x0, y0), P(x1, y1)
+        tags.append(((ax + bx) / 2, min(ay, by) - 12, j + ": bus connector", "#1f2328"))
     im = Image.alpha_composite(im, over)
     d = ImageDraw.Draw(im)
     for cx, ty, text, line in tags:
@@ -470,10 +605,10 @@ def tinted_render():
         box = [cx - w / 2 - 6, ty + 6, cx + w / 2 + 6, ty + 36]
         d.rounded_rectangle(box, 5, fill=(255, 255, 255, 240), outline=hexrgb(line) + (255,), width=3)
         d.text((cx - w / 2, ty + 7), text, font=font, fill=(31, 35, 40, 255))
-    # the bank and lane labels, outside the board
+    # the sheet: bank and lane labels at the top and left, the size below and at the right, the inset at the right
     lf = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 30)
-    pad = 150
-    sheet = Image.new("RGBA", (im.width + pad, im.height + pad), (255, 255, 255, 255))
+    pad, right, below = 150, 760, 110
+    sheet = Image.new("RGBA", (im.width + pad + right, im.height + pad + below), (255, 255, 255, 255))
     sheet.paste(im, (pad, pad))
     d = ImageDraw.Draw(sheet)
     for b in range(9):
@@ -487,22 +622,51 @@ def tinted_render():
         x0, y0, x1, y1 = boxes["U%d" % (12 + lane)]
         (_, ay), (_, by) = P(x0, y0), P(x1, y1)
         d.text((14, pad + (ay + by) / 2 - 16), "lane %d" % lane, font=lf, fill=hexrgb(AREA["ram"][0]))
+    ink = (31, 35, 40, 255)
+    # the card's size: the connector edge (the 9U height of a card rack) and the depth
+    (lx, _), (rx, _) = P(0, 0), P(0, 366.7)
+    (_, ty), (_, by_) = P(340, 0), P(0, 0)
+    yb = pad + im.height + 50
+    d.line([(pad + lx, yb), (pad + rx, yb)], fill=ink, width=3)
+    for xx in (pad + lx, pad + rx):
+        d.line([(xx, yb - 14), (xx, yb + 14)], fill=ink, width=3)
+    t = "366.7 mm: the connector edge (9U)"
+    d.text((pad + (lx + rx) / 2 - d.textlength(t, font=lf) / 2, yb + 14), t, font=lf, fill=ink)
+    xr = pad + im.width + 40
+    d.line([(xr, pad + ty), (xr, pad + by_)], fill=ink, width=3)
+    for yy in (pad + ty, pad + by_):
+        d.line([(xr - 14, yy), (xr + 14, yy)], fill=ink, width=3)
+    d.text((xr + 14, pad + (ty + by_) / 2 - 16), "340 mm", font=lf, fill=ink)
+    # the jumper corner, enlarged from the plain render so the board's own lettering shows
+    (ax, ay), (bx, by) = P(24, 330), P(80, 366.7)
+    crop = plain.crop((int(min(ax, bx)), int(min(ay, by)), int(max(ax, bx)), int(max(ay, by))))
+    k = 420 / crop.width
+    crop = crop.resize((420, int(crop.height * k)), Image.LANCZOS)
+    ix, iy = pad + im.width + 250, pad + im.height - crop.height - 40
+    sheet.paste(crop, (ix, iy))
+    d.rectangle([ix - 4, iy - 4, ix + crop.width + 4, iy + crop.height + 4], outline=hexrgb(RENDER_LINE["jumpers"]),
+                width=5)
+    d.text((ix, iy - 124), "The jumper corner,", font=lf, fill=ink)
+    d.text((ix, iy - 84), "enlarged: each name", font=lf, fill=(87, 96, 106, 255))
+    d.text((ix, iy - 44), "is printed beside it", font=lf, fill=(87, 96, 106, 255))
     legend = [("ram", "RAM"), ("rom", "boot ROM"), ("decode", "decode"), ("strobes", "strobes"),
-              ("buffers", "buffers"), ("jumpers", "jumpers, RN1"), ("power", "POWER LED, R1, C49")]
-    cols, lh = 4, 52
-    rows = (len(legend) + cols - 1) // cols
+              ("buffers", "buffers"), ("jumpers", "jumpers JP1-JP6, RN1"),
+              ("power", "power: D1 POWER, R1, C49; C1-C48, the bypass capacitors (small discs) beside each chip")]
+    cols, lh = 3, 52
+    rows = (len(legend) - 1 + cols - 1) // cols + 1
     full = Image.new("RGBA", (sheet.width, sheet.height + 30 + lh * rows), (255, 255, 255, 255))
     full.paste(sheet, (0, 0))
     d = ImageDraw.Draw(full)
-    lf = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 30)
-    for i, (k, t) in enumerate(legend):
-        x = 30 + (i % cols) * (full.width - 30) / cols
-        y = sheet.height + 24 + (i // cols) * lh
-        d.rounded_rectangle([x, y, x + 34, y + 30], 5, fill=hexrgb(AREA[k][1]), outline=hexrgb(AREA[k][0]), width=4)
-        d.text((x + 46, y), t, font=lf, fill=(31, 35, 40, 255))
-    d.text((30, 20), "The bus connectors J1, J2, J3 are along the bottom edge.", font=lf, fill=(87, 96, 106, 255))
+    for i, (k_, t) in enumerate(legend):
+        if k_ == "power":
+            x, y = 30, sheet.height + 24 + (rows - 1) * lh
+        else:
+            x = 30 + (i % cols) * (full.width - 30) / cols
+            y = sheet.height + 24 + (i // cols) * lh
+        d.rounded_rectangle([x, y, x + 34, y + 30], 5, fill=hexrgb(AREA[k_][1]), outline=hexrgb(AREA[k_][0]), width=4)
+        d.text((x + 46, y), t, font=lf, fill=ink)
     full = full.convert("RGB")
-    full.thumbnail((1200, 1400))
+    full.thumbnail((1400, 1500))
     clean = Image.new("RGB", full.size)                 # a fresh image: no text chunks or other metadata
     clean.putdata(list(full.getdata()))
     clean.save(out("render-tinted.png"), optimize=True)
@@ -514,9 +678,10 @@ if __name__ == "__main__":
     memory_map()
     block_diagram()
     address_fields()
-    address_walk()
+    block_diagram(example=True)
     jumpers()
     jumper_examples()
+    one_bank()
     timing(False)
     timing(True)
     tinted_render()

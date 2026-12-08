@@ -1,133 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="330" viewBox="0 0 1180 330" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The 32 address bits as the memory card cuts them, with 0x0154_3210 written out">
-<title>The 32 address bits as the memory card cuts them, with 0x0154_3210 written out</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="350" viewBox="0 0 1180 350" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The 32 address bits as the memory card splits them, with 0x0154_3210 written out">
+<title>The 32 address bits as the memory card splits them, with 0x0154_3210 written out</title>
 <defs></defs>
-<rect x="0.5" y="0.5" width="1179" height="329" rx="10" fill="#ffffff" stroke="#d0d7de"/>
-<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">How the card reads an address: 0x0154_3210</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Bits 31 to 0, high bit at the left. Each field is used by a different part of the card.</text>
-<rect x="40" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="55" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="55" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">31</text>
-<rect x="73" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="88" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="88" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">30</text>
-<rect x="106" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="121" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="121" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">29</text>
-<rect x="139" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="154" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="154" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">28</text>
-<rect x="176" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="191" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="191" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">27</text>
-<rect x="209" y="112" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8"/>
-<text x="224" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="224" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">26</text>
-<rect x="242" y="112" width="30" height="36" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
-<text x="257" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="257" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">25</text>
-<rect x="275" y="112" width="30" height="36" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
-<text x="290" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="290" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">24</text>
-<rect x="312" y="112" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
-<text x="327" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="327" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">23</text>
-<rect x="345" y="112" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
-<text x="360" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="360" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">22</text>
-<rect x="378" y="112" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
-<text x="393" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="393" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">21</text>
-<rect x="411" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="426" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="426" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">20</text>
-<rect x="448" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="463" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="463" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">19</text>
-<rect x="481" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="496" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="496" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">18</text>
-<rect x="514" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="529" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="529" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">17</text>
-<rect x="547" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="562" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="562" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">16</text>
-<rect x="584" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="599" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="599" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">15</text>
-<rect x="617" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="632" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="632" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">14</text>
-<rect x="650" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="665" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="665" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">13</text>
-<rect x="683" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="698" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="698" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">12</text>
-<rect x="720" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="735" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="735" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">11</text>
-<rect x="753" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="768" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="768" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">10</text>
-<rect x="786" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="801" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="801" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">9</text>
-<rect x="819" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="834" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="834" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">8</text>
-<rect x="856" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="871" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="871" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">7</text>
-<rect x="889" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="904" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="904" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">6</text>
-<rect x="922" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="937" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="937" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">5</text>
-<rect x="955" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="970" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<text x="970" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">4</text>
-<rect x="992" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="1007" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="1007" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">3</text>
-<rect x="1025" y="112" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-<text x="1040" y="137" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<text x="1040" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">2</text>
-<rect x="1058" y="112" width="30" height="36" rx="3" fill="#ffffff" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="1073" y="137" font-size="16" fill="#57606a" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">-</text>
-<text x="1073" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">1</text>
-<rect x="1091" y="112" width="30" height="36" rx="3" fill="#ffffff" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="1106" y="137" font-size="16" fill="#57606a" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">-</text>
-<text x="1106" y="106" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
-<path d="M40,158 L40,166 L239,166 L239,158" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/>
-<text x="139.5" y="184" font-size="13" fill="#9ca3af" text-anchor="middle" font-weight="bold">must be 0</text>
-<path d="M242,158 L242,166 L305,166 L305,158" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
-<text x="273.5" y="184" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">window</text>
-<path d="M312,158 L312,166 L408,166 L408,158" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
-<text x="360" y="184" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="bold">bank</text>
-<path d="M411,158 L411,166 L1055,166 L1055,158" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round"/>
-<text x="733" y="184" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">word in the bank: MA0-MA18</text>
-<path d="M1058,158 L1058,166 L1121,166 L1121,158" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/>
-<text x="1089.5" y="184" font-size="13" fill="#9ca3af" text-anchor="middle" font-weight="bold">byte</text>
-<text x="40" y="222" font-size="12" fill="#9ca3af" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A31-A26</text>
-<text x="120" y="222" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">000000</text>
-<text x="200" y="222" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">all 0: the address is memory (the bottom 64 MiB)</text>
-<text x="800" y="222" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">GAL MSEL</text>
-<text x="40" y="242" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A25-A24</text>
-<text x="120" y="242" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">01</text>
-<text x="200" y="242" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">window 1: must match the card's WIN jumpers</text>
+<rect x="0.5" y="0.5" width="1179" height="349" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">How the card splits an address: 0x0154_3210</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Bits 31 to 0, high bit at the left; each group of four bits is one hex digit. Each field is used by a different part of the card.</text>
+<text x="104" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="240" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="376" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">5</text>
+<text x="512" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">4</text>
+<text x="648" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">3</text>
+<text x="784" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">2</text>
+<text x="920" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="1056" y="106" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="40" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="55" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="55" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">31</text>
+<rect x="73" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="88" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="88" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">30</text>
+<rect x="106" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="121" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="121" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">29</text>
+<rect x="139" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="154" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="154" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">28</text>
+<rect x="176" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="191" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="191" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">27</text>
+<rect x="209" y="132" width="30" height="36" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.8"/>
+<text x="224" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="224" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">26</text>
+<rect x="242" y="132" width="30" height="36" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8"/>
+<text x="257" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="257" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">25</text>
+<rect x="275" y="132" width="30" height="36" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8"/>
+<text x="290" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="290" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">24</text>
+<rect x="312" y="132" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="327" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="327" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">23</text>
+<rect x="345" y="132" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="360" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="360" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">22</text>
+<rect x="378" y="132" width="30" height="36" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="393" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="393" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">21</text>
+<rect x="411" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="426" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="426" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">20</text>
+<rect x="448" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="463" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="463" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">19</text>
+<rect x="481" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="496" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="496" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">18</text>
+<rect x="514" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="529" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="529" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">17</text>
+<rect x="547" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="562" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="562" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">16</text>
+<rect x="584" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="599" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="599" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">15</text>
+<rect x="617" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="632" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="632" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">14</text>
+<rect x="650" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="665" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="665" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">13</text>
+<rect x="683" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="698" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="698" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">12</text>
+<rect x="720" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="735" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="735" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">11</text>
+<rect x="753" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="768" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="768" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">10</text>
+<rect x="786" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="801" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="801" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">9</text>
+<rect x="819" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="834" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="834" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">8</text>
+<rect x="856" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="871" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="871" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">7</text>
+<rect x="889" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="904" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="904" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">6</text>
+<rect x="922" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="937" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="937" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">5</text>
+<rect x="955" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="970" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="970" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">4</text>
+<rect x="992" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="1007" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="1007" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">3</text>
+<rect x="1025" y="132" width="30" height="36" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="1040" y="157" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="1040" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">2</text>
+<rect x="1058" y="132" width="30" height="36" rx="3" fill="#ffffff" stroke="#4b5563" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="1073" y="157" font-size="16" fill="#57606a" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="1073" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">1</text>
+<rect x="1091" y="132" width="30" height="36" rx="3" fill="#ffffff" stroke="#4b5563" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="1106" y="157" font-size="16" fill="#57606a" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="1106" y="126" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<path d="M40,178 L40,186 L239,186 L239,178" fill="none" stroke="#4b5563" stroke-width="2" stroke-linejoin="round"/>
+<text x="139.5" y="204" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="bold">must be 0</text>
+<path d="M242,178 L242,186 L305,186 L305,178" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
+<text x="273.5" y="204" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">window</text>
+<path d="M312,178 L312,186 L408,186 L408,178" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<text x="360" y="204" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="bold">bank</text>
+<path d="M411,178 L411,186 L1055,186 L1055,178" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round"/>
+<text x="733" y="204" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">word in the bank: MA0-MA18</text>
+<path d="M1058,178 L1058,186 L1121,186 L1121,178" fill="none" stroke="#4b5563" stroke-width="2" stroke-linejoin="round"/>
+<text x="1089.5" y="204" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="bold">byte</text>
+<text x="40" y="242" font-size="12" fill="#4b5563" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A31-A26</text>
+<text x="120" y="242" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">000000</text>
+<text x="200" y="242" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">all 0: the address is memory (the bottom 64 MiB)</text>
 <text x="800" y="242" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">GAL MSEL</text>
-<text x="40" y="262" font-size="12" fill="#6d28d9" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A23-A21</text>
-<text x="120" y="262" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">010</text>
-<text x="200" y="262" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bank 2</text>
-<text x="800" y="262" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">GAL MBANK and the 74HCT138</text>
-<text x="40" y="282" font-size="12" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A20-A2</text>
-<text x="120" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">0x50C84</text>
-<text x="200" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the word inside the bank: the same byte number in each of the four chips</text>
-<text x="800" y="282" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the 74HCT541s, then every chip</text>
-<text x="40" y="302" font-size="12" fill="#9ca3af" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A1-A0</text>
-<text x="120" y="302" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace"></text>
-<text x="200" y="302" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">not on the bus: the byte enables BE0-BE3 say which bytes</text>
-<text x="800" y="302" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal"></text>
+<text x="40" y="262" font-size="12" fill="#c2410c" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A25-A24</text>
+<text x="120" y="262" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">01</text>
+<text x="200" y="262" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">window 1: must match the card's WIN jumpers</text>
+<text x="800" y="262" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">GAL MSEL</text>
+<text x="40" y="282" font-size="12" fill="#6d28d9" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A23-A21</text>
+<text x="120" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">010</text>
+<text x="200" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bank 2</text>
+<text x="800" y="282" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">GAL MBANK and the 74HCT138</text>
+<text x="40" y="302" font-size="12" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A20-A2</text>
+<text x="120" y="302" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">0x50C84</text>
+<text x="200" y="302" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the word inside the bank: the same position in each of the four chips</text>
+<text x="800" y="302" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the 74HCT541s, then every chip</text>
+<text x="40" y="322" font-size="12" fill="#4b5563" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A1-A0</text>
+<text x="120" y="322" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">(00)</text>
+<text x="200" y="322" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">not on the bus: BE0-BE3 say which bytes instead</text>
+<text x="800" y="322" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal"></text>
 </svg>
