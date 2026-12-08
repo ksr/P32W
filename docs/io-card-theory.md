@@ -7,6 +7,8 @@ implements `emulator/p32io.h`'s model of the card at `p32uemu -C`'s timing,
 which the gate-level simulation checks it against. D11, D23, D43, D45, D50,
 D52, D57, D65, D71, D72, D74.
 
+The same card explained with pictures, for a first reading: [I/O card: how it works](io-card-how-it-works.md).
+
 ## 1. What the card does
 
 The I/O card is a **bus slave** holding the devices below, the card ID,
