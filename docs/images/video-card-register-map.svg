@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="670" viewBox="0 0 1200 670" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The video card's registers: the top 256 bytes of its window, a row per 32-bit word">
+<title>The video card's registers: the top 256 bytes of its window, a row per 32-bit word</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1199" height="669" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The registers: the top 256 bytes of the card's window</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">At the default jumpers, window 5: DF00 means 0xFFFF_DF00. A row is one 32-bit word; a column is one byte lane.</text>
+<text x="815" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+0: lane 0</text>
+<text x="815" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D0-D7</text>
+<text x="625" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+1: lane 1</text>
+<text x="625" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D8-D15</text>
+<text x="435" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+2: lane 2</text>
+<text x="435" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D16-D23</text>
+<text x="245" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+3: lane 3</text>
+<text x="245" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D24-D31</text>
+<text x="138" y="180" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DF00</text>
+<rect x="532" y="152" width="376" height="46" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="720" y="171" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">read: the chip's status</text>
+<text x="720" y="189" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">write: its address register</text>
+<rect x="342" y="152" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="152" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="180" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the chip: a halfword</text>
+<text x="138" y="234" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DF04</text>
+<rect x="532" y="206" width="376" height="46" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="720" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the register addressed,</text>
+<text x="720" y="243" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">or the FIFOs (commands)</text>
+<rect x="342" y="206" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="206" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="234" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the chip: a halfword</text>
+<text x="138" y="288" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DF08</text>
+<rect x="722" y="260" width="186" height="46" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="815" y="279" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">read: card status</text>
+<text x="815" y="297" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">write: a PS/2 command</text>
+<rect x="532" y="260" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="342" y="260" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="260" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="288" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">a byte</text>
+<text x="138" y="342" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DF0C</text>
+<rect x="722" y="314" width="186" height="46" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="815" y="333" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">read: PS/2 data</text>
+<text x="815" y="351" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(clears FULL)</text>
+<rect x="532" y="314" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="342" y="314" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="314" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="342" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">a byte, read only</text>
+<rect x="150" y="366" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="384" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">DF10-DFEF: nothing answers, a bus error</text>
+<text x="138" y="430" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DFF0</text>
+<rect x="722" y="402" width="186" height="46" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="815" y="430" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ID: 3</text>
+<rect x="532" y="402" width="186" height="46" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="625" y="430" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">revision: 2</text>
+<rect x="342" y="402" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="402" width="186" height="46" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="430" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">every device card has these</text>
+<text x="138" y="484" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">DFF4</text>
+<rect x="152" y="456" width="756" height="46" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="530" y="484" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupt status: bit 0 PS/2, bit 1 the chip</text>
+<text x="924" y="484" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">a word</text>
+<text x="24" y="534" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The chip's 16 data lines are wired to lanes 0 and 1, so each of its two registers is one halfword access: four bus clocks, three of them wait states.</text>
+<text x="24" y="555" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The card's own registers answer in one clock, but a PS/2 command (a write of DF08) takes two.</text>
+<text x="24" y="576" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Any other address in the page, or a right address at the wrong size, gets no -ACK: a bus error. So does a write to DF0C.</text>
+<rect x="24" y="611" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="624" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the chip (the ACRTC)</text>
+<rect x="217" y="611" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="245" y="624" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the PS/2 section</text>
+<rect x="381.4" y="611" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="409.4" y="624" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">ID, interrupt status</text>
+</svg>

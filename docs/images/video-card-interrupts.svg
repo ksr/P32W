@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="830" viewBox="0 0 1280 830" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Interrupts on the video card: two devices, each with its own level; the acknowledge cycle returns a vector naming the device">
+<title>Interrupts on the video card: two devices, each with its own level; the acknowledge cycle returns a vector naming the device</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="829" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Interrupts: two devices, a level and a vector each</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Above: asking. Below: the acknowledge cycle, in which the card says which device asked. At the default jumpers: window 5, both on level 4.</text>
+<rect x="40" y="100" width="300" height="60" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="190" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">device 0: PS/2</text>
+<text x="190" y="145" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">FULL, with the ATmega's interrupts on</text>
+<path d="M340,130 L598,130" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="360" y="122" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">D: 0 while asking</text>
+<rect x="600" y="100" width="170" height="170" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="685" y="173.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U55 74LS145</text>
+<text x="685" y="189.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">a decoder with</text>
+<text x="685" y="204.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">open-collector outputs</text>
+<rect x="540" y="158" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="174" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="177" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6 PL2</text>
+<path d="M556,172 L598,172" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="167" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">C</text>
+<rect x="540" y="200" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="216" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="196" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="219" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP5 PL1</text>
+<path d="M556,214 L598,214" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="209" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">B</text>
+<rect x="540" y="242" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="258" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="238" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="261" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4 PL0</text>
+<path d="M556,256 L598,256" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="251" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">A</text>
+<rect x="40" y="300" width="300" height="60" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="190" y="325" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">device 1: the chip</text>
+<text x="190" y="345" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">its IRQ pin: what the chip enables</text>
+<path d="M340,330 L598,330" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="360" y="322" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">D: 0 while asking</text>
+<rect x="600" y="300" width="170" height="170" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="685" y="373.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U56 74LS145</text>
+<text x="685" y="389.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">a decoder with</text>
+<text x="685" y="404.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">open-collector outputs</text>
+<rect x="540" y="358" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="374" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="377" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP9 CL2</text>
+<path d="M556,372 L598,372" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="367" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">C</text>
+<rect x="540" y="400" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="416" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="396" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="419" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP8 CL1</text>
+<path d="M556,414 L598,414" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="409" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">B</text>
+<rect x="540" y="442" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="540" y="458" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="536" y="438" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="530" y="461" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">JP7 CL0</text>
+<path d="M556,456 L598,456" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="577" y="451" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold">A</text>
+<path d="M772,185 L880,185 L880,285" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M772,385 L880,385 L880,285 L940,285" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="950" y="290" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ4: the output the jumpers name</text>
+<text x="950" y="326" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Level 4 is CBA = 100: A and B fitted (0),</text>
+<text x="950" y="341.6" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">C open (1). While a device is not asking,</text>
+<text x="950" y="357.2" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">its D is 1: code 8 or more, no line.</text>
+<text x="24" y="516" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Who is it? The acknowledge cycle for level 4</text>
+<rect x="40" y="540" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="170" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U57 74F138</text>
+<text x="170" y="594.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">-IACK low, A4-A2 = 4:</text>
+<text x="170" y="609.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">line 4 of 8 goes low</text>
+<circle cx="54" cy="554" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="54" y="559" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="346" y="540" width="260" height="100" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="476" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U58 GAL VINT</text>
+<text x="476" y="594.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">which device asks on</text>
+<text x="476" y="609.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">that level, by its jumpers</text>
+<circle cx="360" cy="554" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="360" y="559" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<path d="M302,590 L344,590" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="652" y="540" width="260" height="100" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="782" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U14 GAL VRD</text>
+<text x="782" y="594.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">the vector on HD0-HD7:</text>
+<text x="782" y="609.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">window x 16 + device</text>
+<circle cx="666" cy="554" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="666" y="559" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<path d="M608,590 L650,590" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="958" y="540" width="260" height="100" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1088" y="578.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lane 0's 245</text>
+<text x="1088" y="594.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">the vector on D0-D7;</text>
+<text x="1088" y="609.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">-ACK from VDEC</text>
+<circle cx="972" cy="554" r="11" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="972" y="559" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<path d="M914,590 L956,590" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="24" y="680" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The keyboard asking, at the default jumpers: the vector is 5 x 16 + 0 = 0x50 (the chip: 0x51), and the CPU's CAUSE register becomes 0x8000_5004.</text>
+<text x="24" y="702" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">If both ask on the same level, the card answers for the lower-numbered device, PS/2.</text>
+<text x="24" y="746" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The interrupt status register, DFF4</text>
+<rect x="190" y="764" width="140" height="50" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="260" y="786" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="260" y="804" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">PS/2</text>
+<rect x="40" y="764" width="140" height="50" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="110" y="786" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
+<text x="110" y="804" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the chip</text>
+<text x="360" y="794" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Bits 2 to 31 read 0.</text>
+</svg>

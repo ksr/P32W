@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="430" viewBox="0 0 1180 430" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The video card's eleven jumpers at their defaults: the window, two interrupt levels, TEXT and the RAM size">
+<title>The video card's eleven jumpers at their defaults: the window, two interrupt levels, TEXT and the RAM size</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1179" height="429" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The jumpers, at their defaults</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Fitted reads 0, open reads 1. JP1-JP10 are in a row low on the right-hand edge as the card stands, JP1 nearest the bus; JP11 is at the front edge.</text>
+<rect x="30" y="110" width="200" height="200" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the window</text>
+<rect x="178" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="178" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="184" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP1</text>
+<text x="184" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN0</text>
+<text x="184" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="122" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="122" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="118" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="128" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP2</text>
+<text x="128" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN1</text>
+<text x="128" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="66" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="66" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="72" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP3</text>
+<text x="72" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">WIN2</text>
+<text x="72" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="130" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">window 5</text>
+<rect x="260" y="110" width="200" height="200" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="360" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">PS/2's level</text>
+<rect x="408" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="408" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="404" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="414" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4</text>
+<text x="414" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">PL0</text>
+<text x="414" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="352" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="352" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="348" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="358" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP5</text>
+<text x="358" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">PL1</text>
+<text x="358" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="296" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="296" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="302" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6</text>
+<text x="302" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">PL2</text>
+<text x="302" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="360" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 4</text>
+<rect x="490" y="110" width="200" height="200" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="590" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the chip's level</text>
+<rect x="638" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="638" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="634" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="644" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP7</text>
+<text x="644" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">CL0</text>
+<text x="644" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="582" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="582" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="578" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="588" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP8</text>
+<text x="588" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">CL1</text>
+<text x="588" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="526" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="526" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="532" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP9</text>
+<text x="532" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">CL2</text>
+<text x="532" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="590" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 4</text>
+<rect x="720" y="110" width="110" height="200" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="775" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TEXT</text>
+<rect x="769" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="769" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="775" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP10</text>
+<text x="775" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="775" y="280" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">open: method A</text>
+<text x="775" y="295.6" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">not fitted</text>
+<rect x="860" y="110" width="140" height="200" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="930" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the RAM size</text>
+<rect x="924" y="154" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="916" y="164" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="924" y="172" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="916" y="182" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">2</text>
+<rect x="924" y="190" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="916" y="200" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">3</text>
+<rect x="920" y="150" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="930" y="232" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP11</text>
+<text x="930" y="260" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">1-2: 128K RAMs</text>
+<text x="930" y="275.6" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">(2-3: 512K)</text>
+<text x="24" y="380" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Bit 2 on the left, as a number is written. Window 5 is 101: WIN1 fitted, WIN0 and WIN2 open. Level 4 is 100: bits 0 and 1 fitted, bit 2 open.</text>
+<text x="24" y="400" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">No other card may use the same window, or the same level; the card's own two devices may share one level.</text>
+</svg>
