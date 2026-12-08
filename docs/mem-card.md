@@ -44,7 +44,7 @@ Fitted = 0, open = 1.
   fitted bank (A23:A21 ≤ the jumpers); **`-ACK`** (open drain) only there —
   and not for a write to the ROM, so that is a bus error, as are addresses
   in unfitted banks. The data transceivers' enable and direction.
-- **A 74HCT138** picks the bank's four chips; **GAL MWE** gives each byte
+- **A 74F138** picks the bank's four chips; **GAL MWE** gives each byte
   lane its `-WE` (the enabled lanes only, in the bus clock's second half, the
   address and data settled since the first) and the read's `-OE`.
 - **A 7406** (open collector, U48) puts `ACK` on the backplane's `-ACK`.
@@ -55,7 +55,7 @@ Fitted = 0, open = 1.
   where `-ACK`'s 1k asks 5, so it has the line's 200 pF down in good time
   by its own datasheet's figures (60 ns in hand at the worst case). It
   takes 30 mA of supply, 51 at most.
-- 74HCT541 address buffers and 74HCT245 data transceivers: one load per
+- 74HCT541 address buffers and 74ACT245 data transceivers: one load per
   line on the backplane.
 - 55 ns RAM, 70 ns ROM: no wait state at 3 MHz.
 

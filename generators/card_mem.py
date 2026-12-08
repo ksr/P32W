@@ -104,13 +104,14 @@ def build():
                 w(x, "A%d" % j, "A%d" % (a + 2)); w(x, "Y%d" % j, "MA%d" % a)
             else:
                 w(x, "A%d" % j, "GND"); c.unused(x, "Y%d" % j)
+    # (the read path in fast parts, D162, Ken: "(a) Set B": the data transceivers 74ACT, the bank select 74F)
     for k in range(4):
-        x = U("74HCT245", "data transceiver, D%d-D%d" % (8 * k, 8 * k + 7))
+        x = U("74ACT245", "data transceiver, D%d-D%d" % (8 * k, 8 * k + 7))
         dbuf.append(x)
         w(x, "DIR", "DIRW"); w(x, "-OE", "XOEN")
         for j in range(8):
             w(x, "A%d" % (j + 1), "D%d" % (8 * k + j)); w(x, "B%d" % (j + 1), "MD%d" % (8 * k + j))
-    bd = U("74HCT138", "bank select (A23:A21)")
+    bd = U("74F138", "bank select (A23:A21)")
     w(bd, "A", "A21"); w(bd, "B", "A22"); w(bd, "C", "A23"); w(bd, "G1", "VCC"); w(bd, "-G2A", "RAMENN"); w(bd, "-G2B", "GND")
     for b in range(8):
         w(bd, "Y%d" % b, "BANK%d_N" % b)

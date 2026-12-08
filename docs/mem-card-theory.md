@@ -66,7 +66,7 @@ looks at A24–A31.
   decoder), `RAMWR`, and the data transceivers' enable (`XOEN`, on exactly
   when the card answers) and direction (`DIRW`, for a write).
 
-**A 74HCT138** decodes A23:A21 into the eight banks' chip selects
+**A 74F138** decodes A23:A21 into the eight banks' chip selects
 (`BANK0_N`–`BANK7_N`), enabled by `RAMENN`. Only the addressed bank's four
 chips are selected.
 
@@ -95,7 +95,7 @@ five unused inputs are grounded.)
   (512 K words of 4 bytes = 2 MiB per bank); a ROM chip uses 18 (256 K
   words = 1 MiB). Bytes are not addressed individually: each chip is one
   byte lane, and the byte enables pick lanes.
-- **Data transceivers:** four 74HCT245s between the backplane's D0–D31
+- **Data transceivers:** four 74ACT245s between the backplane's D0–D31
   and the card's `MD0–MD31`, one per lane. They are enabled only when the
   card answers, pointing onto the bus for a read and onto the card for a
   write.

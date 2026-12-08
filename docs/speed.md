@@ -5,28 +5,34 @@ speed up cpu"). Nothing here is built. The figures come from the timing
 analysis (docs/timing.md, `generators/p32timing.py`) with what-if changes,
 and from `tools/isamix.sh` on two recorded P32W Unix sessions.
 
-Speed is the clock times the work done per cycle. Today: **3 MHz
-guaranteed** (the datasheets' worst case, D72), about **4.9 MHz at typical
-delays**, and **3.2 microcycles an instruction**: about 0.94 MIPS at
-3 MHz.
+Speed is the clock times the work done per cycle. Today (2026-12-08,
+D157, D162): **3 MHz guaranteed** at the datasheets' worst case with the
+read path's faster parts (40.4 ns of the 41.7 ns oscillator phase, 3% in
+hand), about **4.7 MHz at typical delays**, and **3.2 microcycles an
+instruction**: about 0.94 MIPS at 3 MHz.
 
-> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+*Corrected 2026-12-08: until D157 the timing pass kept only the latest
+arrival into each net and missed the memory reads' paths. Timed every
+path, the machine as it was needed a 2.37 MHz clock at worst case; Ken
+chose faster parts on the read path (D162, "(a) Set B") over a wait state
+or a lower clock. The figures below are measured again with every path.*
 
 ## 1. The clock
 
 What the timing analysis says each step would give (worst case: every
-chip at its datasheet maximum, 85 °C; typical: 25 °C):
+chip at its datasheet maximum, 85 °C for HCT, 70 °C for 74F; typical:
+25 °C), with every path timed (D157):
 
 | Change | Worst case | Typical | Cost |
 |---|---|---|---|
-| As built (D72) | 3.09 MHz | 4.93 MHz | — |
-| **A faster oscillator, chosen by a jumper: done, D74** | — | 4 MHz, 19% in hand (4.5 MHz ruled out: the timer's 1 MHz needs a whole divider) | a 32 MHz oscillator in a socket, a 74ACT157 and a jumper on the CPU card; the `-FAST` bus line, so the I/O card's timer divides by 4 |
-| Swap every remaining 74HCT part on the failing paths for 74ACT / 74F (about 93 more chips, the device cards' decoders and the MMU / data card's muxes included) | about 3.6 MHz | — | many chips, more supply current, faster edges |
-| The control store and the decode tables in 15 ns SRAM, loaded from the flash at reset | 3.09 MHz (other paths limit) | 5.50 MHz | 7 + 2 × CY7C199 and a loader (a counter and a GAL) |
-| Both of the above together | 4.09 MHz | 6.44 MHz | both |
+| As it was (D72), timed every path | 2.37 MHz | 3.75 MHz | — |
+| **The read path in 74F / 74ACT: done, D162** (the MMU / data card's load steering, 8 × 74F253 and 4 × 74F257; each memory card's bank select 74F138 and 4 × 74ACT245) | **3.09 MHz** | **4.66 MHz** | 13 chips with one memory card, 5 more a card; about +0.17 A typical, +0.24 A max; pin for pin, no re-route |
+| **A faster oscillator, chosen by a jumper: done, D74** | — | 4 MHz, 14% in hand with D162 (4.5 MHz ruled out: the timer's 1 MHz needs a whole divider) | a 32 MHz oscillator in a socket, a 74ACT157 and a jumper on the CPU card; the `-FAST` bus line, so the I/O card's timer divides by 4 |
+| Every HCT part on the critical paths in 74F / 74ACT (59 chips, the device cards' decoders, the PC counters and the address muxes too) | 3.34 MHz | — | many chips, more supply current, faster edges |
+| *Considered for D162, not chosen:* one wait state on every memory read | 3 MHz | — | 39.5% more cycles (1.255 memory reads an instruction, measured): the speed of 2.15 MHz |
+| *Considered for D162, not chosen:* an 18.432 MHz oscillator | 2.30 MHz | — | 23% slower; the timer at 768 kHz, a kernel constant |
+| The control store and the decode tables in 15 ns SRAM, loaded from the flash at reset | *not measured again since D157* | | 7 + 2 × CY7C199 and a loader (a counter and a GAL) |
 | **5 MHz at worst case** | needs the structure changed, below | | |
-
-> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). This table's figures predate it. The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
 
 **Why worst case stops near 4 MHz:** one path crosses the whole machine in
 one microcycle, from IR through the decode table's flash (the access size)

@@ -154,13 +154,13 @@ Each area of the card has a colour, used in the picture of the board at the top 
 <td><b>Boot ROM</b></td><td>U44–U47: 4 × SST39SF020A (flash, 256K × 8; data out within 70 ns)</td>
 <td>The monitor, one chip per lane. Fitted on window 0's card only.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
-<td><b>Decode</b></td><td>U1 GAL MSEL; U2 GAL MBANK; U11 74HCT138 (3-to-8 decoder); U48 7406 (inverter that can only pull low)</td>
-<td>MSEL: is the cycle for this card? MBANK: which bank or the ROM, and does the card answer? The 74HCT138 selects the bank's four chips; the 7406 puts the answer, <code>-ACK</code>, on the bus.</td></tr>
+<td><b>Decode</b></td><td>U1 GAL MSEL; U2 GAL MBANK; U11 74F138 (3-to-8 decoder); U48 7406 (inverter that can only pull low)</td>
+<td>MSEL: is the cycle for this card? MBANK: which bank or the ROM, and does the card answer? The 74F138 selects the bank's four chips; the 7406 puts the answer, <code>-ACK</code>, on the bus.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>Strobes</b></td><td>U3 GAL MWE</td>
 <td>Makes each lane's write strobe and every chip's output enable.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
-<td><b>Buffers</b></td><td>U4–U6: 3 × 74HCT541 (address buffers); U7–U10: 4 × 74HCT245 (data buffers that pass data either way)</td>
+<td><b>Buffers</b></td><td>U4–U6: 3 × 74HCT541 (address buffers); U7–U10: 4 × 74ACT245 (data buffers that pass data either way)</td>
 <td>Copy the address from the bus to the chips, and pass the data between the bus and the chips.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
 <td><b>Jumpers</b></td><td>JP1–JP6; RN1 (a resistor network: eight 10k resistors in one package)</td>
@@ -181,7 +181,7 @@ row. The six jumpers are in the bottom right-hand corner, and the POWER LED is i
 ## 4. The block diagram
 
 ![The block diagram: the bus connectors at the left; the address in blue into GAL MSEL, GAL MBANK, the
-74HCT138 and the 74HCT541s; the data in green through the 74HCT245s; control in red: the strobes into GAL MWE, the
+74F138 and the 74HCT541s; the data in green through the 74ACT245s; control in red: the strobes into GAL MWE, the
 chip selects and -ACK; crossings drawn as hops](images/mem-card-block-diagram.svg)
 
 In the block diagram and the timing pictures the address is drawn in blue, the data in green and the control signals
@@ -195,7 +195,7 @@ A cycle passes through the card in this order:
 2. **Which part of the card, and will the card answer?** GAL MBANK looks at the next address lines and the bank and
    ROM jumpers. For a read of the ROM, or a read or write in a fitted bank, it answers with `-ACK` and turns on the
    data buffers (a write to the ROM gets no answer).
-3. **Which chips?** The 74HCT138 pulls low the select line of the addressed bank, and that bank's four chips are
+3. **Which chips?** The 74F138 pulls low the select line of the addressed bank, and that bank's four chips are
    selected (the ROM has a select line of its own from MBANK).
 4. **Which word inside the chips?** The address buffers pass the rest of the address to every chip.
 5. **Read or write?** GAL MWE tells the chips to put out their data (a read) or to store it (a write), lane by lane.
@@ -277,12 +277,12 @@ ns](images/mem-card-worked-example.svg)
    its highest bank. Bank 2 is not above 3, so it is fitted. The card's ROMEN jumper is fitted, so there is no ROM on
    this card and `ROMCSN` stays high. GAL MBANK raises `ACK`, and the 7406 pulls the bus line `-ACK` low: the card
    has answered.
-3. **The chips.** The 74HCT138 pulls bank 2's select line, `BANK2_N`, low, and the four chips U20, U21, U22 and U23
+3. **The chips.** The 74F138 pulls bank 2's select line, `BANK2_N`, low, and the four chips U20, U21, U22 and U23
    are selected.
 4. **The word.** Read as one 19-bit number, `A20`–`A2` are `0x50C84`. The 74HCT541s copy them onto `MA0`–`MA18`, so
    each of the four chips is pointed at its byte number `0x50C84` (of its 524,288).
 5. **The data.** It is a read, so GAL MWE pulls every chip's `-OE` (output enable) low, and each selected chip puts
-   out its byte. The four 74HCT245s, one for each lane, pass the four bytes onto `D0`–`D31`. The MMU/data card takes
+   out its byte. The four 74ACT245s, one for each lane, pass the four bytes onto `D0`–`D31`. The MMU/data card takes
    the word from there.
 
 If the same card had only two banks (BANKS set to 1), bank 2 would not be fitted. MBANK would not raise `ACK`,
@@ -328,7 +328,7 @@ From those two, and from MSEL's `CARDRD` and `CARDWR`, it decides:
 | anything in a bank that is not fitted | no: a bus error | nothing |
 | an address outside this card's window | no (MSEL did not raise `CARDRD` or `CARDWR`) | nothing |
 
-MBANK also switches the four 74HCT245 data buffers. `XOEN` turns them on only while the card is answering, so a card
+MBANK also switches the four 74ACT245 data buffers. `XOEN` turns them on only while the card is answering, so a card
 that is not answering never touches the data bus. `DIRW` turns them to pass data from the bus to the chips for a
 write, and from the chips to the bus for a read. MBANK's last output, `RAMWR`, tells GAL MWE that the cycle is a write
 to a fitted bank (section 7.4).
@@ -340,9 +340,9 @@ is the same idea in a different kind of transistor; this page uses one name, ope
 than the 5 mA that flows through the 1k pull-up. A 7406 is used because it reliably reads a GAL's high output as
 high; the more usual 74HC05 needs a higher voltage than a GAL promises.
 
-### 7.3 Which bank? The 74HCT138
+### 7.3 Which bank? The 74F138
 
-A 74HCT138 (U11) is a 3-to-8 decoder: three input lines choose which one of eight outputs goes low. Its inputs are
+A 74F138 (U11) is a 3-to-8 decoder: three input lines choose which one of eight outputs goes low. Its inputs are
 `A21`, `A22` and `A23`, and its outputs `BANK0_N` to `BANK7_N` are the eight banks' chip selects (a **chip select**
 tells a chip "this cycle is for you"; a chip not selected ignores everything else). MBANK enables the decoder with
 `RAMENN` only when a fitted bank is addressed, so for anything else no RAM chip is selected.
@@ -376,10 +376,10 @@ whole second half, until the chip stores the byte as `-WE` rises at the end of t
   **buffer** copies each input to an output that is strong enough to feed many chips. Every chip input connected to a
   wire makes that wire a little slower and harder to drive; thanks to the buffers, each address line on the bus is
   connected to one or two chip inputs on this card, not to all 36 memory chips. (`A2`–`A19` feed a buffer only;
-  `A20` a buffer and MBANK; `A21`–`A23` MBANK and the 74HCT138; `A24`–`A31` MSEL only.)
+  `A20` a buffer and MBANK; `A21`–`A23` MBANK and the 74F138; `A24`–`A31` MSEL only.)
 - The RAM chips use all 19 lines: 2¹⁹ = 524,288 addresses, and four chips of one byte each at every address make
   2 MiB per bank. The ROM chips use the lower 18: 262,144 addresses, 1 MiB.
-- **Four 74HCT245s** (U7–U10), one per byte lane, connect the bus's `D0`–`D31` to the card's own data lines
+- **Four 74ACT245s** (U7–U10), one per byte lane, connect the bus's `D0`–`D31` to the card's own data lines
   `MD0`–`MD31`. They are switched on only while the card is answering.
 
 ### 7.6 The memory chips
@@ -405,10 +405,10 @@ the cycle, at 333 ns, the MMU/data card checks -ACK and the CPU card takes the d
 1. The MMU/data card needs about 110 ns to turn the virtual address into a physical one. Then the address, the byte
    enables and `-MRD` reach the bus together.
 2. MSEL and MBANK decode the address in about 30 ns (two GAL delays). `-ACK` goes low, `-OE` goes low and the
-   74HCT245s turn on toward the bus; through the 74HCT138 the bank's four chips are selected (or, through `ROMCSN`,
+   74ACT245s turn on toward the bus; through the 74F138 the bank's four chips are selected (or, through `ROMCSN`,
    the ROM).
 3. The RAM chips put out their data within 55 ns of being selected with a steady address (the ROM within 70 ns). It
-   passes through the 74HCT245s and is on `D0`–`D31` by about 200 ns into the cycle.
+   passes through the 74ACT245s and is on `D0`–`D31` by about 200 ns into the cycle.
 4. At the rising edge of `CLK` that ends the cycle, at 333 ns, two things happen. The MMU/data card looks at `-ACK`:
    if it is still high, no card answered and the cycle is a bus error. And the CPU card takes the data, which the
    MMU/data card has passed on to it.
@@ -427,7 +427,7 @@ when the RAM stores the data and the MMU/data card checks -ACK](images/mem-card-
    MMU/data card puts the CPU's value on `D0`–`D31`. For a byte or a halfword, the CPU card has already repeated the
    value in every lane, so the right bytes are there in whichever lanes the byte enables select. (A byte at an
    address ending in binary `01`, for example, travels in lane 1, with `BE1` high.)
-2. `-ACK` goes low as it does for a read. The 74HCT245s are turned to pass data from the bus to the chips.
+2. `-ACK` goes low as it does for a read. The 74ACT245s are turned to pass data from the bus to the chips.
 3. When `CLK` falls, halfway through the cycle, MWE pulls `-WE` low for each enabled lane.
 4. At the rising edge of `CLK` that ends the cycle, `-WE` goes high again and the RAM chips store the data; the
    MMU/data card looks at `-ACK` as in a read. The bus keeps the address and the data steady until just after this
@@ -442,8 +442,8 @@ again (section 11).
 
 | Signal | Connector | Direction | What it does on this card |
 |---|---|---|---|
-| `A2`–`A31` | J1 | in | the address: `A24`–`A31` to MSEL; `A20`–`A23` to MBANK; `A21`–`A23` also to the 74HCT138; `A2`–`A20` through the 74HCT541s to the chips |
-| `D0`–`D31` | J1 | both | the data, through the 74HCT245s |
+| `A2`–`A31` | J1 | in | the address: `A24`–`A31` to MSEL; `A20`–`A23` to MBANK; `A21`–`A23` also to the 74F138; `A2`–`A20` through the 74HCT541s to the chips |
+| `D0`–`D31` | J1 | both | the data, through the 74ACT245s |
 | `BE0`–`BE3` | J1 | in | which lanes a write stores (a read always puts out all four lanes; the MMU/data card takes the ones it wants) |
 | `-MRD`, `-MWR` | J1 | in | a read or a write |
 | `-ACK` | J1 | out (open-collector) | "this card answers", through the 7406 |
@@ -478,4 +478,4 @@ The design was checked in three ways (details on [Memory card](mem-card.md), sec
   expected to work there, and a simulation of the CPU, MMU/data, memory and I/O cards at 4 MHz ran its test program
   correctly; but with every part at its slowest the design is promised only at 3 MHz. Whether a given machine runs at
   4 MHz will be known only on the bench.
-  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
+  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.*

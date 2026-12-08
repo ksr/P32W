@@ -235,7 +235,7 @@ timer still ticks at 1 MHz. With parts of typical speed the design has room to s
 4 MHz with about 20% to spare; whether it meets 3 MHz with every part as slow as its datasheet allows is being checked
 again (section 15). Move the jumper only with the power off.
 
-*Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
+*Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.*
 
 ## 6. The microcode and the sequencer
 

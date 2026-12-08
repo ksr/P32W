@@ -599,7 +599,7 @@ Details are in section 16 of [the I/O card: theory of operation](io-card-theory.
 - **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). This card's paths were checked
   and are in time. The check missed some memory-card paths, which with every part at its worst are 20 to 30 ns too
   slow; with typical parts the machine meets its timing with room to spare.
-  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
+  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.*
 - **The RTC's interrupt.** The card gives the RTC status bit 5, a level (5) and a vector (window × 16 + 5),
   but the programmer's guide's list of `FFF4` bits leaves bit 5 out, the emulators have no bit 5 and answer level 5
   with `0xFF`, and the simulation does not model the RTC's request. Whether the RTC is meant to interrupt is an open

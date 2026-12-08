@@ -2212,7 +2212,7 @@ phase of the 41.7) and about 4.9 MHz at typical delays (25.4 ns).
 > only the latest arrival into each net, and an excepted path hid the rest;
 > timing every path, **182 endpoints fail** at 3 MHz worst case (the
 > fastest worst-case clock is 2.37 MHz); 3 MHz passes at typical delays,
-> 4 MHz does not. The cure is being studied for Ken.
+> 4 MHz does not. Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.
 
 - **The I/O card's byte devices take two clocks** (UARTs, clock, USB,
   mailbox, ports, ID): GAL IOSTB's W1 register and `-WAIT` (a spare
@@ -6575,3 +6575,46 @@ construction instead. GAL equations only; no part, board or zip changed.
     hold at least a bus clock after AS falls. In iocard_test, all 5 had 8
     periods. The trace and the cycle count (1,178) equal `p32uemu -C`'s.
 - **Fuse files** for DKSEQ and NSTB regenerated (hardware/gal).
+
+## D162 — The read path in fast parts: 3 MHz at worst case again (2026-12-08; Ken: "(a) Set B (Recommended)")
+
+- **Why** (D157): timed every path, 182 endpoints failed at 3 MHz worst
+  case, all on one chain: a memory read through the MMU / data card's load
+  steering onto R. That covers a fetch on to the control store and the
+  pipeline register, the IR, RET's read into the MAR, and the disk
+  card's vector.
+- **Studied** (2026-12-08, for Ken):
+  - **(a) faster parts on that chain;**
+  - **(b) one wait state on every memory read:** 39.5% more cycles,
+    measured with `tools/isamix.sh`, which is slower than (c);
+  - **(c) a lower clock:** 18.432 MHz, 2.30 MHz, 23% slower.
+- **Chosen (Ken): (a), Set B.**
+  - **The MMU / data card's load steering:** 8 × 74HCT253 → **74F253**,
+    4 × 74HCT257 → **74F257**.
+  - **Each memory card:** its bank select 74HCT138 → **74F138**, and its
+    four data transceivers 74HCT245 → **74ACT245**.
+  - Pin for pin, the same DIP footprints: **no re-placement and no
+    re-route.** The silkscreen prints each IC's type, so the two boards'
+    silk changes; that, and any zip, wait for Ken's word.
+- **What it gives** (docs/timing.md):
+  - **3 MHz worst case: 0 failing**, the tightest path needing a 40.4 ns
+    oscillator phase of the 41.7 (3% in hand).
+  - **4 MHz (the jumper, D74) at typical delays: 0 failing**, 26.8 ns of
+    31.25 (14% in hand).
+  - A device's read data is needed on D only **60 ns** before the cycle
+    ends (was 140, D159), well inside the video chip's 140. A memory
+    card's own reads need 87 ns.
+  - The DMA and debug runs pass.
+- **What it costs:**
+  - **Supply:** about +0.17 A typical, +0.24 A max with one memory card
+    (docs/power-budget.md: 15.2 A / 27.5 A).
+  - **Parts:** 17 chips with one memory card, 5 more for each further card.
+  - **Availability** (distributors' pages, 2026-12-08, no datasheet
+    downloaded): TI lists SN74F253N and CD74ACT245E as active; SN74F257N
+    is in production, at Digi-Key with a 12-week lead and aftermarket
+    stock; Digi-Key lists SN74F138N. Check stock before an order.
+- **For the bench:**
+  - The 74F figures are over 0–70 °C; the HCT figures are over −40–85 °C.
+  - The memory card's 74ACT245s drive the backplane's D lines with fast
+    edges, as the MMU / data card's 74ACT541s already drive its address
+    lines: look for ringing on D on the first boards.
