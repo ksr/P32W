@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The network mailbox: the request latch, the reply latch and the flags between the P32W and the Pico">
+<title>The network mailbox: the request latch, the reply latch and the flags between the P32W and the Pico</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="699" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The mailbox between the P32W and the Pico</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Two one-byte latches and a few flags. The P32W's side runs at 5 V on its clock; the Pico's side at 3.3 V on its own.</text>
+<path d="M490,80 L490,600" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="480" y="96" font-size="12" fill="#57606a" text-anchor="end" font-weight="bold">5 V: the P32W's side</text>
+<text x="500" y="96" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">3.3 V: U63, U66 and the Pico (the 74HCT parts read 3.3 V as a 1)</text>
+<path d="M60,130 L60,520" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
+<text x="46" y="330" font-size="13" fill="#15803d" text-anchor="middle" font-weight="bold" transform="rotate(-90 46 330)">the byte bus ID0-ID7</text>
+<rect x="200" y="140" width="220" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="310" y="168.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the request latch</text>
+<text x="310" y="184.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U62 74HCT574</text>
+<text x="310" y="199.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NDATA, written</text>
+<path d="M62,180 L198,180" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<rect x="560" y="140" width="220" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="670" y="168.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U63 74LVC244</text>
+<text x="670" y="184.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">at 3.3 V</text>
+<text x="670" y="199.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">on while -PRD is low</text>
+<path d="M420,180 L558,180" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<rect x="200" y="300" width="220" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="310" y="328.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the reply latch</text>
+<text x="310" y="344.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U64 74HCT574</text>
+<text x="310" y="359.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NDATA, read</text>
+<path d="M198,340 L62,340" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M780,180 L960,180" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M960,180 L960,340 L422,340" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="952" y="260" font-size="12" fill="#15803d" text-anchor="end" font-weight="bold">PD0-PD7</text>
+<text x="952" y="276" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">(GP0-GP7)</text>
+<rect x="1030" y="140" width="220" height="150" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1140" y="203.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">A1 Pico 2 W</text>
+<text x="1140" y="219.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">its own firmware</text>
+<text x="1140" y="234.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GP8 -PRD, GP9 PWR</text>
+<path d="M962,180 L1028,180" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="1030" y="360" width="220" height="100" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="1140" y="398.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">A2 WIZ850io</text>
+<text x="1140" y="414.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">W5500, RJ45</text>
+<text x="1140" y="429.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">on the front edge</text>
+<path d="M1140,292 L1140,358" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<text x="1148" y="330" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">SPI</text>
+<rect x="200" y="450" width="260" height="110" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="330" y="493.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U60 GAL MBOX</text>
+<text x="330" y="509.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">the flags, on CLK</text>
+<text x="330" y="524.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TXE, RXF, IEN, RST</text>
+<rect x="560" y="450" width="220" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="670" y="478.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U66 CD74HC4050</text>
+<text x="670" y="494.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">at 3.3 V</text>
+<text x="670" y="509.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TXE, RXF to the Pico</text>
+<path d="M460,490 L558,490" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M780,490 L1000,490 L1000,250 L1028,250" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="790" y="482" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">TXE, RXF (GP10, GP11)</text>
+<path d="M1028,270 L1010,270 L1010,590 L330,590 L330,562" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="560" y="584" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-PRD, PWR: synchronised, the leading edge only</text>
+<rect x="480" y="620" width="300" height="56" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="630" y="652.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U65 74HCT244: NSTAT</text>
+<path d="M1018,284 L1018,648 L782,648" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1026" y="640" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">READY, ATTN (GP12, GP13)</text>
+<path d="M478,648 L62,648 L62,522" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M460,530 L520,530 L520,618" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="528" y="610" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">RXF, TXE, IEN</text>
+</svg>

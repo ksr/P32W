@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1180" viewBox="0 0 1200 1180" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The I/O card's registers: the top 256 bytes of its window, a row per 32-bit word">
+<title>The I/O card's registers: the top 256 bytes of its window, a row per 32-bit word</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1199" height="1179" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The registers: the top 256 bytes of the card's window</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">At the default jumpers, window 7: FF00 below means 0xFFFF_FF00. A row is one 32-bit word; a column is one byte lane.</text>
+<text x="815" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+0: lane 0</text>
+<text x="815" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D0-D7</text>
+<text x="625" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+1: lane 1</text>
+<text x="625" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D8-D15</text>
+<text x="435" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+2: lane 2</text>
+<text x="435" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D16-D23</text>
+<text x="245" y="120" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+3: lane 3</text>
+<text x="245" y="138" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">D24-D31</text>
+<text x="138" y="177" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF00</text>
+<rect x="722" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">data</text>
+<rect x="532" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IER</text>
+<rect x="342" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IIR / FCR</text>
+<rect x="152" y="152" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LCR</text>
+<text x="924" y="177" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 0, the console</text>
+<text x="138" y="225" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF04</text>
+<rect x="722" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MCR</text>
+<rect x="532" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LSR</text>
+<rect x="342" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MSR</text>
+<rect x="152" y="200" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="225" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">SCR</text>
+<text x="924" y="225" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 0</text>
+<text x="138" y="273" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF08</text>
+<rect x="722" y="248" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="273" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">data</text>
+<rect x="532" y="248" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="273" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IER</text>
+<rect x="342" y="248" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="273" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IIR / FCR</text>
+<rect x="152" y="248" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="273" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LCR</text>
+<text x="924" y="273" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 1</text>
+<text x="138" y="321" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF0C</text>
+<rect x="722" y="296" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MCR</text>
+<rect x="532" y="296" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LSR</text>
+<rect x="342" y="296" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MSR</text>
+<rect x="152" y="296" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="321" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">SCR</text>
+<text x="924" y="321" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 1</text>
+<text x="138" y="369" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF10</text>
+<rect x="152" y="344" width="756" height="40" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="530" y="369" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TCOUNT: the count</text>
+<text x="924" y="369" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the timer</text>
+<text x="138" y="417" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF14</text>
+<rect x="152" y="392" width="756" height="40" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="530" y="417" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TRELOAD: the start value</text>
+<text x="924" y="417" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the timer</text>
+<text x="138" y="465" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF18</text>
+<rect x="152" y="440" width="756" height="40" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="530" y="465" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TCTRL: bit 0 EN, bit 1 PEND</text>
+<text x="924" y="465" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the timer</text>
+<rect x="150" y="486" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="504" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">FF1C-FF1F: nothing answers, a bus error</text>
+<text x="138" y="547" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF20</text>
+<rect x="722" y="522" width="186" height="40" rx="4" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="815" y="547" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">in</text>
+<rect x="532" y="522" width="186" height="40" rx="4" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="625" y="547" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">out</text>
+<rect x="342" y="522" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="522" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="547" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the ports</text>
+<rect x="150" y="568" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="586" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">FF24-FF2F: nothing answers, a bus error</text>
+<text x="138" y="629" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF30</text>
+<rect x="722" y="604" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="629" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">data</text>
+<rect x="532" y="604" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="629" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IER</text>
+<rect x="342" y="604" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="629" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IIR / FCR</text>
+<rect x="152" y="604" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="629" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LCR</text>
+<text x="924" y="629" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 2</text>
+<text x="138" y="677" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF34</text>
+<rect x="722" y="652" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="677" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MCR</text>
+<rect x="532" y="652" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="677" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LSR</text>
+<rect x="342" y="652" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="677" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MSR</text>
+<rect x="152" y="652" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="677" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">SCR</text>
+<text x="924" y="677" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 2</text>
+<text x="138" y="725" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF38</text>
+<rect x="722" y="700" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="725" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">data</text>
+<rect x="532" y="700" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="725" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IER</text>
+<rect x="342" y="700" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="725" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">IIR / FCR</text>
+<rect x="152" y="700" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="725" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LCR</text>
+<text x="924" y="725" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 3</text>
+<text x="138" y="773" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF3C</text>
+<rect x="722" y="748" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="815" y="773" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MCR</text>
+<rect x="532" y="748" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="625" y="773" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">LSR</text>
+<rect x="342" y="748" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="435" y="773" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">MSR</text>
+<rect x="152" y="748" width="186" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="773" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">SCR</text>
+<text x="924" y="773" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">UART 3</text>
+<text x="138" y="821" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF40</text>
+<rect x="722" y="796" width="186" height="40" rx="4" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="815" y="821" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">reg. no.</text>
+<rect x="532" y="796" width="186" height="40" rx="4" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="625" y="821" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">register</text>
+<rect x="342" y="796" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="796" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="821" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">the real-time clock</text>
+<rect x="150" y="842" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="860" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">FF44-FF4F: nothing answers, a bus error</text>
+<text x="138" y="903" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF50</text>
+<rect x="722" y="878" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="815" y="903" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">USB 0 data</text>
+<rect x="532" y="878" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="625" y="903" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">USB 0 cmd</text>
+<rect x="342" y="878" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="435" y="903" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">NDATA</text>
+<rect x="152" y="878" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="245" y="903" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">NSTAT</text>
+<text x="924" y="903" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">USB 0, the network</text>
+<text x="138" y="951" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FF54</text>
+<rect x="722" y="926" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="815" y="951" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">USB 1 data</text>
+<rect x="532" y="926" width="186" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="625" y="951" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">USB 1 cmd</text>
+<rect x="342" y="926" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="926" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="951" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">USB 1</text>
+<rect x="150" y="972" width="760" height="26" rx="0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="990" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">FF58-FFEF: nothing answers, a bus error</text>
+<text x="138" y="1033" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FFF0</text>
+<rect x="722" y="1008" width="186" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="815" y="1033" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">ID: 1</text>
+<rect x="532" y="1008" width="186" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="625" y="1033" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">rev.: 0</text>
+<rect x="342" y="1008" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="152" y="1008" width="186" height="40" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="924" y="1033" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">every device card has these</text>
+<text x="138" y="1081" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">FFF4</text>
+<rect x="152" y="1056" width="756" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="530" y="1081" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupt status: a bit per device</text>
+<text x="924" y="1081" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">two rows, at the same place</text>
+<text x="24" y="1124" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">A byte register answers only a byte access, a word register only a word access. Every other byte, and the right one at the wrong size, is a bus error.</text>
+<text x="24" y="1144" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The dashed boxes are bytes that answer nothing. The output port (FF21) reads back what was last written to it.</text>
+<rect x="24" y="1163" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the serial ports</text>
+<rect x="188.4" y="1163" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="216.4" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the timer</text>
+<rect x="302.75" y="1163" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="330.75" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the ports</text>
+<rect x="417.1" y="1163" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="445.1" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the real-time clock</text>
+<rect x="602.95" y="1163" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="630.95" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">USB, network</text>
+<rect x="738.75" y="1163" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="766.75" y="1176" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">ID, interrupt status</text>
+</svg>

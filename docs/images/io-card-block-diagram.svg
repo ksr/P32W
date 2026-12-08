@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="920" viewBox="0 0 1320 920" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W I/O card: the bus at the bottom, the devices on the byte bus, the front edge at the top">
+<title>Block diagram of the P32W I/O card: the bus at the bottom, the devices on the byte bus, the front edge at the top</title>
+<defs><marker id="arr-0f766e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-78350f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78350f"/></marker><marker id="arr-c2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1319" height="919" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The I/O card: block diagram</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Drawn as the card stands: the bus connectors at the bottom, the cable connectors along the front edge at the top.</text>
+<rect x="24" y="76" width="1272" height="34" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="660" y="99" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the front edge: DB9 serial plugs, USB sockets, the network's RJ45, the port headers</text>
+<rect x="40" y="190" width="210" height="100" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="145" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UARTs 0-3</text>
+<text x="145" y="244.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">U15, U17, U19, U21</text>
+<text x="145" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TL16C550; MAX232A each</text>
+<rect x="270" y="190" width="150" height="100" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="345" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the clock</text>
+<text x="345" y="244.03" font-size="13" fill="#a16207" text-anchor="middle" font-weight="normal">U58 DS12C887</text>
+<text x="345" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">date and time</text>
+<rect x="440" y="190" width="180" height="100" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="530" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">USB 0, USB 1</text>
+<text x="530" y="244.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">J10, J11</text>
+<text x="530" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">CH376S modules</text>
+<rect x="640" y="190" width="230" height="100" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="755" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the mailbox</text>
+<text x="755" y="244.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U60 MBOX, U62, U64</text>
+<text x="755" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">to the Pico and network</text>
+<rect x="890" y="190" width="160" height="100" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="970" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the ports</text>
+<text x="970" y="244.03" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U55-U57</text>
+<text x="970" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">8 in, 8 out</text>
+<path d="M145,188 L145,112" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-0f766e)" marker-start="url(#arr-0f766e)"/>
+<path d="M530,188 L530,112" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
+<path d="M755,188 L755,112" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-c2410c)" marker-start="url(#arr-c2410c)"/>
+<path d="M970,188 L970,112" fill="none" stroke="#78350f" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-78350f)" marker-start="url(#arr-78350f)"/>
+<text x="352" y="140" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">(its own</text>
+<text x="352" y="154.3" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">battery)</text>
+<rect x="1080" y="190" width="210" height="100" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="1185" y="228.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the timer</text>
+<text x="1185" y="244.03" font-size="13" fill="#be185d" text-anchor="middle" font-weight="normal">U23-U48</text>
+<text x="1185" y="259.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">8 x 74F163: 32 bits</text>
+<rect x="1080" y="420" width="210" height="92" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="1185" y="454.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the status bus</text>
+<text x="1185" y="470.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U49-U54</text>
+<text x="1185" y="485.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TCTRL, FFF4 onto D</text>
+<path d="M1185,290 L1185,418" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="1193" y="360" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">EN, PEND</text>
+<path d="M60,380 L1050,380" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
+<text x="70" y="404" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold">the byte bus ID0-ID7</text>
+<path d="M145,292 L145,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M345,292 L345,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M530,292 L530,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M755,292 L755,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M970,292 L970,376" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M140,320 L1100,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M1000,320 L1000,548" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<path d="M1100,290 L1100,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="1100" cy="320" r="3.5" fill="#dc2626"/>
+<circle cx="163" cy="320" r="3.5" fill="#dc2626"/>
+<path d="M163,290 L163,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="363" cy="320" r="3.5" fill="#dc2626"/>
+<path d="M363,290 L363,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="548" cy="320" r="3.5" fill="#dc2626"/>
+<path d="M548,290 L548,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="773" cy="320" r="3.5" fill="#dc2626"/>
+<path d="M773,290 L773,320" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="1006" y="536" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">each device's request</text>
+<rect x="420" y="440" width="300" height="78" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="570" y="467.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the lane transceivers</text>
+<text x="570" y="483.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U10-U13: 4 x 74HCT245</text>
+<text x="570" y="498.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">only the access's lane on</text>
+<path d="M570,384 L570,438" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M570,520 L570,782" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="40" y="560" width="330" height="120" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="205" y="608.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the decode and the strobes</text>
+<text x="205" y="624.03" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U1-U9, U59: buffers, 2 x 74HCT688,</text>
+<text x="205" y="639.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB, NSTB</text>
+<path d="M120,760 L120,682" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="112" y="708" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">A2-A31, BE0-BE3</text>
+<path d="M240,804 L240,682" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="248" y="712" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD, -MWR,</text>
+<text x="248" y="726.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IACK, CLK</text>
+<path d="M355,682 L355,804" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="363" y="720" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-ACK, -WAIT</text>
+<path d="M40,600 L28,600 L28,350 L60,350 L1050,350" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M123,350 L123,292" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M323,350 L323,292" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M508,350 L508,292" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M733,350 L733,292" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M948,350 L948,292" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M1050,350 L1070,350 L1070,260 L1078,260" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="20" y="475" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" transform="rotate(-90 20 475)">a select for each register; -RD, -WR</text>
+<path d="M340,558 L340,480 L418,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="348" y="472" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">lane</text>
+<rect x="760" y="550" width="290" height="130" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="905" y="603.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the interrupts</text>
+<text x="905" y="619.03" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U67-U85: 9 x 74LS145, 74F138,</text>
+<text x="905" y="634.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">GALs IVA-IVE, IOPRI, IOVEC</text>
+<path d="M860,682 L860,804" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="868" y="712" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ0 to -IRQ7</text>
+<path d="M940,548 L940,384" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="948" y="470" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">the vector</text>
+<path d="M1185,514 L1185,782" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M1250,782 L1250,302" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="1240" y="560" font-size="11" fill="#15803d" text-anchor="end" font-weight="bold">D0-D31</text>
+<rect x="24" y="740" width="1272" height="76" rx="4" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<path d="M34,760 L1286,760" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="620" y="755" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">the address, BE0-BE3</text>
+<path d="M34,782 L1286,782" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="620" y="777" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">the data D0-D31</text>
+<path d="M34,804 L1286,804" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="620" y="799" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">the strobes, CLK, -ACK, -WAIT, -IRQ0-7</text>
+<text x="660" y="840" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">J1, J2: the bus (J3 brings only power in this slot)</text>
+<path d="M24,862 L50,862" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,862 L150.2,862" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M204.6,862 L230.6,862" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="236.6" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
+<rect x="304.8" y="853" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="332.8" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus and decode</text>
+<rect x="447.2" y="853" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="475.2" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">serial</text>
+<rect x="536.8" y="853" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="564.8" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">timer</text>
+<rect x="619.8" y="853" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="647.8" y="866" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">clock</text>
+<rect x="24" y="881" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="52" y="894" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">USB, network</text>
+<rect x="153.2" y="881" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="181.2" y="894" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ports</text>
+<rect x="236.2" y="881" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="264.2" y="894" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">interrupts, status</text>
+<path d="M500,890 L540,890" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="548" y="894" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a request, to the interrupts</text>
+</svg>

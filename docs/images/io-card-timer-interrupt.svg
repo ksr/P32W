@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The timer's interrupt, end to end: from the count reaching 0 to the handler clearing PEND">
+<title>The timer's interrupt, end to end: from the count reaching 0 to the handler clearing PEND</title>
+<defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The timer's interrupt, end to end</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">At the default jumpers: window 7, the timer on level 0.</text>
+<rect x="130" y="100" width="260" height="140" rx="8" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="144" y="128" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">1. The count reaches 0</text>
+<text x="144" y="158" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The counters are all ones.</text>
+<text x="144" y="174.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At the next clock GAL TIMCTL</text>
+<text x="144" y="191.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">reloads them and sets PEND.</text>
+<rect x="417" y="100" width="260" height="140" rx="8" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="431" y="128" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">2. -IRQ0 goes low</text>
+<text x="431" y="158" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The timer's 74LS145 pulls it.</text>
+<text x="431" y="174.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">FFF4 bit 0 reads 1. The CPU</text>
+<text x="431" y="191.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">finishes its instruction.</text>
+<path d="M391,170 L414,170" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="704" y="100" width="260" height="140" rx="8" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="718" y="128" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">3. The acknowledge</text>
+<text x="718" y="158" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">A4-A2 = 0. The card puts</text>
+<text x="718" y="174.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">0x70 on lane 0 and answers.</text>
+<text x="718" y="191.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">CAUSE = 0x8000_7000.</text>
+<path d="M678,170 L701,170" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<rect x="991" y="100" width="260" height="140" rx="8" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="1005" y="128" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">4. The handler</text>
+<text x="1005" y="158" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">writes 3 to TCTRL: EN stays</text>
+<text x="1005" y="174.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">on, PEND clears, and the</text>
+<text x="1005" y="191.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">74LS145 lets -IRQ0 go.</text>
+<path d="M965,170 L988,170" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<path d="M130,290 L130,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M417,290 L417,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M704,290 L704,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M991,290 L991,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1278,290 L1278,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="273.5" y="282" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="560.5" y="282" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="847.5" y="282" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="1134.5" y="282" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="30" y="329" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">PEND</text>
+<path d="M130,342 L173.05,342" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M173.05,306 L1148.85,306" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1148.85,342 L1278,342" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M173.05,306 L173.05,342" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1148.85,306 L1148.85,342" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="387" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IRQ0</text>
+<path d="M130,364 L187.4,364" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M187.4,400 L1163.2,400" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1163.2,364 L1278,364" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M187.4,364 L187.4,400" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1163.2,364 L1163.2,400" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="445" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-IACK</text>
+<path d="M130,422 L761.4,422" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M761.4,458 L876.2,458" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M876.2,422 L1278,422" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M761.4,422 L761.4,458" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M876.2,422 L876.2,458" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="890.55" y="472" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">one bus cycle</text>
+<text x="30" y="520" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Not to scale: step 3 is one bus cycle within the CPU's interrupt sequence; step 4 comes after the handler's first instructions.</text>
+<path d="M30,536 L44,536 L44,554 L70,554" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="78" y="550" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+</svg>

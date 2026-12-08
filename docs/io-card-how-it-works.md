@@ -3,86 +3,117 @@
 The I/O card is how the P32W talks to the outside world and keeps time. It holds four serial ports (one of them the
 console), an interval timer that ticks the operating system's clock, a battery-backed real-time clock, two USB ports
 for memory sticks, an 8-bit input port and an 8-bit output port, and a small network computer (a Raspberry Pi Pico 2 W
-with a wired Ethernet module) that the P32W talks to through a mailbox. Each device can interrupt the CPU, on a level
-chosen by jumpers.
+with a wired Ethernet module) that the P32W talks to through a mailbox. Each of its nine devices can ask the CPU for
+attention (an interrupt), on a level chosen by jumpers.
 
-This page explains the card with pictures, for a reader who knows 74-series logic but has never seen the P32W. The
-full theory of operation, signal by signal, with its open questions, is
-[the I/O card: theory of operation](io-card-theory.md); the card's summary, with its parts and jumpers, is
-[the I/O card](io-card.md). How a program uses each device is in the [programmer's guide](programmers-guide.md) §6.
-The netlist (the list of every part and connection) is `generators/card_io.py`.
+This page explains the card with pictures, for a reader who knows 74-series logic but has never seen the P32W. For every
+signal, see [the I/O card: theory of operation](io-card-theory.md). For a one-page summary of the card, its parts and
+jumpers, see [the I/O card](io-card.md). How a program uses each device is in the
+[programmer's guide](programmers-guide.md), section 6.
 
-**How the card stands today.** The card is designed, its board is laid out and routed, and it has been checked in
-simulation with the CPU, MMU/data and memory cards, but it has not been ordered or built. Its silkscreen is still to
-be turned so that every label reads upright with the card standing in the machine, and the pre-order check holds it
-until that is done (D150). Nothing on this page has been measured on a real card. Where the page gives a time, it is
-what the card **is designed to** do, from the parts' datasheets.
+**Where the card stands today.** The card is designed, its board is laid out and routed, and its design has been
+checked in simulation together with the CPU, MMU/data and memory cards, but it has not been ordered or built. Nothing
+on this page has been measured on a real card: every time on it is a design figure worked out from the parts'
+datasheets. What is still open is listed at the end, in "What is not yet confirmed".
 
-> **Pictures to come.** The pictures on this page are marked *Picture to come* until the shared drawing style for
-> these pages is settled. The text says what each picture will show.
-
-*Picture to come: the board (the KiCad render), standing as it does in the machine with its bus connectors at the
-bottom, the DB9 plugs, USB sockets and network socket at the top (the front edge), each area tinted in its colour from
-the table in section 3.*
+![The I/O card standing in the machine, its three connectors along the bottom: J1 and J2 carry the bus, J3 only power.
+Each part is tinted in its area's colour from the table in section 3, and a few carry a label: IOSEL and IOSTB (violet,
+the bus and decode, down the left and along the bottom), the 74F163 counters (pink, the timer, a block at the upper
+left), UART 0 and the DB9 plugs (teal, the serial ports, across the top), the DS12C887 (yellow), the USB sockets, MBOX,
+the WIZ850io and the Pico (orange, USB and network, the Pico at the top right), the port headers (brown), and the
+74LS145s, IOVEC and the jumpers (grey, interrupts, status and jumpers, the jumpers in a row up the right-hand edge). The
+board's own printing still reads sideways in this picture](images/io-card-render-tinted.png)
 
 ## 1. Where the card sits in the machine
 
-The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U, 340 mm deep, the size used in
-industrial card racks). The cards stand in a **backplane**, a board lying flat in the frame that carries the same wires,
-**the bus**, to every card.
+The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U, that is 366.7 mm tall, and 340 mm
+deep: the size used in industrial card racks). The cards plug into a **backplane**: a board that lies flat in the frame
+and carries the same set of wires, **the bus**, to every card. The backplane is explained on
+[its own page](backplane-how-it-works.md).
 
-*Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card, slot 2 the
-MMU/data card, slots 3 to 9 memory, I/O (highlighted), disk and video. Arrows: the address and strobes from the MMU /
-data card to every card; the data both ways; `-ACK` and `-WAIT` back from the I/O card; the interrupt lines from the
-I/O card to the CPU card. Cables leave the I/O card's front edge.*
+![The ten slots of the backplane with the cards standing in them: debug (slot 0), CPU (1), MMU/data (2), memory (3 and
+4), I/O (5, outlined heavily), disk (6), video (7), and two free slots. Below them the bus as three coloured lines,
+address, data and control. The MMU/data card drives the address and carries data and control both ways; the I/O card
+hears the address and carries data and control both ways; the CPU card hears the interrupt lines -IRQ0 to
+-IRQ7](images/io-card-in-the-machine.svg)
 
-- **The CPU card** (slot 1) runs the program. When it reads or writes a device register, the **MMU/data card**
-  (slot 2) runs the bus cycle for it.
-- **The I/O card** (any of slots 3 to 9) is a **bus slave**: it never starts a cycle, it only answers the ones addressed
-  to it. It also pulls the **interrupt lines** `-IRQ0`–`-IRQ7` when a device needs attention.
-- **The other cards** (memory, disk, video) share the same bus.
+- **The CPU card** (slot 1, [its page](cpu-card-how-it-works.md)) runs the program. It listens to the eight interrupt
+  lines.
+- **The MMU/data card** (slot 2, [its page](mmu-card-how-it-works.md)) runs every bus cycle the CPU needs: when the
+  program reads or writes one of this card's registers, the MMU/data card puts the address on the bus and pulls a
+  strobe.
+- **The I/O card** (any of slots 3 to 9; slot 5 in the picture) is a **slave**: it never starts a bus cycle, it only
+  answers the ones addressed to it. It also pulls the interrupt lines when a device needs attention.
+- **The memory cards** ([their page](mem-card-how-it-works.md)) and the disk and video cards share the same bus.
 
-The slot does not matter: jumpers set the card's addresses and its interrupt levels.
+The slot does not matter: jumpers on the card set its addresses and its interrupt levels.
 
-**The connectors.** Each card has three 96-pin connectors (DIN 41612) along its bottom edge: J1 (the bus cycle: address,
-data, byte enables, strobes, `-ACK`, `-WAIT`), J2 (the clock, reset, interrupts) and J3 (power only in this slot). The
-cables to the outside world plug into the opposite edge, the **front edge**, at the top of the card as it stands.
+**The connectors.** Each card has three 96-pin connectors (DIN 41612) along its bottom edge. J1 carries the bus cycle:
+the address, the data, the byte enables, the strobes and the answer lines `-ACK` and `-WAIT`. J2 carries the clock,
+reset and the interrupt lines. J3 brings only power in slots 3 to 9. The cables to the outside world plug into the
+opposite edge, the **front edge**, at the top of the card as it stands.
+
+**The clock.** The card runs on the bus clock `CLK`, made by the CPU card: one period per bus cycle, 333 ns at the
+normal 3 MHz, high for the first half. (A jumper on the CPU card can run the machine at 4 MHz, 250 ns; it also pulls
+the bus line `-FAST` low, and this card's timer reads that line so that it still counts microseconds.) The serial
+ports have a clock of their own, a 1.8432 MHz oscillator, and so do the clock chip and the Pico.
 
 **Words this page uses.**
 
-- **Memory-mapped**: the devices' registers sit at addresses, like memory. A program reads a register with a load and
-  writes it with a store. Each register is a **byte** (8 bits) or a **word** (32 bits).
-- A **bus cycle** is one read or write on the bus. It normally takes one tick of the bus clock `CLK`: 333 ns at the
-  normal 3 MHz.
-- A **wait state** is an extra clock a slow card adds to a cycle by pulling `-WAIT` low.
+- **The chips.** Most are 74-series logic. The letters after "74" name a family: HCT is the usual one here; F is a
+  faster family, used where a long chain of chips must settle within one clock; LS is an older family, used here for
+  one chip (the 74LS145) that has the right outputs. A **GAL** is a small programmable logic chip (here the ATF22V10C):
+  some gates and a few flip-flops, whose logic is written as equations in the netlist (the list of every part and
+  connection).
+- A **register** is a group of flip-flops that holds a value; a device's registers are the values a program reads and
+  writes to work it. A **flag** is a one-bit register, set to say that something has happened.
+- A **latch** here is a register that takes in a byte on a clock edge and holds it (the 74HCT574 and 74HCT374).
+- A **buffer** passes signals one way and can be switched off (its outputs then let go of the wires); a
+  **transceiver** (the 74HCT245) is a buffer that can point either way.
+- A **decoder** turns a number on a few inputs into one active output out of many. A **select** is a line that tells one
+  chip "this access is for you".
+- A **strobe** is a short pulse that tells a chip when to act: `-RD` "put your data out now", `-WR` "take the data now".
+- **Open-collector** (or open-drain): an output that can only pull its line low. A resistor (a **pull-up**) holds the
+  line high when no output pulls it, so several cards can share one line.
+- **Memory-mapped**: the devices' registers sit at addresses, like memory. A program reads a register with a load
+  instruction and writes it with a store. Each register is a **byte** (8 bits) or a **word** (32 bits).
+- A **bus cycle** is one read or write on the bus. It normally takes one clock. A **wait state** is an extra clock that
+  a slow card adds by pulling `-WAIT` low.
 - A **byte lane** is one of the four 8-bit parts of the 32-bit data bus: lane 0 is `D0`–`D7`, up to lane 3, `D24`–`D31`.
   The **byte enables** `BE0`–`BE3` say which lanes a cycle uses: one for a byte, all four for a word.
 - A **UART** (universal asynchronous receiver-transmitter) turns bytes into a serial stream of bits and back. **RS-232**
-  is the old standard for serial cables, with signals at about ±9 V.
+  is the old standard for serial cables, with signals at about ±9 V. **Baud** is the number of bits a second.
 - An **interrupt** is a device asking the CPU to stop and deal with it. The **level** is which of the eight interrupt
-  lines it uses; level 0 is the most urgent. The **vector** is a number the card gives the CPU to say which device
-  asked.
-- A **GAL** is a programmable logic chip (here the ATF22V10C); its logic is written as equations in the netlist.
-- A **bus error** is what the CPU gets when no card answers a cycle.
+  lines it uses; level 0 is served first. The **vector** is a number the card gives the CPU to say which device asked.
+- A **bus error** is what the CPU gets when no card answers a cycle: the program is stopped at the instruction that
+  made it.
 
 **Conventions.**
 
 - A signal whose name starts with a dash, such as `-ACK`, is **active-low**: it does its job at 0 V. Inside the card a
   name ending in `N`, such as `U0N`, means the same.
-- Numbers in hexadecimal are written `0xFFFF_FF00`; the underscore only groups the digits. Inside the card's own
-  registers, the page often gives just the last four digits: `FF00` means `0xFFFF_FF00`.
-- A **jumper** is a small removable link on two pins: **fitted** (on) or **open** (off).
+- Numbers in hexadecimal are written `0xFFFF_FF00`; the underscore only groups the digits. For this card's own
+  registers the page often gives just the last four digits: `FF00` means `0xFFFF_FF00`, at the default jumpers.
+- A **jumper** is a small removable link on two pins: **fitted** (on) or **open** (off). On this card **fitted reads 0
+  and open reads 1** (section 12).
+- `A2`–`A31` are the bus's address lines. The bus has no `A0` or `A1`: the byte enables say which bytes of the word
+  are meant.
 
 ## 2. The card's registers
 
-The P32W's devices live at the very top of the address space. Each device card has a **4 KiB window** there, chosen by
-three jumpers: window *n* starts at `0xFFFF_8000` + *n* × `0x1000`. The I/O card's registers are in the **top 256
-bytes** of its window. Its jumpers are open by default, which is window 7: `0xFFFF_F000` to `0xFFFF_FFFF`, registers
-from `0xFFFF_FF00`.
+The P32W's devices live at the very top of the address space, from `0xFFFF_8000` up. Each device card has a **4 KiB
+window** there, chosen by three jumpers on the card: window *n* starts at `0xFFFF_8000` + *n* × `0x1000`. The I/O
+card's registers are in the **top 256 bytes** of its window. Its window jumpers are open by default, which is window 7:
+`0xFFFF_F000` to `0xFFFF_FFFF`, with the registers from `0xFFFF_FF00`.
 
-*Picture to come: the top 256 bytes of window 7 as a coloured register map, `FF00` at the top: each device's registers
-as a block in the device's area colour, its width drawn as a byte or a word, with the gaps (which answer nothing) left
-grey.*
+![The top 256 bytes of window 7 as a grid: a row per 32-bit word, a column per byte lane, lane 3 on the left and lane 0
+on the right. FF00 to FF0F and FF30 to FF3F: the four UARTs' eight byte registers each (data, IER, IIR/FCR, LCR in the
+first word; MCR, LSR, MSR, SCR in the second), teal. FF10, FF14, FF18: the timer's three word registers TCOUNT,
+TRELOAD and TCTRL across all four lanes, pink. FF20 and FF21: the input and output ports, brown. FF40, FF41: the
+real-time clock's register number and register, yellow. FF50 to FF55: USB 0's data and command, the network's NDATA
+and NSTAT, USB 1's data and command, orange. FFF0, FFF1: the card's ID and revision, and FFF4, the interrupt status
+word, grey. The gaps between, and every unused byte, answer nothing: a bus
+error](images/io-card-register-map.svg)
 
 | Address | Device | Size | Interrupt level (default) |
 |---|---|---|---|
@@ -93,305 +124,428 @@ grey.*
 | `FF30`–`FF37`, `FF38`–`FF3F` | UARTs 2 and 3 | bytes | 2, 3 |
 | `FF40`, `FF41` | the real-time clock: register number, register | bytes | 5 |
 | `FF50`, `FF51` | USB 0: data; command and status | bytes | 6 |
-| `FF52`, `FF53` | the network mailbox: data; status and control | bytes | 7 |
-| `FF54`, `FF55` | USB 1 | bytes | 6 |
+| `FF52`, `FF53` | the network mailbox: NDATA; NSTAT and NCTRL | bytes | 7 |
+| `FF54`, `FF55` | USB 1: data; command and status | bytes | 6 |
 | `FFF0`, `FFF1` | the card's ID (1) and revision (0) | bytes | |
 | `FFF4` | the interrupt status: a bit per device that is asking | word | |
 
-Every device card has the ID, revision and interrupt status registers at `FFF0`–`FFF4` of its window, so the kernel can
-find out what is in each window by reading them.
+Every device card has an ID, a revision and an interrupt status register at `FFF0`–`FFF4` of its window, so a program
+can find out what is in each window by reading them.
 
-**Wrong is a bus error.** A byte register answers only a byte access, and a word register only a word access. Any
-other address in the window, or the right address at the wrong size, gets no answer, and the CPU gets a bus error.
-This makes a program's mistake show at once instead of quietly reading nonsense.
+**The wrong size is a bus error.** A byte register answers only a byte access, and a word register only a word access.
+Any other address in the window, or the right address at the wrong size, gets no answer, and the CPU gets a bus error.
+So a program's mistake shows at once, instead of quietly reading nonsense. A write to a register that can only be read
+(the ID, the revision, the interrupt status, the input port) is answered and ignored.
 
 ## 3. The card at a glance
 
-*Picture to come: the tinted render again, labelled with the area names below.*
-
-The colours below are the ones used for the card's areas in every picture on this page.
+The picture at the top of the page shows the board with every part tinted in its area's colour. The same colours are
+used for the areas in every picture on this page.
 
 <table>
-<thead><tr><th></th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
+<thead><tr><th>Colour</th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#6d28d9;border:2px solid #6d28d9;border-radius:3px"></span></td>
-<td><b>Bus interface and decode</b></td><td>74HCT541 buffers, 2 × 74HCT688, 4 × 74HCT245; GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB, NSTB</td>
-<td>Decides whether a cycle is for this card and which register; makes the strobes and the wait state.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#0f766e;border:2px solid #0f766e;border-radius:3px"></span></td>
-<td><b>Serial ports</b></td><td>4 × TL16C550 UART; 1.8432 MHz oscillator; 4 × MAX232A; 4 × DB9 (J4–J7)</td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
+<td><b>The bus and decode</b></td><td>U1, U2 74HCT541; U3, U4 74HCT688; U5–U9 GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB; U10–U13 4 × 74HCT245; U59 GAL NSTB; U86 74HC05</td>
+<td>Decides whether a cycle is for this card and which register it means; joins the bus's four lanes to the card's byte bus; makes the strobes, the wait state and the answer.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
+<td><b>The serial ports</b></td><td>U14 1.8432 MHz oscillator; U15, U17, U19, U21 4 × TL16C550 UART; U16, U18, U20, U22 4 × MAX232A; J4–J7 4 × DB9</td>
 <td>Four RS-232 ports, wired like a PC's COM ports. UART 0 is the console.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#be185d;border:2px solid #be185d;border-radius:3px"></span></td>
-<td><b>Timer</b></td><td>8 × 74F163 counters; 4 × 74HCT374; 12 × 74HCT540; GALs TIMDEC, TIMCTL</td>
-<td>A 32-bit counter ticking at 1 MHz; interrupts when it reaches 0, and reloads.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#a16207;border:2px solid #a16207;border-radius:3px"></span></td>
-<td><b>Real-time clock</b></td><td>DS12C887</td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
+<td><b>The timer</b></td><td>U23, U24 GALs TIMDEC, TIMCTL; U25–U32 8 × 74F163; U33, U37, U41, U45 4 × 74HCT374; 12 × 74HCT540 (the rest of U34–U48)</td>
+<td>A 32-bit count down, once a microsecond; it asks for an interrupt when it reaches 0, and starts again.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fef08a;border:3px solid #a16207;border-radius:3px"></span></td>
+<td><b>The real-time clock</b></td><td>U58 DS12C887</td>
 <td>The date and time, kept by its own battery with the power off.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#1d4ed8;border:2px solid #1d4ed8;border-radius:3px"></span></td>
-<td><b>USB</b></td><td>2 × CH376S modules in sockets (J10, J11)</td>
-<td>Two USB-A sockets for memory sticks; each module handles the USB and the files itself.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4d7c0f;border:2px solid #4d7c0f;border-radius:3px"></span></td>
-<td><b>Network</b></td><td>Raspberry Pi Pico 2 W (A1); WIZ850io (A2); 74HCT574 × 2, 74HCT244, 74LVC244, CD74HC4050; GAL MBOX; LD1117 3.3 V regulator</td>
-<td>A small computer that runs the network, and the mailbox through which the P32W talks to it.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#c2410c;border:2px solid #c2410c;border-radius:3px"></span></td>
-<td><b>Ports</b></td><td>74HCT541, 74HCT574, 74HCT541; J8, J9 (10-pin headers)</td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
+<td><b>USB and the network</b></td><td>J10, J11 sockets for 2 × CH376S modules; U60 GAL MBOX; U62, U64 2 × 74HCT574; U63 74LVC244; U65 74HCT244; U66 CD74HC4050; U61 LD1117 3.3 V regulator; A1 Pico 2 W; A2 WIZ850io</td>
+<td>Two USB sockets for memory sticks, and the small computer that runs the network, with the mailbox through which the P32W talks to it.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
+<td><b>The ports</b></td><td>U55 74HCT541; U56 74HCT574; U57 74HCT541; J8, J9 10-pin headers; RN2</td>
 <td>Eight inputs and eight outputs for anything you like to connect.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#9f1239;border:2px solid #9f1239;border-radius:3px"></span></td>
-<td><b>Interrupts</b></td><td>9 × 74LS145; 74F138; GALs IVA–IVE, IOPRI, IOVEC; 74HCT14 × 2; 74HC05</td>
-<td>Puts each device's request on its jumpered level, and answers the CPU's "who is it?" with a vector.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#78716c;border:2px solid #78716c;border-radius:3px"></span></td>
-<td><b>Jumpers</b></td><td>JP1–JP30; RN3–RN6 (10k)</td>
-<td>The window, and each device's interrupt level.</td></tr>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
+<td><b>Interrupts, status and jumpers</b></td><td>U49–U54 74HCT541 and 74HCT125 (the status bus); U67, U68 74HCT14; U69–U77 9 × 74LS145; U78 74F138; U79–U85 GALs IVA–IVE, IOPRI, IOVEC; JP1–JP30; RN1, RN3–RN6</td>
+<td>Puts each device's request on its jumpered level; answers the CPU's "who is it?" with a vector; reads out the timer's control and the interrupt status; holds the jumpers.</td></tr>
 </tbody>
 </table>
 
-In all: **86 chips**, 16 of them GALs, plus the Pico and the WIZ850io module; 255 parts.
+In all: **86 numbered parts** (U1 to U86: the chips, the serial ports' oscillator and the 3.3 V regulator), 16 of them
+GALs, plus the Pico and the WIZ850io module; 255 parts with the resistors, capacitors, jumpers and connectors.
 
 **How it is laid out.** With the card standing, the bus connectors are at the bottom. The connectors for cables (the
-four DB9 serial plugs, the two USB-A sockets, the network's RJ45 on the WIZ850io, and the two port headers J8 and J9)
-are along the front edge at the top, facing out so a cable plugs straight in; the Pico sits there too. The thirty
-jumpers are in a row along one side edge.
+four DB9 serial plugs, the two USB sockets, the network's RJ45 on the WIZ850io, and the two port headers J8 and J9) are
+along the front edge at the top, facing out so that a cable plugs straight in; the Pico sits there too. The thirty
+jumpers are in a row up the right-hand edge.
 
 ## 4. Inside the card: following a cycle
 
-*Picture to come: the block diagram. The bus along the bottom. Address and strobes into the decode GALs; the decode's
-select lines fanning out to every device. The card's own **byte bus** (`ID0`–`ID7`) running past every byte device,
-joined to the bus's four lanes by four 74HCT245s; the timer and the status register sitting on the full 32-bit data bus.
-Three line colours: address, data, control. Each device block in its area colour.*
+![The block diagram, drawn as the card stands. The bus along the bottom as three coloured lines. On the left, the
+decode and the strobes (violet: the buffers, two 74HCT688s and the GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB and NSTB),
+fed by the address, the byte enables and the strobes, and driving -ACK and -WAIT back onto the bus. A red line from the
+decode, "a select for each register; -RD, -WR", runs up the left and across to every device. Across the middle, the
+card's byte bus ID0-ID7 (green), with the UARTs (teal), the clock (yellow), the USB modules and the mailbox (orange)
+and the ports (brown) above it, each joined to it both ways, and each but the clock joined to the front edge at the top.
+The lane transceivers (violet, four 74HCT245s) join the byte bus to the bus's data lines; the decode tells them which
+lane. On the right, the timer (pink) sits on the data lines D0-D31 directly, and passes EN and PEND to the status bus
+(grey), which also drives D0-D31. A dashed red line collects each device's request into the interrupts block (grey:
+nine 74LS145s, a 74F138 and the GALs IVA-IVE, IOPRI and IOVEC), which drives -IRQ0 to -IRQ7 onto the bus and puts the
+vector on the byte bus](images/io-card-block-diagram.svg)
 
-**Is it for this card? (GAL IOSEL).** Two 74HCT688 comparators check that address bits 31 to 16 are all ones. GAL IOSEL
-then checks bit 15 is 1, bits 14 to 12 equal the window jumpers, and bits 11 to 8 are all ones (`F`): the top 256 bytes
-of the window. With `-MRD` low it raises `CRD` (a read of this card), with `-MWR` low `CWR` (a write).
+When the MMU/data card runs a cycle, five GALs decide in turn whether it is for this card and what it means.
+
+**Is it for this card? (GAL IOSEL).** Two 74HCT688 comparators (each compares eight inputs with eight others and says
+"equal") check that address bits 31 to 16 are all ones. GAL IOSEL then checks that bit 15 is 1, that bits 14 to 12
+equal the window jumpers, and that bits 11 to 8 are all ones (`F`): the top 256 bytes of the window. With `-MRD` low it
+raises `CRD` (a read of this card), with `-MWR` low `CWR` (a write).
 
 **What size? (GAL IOBE).** From the byte enables, `BYTE` means exactly one lane is enabled and `WORD` means all four.
-For a byte, it also says which lane.
+For a byte, it also gives the lane's number: the byte's place in its word.
 
-**Which register? (GALs IODEC1, IODEC2).** These turn the low address bits into one select line per register or
-device: a select for each UART, each USB module, the clock, the ports, the timer's three registers and so on. Every
-select needs the right size, so a wrong size selects nothing, and nothing answers.
+**Which register? (GALs IODEC1, IODEC2).** These turn the address bits 7 to 2 and the lane into one select line for each
+register or device: one for each UART, each USB module, the clock, the ports, the timer's three registers and so on.
+Every select also needs the right size, so a wrong size selects nothing, and nothing answers.
 
 **The byte bus.** All the byte devices (the UARTs, the clock, the USB modules, the ports, the mailbox) share one 8-bit
-bus on the card, `ID0`–`ID7`. Four 74HCT245 transceivers, one per lane, join it to the backplane's data bus; GAL IOSTB
-turns on only the lane the access uses. So a byte at an address ending in `01` travels on lane 1, `D8`–`D15`, and
-reaches the byte bus all the same. The word registers (the timer, the interrupt status) sit on all 32 data lines
-directly.
+bus on the card, `ID0`–`ID7`. Four 74HCT245 transceivers, one per lane, join it to the backplane's data lines; GAL
+IOSTB turns on only the lane the access uses, pointing onto the card for a write and onto the bus for a read. So a
+byte at an address ending in `01` travels on lane 1, `D8`–`D15`, and reaches the byte bus all the same. The word
+registers (the timer and the interrupt status) are wired to all 32 data lines directly.
 
 **Answering (GAL IOSTB).** When a register is selected, IOSTB raises `ACK`, and a 74HC05 open-collector gate pulls the
-shared bus line `-ACK` low: "this card answers". (Open-collector: it can only pull the line low; a resistor on the
-backplane pulls it high when nobody does.)
+shared bus line `-ACK` low: "this card answers". For a byte register it also pulls `-WAIT` (section 5).
 
 ## 5. A byte access takes two clocks
 
 The UARTs, the clock chip and the USB modules are ordinary peripheral chips with their own read strobe (`-RD`) and write
-strobe (`-WR`). They need their strobe held for a while, and their data a while after. One 333 ns bus cycle is not
-enough for all of that, so **every byte register adds one wait state**: the access takes two clocks, 667 ns at 3 MHz.
+strobe (`-WR`). They need the strobe held low for a while, and a write's data held steady a while after the strobe
+ends. One 333 ns bus cycle is not enough for all of that, so **every byte register adds one wait state**: the access
+takes two clocks, 667 ns at 3 MHz. The word registers (the timer, the interrupt status) and the acknowledge cycle
+(section 13) need no wait: one clock.
 
-*Picture to come: the timing of a byte read and a byte write over two clocks. Rows: `CLK`; the address, byte enable and
-`-MRD` or `-MWR` (a band); `-ACK`; `-WAIT`; `W1` (the second-clock flag); `-RD` or `-WR`; the data. A key for a single
-line, a band, the shading for "not yet valid", and the middle line for "nobody driving".*
+![The timing of a byte read and a byte write over two clocks, in four half clocks of 167 ns: 0, 167, 333, 500, 667 ns.
+CLK high in each clock's first half. The address and byte enables arrive on the bus at about 110 ns, with -MRD or -MWR.
+-ACK and -WAIT go low a little later, after the decode. -WAIT goes high again just after the edge that ends clock 1, as
+W1 sets; W1 stays set through clock 2. -RD goes low at the middle of clock 1 and stays low to the end of the cycle; the
+read's data comes out of the device a little after -RD falls and stays steady to the end. -WR goes low at the middle of
+clock 1 and high at the middle of clock 2, a whole clock; the write's data is on the bus from the start to the end. A
+key at the bottom shows a value on the lines, not yet valid, nobody driving, and a single line](images/io-card-byte-timing.svg)
 
 | | Clock 1, first half | Clock 1, second half | Clock 2, first half | Clock 2, second half |
 |---|---|---|---|---|
-| `-ACK` | low | low | low | low |
-| `-WAIT` | low | low | high | high |
+| `-ACK` | low, after the decode | low | low | low |
+| `-WAIT` | low, after the decode | low | high | high |
+| `W1` | 0 | 0 | 1 | 1 |
 | `-RD` (a read) | high | low | low | low |
 | `-WR` (a write) | high | low | low | high |
 
-1. **Clock 1.** The decode selects the register. IOSTB pulls `-ACK` and `-WAIT` low at once. Half way through the clock
-   (when `CLK` falls) it pulls `-RD` or `-WR` low.
-2. **The end of clock 1.** The MMU/data card sees `-WAIT` low, so it holds everything on the bus for another clock,
-   and holds the CPU back with `STALL`. GAL IOSTB sets `W1`, "this is the second clock", and lets `-WAIT` go.
-3. **Clock 2.** `-WAIT` is high. For a write, `-WR` goes high half way through, so the chip takes the data with half a
-   clock still to spare before it changes. For a read, `-RD` stays low to the end, so the data is still there when the
-   MMU/data card takes it.
-4. **The end of clock 2** ends the cycle.
+1. **Clock 1.** The MMU/data card puts the address on the bus and pulls `-MRD` or `-MWR` (about 110 ns into the cycle).
+   The decode selects the register, and IOSTB pulls `-ACK` and `-WAIT` low. When `CLK` falls, half way through the
+   clock, IOSTB pulls `-RD` or `-WR` low.
+2. **The end of clock 1.** The MMU/data card sees `-WAIT` low at the rising edge of `CLK`, so it runs the cycle again,
+   unchanged: the same address, strobe and data on the bus for another clock. It also holds the CPU back, so that the
+   CPU waits for the result. At the same edge GAL IOSTB sets **`W1`**, a flip-flop that means "this is the second
+   clock", and `W1` lets `-WAIT` go high.
+3. **Clock 2.** `-WAIT` is high, so this clock is the last. For a write, `-WR` goes high half way through: the chip takes
+   the data on that rising edge of `-WR`, with half a clock still to go before the data changes. For a read, `-RD` stays
+   low to the end, so the byte is still on the bus when the MMU/data card takes it.
+4. **The end of clock 2** ends the cycle: the MMU/data card takes a read's data at that edge and lets go of the bus, the
+   strobe goes high, and `W1` clears.
 
-The word registers (the timer, the interrupt status) and the interrupt acknowledge cycle need no wait: one clock.
+How can one flip-flop count the clocks? At each rising edge of `CLK`, `W1` becomes 1 if a byte access is under way and
+`W1` is 0; otherwise it becomes 0. A byte access lasts exactly two clocks, so `W1` is 0 in its first clock and 1 in its
+second. Every other cycle leaves it at 0.
 
 ## 6. The serial ports
 
-Four **TL16C550 UARTs** (the same family as a PC's serial ports). Each has eight byte registers at its eight addresses:
-the data, the line status, the divisor for the speed, and so on ([programmer's guide](programmers-guide.md) §6.1).
+Four **TL16C550 UARTs** (the same family as a PC's serial ports). Each has eight byte registers at eight addresses: the
+data, the interrupt enable (IER), the interrupt identification and FIFO control (IIR, FCR), the line control (LCR), the
+modem control (MCR), the line status (LSR), the modem status (MSR) and a scratch register (SCR). The programmer's guide
+gives their bits ([section 6.1](programmers-guide.md)). The UART's own register number, 0 to 7, comes from address bit
+2 and the byte's lane: `FF05` is the second word's lane 1, register 5, the LSR.
 
 - **The speed.** One 1.8432 MHz oscillator drives all four. A UART's speed is 1.8432 MHz / (16 × the divisor): a divisor
   of 12 gives 9600 baud, the console's speed.
-- **The cable.** A MAX232A for each UART turns its 5 V signals into RS-232's, with charge-pump capacitors making the
-  higher voltages from +5 V. Each port is a **DB9 plug** on the front edge, wired like a PC's COM port: pin 2 receive,
-  3 transmit, 5 ground, 7 RTS and 8 CTS (the handshake pair).
-- **The interrupt.** A UART asks for attention when a byte has arrived or it is ready for the next one to send.
+- **The cable.** A MAX232A for each UART turns its 5 V signals into RS-232's, making the higher voltages from +5 V with
+  its own charge pump (four 100 nF capacitors each). Each port is a **DB9 plug** on the front edge, wired like a PC's
+  COM port: pin 2 receive, 3 transmit, 5 ground, 7 RTS and 8 CTS (the handshake pair: "ready to send", "clear to send").
+- **The interrupt.** A UART asks for attention when a byte has arrived or it is ready for the next one to send, as its
+  IER allows.
+- **Reset.** The bus's reset resets all four UARTs.
 
 ## 7. The interval timer
 
 The timer is how the operating system keeps time and shares the CPU among programs: it interrupts 50 times a second,
 and each interrupt is a chance to switch to another program.
 
-*Picture to come: the timer's counter as a bar running down from TRELOAD to 0, ticking once a microsecond; at 0 it sets
-PEND (the interrupt) and jumps back to TRELOAD. Below, the three registers TCOUNT, TRELOAD and TCTRL with their bits.*
+![A graph of TCOUNT against time: a sawtooth that starts at 20,000, falls by 1 every microsecond to 0, jumps back to
+20,000 ("reloaded from TRELOAD") and falls again. At each 0, at 20, 40 and 60 ms, a red arrow marks "PEND sets". Below,
+four pink boxes: TCOUNT (FF10), eight 74F163s holding the count, inverted; TRELOAD (FF14), four 74HCT374s holding the
+start value, inverted, with an arrow "reload" into TCOUNT; TCTRL (FF18), GAL TIMCTL, bit 0 EN, bit 1 PEND; and twelve
+74HCT540s that invert on the way in and out](images/io-card-timer.svg)
 
 | Register | What it is |
 |---|---|
 | **TCOUNT** (`FF10`) | the count. It counts down by 1 every microsecond while the timer is on. |
 | **TRELOAD** (`FF14`) | the value TCOUNT starts again from when it reaches 0. |
-| **TCTRL** (`FF18`) | bit 0 **EN**, the timer is on; bit 1 **PEND**, it has reached 0 (the interrupt). Writing 1 to bit 1 clears PEND. |
+| **TCTRL** (`FF18`) | bit 0 **EN**, the timer is on; bit 1 **PEND**, it has reached 0 (the interrupt request). Writing 1 to bit 1 clears PEND. |
 
-The kernel sets TRELOAD and TCOUNT to 20,000 and TCTRL to 1: an interrupt every 20,000 µs, 50 a second.
+The operating system sets TRELOAD and TCOUNT to 20,000 and TCTRL to 1: an interrupt every 20,000 µs, 50 a second.
 
 **How it is built.**
 
-- **The counter** is eight 74F163 4-bit counters in a chain: 32 bits. They actually hold the **inverse** of TCOUNT and
-  count **up**. Counting the inverse up is the same as counting TCOUNT down, and "TCOUNT has reached 0" becomes "the
-  counter is all ones", which the counters signal for free with their carry output (`ALLONES`). Fast 74F parts are used
-  so the carry ripples through all eight in time.
+- **The counter** is eight 74F163 4-bit counters in a chain: 32 bits. They hold the **inverse** of TCOUNT (every bit
+  flipped) and count **up**. Counting the inverse up is the same as counting TCOUNT down: when TCOUNT goes from 5 to 4,
+  its inverse goes from `…FFFA` to `…FFFB`. And "TCOUNT has reached 0" becomes "the counter is all ones", which the
+  counters signal for free with their carry output (`ALLONES`). Fast 74F parts are used so that the carry ripples
+  through all eight in time.
 - **The reload register** is four 74HCT374s holding the inverse of TRELOAD.
-- **Inverting buffers** (74HCT540s) between the data bus and the counters invert each value once on the way in and once
-  on the way out, so a program always sees the true values.
-- **GAL TIMCTL** runs it on `CLK`. A **prescaler** counts every three clocks to make a 1 µs tick from the 3 MHz clock
-  (every four at 4 MHz, when the bus line `-FAST` is low, so the tick is 1 µs either way). At a tick with the counter
-  all ones, TIMCTL reloads it and sets **PEND**. Reset clears EN and PEND.
+- **Inverting buffers** (74HCT540s) between the data lines and the counters invert each value once on the way in and
+  once on the way out, so a program always sees the true values. GAL TIMDEC switches them on for each read and write.
+- **GAL TIMCTL** runs it on `CLK`. A **prescaler** (a small counter inside the GAL) counts three clocks to make a 1 µs
+  tick from the 3 MHz clock (four at 4 MHz, when `-FAST` is low, so the tick is 1 µs either way); at each tick the
+  counters count once. As soon as the counter is all ones, at the next rising edge of `CLK`, TIMCTL reloads it from the
+  reload register and sets **PEND**. So TCOUNT reads 0 for one clock only. Reset clears EN and PEND, but not TCOUNT or
+  TRELOAD.
 
 ## 8. The real-time clock
 
 A **DS12C887** keeps the date and time, with a battery inside it that lasts for years with the power off. It also has
-a little battery-backed RAM. It is reached through two byte registers: write the number of the clock's register you want
-to `FF40`, then read or write it at `FF41`.
+a little battery-backed memory. It is reached through two byte registers: write the number of the clock chip's own
+register you want to `FF40`, then read or write that register at `FF41`.
 
-**Taking the register number cleanly.** The DS12C887 latches the register number on the falling edge of its AS
-(address strobe) input. GAL NSTB raises AS in the second half of the access's second clock, and lets it fall with
-`CLK` at the end of the cycle, while the data is still steady. (A first design raised it earlier, and a brief glitch in
-the decode let AS fall too soon and latch a wrong number: D65.)
+**Taking the register number cleanly.** The DS12C887 takes the register number on the falling edge of its AS (address
+strobe) input. When the program writes `FF40`, GAL NSTB raises AS in the second half of the access's second clock, and
+lets it fall with `CLK` at the end of the cycle, while the number is still steady on the byte bus. So the chip takes
+the number at a moment when nothing on the card is changing. Reading `FF40` gives `0xFF`.
 
 ## 9. The USB ports
 
 Two **CH376S modules**, each in a 16-pin socket, with its USB-A socket at the front edge. A CH376S handles the USB
-stick and its FAT file system itself: the P32W sends it commands ("open this file", "read 64 bytes") and data through
-two byte registers, data at the even address and command or status at the odd one. Each asks for attention on its
-`INT#` pin.
+stick and its FAT file system (the disk format PCs use on memory sticks) itself: the P32W sends it commands ("open this
+file", "read 64 bytes") and data through two byte registers, data at the even address and command or status at the odd
+one. Each module asks for attention on its `INT#` pin.
 
-The modules run at 5 V, and their interrupt pull-ups go to +5 V. The card cannot reset a module (its reset pin is not
-on the module's header), so the driver sends the module's own reset command first.
+The modules run at 5 V. The card cannot reset a module (its reset pin is not on the module's header), so the driver
+sends the module's own reset command first.
 
 ## 10. The network: a computer in a mailbox
 
 Networking is a lot of software, so the P32W hands it to a small computer: a **Raspberry Pi Pico 2 W** (A1), wired to a
-**WIZ850io** module (A2), which is a W5500 Ethernet chip with its RJ45 socket. The Pico runs its own firmware and talks
-to the WIZ850io over SPI. The P32W and the Pico talk through a **mailbox**: two one-byte latches and a few flags.
+**WIZ850io** module (A2), which is a W5500 Ethernet chip with its RJ45 socket. The Pico runs its own program (its
+firmware) and talks to the WIZ850io over SPI (a simple four-wire serial link). The P32W and the Pico talk through a
+**mailbox**: two one-byte latches and a few flags.
 
-*Picture to come: the mailbox. The P32W on the left, the Pico on the right. Between them the request latch (P32W to
-Pico) and the reply latch (Pico to P32W), each a box with an arrow, and the flags TXE and RXF drawn as two small lamps.
-The level shifters at the Pico's side, marked 5 V and 3.3 V.*
+![The mailbox. On the left the card's byte bus. Along the top, the request path: the request latch U62 (a 74HCT574,
+written by a write of NDATA), then U63, a 74LVC244 at 3.3 V that drives the Pico's data pins PD0-PD7 (GP0-GP7) while
+the Pico holds -PRD low. Below it, the reply path: from PD0-PD7 into the reply latch U64 (a 74HCT574), read onto the
+byte bus by a read of NDATA. On the right, the Pico (A1) and, below it, the WIZ850io (A2), joined by SPI. At the bottom,
+GAL MBOX keeps the flags TXE, RXF, IEN and RST on CLK; TXE and RXF go to the Pico (GP10, GP11) through U66, a CD74HC4050
+at 3.3 V; the Pico's -PRD and PWR come back into MBOX, synchronised, the leading edge only; READY and ATTN (GP12, GP13)
+come back to U65, a 74HCT244 that puts NSTAT on the byte bus, together with RXF, TXE and IEN from MBOX. A dashed line
+divides the 5 V side, the P32W's, from the 3.3 V side: U63, U66 and the Pico](images/io-card-mailbox.svg)
 
 | Register | Read | Write |
 |---|---|---|
 | **NDATA** (`FF52`) | the Pico's reply byte | a request byte for the Pico |
-| **NSTAT / NCTRL** (`FF53`) | bit 0 **RXF** (a reply byte is waiting), 1 **TXE** (the request latch is empty), 2 **ATTN** (the Pico wants attention), 3 **IEN** (interrupts on), 7 **READY** (the Pico's firmware is running) | bit 3 IEN; bit 7 RESET (resets the Pico) |
+| **NSTAT / NCTRL** (`FF53`) | NSTAT: bit 0 **RXF** (a reply byte is waiting), 1 **TXE** (the request latch is empty), 2 **ATTN** (the Pico wants attention), 3 **IEN** (interrupts on), 7 **READY** (the Pico's firmware is running) | NCTRL: bit 3 IEN; bit 7 RESET (resets the Pico) |
 
-**Sending a byte to the Pico.** The P32W writes NDATA: the byte goes into the **request latch** (a 74HCT574), and GAL
-MBOX clears TXE. The Pico sees TXE low, reads the latch (pulling its `-PRD` line low to put the latch on its pins), and
-MBOX sets TXE again: the latch is free for the next byte.
+**Sending a byte to the Pico.**
 
-**A reply.** The Pico writes a byte into the **reply latch**, and MBOX sets RXF. The P32W reads NDATA and MBOX clears
-RXF.
+1. The P32W checks that TXE is 1, then writes the byte to NDATA. The byte goes into the request latch, and GAL MBOX
+   clears TXE: the latch is full.
+2. The Pico sees TXE go to 0 on its GP10 pin. It pulls its `-PRD` line low, which turns on U63 and puts the latch's
+   byte on the Pico's data pins, and reads it.
+3. When `-PRD` goes low, MBOX sets TXE again: the latch is free for the next byte.
 
-**The step that makes it work across two clocks.** The Pico's strobes are not in step with the P32W's clock. GAL MBOX
-passes each through two registers clocked by `CLK`, and acts on the **leading edge** only: the first register set and
-the second not yet. So each strobe acts exactly once, however long the Pico holds it, and never half-way through one of
-the P32W's clock ticks.
+**A reply.**
 
-The Pico runs at 3.3 V. A 74LVC244 and a CD74HC4050 shift the levels between it and the 5 V card. Until the Pico's
-firmware is running, resistors hold its lines quiet and READY reads 0.
+1. The Pico puts a byte on its data pins and raises `PWR`, which clocks it into the reply latch; MBOX sets RXF.
+2. The P32W sees RXF = 1 and reads NDATA; the read clears RXF.
+
+**ATTN and the interrupt.** The Pico raises ATTN when it wants the P32W's attention. If IEN is 1, MBOX passes that on as
+the network's interrupt request.
+
+**The step that makes it work across two clocks.** The Pico's strobes are not in step with the P32W's clock: `-PRD` or
+`PWR` may change at any moment, even just as `CLK` rises. If a flip-flop sees its input change at the very moment of
+its clock edge, it may take a while to decide between 0 and 1. So GAL MBOX passes each strobe through two flip-flops
+clocked by `CLK`, one after the other (a **synchroniser**): the second sees only what the first has already settled on.
+MBOX then acts on the **leading edge** only: the first flip-flop set and the second not yet. That is true for exactly
+one clock, so each strobe acts exactly once, however long the Pico holds it.
+
+The Pico runs at 3.3 V, the card at 5 V. U63 (a 74LVC244, which runs at 3.3 V and accepts 5 V inputs) and U66 (a
+CD74HC4050 buffer at 3.3 V) bring the card's signals down to 3.3 V for the Pico; the Pico's 3.3 V outputs go straight
+into 74HCT parts, which read anything above 2 V as a 1. Until the Pico's firmware is running, resistors hold its lines
+quiet and READY reads 0. A RESET (NCTRL bit 7, or the bus's reset) holds the Pico's RUN pin low for about 15 µs, which
+restarts it.
 
 ## 11. The ports
 
 - **The input port** (`FF20`): a 74HCT541 reads eight inputs from the 10-pin header J8. Each input has a 10k pull-up, so
   an unconnected pin reads 1.
 - **The output port** (`FF21`): a 74HCT574 drives eight outputs on the header J9, always on. Reading `FF21` gives back
-  what was written.
+  what was written, through the second 74HCT541.
 - On both headers, pins 1 to 8 are bits 0 to 7, pin 9 is +5 V and pin 10 is ground.
 
 ## 12. The jumpers
 
-*Picture to come: the thirty jumpers in their row as they sit on the card, labelled, grouped into the window (three)
-and the nine devices' levels (three each), with the default settings drawn.*
+![The thirty jumpers at their defaults, laid on their side, in ten groups of three, each in the colour of the area it
+serves: the window (JP1-JP3, violet), all open, 1 1 1, window 7; then the interrupt level of each device: the timer
+(JP4-JP6, pink) all fitted, level 0; UART 0 (JP7-JP9, teal) level 2; UART 1 (JP10-JP12) level 3; UART 2 (JP13-JP15)
+level 2; UART 3 (JP16-JP18) level 3; the clock (JP19-JP21, yellow) level 5; USB 0 (JP22-JP24, orange) level 6; USB 1
+(JP25-JP27) level 6; the network (JP28-JP30) level 7. Under each jumper its number, its bit (bit 0, bit 1, bit 2 from
+left to right) and its value, 0 for fitted, 1 for open](images/io-card-jumpers.svg)
 
-Each jumper connects its line to ground; when it is open a 10k resistor pulls the line up. So **fitted reads 0 and open
-reads 1**.
+Each jumper connects its line to ground; when it is open a 10k resistor pulls the line up to 5 V. So **fitted reads 0
+and open reads 1**. On the card the jumpers run up the right-hand edge as it stands, JP1 nearest the bus. (In the
+picture each group takes the colour of the device it serves; on the board all thirty are in the grey area.)
 
 | Jumpers | What they set | Default |
 |---|---|---|
-| JP1–JP3 | the window, 0 to 7 (`WIN0`–`WIN2`) | all open: window 7 |
-| JP4–JP30 | three per device, its interrupt level 0 to 7: the timer, UARTs 0 to 3, the clock, USB 0, USB 1, the network | 0, 2, 3, 2, 3, 5, 6, 6, 7 |
+| JP1–JP3 | the window, 0 to 7: JP1 is bit 0, JP3 bit 2 | all open: window 7 |
+| JP4–JP30 | three per device, its interrupt level 0 to 7, in this order: the timer, UARTs 0 to 3, the clock, USB 0, USB 1, the network. The first of each three is bit 0. | levels 0, 2, 3, 2, 3, 5, 6, 6, 7 |
 
-Several devices on this card may share a level; the vector still tells them apart. But **no other card may use a level
-this card uses**: when the CPU asks "who is on this level?", both cards would answer at once.
+Several devices on this card may share a level; the vector still tells them apart (section 13). But **no other card may
+use a level this card uses**: when the CPU asks "who is on this level?", both cards would answer at once.
+
+**Setting up the card.**
+
+1. Leave the window jumpers JP1–JP3 open (window 7): the operating system's addresses for this card's registers are
+   fixed at window 7. A different window needs no other change on the card, but the software would have to change with
+   it, and no other device card may use that window.
+2. Choose each device's level, 0 to 7, none of them used by another card, and fit the jumpers for the bits that are 0.
+   The defaults are the levels the operating system expects.
+3. Put the card in any free slot from 3 to 9, with the power off.
+4. Connect the cables at the front edge: a serial terminal on the console port (J4, UART 0) at 9600 baud, and anything
+   else you use.
 
 ## 13. Interrupts
 
-*Picture to come: the nine devices on the left, each with its request going into a 74LS145 together with its three
-level jumpers; the 74LS145s' outputs joined onto the eight `-IRQ` lines; on the right the CPU card. Below, the
-acknowledge path: `-IACK` and A4–A2 into the 74F138, the GALs IVA–IVE, IOPRI and IOVEC, and the vector out onto lane 0.*
+![Interrupts in three parts. At the top, asking: the timer's PEND passes through a 74HCT14 inverter into input D of
+U69, a 74LS145 decoder with open-collector outputs; its inputs C, B and A come from the jumpers JP6, JP5 and JP4, all
+fitted (0). Outputs 0 to 7 drive -IRQ0 to -IRQ7; outputs 8 and 9 are not connected. Asking, D = 0, so the code is 0 and
+output 0 pulls -IRQ0 low; not asking, D = 1, the code is 8, wired to nothing. In the middle, the acknowledge cycle for
+level n in five steps: (1) the 74F138 decodes -IACK and A4-A2 = n into one line; (2) GALs IVA-IVE, two devices each:
+asking, on level n?; (3) GAL IOPRI: the lowest such device number; (4) GAL IOVEC: window x 16 + the device, onto the
+byte bus; (5) lane 0's 245 and IOSTB: the vector on D0-D7 and -ACK. At the bottom, the interrupt status register FFF4:
+bit 0 the timer, bits 1 to 4 UARTs 0 to 3, bit 5 the clock, bits 6 and 7 USB 0 and 1, bit 8 the
+network](images/io-card-interrupts.svg)
 
-**Asking.** Each device has a **74LS145**, a decoder with open-collector outputs. Its three level jumpers go on three
-inputs, and the device's request on the fourth (the top bit). When the device asks, the decoder's input is its level,
-0 to 7, and the output for that level pulls its `-IRQ` line low. When it does not ask, the input is 8 plus the level,
-and outputs 8 and 9 are not connected, so no line is pulled. One chip, no other gates: that is the trick. Because the
-outputs are open-collector, devices on one level can share the line.
+**Asking.** Each device has a **74LS145**, a decoder from a 4-bit number (inputs D, C, B, A) to ten outputs, of which
+the one numbered by the inputs goes low. Its outputs are open-collector. The device's three level jumpers go on inputs
+C, B and A, and the device's request, active low, on D (a 74HCT14 inverts the requests that are active high).
 
-**Who is it? The acknowledge cycle.** When the CPU takes level *n*, the MMU/data card runs an **acknowledge cycle**:
-a bus cycle like a read, with `-IACK` low instead of `-MRD` and the level on address lines A4 to A2.
+- When the device asks, D is 0, so the number on the inputs is its level, 0 to 7, and the output for that level pulls
+  its `-IRQ` line low.
+- When it does not ask, D is 1, so the number is 8 plus the level. Only 8 and 9 can occur, and outputs 8 and 9 are not
+  connected, so no line is pulled.
 
-1. A 74F138 decodes A4 to A2 into one line for that level.
-2. GALs IVA to IVE each look at two devices: "is it asking, and on this level?"
-3. GAL IOPRI picks the lowest-numbered device that is, by its status bit number.
-4. GAL IOVEC puts the **vector**, the window × 16 + that number, on lane 0, and IOSTB answers with `-ACK`.
+One chip per device and no other gates: that is the trick. Because the outputs are open-collector, devices on one level
+can share its line. The CPU serves the lowest-numbered level that is asking, if the program has that level enabled.
 
-The vector goes into the CPU's CAUSE register, so the operating system knows which device to serve without asking each
-one. If none of this card's devices is asking on that level, the card stays silent.
+**Who is it? The acknowledge cycle.** When the CPU takes an interrupt on level *n*, the MMU/data card runs an
+**acknowledge cycle**: a bus cycle like a read, but with `-IACK` low instead of `-MRD`, and the level on address lines
+A4 to A2.
+
+1. A 74F138 decoder turns A4 to A2 into one line for that level.
+2. GALs IVA to IVE each look at two devices: "is it asking, and do its level jumpers say level *n*?"
+3. GAL IOPRI picks the lowest-numbered device that is, numbered as its bit in the interrupt status register.
+4. GAL IOVEC puts the **vector**, the window × 16 + that number, on the byte bus; IOSTB turns lane 0's transceiver
+   toward the bus and answers with `-ACK`. No wait state: one clock.
+
+The vector goes into the CPU's CAUSE register (bits 15 to 8), so the operating system knows which device to serve
+without asking each one. If none of this card's devices is asking on that level, the card stays silent. If no card
+answers, the vector reads `0xFF`, and the operating system reads each card's interrupt status instead.
 
 **The interrupt status register** (`FFF4`) has a bit per device: 0 the timer, 1 to 4 the UARTs, 5 the clock, 6 and 7 the
 USB modules, 8 the network. Each bit is the very request that drives the device's level, so reading it shows who is
-asking and changes nothing.
+asking and changes nothing. Bits 9 to 31 read 0.
 
 ## 14. Worked examples
 
 ### 14.1 Reading the console's line status
 
-`LBU r10, 0xFFFFFF05(r0)`: read UART 0's line status register (LSR, register 5), at `0xFFFF_FF05`.
+A program that wants to send a character to the console first reads UART 0's line status register (LSR, register 5) to
+see whether the UART is ready: `LBU r10, 0xFFFFFF05(r0)`, a load of one byte, unsigned, from `0xFFFF_FF05` into
+register r10.
 
-1. **Clock 1.** The MMU/data card puts `0xFFFF_FF05` on the address lines, enables lane 1 only (the address ends in
-   `01`), and pulls `-MRD` low. GAL IOSEL: a read of this card. IOBE: a byte, in lane 1. IODEC1: UART 0. The UART's own
-   register number comes from address bit 2 and the lane (1, 0, 1: register 5). IOSTB pulls `-ACK` and `-WAIT` low and
-   turns lane 1's transceiver toward the bus; half way through, `-RD` falls, and the LSR byte crosses the byte bus to
+1. **Clock 1, the address.** The MMU/data card puts `0xFFFF_FF05` on the address lines (A31 to A2 give the word
+   `0xFFFF_FF04`), enables lane 1 only (`BE1`, the address ends in `01`), and pulls `-MRD` low, about 110 ns into the
+   cycle.
+2. **Clock 1, the decode.** The 74HCT688s see bits 31 to 16 all ones. GAL IOSEL: bit 15 is 1, bits 14 to 12 are 7 (the
+   window jumpers, all open), bits 11 to 8 are F: `CRD`, a read of this card. GAL IOBE: one byte enable, so `BYTE`, in
+   lane 1. GAL IODEC1: address bits 7 to 3 are 0 and the access is a byte, so `U0N`: UART 0. The UART's own register
+   number is address bit 2 (1) and the lane (01): 101, register 5.
+3. **Clock 1, the answer.** GAL IOSTB pulls `-ACK` and `-WAIT` low and turns lane 1's 74HCT245 toward the bus. When
+   `CLK` falls, half way through, `-RD` falls, and the UART drives its LSR onto the byte bus; the 245 passes it to
    `D8`–`D15`.
-2. **The end of clock 1.** `-WAIT` is low, so the cycle is held and the CPU waits.
-3. **The end of clock 2** ends the cycle. The MMU/data card moves lane 1 to the bottom of the register, zero-extended,
-   and the CPU writes it to `r10`. Two clocks: 667 ns.
+4. **The end of clock 1.** `-WAIT` is low, so the MMU/data card runs the cycle again unchanged and holds the CPU. `W1`
+   sets and `-WAIT` goes high.
+5. **The end of clock 2.** The LSR byte has been steady on `D8`–`D15` for most of the clock. The MMU/data card takes it,
+   moves it from lane 1 to the bottom of the 32-bit value and fills bits 31 to 8 with 0s (an unsigned load), and the CPU
+   writes it to r10. `-MRD` and `-RD` go high, `-ACK` lets go and `W1` clears. Two clocks: 667 ns at 3 MHz.
+
+The program then tests bit 5 of r10, "transmitter ready", and if it is 1 writes the character to `FF00`.
 
 ### 14.2 The timer's interrupt
 
-At the default jumpers (window 7, the timer on level 0):
+At the default jumpers: window 7, the timer on level 0.
 
-*Picture to come: the four steps as a strip, from the counter reaching all ones to `-IRQ0` going low, the acknowledge
-cycle with the vector `0x70` on lane 0, and the handler's write clearing PEND.*
+![The timer's interrupt as four boxes and three waveforms. (1) The count reaches 0: the counters are all ones; at the
+next clock GAL TIMCTL reloads them and sets PEND. (2) -IRQ0 goes low: the timer's 74LS145 pulls it; FFF4 bit 0 reads 1;
+the CPU finishes its instruction. (3) The acknowledge: A4-A2 = 0; the card puts 0x70 on lane 0 and answers; CAUSE =
+0x8000_7000. (4) The handler writes 3 to TCTRL: EN stays on, PEND clears and the 74LS145 lets -IRQ0 go. Below, PEND
+high from step 1 to step 4; -IRQ0 low over the same time; -IACK low for one bus cycle in step 3. Not to
+scale](images/io-card-timer-interrupt.svg)
 
-1. The timer is on, and a tick takes TCOUNT to 0 (the counter all ones). At the next edge GAL TIMCTL reloads it and
-   sets PEND. The timer's 74LS145 pulls `-IRQ0` low, and bit 0 of `FFF4` reads 1.
-2. The CPU card samples `-IRQ0`. At the end of the current instruction, with interrupts enabled, it starts its interrupt
+1. **The count reaches 0.** The timer is on, and a tick takes TCOUNT to 0: the counters are all ones, and `ALLONES` is
+   high. At the next rising edge of `CLK`, GAL TIMCTL reloads the counters from TRELOAD (20,000 again) and sets PEND.
+2. **The request.** PEND, inverted by the 74HCT14, puts 0 on input D of the timer's 74LS145. Its C, B, A are 0 (all
+   three jumpers fitted), so output 0 pulls `-IRQ0` low. Bit 0 of `FFF4` now reads 1. The CPU card sees `-IRQ0`. At the
+   end of the instruction it is running, if interrupts are enabled and level 0 is enabled, it starts its interrupt
    sequence.
-3. The acknowledge cycle, with A4 to A2 = 0: the 74F138's level-0 line; GAL IVA: the timer is asking on level 0; IOPRI:
-   device 0; IOVEC drives 7 × 16 + 0 = `0x70`; IOSTB answers. The CPU's CAUSE register becomes `0x8000_7000`: bit 31
-   says "an interrupt", bits 15–8 hold the vector `0x70`.
-4. The handler writes 3 to TCTRL (EN stays on, and the 1 in bit 1 clears PEND). The 74LS145 lets `-IRQ0` go.
+3. **The acknowledge cycle.** The MMU/data card runs a cycle with `-IACK` low and A4 to A2 = 0. The 74F138's level-0
+   line goes low. GAL IVA: the timer is asking and its jumpers say level 0. GAL IOPRI: device 0. GAL IOVEC drives
+   7 × 16 + 0 = `0x70` onto the byte bus; IOSTB turns lane 0 toward the bus and pulls `-ACK`. One clock. The CPU's CAUSE
+   register becomes `0x8000_7000`: bit 31 says "an interrupt", bits 15 to 8 hold the vector `0x70`.
+4. **The handler.** The operating system sees vector `0x70`: window 7, device 0, the timer. It counts the tick and
+   writes 3 to TCTRL: the 1 in bit 0 keeps the timer on, and the 1 in bit 1 clears PEND at the end of that cycle. The
+   74LS145's input D goes to 1, and `-IRQ0` goes high. Meanwhile the timer is already counting down from 20,000 again.
 
-## 15. How it was checked
+## 15. How the design was checked
 
-The card has not been built. Its design was checked in these ways (details on
-[the theory of operation](io-card-theory.md) §16):
+Details are in section 16 of [the I/O card: theory of operation](io-card-theory.md).
 
-- every GAL's equations against its specification, for every input, and their programming files through the fuse map;
-- the netlist's electrical checks;
-- **the card as wired, together with the gate-level CPU, MMU/data and memory cards**, runs a test of the whole card
-  (the timer, its interrupt and vector, the clock, both USB controllers, five bus errors) with every instruction and
-  every cycle matching the emulator: 302 instructions, 1,178 cycles. Only the insides of the UARTs, the clock chip, the
-  USB modules and the Pico's firmware are models. A second test runs a request and a reply through the mailbox.
+- Every GAL's equations were checked against their specification, for every input, and their programming files
+  (`hardware/gal/io`) through the fuse map.
+- The netlist (`generators/card_io.py`) passed its electrical checks.
+- The card as wired was simulated gate by gate together with the gate-level CPU, MMU/data and memory cards
+  (`generators/sim_sys.py --mem --io`). Only the insides of the UARTs, the clock chip, the USB modules and the Pico's
+  firmware are models, behind the card's pins. The test program `iocard_test` exercises the timer (its registers,
+  counting, reaching 0, reloading, PEND, `FFF4` bit 0 and the vectored interrupt `0x70` on level 0), the clock chip's
+  registers and memory, both USB modules, five bus errors and a write to the ID that is ignored. Every instruction's
+  result and every cycle matched the microcode emulator (`p32uemu -C`): 302 instructions, 1,178 cycles at 3 MHz; with
+  `-FAST` low (4 MHz), 1,238 cycles. A second program, `mbox_test`, sends a request through the mailbox and reads the
+  Pico's reply. `make test` runs both.
+- The static timing check (`generators/p32timing.py`, D71) timed the card as wired from the datasheets, allowing the
+  byte registers their second clock (D72).
 
-What is still to be checked: the set-up and hold times around the UARTs' and the clock chip's strobes, against their
-datasheets, and the open questions on the full page.
+## 16. What is not yet confirmed
+
+- **Not built, not ordered.** Every time on this page is a design figure from the datasheets.
+- **The silkscreen** is still to be turned so that every label reads upright with the card standing in the machine.
+  The board will not be sent to be made until that is done (D150).
+- **The strobes' set-up and hold times** around the UARTs' and the clock chip's `-RD`, `-WR` and AS have still to be
+  checked against their datasheets.
+- **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing check times only the
+  latest-arriving path into each line. This card's byte reads were among the paths it did time, and they were in time;
+  but they hid the memory cards' reads, which, timed on their own, miss by about 20 to 30 ns with every part at its
+  datasheet maximum. With typical parts the machine is in time with room to spare.
+- **The clock chip's interrupt.** The card gives the clock chip status bit 5, a level (5) and a vector (window × 16 + 5),
+  but the programmer's guide's list of `FFF4` bits leaves bit 5 out, the emulators have no bit 5 and answer level 5
+  with `0xFF`, and the simulation does not model the clock chip's request. Which is meant is an open question on the
+  theory page.
+- **The clock chip's register number.** An earlier design raised AS sooner, and a brief glitch in the decode let it fall
+  early and take a wrong number; the present timing (section 8) came from that (D65). It has been checked only in
+  simulation.
+- Anything that needs a real card on the bench: the serial ports at speed, the USB modules with real sticks, the Pico's
+  firmware with a real network.

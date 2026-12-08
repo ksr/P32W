@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="A byte read and a byte write on the I/O card: two clocks, with -WAIT holding the first">
+<title>A byte read and a byte write on the I/O card: two clocks, with -WAIT holding the first</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1239" height="899" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A byte register takes two clocks: 667 ns at 3 MHz</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">-WAIT holds the cycle for one extra clock. Design figures; the card is not built. Edges marked 'after the decode' are drawn, not timed.</text>
+<path d="M194,140 L194,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M424,140 L424,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M654,140 L654,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M884,140 L884,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1114,140 L1114,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="309" y="132" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">clock 1, CLK high</text>
+<text x="539" y="132" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">clock 1, CLK low</text>
+<text x="769" y="132" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">clock 2, CLK high</text>
+<text x="999" y="132" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">clock 2, CLK low</text>
+<text x="24" y="179" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">CLK</text>
+<path d="M125,192 L194,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M194,156 L424,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M424,192 L654,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M654,156 L884,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M884,192 L1114,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1114,156 L1183,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M194,156 L194,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M424,156 L424,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M654,156 L654,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M884,156 L884,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1114,156 L1114,192" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="237" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A, BE0-3</text>
+<path d="M125,232 L131,214 L339.815,214 L345.815,232 L339.815,250 L131,250 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M345.815,232 L351.815,214 L1119.5,214 L1125.5,232 L1119.5,250 L351.815,250 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1125.5,232 L1131.5,214 L1177,214 L1183,232 L1177,250 L1131.5,250 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="357.315" y="264" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">on the bus at about 110 ns</text>
+<text x="24" y="295" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MRD, -MWR</text>
+<path d="M125,272 L345.815,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M345.815,308 L1125.5,308" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1125.5,272 L1183,272" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M345.815,272 L345.815,308" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1125.5,272 L1125.5,308" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="357.315" y="322" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the strobe</text>
+<text x="24" y="353" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-ACK</text>
+<path d="M125,330 L403.315,330" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M403.315,366 L1137,366" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1137,330 L1183,330" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M403.315,330 L403.315,366" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1137,330 L1137,366" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="414.815" y="380" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">after the decode: this card answers</text>
+<text x="24" y="411" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-WAIT</text>
+<path d="M125,388 L403.315,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M403.315,424 L672.4,424" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M672.4,388 L1183,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M403.315,388 L403.315,424" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M672.4,388 L672.4,424" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="414.815" y="438" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">low through clock 1: one more clock</text>
+<text x="24" y="469" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">W1</text>
+<path d="M125,482 L672.4,482" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M672.4,446 L1132.4,446" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1132.4,482 L1183,482" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M672.4,446 L672.4,482" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1132.4,446 L1132.4,482" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="683.9" y="496" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">set: the second clock</text>
+<text x="24" y="527" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-RD (a read)</text>
+<path d="M125,504 L430.9,504" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M430.9,540 L1132.4,540" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1132.4,504 L1183,504" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M430.9,504 L430.9,540" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1132.4,504 L1132.4,540" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="442.4" y="554" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">from the middle of clock 1 to the end</text>
+<text x="24" y="585" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D (a read)</text>
+<path d="M125,580 L470,580" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M470,580 L476,562 L602,562 L608,580 L602,598 L476,598 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M608,580 L614,562 L1135.6,562 L1141.6,580 L1135.6,598 L614,598 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1141.6,580 L1183,580" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="619.5" y="612" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the device's byte, steady well before the end</text>
+<text x="24" y="643" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-WR (a write)</text>
+<path d="M125,620 L430.9,620" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M430.9,656 L890.9,656" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M890.9,620 L1183,620" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M430.9,620 L430.9,656" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M890.9,620 L890.9,656" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="442.4" y="670" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">one whole clock; then half a clock of hold</text>
+<text x="24" y="701" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D (a write)</text>
+<path d="M125,696 L131,678 L385.815,678 L391.815,696 L385.815,714 L131,714 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M391.815,696 L397.815,678 L1131,678 L1137,696 L1131,714 L397.815,714 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1137,696 L1143,678 L1177,678 L1183,696 L1177,714 L1143,714 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="403.315" y="728" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the MMU/data card's byte</text>
+<path d="M194,788 L194,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="194" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0</text>
+<path d="M424,788 L424,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="424" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">167</text>
+<path d="M654,788 L654,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="654" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">333</text>
+<path d="M884,788 L884,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="884" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">500</text>
+<path d="M1114,788 L1114,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1114" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">667 ns</text>
+<text x="24" y="846" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At the edge that ends clock 1 the MMU/data card sees -WAIT low and runs the cycle again unchanged; at the edge that ends clock 2 it takes a read's data.</text>
+<path d="M24,880 L30,871 L58,871 L64,880 L58,889 L30,889 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="72" y="885" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
+<path d="M224,880 L230,871 L258,871 L264,880 L258,889 L230,889 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="272" y="885" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
+<path d="M444,880 L484,880" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="492" y="885" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
+<path d="M664,871 L678,871 L678,889 L704,889" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="712" y="885" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+</svg>
