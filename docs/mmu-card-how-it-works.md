@@ -141,6 +141,8 @@ In every microcycle that uses memory, the whole path from the address to the dat
    the CPU card takes it.
 
 At the normal clock of 3 MHz, memory is designed to answer in time, so each access takes exactly one microcycle.
+(With parts of typical speed it does, with room to spare; with every part at its slowest it is being checked again:
+see the last section.)
 
 ## 3. The card at a glance
 
@@ -487,5 +489,12 @@ Details are in section 3 of [the MMU/data card](mmu-card.md).
 - **Not built, not ordered.** Every time on this page is a design figure from the datasheets.
 - **The silkscreen** is still to be turned so that every label reads upright with the card standing in the machine.
   The board will not be sent to be made until that is done (D150).
-- **The lock against a DMA master** is tested only on the microcode emulator (D54), not at gate level.
+- **The lock against a DMA master** is tested only on the microcode emulator (D54), not at gate level. Found
+  2026-12-08 in the GAL equations: the lock is set at the same clock edge at which the arbiter decides, so the arbiter
+  still sees the bus unlocked there. A request that arrives during `SWAP`'s read can therefore be granted between the
+  read and the write. It is with Ken.
+- **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing check times only the
+  latest-arriving path into each line, and the I/O card's slower reads hid the memory card's. Timed on their own, with
+  every part at its datasheet maximum, memory reads miss by about 20 to 30 ns. With typical parts they are in time
+  with room to spare.
 - Anything that needs a real card on the bench.
