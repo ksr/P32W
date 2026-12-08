@@ -6454,7 +6454,8 @@ line, the cards note and the LED's +5V at 270; BACK at 90.
 - **Chosen (Ken):** one pull-down, on `-RES`; none on `CLK` / `-CLK`. Held
   low, every card stays in reset (the disk card's DMA engine too), which
   also makes a floating grant harmless. The grants get nothing of their own.
-- **Where and what:** the backplane, R12, **2.2k** from `-RES` to GND.
+- **Where and what:** the backplane, R12, **2.2k** from `-RES` to GND
+  (Ken, 2026-12-08: "2.2k (Recommended)", over the 10k first proposed).
   - **The value comes from the GALs' pin keepers, not from speed.** Seven
     ATF22V10C inputs sit on `-RES`: GALs COND, STATUS and IMASK on the CPU
     card (U25, U164, U165), MMUCTL, LOCKG, FAULTB and ARB on the MMU / data
