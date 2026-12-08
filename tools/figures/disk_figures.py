@@ -161,8 +161,8 @@ def block_diagram():
     f.text(790, CY - 10, "the card bus CD0-CD15", size=14, color=DATA, weight="bold")
     for x, a, b, c in ports:
         f.wire([(x + PW / 2, PY + PH + 2), (x + PW / 2, CY - 4)], DATA, 3, arrow="both")
-    # the read latch and lane transceivers
-    f.chip(300, 430, 190, 80, "cardbus", "the read latch", "U19, U20: 74HCT574", "holds a drive's data", size=13)
+    # the read register and lane transceivers
+    f.chip(300, 430, 190, 80, "cardbus", "the read register", "U19, U20: 74HCT574", "holds a drive's data", size=13)
     f.wire([(395, CY + 4), (395, 428)], DATA, 3, arrow="both")
     f.chip(530, 430, 230, 80, "cardbus", "lane transceivers", "U11-U15: 5 x 74HCT245", "CD to the right lanes", size=13)
     f.wire([(645, CY + 4), (645, 428)], DATA, 3, arrow="both")
@@ -248,11 +248,11 @@ def port_timing():
     t.signal("DD0-15", [(-0.3, 2.4, "z"), (2.4, 3.0, "x"), (3.0, 4.3, "bus"), (4.3, 6.3, "z")], DATA,
              note=("the drive's two bytes", 3.05))
     t.signal("CD0-15", [(-0.3, 2.4, "z"), (2.4, 3.0, "x"), (3.0, 6.08, "bus"), (6.08, 6.3, "z")], DATA,
-             note=("from the drive; then from the read latch", 4.15))
+             note=("from the drive; then from the read register", 4.15))
     t.signal("D0-D15", [(-0.3, dec + 0.1, "z"), (dec + 0.1, 3.0, "x"), (3.0, 6.1, "bus"), (6.1, 6.3, "z")], DATA,
              note=("lanes 0 and 1: CD, passed through", 4.15))
     f.wire([(t.X(4.06), 500), (t.X(4.06), 735)], INK, 1.5, dash="3 3", arrow=None)
-    f.text(t.X(4.06) + 6, 752, "-DIOR rises: the read latch takes CD", size=12, color=INK, weight="bold")
+    f.text(t.X(4.06) + 6, 752, "-DIOR rises: the read register takes CD", size=12, color=INK, weight="bold")
     for k in range(7):
         x = t.X(k)
         f.path("M%g,%g L%g,%g" % (x, 768, x, 776), INK, 1.5)
@@ -466,7 +466,7 @@ GROUPS = {
     "dma": U(40, 80),
     "jump": ["JP%d" % i for i in range(1, 7)] + ["RN9", "D5"],
 }
-TAG = {"U5": "DKSEL", "U8": "DKSEQ", "U11": "lanes", "U19": "read latch", "U24": "port 0", "U30": "port 2",
+TAG = {"U5": "DKSEL", "U8": "DKSEQ", "U11": "lanes", "U19": "read register", "U24": "port 0", "U30": "port 2",
        "U37": "DKVEC", "U42": "DKENG", "U46": "74F163", "U72": "word buffer", "J4": "J4", "J6": "J6", "D1": "DISK 0",
        "JP6": "jumpers"}
 

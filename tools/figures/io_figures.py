@@ -284,10 +284,10 @@ def timer():
 
 # ---------------------------------------------------------------------------------------------------------------
 def mailbox():
-    f = Figure(1280, 700, "The network mailbox: the request latch, the reply latch and the flags between the P32W and "
+    f = Figure(1280, 700, "The network mailbox: the request register, the reply register and the flags between the P32W and "
                           "the Pico")
     f.title_block("The mailbox between the P32W and the Pico",
-                  "Two one-byte latches and a few flags. The P32W's side runs at 5 V on the bus clock CLK; the Pico's "
+                  "Two one-byte registers and a few flags. The P32W's side runs at 5 V on the bus clock CLK; the Pico's "
                   "side runs at 3.3 V on its own clock.")
     # the 5 V / 3.3 V line
     f.path("M%g,%g L%g,%g" % (490, 80, 490, 600), MUTED, 2, dash="8 6")
@@ -298,12 +298,12 @@ def mailbox():
     f.wire([(60, 130), (60, 520)], DATA, 6, arrow=None)
     f.text(46, 330, "the byte bus ID0-ID7", size=13, color=DATA, weight="bold", anchor="middle", rotate=-90)
     # request path
-    f.chip(200, 140, 220, 80, "net", "the request latch", "U62 74HCT574", "NDATA, written", size=13)
+    f.chip(200, 140, 220, 80, "net", "the request register", "U62 74HCT574", "NDATA, written", size=13)
     f.wire([(62, 180), (198, 180)], DATA, 3)
     f.chip(560, 140, 220, 80, "net", "U63 74LVC244", "at 3.3 V", "on while -PRD is low", size=13)
     f.wire([(420, 180), (558, 180)], DATA, 3)
     # reply path
-    f.chip(200, 300, 220, 80, "net", "the reply latch", "U64 74HCT574", "NDATA, read", size=13)
+    f.chip(200, 300, 220, 80, "net", "the reply register", "U64 74HCT574", "NDATA, read", size=13)
     f.wire([(198, 340), (62, 340)], DATA, 3)
     # the Pico's data pins
     f.wire([(780, 180), (960, 180)], DATA, 3, arrow=None)
@@ -316,11 +316,11 @@ def mailbox():
     f.chip(1030, 360, 220, 100, "net", "A2 WIZ850io", "W5500, RJ45", "on the front edge", size=13)
     f.wire([(1140, 292), (1140, 358)], CTRL, 2.5, arrow="both")
     f.text(1148, 330, "SPI", size=12, color=CTRL, weight="bold")
-    # the Pico's strobes straight to the latches: -PRD turns U63 on, PWR clocks the reply latch
+    # the Pico's strobes straight to the registers: -PRD turns U63 on, PWR clocks the reply register
     f.wire([(1028, 205), (784, 205)], CTRL, 2.5, arrow="end")
     f.text(800, 224, "-PRD (GP8)", size=11, color=CTRL, weight="bold")
     f.wire([(1028, 230), (980, 230), (980, 365), (424, 365)], CTRL, 2.5, arrow="end")
-    f.text(500, 386, "PWR (GP9): clocks the reply latch", size=11, color=CTRL, weight="bold")
+    f.text(500, 386, "PWR (GP9): clocks the reply register", size=11, color=CTRL, weight="bold")
     # MBOX and the status
     f.chip(200, 450, 260, 110, "net", "U60 GAL MBOX", "holds the flags, clocked by CLK", "TXE, RXF, IEN; the RESET pulse", size=13)
     f.chip(560, 450, 220, 80, "net", "U66 CD74HC4050", "at 3.3 V", "TXE, RXF to the Pico", size=13)

@@ -2,8 +2,8 @@
 
 The disk card connects the P32W to its storage. It has four **ports**: two for CompactFlash cards (the first one is the
 disk the machine starts from) and two IDE channels for ordinary hard drives, two drives on each. The CPU works the
-drives itself, one register at a time. The card also has a **DMA engine** that can copy whole sectors between a drive and
-memory on its own while the CPU gets on with something else.
+drives itself, one register at a time. The card also has a **DMA engine** that can copy whole sectors between a drive
+and memory on its own while the CPU gets on with something else.
 
 This page explains the card with pictures, for a reader who knows 74-series logic but has never seen the P32W. For a
 description of every signal, see [the disk card: theory of operation](disk-card-theory.md). For a one-page summary of
@@ -72,8 +72,9 @@ even that is being checked again: see "What is not yet confirmed".)
   ATF22V10C): some gates and a few flip-flops, whose logic is written as equations in the netlist (the list of every
   part and connection).
 - A **register** is a group of flip-flops that holds a value; a device's registers are the values a program reads and
-  writes to control it. A **latch** here is a register that takes in its inputs on a clock edge and holds them (the
-  74HCT574).
+  writes to control it. The 74HCT574 is a register chip that takes in its inputs on a clock edge and holds them.
+  (Such chips are often called latches, but a **latch**, strictly, is a chip whose outputs follow its inputs while it
+  is enabled, such as the 74HCT573; this card has none.)
 - A **buffer** passes signals one way and can be switched off (its outputs then let go of the wires); a
   **transceiver** (the 74HCT245) is a buffer that can point either way. A **counter** (the 74F163) is a register that
   adds 1 on a clock edge when told to.
@@ -185,7 +186,7 @@ the card's areas (the block diagram, the DMA engine, the interrupts, the registe
 <td><b>The bus and decode</b></td><td>U1, U2 74HCT541; U3, U4 74HCT688; U5–U9 GALs DKSEL, DKBE, DKDEC, DKSEQ, DKSTB; U10 74HC05</td>
 <td>Decides whether a cycle is for this card and which register it means; steps a port access through its three clocks; pulls -ACK to answer.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
-<td><b>The card bus</b></td><td>U11–U15 5 × 74HCT245 (the lanes); U16–U18 3 × 74HCT541 (zeros); U19, U20 2 × 74HCT574 (the read latch)</td>
+<td><b>The card bus</b></td><td>U11–U15 5 × 74HCT245 (the lanes); U16–U18 3 × 74HCT541 (zeros); U19, U20 2 × 74HCT574 (the read register)</td>
 <td>The card's own 16-bit data bus, CD0–CD15, joined to the right byte lanes; holds a drive's data until the cycle ends.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
 <td><b>The ports</b></td><td>U21, U22 GALs DKPORT0, DKPORT1; U23 74HCT153; for each port two 74HCT245 and a 74HCT541 (U24–U35); J4, J5 right-angle 40-pin headers; J6, J7 boxed IDE headers; D1–D4 the DISK lamps; RN1–RN8 the data lines' 10k pull-downs; for each port a 1k pull-up on IORDY, a 10k pull-down on INTRQ, a 5.6k pull-down on DMARQ and a 470 Ω resistor for its lamp</td>
@@ -219,7 +220,7 @@ green two-way arrows; port control (U21-U23) steers them, a red line from it to 
 Bottom left, the decode and the sequencer (violet), which take the address, byte enables and strobes from the bus and
 give back -ACK and -WAIT; a red line from them to port control carries the port's number, its register and the step S,
 another to the lane transceivers says which lanes, and a third takes -IACK and A4-A2 up to the interrupts. Between the
-card bus and the bus: the read latch, and the lane transceivers (brown) with a two-way arrow to the bus; beside them
+card bus and the bus: the read register, and the lane transceivers (brown) with a two-way arrow to the bus; beside them
 the 74HCT541s that put zeros on the upper lanes, U16 on D8-D15 and U17, U18 on D16-D31. At the left the interrupts
 (grey), which put the ID, status or vector on the card bus and pull one -IRQ line. At the right the DMA engine
 (orange): halfwords to and from the card bus; a red line to the sequencer, the engine's port step (EACC), and one to
@@ -273,8 +274,8 @@ the rows, clock 1 is S = 0, the address; clock 2 is S = 1, the strobe; clock 3 i
 address and byte enables, valid about 110 ns into clock 1; -MRD, low from then to the end; -ACK and -WAIT, low after the
 decode; -WAIT goes high at the start of clock 3; the port's DA2-0 and -CS0, valid after the decode, register 0 on port
 2's cable; -DIOR, low for the whole of clock 2, 333 ns; DD0-15, the drive's two bytes, valid partway through clock 2
-until just after -DIOR rises; CD0-15, from the drive, then from the read latch, until the end; D0-D15, lanes 0 and 1,
-CD passed through: changing until CD is valid, then valid to the end. A dashed mark where -DIOR rises: the read latch
+until just after -DIOR rises; CD0-15, from the drive, then from the read register, until the end; D0-D15, lanes 0 and 1,
+CD passed through: changing until CD is valid, then valid to the end. A dashed mark where -DIOR rises: the read register
 takes CD. Under the picture a time scale and a key: a band is a value on the lines, a shaded band is changing and not
 yet valid, a dashed line is nobody driving the lines, a single line is high or low](images/disk-card-port-timing.svg)
 
@@ -287,13 +288,13 @@ yet valid, a dashed line is nobody driving the lines, a single line is high or l
 The MMU/data card looks at `-WAIT` at the end of every clock: if it is low, the cycle is stretched by another clock; if
 it is high, the cycle ends. So it takes a read's data at the end of clock 3. Three details make this work:
 
-- **The read latch.** A drive may take its data off the cable soon after `-DIOR` ends, but the MMU/data card takes the
-  data only at the end of clock 3. So two 74HCT574s take CD0–15 as `-DIOR` rises at the end of clock 2, and drive that
-  value back onto CD during clock 3, while the port's transceivers are off. The drive can let go; the latch holds the
-  value for the CPU. The latch's clock comes straight from DKSEQ, while the signals that turn the port's transceivers off
-  and take the drive's own `-DIOR` high each pass one or two more chips first; so the data on CD should still be there
-  just after the latch's clock edge. That is by the order of the chips, not by a worked figure (the datasheets give no
-  shortest delays), and it has not been tested: see "What is not yet confirmed".
+- **The read register.** A drive may take its data off the cable soon after `-DIOR` ends, but the MMU/data card takes
+  the data only at the end of clock 3. So two 74HCT574s take CD0–15 as `-DIOR` rises at the end of clock 2, and drive
+  that value back onto CD during clock 3, while the port's transceivers are off. The drive can let go; the register
+  holds the value for the CPU. The register's clock comes straight from DKSEQ, while the signals that turn the port's
+  transceivers off and take the drive's own `-DIOR` high each pass one or two more chips first; so the data on CD should
+  still be there just after the register's clock edge. That is by the order of the chips, not by a worked figure (the
+  datasheets give no shortest delays), and it has not been tested: see "What is not yet confirmed".
 - **IORDY.** A drive that needs longer holds its IORDY line low. A 74HCT153 picks the addressed port's IORDY, and DKSEQ
   stays in S = 1 for another clock while it is low. (A 1k pull-up holds IORDY high on a port with no drive.)
 - **A write's data.** For a write, the port's transceivers point toward the drive and stay on for all three clocks, so
@@ -505,10 +506,10 @@ The timing picture in section 5 is this read.
    turn on, pointing toward the card. The drive puts the next two bytes of the sector on `DD0`–`DD15`, and the
    transceivers carry them onto CD0–15; the lane transceivers carry CD on to `D0`–`D15`. The drive's IORDY stays high,
    so at the end of the clock DKSEQ goes on to S = 2. `-WAIT` is still low: the MMU/data card stretches the cycle again.
-3. **The edge between clocks 2 and 3.** `-DIOR` rises; the read latch takes CD0–15. Port 2's transceivers turn off,
-   and the drive's own `-DIOR` rises, both a chip or two after the latch's clock, so CD is still valid as the latch
-   takes it (section 5). The drive steps on to its next two bytes.
-4. **Clock 3 (S = 2).** The read latch drives CD0–15 with the value it took; lanes 0 and 1 still carry it onto
+3. **The edge between clocks 2 and 3.** `-DIOR` rises; the read register takes CD0–15. Port 2's transceivers turn off,
+   and the drive's own `-DIOR` rises, both a chip or two after the register's clock, so CD is still valid as the
+   register takes it (section 5). The drive steps on to its next two bytes.
+4. **Clock 3 (S = 2).** The read register drives CD0–15 with the value it took; lanes 0 and 1 still carry it onto
    `D0`–`D15` (the drive's first byte in bits 7 to 0, its second in bits 15 to 8). `-WAIT` is released.
 5. **The end of clock 3.** The MMU/data card sees `-WAIT` high and takes the halfword from `D0`–`D15`; the CPU writes it
    to `r2` (`LHU` fills the top 16 bits with 0). The MMU/data card takes away `-MRD` and the address, the card lets go
@@ -551,8 +552,8 @@ the sector ready, then starts the engine.
 3. **The engine's registers.** `EF40` (DMAADR) = `0x0010_0000`; `EF44` (DMACNT) = 128, the words in a sector; `EF48`
    (DMACTL) = `0x19`: RUN (bit 0) 1, DIR (bit 1) 0, the port (bits 3–2) 2, IE (bit 4) 1. The write to DMACTL takes
    effect at the end of its bus cycle, and clears DONE and ERR from any earlier transfer.
-4. **The engine runs.** 128 words of 12 clocks each, as in the table above: 1,536 clocks, about 0.5 ms. Each word's
-   bus cycle writes to `0x0010_0000`, `0x0010_0004`, ... In the meantime the CPU runs the next program; its bus cycles go
+4. **The engine runs.** 128 words of 12 clocks each, as in the table above: 1,536 clocks, about 0.5 ms. Each word's bus
+   cycle writes to `0x0010_0000`, `0x0010_0004`, ... In the meantime the CPU runs the next program; its bus cycles go
    ahead as usual in nine clocks out of every twelve.
 5. **Done.** After the 128th word the count reaches 0: RUN clears itself, DONE sets, and with IE set the engine asks
    for an interrupt (source 4). The card pulls `-IRQ1`; in the acknowledge cycle DKVEC answers `0x64`, and CAUSE
@@ -607,7 +608,7 @@ Details are in section 9 of [the disk card: theory of operation](disk-card-theor
   adapter on a header D66.
 
 Not covered by these tests: the CPU using a live port while the engine runs, and the drive's data timing into the read
-latch.
+register.
 
 ## 13. What is not yet confirmed
 
@@ -634,7 +635,7 @@ latch.
   from memory (DIR = 1, memory to the drive): those reads are ordinary memory-card reads, so the same margin applies.
   The engine's own part of a bus cycle needs 261.5 ns of the 333 ns clock at worst case, 144 ns with typical parts
   (D75). With typical parts the machine meets its timing with room to spare.
-- **The read latch's hold.** The latch's clock comes first and the transceivers and the drive let go after it
+- **The read register's hold.** The register's clock comes first and the transceivers and the drive let go after it
   (section 5), but no worked figure shows by how much, and no test covers it.
 - **Some documents are out of date** about this card: the netlist's opening note, the emulator's header, the
   programmer's guide's table of the status word (no bit 4), and parts of the card's summary page. They are listed in

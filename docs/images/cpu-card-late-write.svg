@@ -57,7 +57,7 @@
 <path d="M1018.6,229 L1024.6,212 L1180,212 L1186,229 L1180,246 L1024.6,246 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="566" y="233" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">r2 + r3</text>
 <text x="1102.3" y="233" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">next instruction</text>
-<text x="24" y="290" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">write latch</text>
+<text x="24" y="290" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">write registers</text>
 <path d="M194,285 L200,268 L684,268 L690,285 L684,302 L200,302 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M690,285 L696,268 L1180,268 L1186,285 L1180,302 L696,302 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="442" y="289" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">from step 1: nothing to write</text>
@@ -68,7 +68,7 @@
 <path d="M814,324 L1186,324" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M752,324 L752,358" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M814,324 L814,358" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="820.2" y="372" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">only when the latch says "write"</text>
+<text x="820.2" y="372" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">only when the write registers say "write"</text>
 <text x="24" y="402" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">RAM address</text>
 <path d="M194,397 L200,380 L374,380 L380,397 L374,414 L200,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M380,397 L386,380 L684,380 L690,397 L684,414 L386,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
@@ -91,8 +91,8 @@
 <text x="324.2" y="484" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">every cycle</text>
 <path d="M665.2,242 L708.6,278" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <path d="M783,302 L783,328" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<text x="24" y="578" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">R is ready only late in its cycle, while the RAMs are reading. So at the commit latches keep it, with the register's number and "write", and the RAMs write it</text>
-<text x="24" y="598" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in the next cycle's phases 0-2, before that cycle's reads. -WSTB pulses every cycle; -WE, the RAMs' write, only after a commit that latched "write".</text>
+<text x="24" y="578" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">R is ready only late in its cycle, while the RAMs are reading. So at the commit the write registers keep it, with the register's number and "write", and the RAMs write it</text>
+<text x="24" y="598" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in the next cycle's phases 0-2, before that cycle's reads. -WSTB pulses every cycle; -WE, the RAMs' write, only after a commit that kept "write".</text>
 <path d="M24,634 L30,625 L58,625 L64,634 L58,643 L30,643 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="72" y="639" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
 <path d="M224,634 L230,625 L258,625 L264,634 L258,643 L230,643 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
@@ -100,5 +100,5 @@
 <path d="M444,625 L458,625 L458,643 L484,643" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
 <text x="492" y="639" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
 <path d="M24,658 L50,658" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
-<text x="56" y="662" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the value's path: into the latch at the commit, into the RAMs at -WE</text>
+<text x="56" y="662" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the value's path: into the write registers at the commit, into the RAMs at -WE</text>
 </svg>

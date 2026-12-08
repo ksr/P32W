@@ -18,7 +18,7 @@
 <rect x="750" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="760" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, END</text>
 <text x="760" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R = the ALU's result,</text>
-<text x="760" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">latched for r1</text>
+<text x="760" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">held for r1</text>
 <path d="M743,102 L743,194" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="1000" y="110" width="236" height="76" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="1010" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">(next FETCH)</text>

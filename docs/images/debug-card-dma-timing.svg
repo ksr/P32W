@@ -98,7 +98,7 @@
 <path d="M1022,572 L1190,572" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M862,538 L862,572" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M1022,538 L1022,572" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="870" y="586" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the latches took the lines at edge 4</text>
+<text x="870" y="586" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the sample registers took the lines at edge 4</text>
 <path d="M214,688 L214,696" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="214" y="712" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0 ns</text>
 <path d="M374,688 L374,696" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>

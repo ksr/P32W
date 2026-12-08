@@ -35,7 +35,7 @@
 <text x="658" y="296" font-size="11" fill="#c2410c" text-anchor="start" font-weight="bold">set up from the host</text>
 <rect x="840" y="300" width="440" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="1060" y="388.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the 22 slices</text>
-<text x="1060" y="404.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">each: a 74ACT574 latch, a CY7C199 RAM,</text>
+<text x="1060" y="404.03" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="normal">each: a 74ACT574 sample register, a CY7C199 RAM,</text>
 <text x="1060" y="419.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">a 74HCT541 to the local bus</text>
 <rect x="870" y="440" width="380" height="44" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="1060" y="467" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">slices 0-18: a 74HCT574 drive register each</text>

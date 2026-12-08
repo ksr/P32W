@@ -92,13 +92,14 @@ local link in slots 0 to 2; only power in the other slots). The CPU card uses J2
   clock `CLK` ticks once per microcycle, so a bus cycle normally fits in one microcycle.
 - The **commit** is the clock edge that ends every microcycle. At that edge, and only then, every destination the
   microword named takes its new value. Until the commit, nothing the microword asked for has happened. (One thing
-  finishes later on purpose: a register's new value is kept in latches at the commit and written into the register
-  RAMs early in the next cycle, section 8.)
+  finishes later on purpose: a register's new value is kept in holding registers at the commit and written into the
+  register RAMs early in the next cycle, section 8.)
 - A **register** on this page is one of the card's 32 stores for a 32-bit value. The program sees sixteen, `r0`–`r15`;
   the other sixteen are for the microcode and the operating system. A few other places that hold a value are named
   registers too (the instruction register, the pipeline register, the memory address register); each is always named
-  in full. A **latch** is a chip that holds a value until it is needed: a 74ACT574, say, which is eight flip-flops
-  that take their inputs at a clock edge.
+  in full. A **holding register** is a chip that holds a value until it is needed: a 74ACT574, say, which is eight
+  flip-flops that take their inputs at a clock edge. (Such chips are often called latches, but a latch, strictly, is a
+  chip whose outputs follow its inputs while it is enabled, such as the 74ACT573; this card has none.)
 - **Bus** has two meanings on this page: the **backplane's bus** (between cards), and the CPU card's **three internal
   buses**, A, B and R (section 2), which are 32 wires each on the card itself. **Word** means 32 bits of data; a step
   of microcode is always a **microword**.
@@ -239,7 +240,7 @@ again (section 15). Move the jumper only with the power off.
 ### 6.1 The control store
 
 The microwords live in the **control store**: **seven flash chips** (SST39SF010A; flash is memory that keeps its
-contents without power), one byte of the 56-bit microword in each. Their outputs go into seven 74ACT574 latch chips,
+contents without power), one byte of the 56-bit microword in each. Their outputs go into seven 74ACT574 chips,
 which together are called the **pipeline register**. It takes the microword at the commit. So the microword in
 control of a cycle is the one the flash chips looked up during the cycle before.
 
@@ -307,7 +308,7 @@ boot ROM on the memory card in slot 3 (the [boot page](boot.md) follows the rest
 
 ## 7. Decoding an instruction
 
-At FETCH's commit the instruction goes into the **IR** (four 74ABT377 latch chips). Then it is looked up in two small
+At FETCH's commit the instruction goes into the **IR** (four 74ABT377 chips). Then it is looked up in two small
 tables held in flash chips:
 
 - **The opcode table**, addressed by the opcode, says whether the opcode exists, whether it is allowed only in
@@ -356,17 +357,17 @@ Each copy has a **port**: the address it is read at.
 B. There is no time left to write it in that cycle. So it is written in the **first three phases of the next cycle**,
 before that cycle's reads:
 
-1. At the commit, latches take three things: the value on R, the number of the register it is for, and a bit that says
-   "write this cycle".
-2. In phases 0–2 the RAMs' address lines switch to the write address, and the latched value drives their data pins.
+1. At the commit, the **write registers** (holding registers) take three things: the value on R, the number of the
+   register it is for, and a bit that says "write this cycle".
+2. In phases 0–2 the RAMs' address lines switch to the write address, and the held value drives their data pins.
 3. In phase 1 the write strobe `-WSTB` pulses. It pulses in every cycle; the RAMs' write enable `-WE` follows it only
-   when the latched bit says "write".
+   when the held bit says "write".
 4. In phases 3–7 the address lines switch back to the read addresses, and the RAMs drive bus A and bus B.
 
 ![Two microcycles of eight phases each. In the first, ADD's last step, R carries r2 + r3 from about phase 4; the write
-latch holds step 1's "nothing to write", so -WE stays high although -WSTB pulses. At the commit the write latch takes
-r1's new value; in the second cycle, the next FETCH, the RAMs are at r1's address in phases 0-2 and -WE writes it in
-phase 1. The next instruction arrives on R only in phase 5 of that cycle](images/cpu-card-late-write.svg)
+register holds step 1's "nothing to write", so -WE stays high although -WSTB pulses. At the commit the write register
+takes r1's new value; in the second cycle, the next FETCH, the RAMs are at r1's address in phases 0-2 and -WE writes it
+in phase 1. The next instruction arrives on R only in phase 5 of that cycle](images/cpu-card-late-write.svg)
 
 Because the write is finished before the next cycle's reads start, an instruction can read a register that the
 instruction before it has just written, and no extra wiring is needed to pass the new value round the RAMs. The cost
@@ -385,22 +386,23 @@ for each port (REGA, REGB, REGW) then applies three rules:
 
 A decode trap, a fault reported by the MMU/data card, or reset **aborts** the cycle. **GAL EVENTS**, which watches for
 everything that interrupts the normal flow, lowers `ABORT_N`. That switches off the decoder that chooses R's
-destination, and blocks the memory commands on the local link. So at the commit nothing takes a new value: no
-register, not the PC, not the memory address. The sequencer goes to the TRAP sequence instead, and the reason is
-kept in the **cause latch**. Because the instruction has changed nothing, the operating system can put the problem
-right (bring a missing page of memory in from the disk, say) and run the same instruction again.
+destination, and blocks the memory commands on the local link. So at the commit nothing takes a new value: no register,
+not the PC, not the memory address. The sequencer goes to the TRAP sequence instead, and the reason is kept in the
+**cause register** (a holding register; it is copied into CAUSE later). Because the instruction has changed nothing, the
+operating system can put the problem right (bring a missing page of memory in from the disk, say) and run the same
+instruction again.
 
 ## 10. The arithmetic
 
 ### 10.1 The ALU module
 
-The ALU is an **FPGA** (a chip whose logic is loaded from a file) on a **Tang Nano 20K** module. The FPGA runs at
-3.3 V, so it sits behind 74LVC latches, whose inputs can safely take the card's 5 V signals; the 3.3 V results they
-pass back are high enough for the card's 74HCT and 74ACT inputs.
+The ALU is an **FPGA** (a chip whose logic is loaded from a file) on a **Tang Nano 20K** module. The FPGA runs at 3.3 V,
+so it sits behind 74LVC574 holding registers, whose inputs can safely take the card's 5 V signals; the 3.3 V results
+they pass back are high enough for the card's 74HCT and 74ACT inputs.
 
 1. At the commit of a microword with `ALUGO`, eight 74LVC574s take bus A and bus B, and one more takes the 5-bit
    function and changes the level of a line called **GO**.
-2. The FPGA sees GO change. It reads the two operands, computes, and writes the result into four result latches.
+2. The FPGA sees GO change. It reads the two operands, computes, and writes the result into four result registers.
 3. A later microword puts the result on R.
 
 The slowest operation, a division, is allowed about 167 ns, half of the next cycle. The program inside the FPGA is
@@ -438,7 +440,7 @@ microaddress.
 ### 10.5 The store data
 
 A store writes one, two or four bytes, which can land in any of the bus's four **byte lanes** (the four 8-bit parts
-of the data bus). The **MDR** (memory data register, four 74HCT377 latch chips) holds the value, and multiplexers put
+of the data bus). The **MDR** (memory data register, four 74HCT377 chips) holds the value, and multiplexers put
 it on R with its bytes **repeated**: a single byte appears in all four lanes, a 16-bit halfword in both halves. The
 MMU/data card's **byte enables** (one bus line per lane, saying which lanes a cycle uses) then pick the lanes that are
 actually written. So the CPU card never needs to know the address's lowest bits.
@@ -473,11 +475,11 @@ enabled sends the sequencer to INTR instead of FETCH](images/cpu-card-interrupts
    sequencer to the INTR sequence instead of FETCH.
 
 **The INTR sequence** saves the PC in EPC, and runs an **acknowledge cycle**. The level's number goes into the cause
-latch; the sequence passes it to the MMU/data card, which puts it on the bus and asks which card is interrupting at
+register; the sequence passes it to the MMU/data card, which puts it on the bus and asks which card is interrupting at
 that level. That card answers with a number, its **vector**, which goes into the CAUSE register. Then the PC is loaded
-from VBR, the address of the operating system's one interrupt and trap handler, which reads CAUSE to see what
-happened, and supervisor mode starts. **The TRAP sequence** is the same, without the acknowledge cycle: the cause latch
-holds the reason (a fault, a decode trap, a system call) until the sequence copies it into CAUSE.
+from VBR, the address of the operating system's one interrupt and trap handler, which reads CAUSE to see what happened,
+and supervisor mode starts. **The TRAP sequence** is the same, without the acknowledge cycle: the cause register holds
+the reason (a fault, a decode trap, a system call) until the sequence copies it into CAUSE.
 
 **How a WAIT ends.** The `WAIT` instruction is a single END microword that holds the clock while no allowed interrupt
 is waiting. When a request arrives, GAL EVENTS stops holding it; the END microword commits, and since it ends an
@@ -489,7 +491,7 @@ In the tables each row is one microcycle of 333 ns, if nothing has to wait. The 
 commit that ends it.
 
 ![The three instructions as rows of cycle boxes with the commits between them. ADD: FETCH, step 1 (the ALU starts),
-step 2 (the result latched for r1), then r1 written in the next FETCH. LW: FETCH, step 1 (the address adder), step 2
+step 2 (the result held for r1), then r1 written in the next FETCH. LW: FETCH, step 1 (the address adder), step 2
 (the MMU/data card loads), then r1 written. BEQ: FETCH, step 1 (the comparator), step 2 true (the ALU adds the PC and
 the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.svg)
 
@@ -498,8 +500,8 @@ the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.s
 | Cycle | Microword | What happens | At the commit |
 |---|---|---|---|
 | 1 | FETCH | The MMU/data card reads the next instruction from memory; it arrives on R. The sequencer takes the opcode, `0x10`, straight off R. | IR ← the instruction; PC ← PC + 4 |
-| 2 | step 1 | Bus A = `r2` (field B), bus B = `r3` (field C). The microword tells the ALU to add. GAL DECODE checks the instruction. | the ALU latches bus A, bus B and ADD, and starts |
-| 3 | step 2, END | R = the ALU's result. The write port is set to `r1` (field A). `MARPC`: the MMU/data card's memory address register takes the shadow PC, the next instruction's address. | the result and `r1` latched for the late write; next: FETCH |
+| 2 | step 1 | Bus A = `r2` (field B), bus B = `r3` (field C). The microword tells the ALU to add. GAL DECODE checks the instruction. | the ALU's holding registers take bus A, bus B and ADD, and it starts |
+| 3 | step 2, END | R = the ALU's result. The write port is set to `r1` (field A). `MARPC`: the MMU/data card's memory address register takes the shadow PC, the next instruction's address. | the result and `r1` held for the late write; next: FETCH |
 | (4) | the next FETCH | In phases 0–2, `r1` is written. | |
 
 **`LW r1, 8(r2)`**, load the word at `r2` + 8 into `r1` (3 cycles):
@@ -508,16 +510,16 @@ the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.s
 |---|---|---|---|
 | 1 | FETCH | as for ADD | IR ← the instruction; PC ← PC + 4 |
 | 2 | step 1 | Bus A = `r2`; the address adder adds 8; the sum goes on R | the memory address register (on the MMU/data card) ← `r2` + 8 |
-| 3 | step 2, END | The local link says LOAD, word. The MMU/data card translates the address, runs the bus cycle, and puts the word on R, about 220 ns into the cycle. The write port is set to `r1`. | `r1` latched for the late write |
+| 3 | step 2, END | The local link says LOAD, word. The MMU/data card translates the address, runs the bus cycle, and puts the word on R, about 220 ns into the cycle. The write port is set to `r1`. | `r1` held for the late write |
 
 In cycle 3 the MMU/data card runs a bus cycle; the bus's side of it is drawn on
 [the backplane's page](backplane-how-it-works.md), section 3. The CPU card sees none of it. Either the word arrives on
 R before the commit, or `STALL` holds the commit off, because a slow card has asked for more time or because another
 card is using the bus.
 
-If the load **faults** (its page is not in memory, say), the MMU/data card raises `FAULT` in cycle 3. The abort
-cancels the write to `r1`, the cause is latched, and the next microword is the TRAP sequence. The saved PC points at
-this same load, so it runs again once the operating system has dealt with the fault.
+If the load **faults** (its page is not in memory, say), the MMU/data card raises `FAULT` in cycle 3. The abort cancels
+the write to `r1`, the cause is held in the cause register, and the next microword is the TRAP sequence. The saved PC
+points at this same load, so it runs again once the operating system has dealt with the fault.
 
 **`BEQ r1, r2, label`**, branch if `r1` equals `r2` (4 cycles if the branch is taken, 3 if it is not):
 

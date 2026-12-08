@@ -74,9 +74,9 @@ serial ports run from their own 1.8432 MHz oscillator, and the RTC and the Pico 
   part and connection).
 - A **register** is a group of flip-flops that holds a value; a device's registers are the values a program reads and
   writes to control it. A **flag** is a one-bit register, set to say that something has happened.
-- The 74HCT574 and 74HCT374 are registers that take in a byte on a clock edge and hold it; this page calls them
-  **latches**, as the other card pages do (strictly, they are edge-triggered registers: a datasheet's "latch", such as
-  the 74HCT573, is transparent while its enable is high).
+- The 74HCT574 and 74HCT374 are registers that take in a byte on a clock edge and hold it. (They are often called
+  latches, but a **latch**, strictly, is a chip whose outputs follow its inputs while it is enabled, such as the
+  74HCT573; on this page the word is used only for the clock chip's own way of taking in a register number.)
 - A **buffer** passes signals one way and can be switched off (its outputs then let go of the wires); a
   **transceiver** (the 74HCT245) is a buffer that can point either way.
 - A **decoder** turns a number on a few inputs into one active output out of many. A **select** is a line that tells one
@@ -226,10 +226,10 @@ low it raises `CRD` (a read of this card); if `-MWR` is low, it raises `CWR` (a 
 when all four are.
 For a byte, it also gives the lane's number: the byte's place in its word.
 
-**Which register? (GALs IODEC1, IODEC2).** From address bits 7 to 2 and the lane, they make one select line per register,
-or per device for the UARTs, the USB modules and the RTC, whose own register number comes from the address and the
-lane: one for each UART, each USB module, the RTC, the ports, the timer's three registers and so on.
-Every select also needs the right size, so a wrong size selects nothing, and nothing answers.
+**Which register? (GALs IODEC1, IODEC2).** From address bits 7 to 2 and the lane, they make one select line per
+register, or per device for the UARTs, the USB modules and the RTC, whose own register number comes from the address and
+the lane: one for each UART, each USB module, the RTC, the ports, the timer's three registers and so on. Every select
+also needs the right size, so a wrong size selects nothing, and nothing answers.
 
 **The byte bus.** All the byte devices (the UARTs, the RTC, the USB modules, the ports, the mailbox) share one 8-bit
 bus on the card, `ID0`–`ID7`. Four 74HCT245 transceivers, one per lane, join it to the backplane's data lines; GAL
@@ -270,13 +270,13 @@ line](images/io-card-byte-timing.svg)
 1. **Clock 1.** The MMU/data card puts the address on the bus and pulls `-MRD` or `-MWR` (about 110 ns into the cycle).
    The decode selects the register, and IOSTB pulls `-ACK` and `-WAIT` low. When `CLK` falls, half way through the
    clock, IOSTB pulls `-RD` or `-WR` low.
-2. **The end of clock 1.** The MMU/data card sees `-WAIT` low at the rising edge of `CLK`, so it stretches the
-   cycle by one more clock, keeping the same address, strobe and data on the bus. It also holds the CPU back, so that the
-   CPU waits for the result. At the same edge GAL IOSTB sets **`W1`**, a flip-flop meaning "this is the
-   second clock"; with `W1` set, IOSTB lets `-WAIT` go high.
-3. **Clock 2.** `-WAIT` is high, so this clock is the last. For a write, `-WR` goes high half way through: the chip takes
-   the data on that rising edge of `-WR`, with half a clock still to go before the data changes. For a read, `-RD` stays
-   low to the end, so the byte is still on the bus when the MMU/data card takes it.
+2. **The end of clock 1.** The MMU/data card sees `-WAIT` low at the rising edge of `CLK`, so it stretches the cycle by
+   one more clock, keeping the same address, strobe and data on the bus. It also holds the CPU back, so that the CPU
+   waits for the result. At the same edge GAL IOSTB sets **`W1`**, a flip-flop meaning "this is the second clock"; with
+   `W1` set, IOSTB lets `-WAIT` go high.
+3. **Clock 2.** `-WAIT` is high, so this clock is the last. For a write, `-WR` goes high half way through: the chip
+   takes the data on that rising edge of `-WR`, with half a clock still to go before the data changes. For a read, `-RD`
+   stays low to the end, so the byte is still on the bus when the MMU/data card takes it.
 4. **The end of clock 2** ends the cycle: the MMU/data card takes a read's data at that edge and lets go of the bus, the
    strobe goes high, and `W1` clears.
 
@@ -370,13 +370,13 @@ operating system's driver resets each module with the module's own reset command
 Networking needs a lot of software, so the P32W hands it to a small computer: a **Raspberry Pi Pico 2 W** (A1), wired to
 a **WIZ850io** module (A2), which is a W5500 Ethernet chip with its RJ45 socket. The Pico runs its own program (its
 firmware) and talks to the WIZ850io over SPI (a simple four-wire serial link). The P32W and the Pico talk through a
-**mailbox**: two one-byte latches and a few flags.
+**mailbox**: two one-byte registers and a few flags.
 
-![The mailbox. On the left the card's byte bus. Along the top, the request path: the request latch U62 (a 74HCT574,
+![The mailbox. On the left the card's byte bus. Along the top, the request path: the request register U62 (a 74HCT574,
 written by a write of NDATA), then U63, a 74LVC244 at 3.3 V that drives the Pico's data pins PD0-PD7 (GP0-GP7) while the
 Pico holds -PRD low; a red line from the Pico, -PRD (GP8), turns U63 on. Below it, the reply path: from PD0-PD7 into the
-reply latch U64 (a 74HCT574), read onto the byte bus by a read of NDATA; a red line from the Pico, PWR (GP9), clocks it.
-On the right, the Pico (A1) and, below it, the WIZ850io (A2), joined by SPI. At the bottom, GAL MBOX holds the flags
+reply register U64 (a 74HCT574), read onto the byte bus by a read of NDATA; a red line from the Pico, PWR (GP9), clocks
+it. On the right, the Pico (A1) and, below it, the WIZ850io (A2), joined by SPI. At the bottom, GAL MBOX holds the flags
 TXE, RXF and IEN and makes the RESET pulse, clocked by CLK; TXE and RXF go to the Pico (GP10, GP11) through U66, a
 CD74HC4050 at 3.3 V; the Pico's -PRD and PWR come back into MBOX, synchronised, the leading edge only; READY and ATTN
 (GP12, GP13) come back to U65, a 74HCT244 that puts NSTAT on the byte bus, together with RXF, TXE and IEN from MBOX. A
@@ -385,25 +385,25 @@ dashed line divides the 5 V side, the P32W's, from the 3.3 V side: U63, U66 and 
 | Register | Read | Write |
 |---|---|---|
 | **NDATA** (`FF52`) | the Pico's reply byte | a request byte for the Pico |
-| **NSTAT / NCTRL** (`FF53`) | NSTAT: bit 0 **RXF** (a reply byte is waiting), 1 **TXE** (the request latch is empty), 2 **ATTN** (the Pico wants attention), 3 **IEN** (interrupts on), 7 **READY** (the Pico's firmware is running) | NCTRL: bit 3 IEN; bit 7 RESET (resets the Pico) |
+| **NSTAT / NCTRL** (`FF53`) | NSTAT: bit 0 **RXF** (a reply byte is waiting), 1 **TXE** (the request register is empty), 2 **ATTN** (the Pico wants attention), 3 **IEN** (interrupts on), 7 **READY** (the Pico's firmware is running) | NCTRL: bit 3 IEN; bit 7 RESET (resets the Pico) |
 
 **Sending a byte to the Pico.**
 
-1. The P32W checks that TXE is 1, then writes the byte to NDATA. The byte goes into the request latch, and GAL MBOX
-   clears TXE: the latch is full.
-2. The Pico sees TXE go to 0 on its GP10 pin. It pulls `-PRD` low; that turns on U63, which puts the latch's byte on
+1. The P32W checks that TXE is 1, then writes the byte to NDATA. The byte goes into the request register, and GAL MBOX
+   clears TXE: the register is full.
+2. The Pico sees TXE go to 0 on its GP10 pin. It pulls `-PRD` low; that turns on U63, which puts the register's byte on
    the Pico's data pins, and the Pico reads it.
-3. When `-PRD` goes low, MBOX sets TXE again: the latch is free for the next byte. The Pico may still be holding
+3. When `-PRD` goes low, MBOX sets TXE again: the register is free for the next byte. The Pico may still be holding
    `-PRD` low at that moment, so in principle the P32W could write the next byte while the Pico is still reading the
    last one. In practice it cannot be that quick: TXE rises only one to two clocks (333 to 667 ns) after `-PRD` falls,
    because of the synchroniser below, and the P32W then has to read NSTAT, test the bit and run a store before the
-   latch changes, several more clocks. The Pico reads its pins within a few tens of nanoseconds of pulling `-PRD` low,
-   so its firmware must simply take the byte at once, before doing anything else, and then let `-PRD` go. The
+   register changes, several more clocks. The Pico reads its pins within a few tens of nanoseconds of pulling `-PRD`
+   low, so its firmware must simply take the byte at once, before doing anything else, and then let `-PRD` go. The
    firmware is not written yet; this is a rule for it.
 
 **A reply.**
 
-1. The Pico puts a byte on its data pins and raises `PWR`, which clocks it into the reply latch; MBOX sets RXF.
+1. The Pico puts a byte on its data pins and raises `PWR`, which clocks it into the reply register; MBOX sets RXF.
 2. The P32W sees RXF = 1 and reads NDATA; the read clears RXF.
 
 **ATTN and the interrupt.** The Pico raises ATTN when it wants the P32W's attention. If IEN is 1, MBOX passes that on as
@@ -420,8 +420,8 @@ one clock, so each strobe acts exactly once, however long the Pico holds it.
 The Pico runs at 3.3 V, the card at 5 V. U63 (a 74LVC244, which runs at 3.3 V and accepts 5 V inputs) and U66 (a
 CD74HC4050 buffer at 3.3 V) bring the card's signals down to 3.3 V for the Pico; the Pico's 3.3 V outputs go straight
 into 74HCT parts, which read anything above 2 V as a 1. Until the Pico's firmware is running, resistors hold its lines
-inactive and READY reads 0. A RESET (NCTRL bit 7, or the bus's reset) holds the Pico's RUN pin low for about 15 µs, which
-restarts it.
+inactive and READY reads 0. A RESET (NCTRL bit 7, or the bus's reset) holds the Pico's RUN pin low for about 15 µs,
+which restarts it.
 
 ## 11. The ports
 
@@ -605,8 +605,8 @@ Details are in section 16 of [the I/O card: theory of operation](io-card-theory.
   but the programmer's guide's list of `FFF4` bits leaves bit 5 out, the emulators have no bit 5 and answer level 5
   with `0xFF`, and the simulation does not model the RTC's request. Whether the RTC is meant to interrupt is an open
   question (see the theory page); until it is settled, its level 5 and bit 5 on this page are provisional.
-- **The RTC's register number.** An earlier design raised AS sooner, and a brief glitch in the decode made it fall early,
-  so the chip latched a wrong number. The timing in section 8 is the fix (D65); it has been checked only in
+- **The RTC's register number.** An earlier design raised AS sooner, and a brief glitch in the decode made it fall
+  early, so the chip latched a wrong number. The timing in section 8 is the fix (D65); it has been checked only in
   simulation.
 - Anything that needs a real card on the bench: the serial ports at speed, the USB modules with real sticks, the Pico's
   firmware with a real network.

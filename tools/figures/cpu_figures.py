@@ -327,11 +327,11 @@ def late_write():
     y, hi, lo = t.signal("R", [(0, 4, "x"), (4, 8, "bus"), (8, 13.3, "x"), (13.3, 16, "bus")], DATA)
     f.text(t.X(6), (hi + lo) / 2 + 4, "r2 + r3", size=12, anchor="middle", weight="bold")
     f.text(t.X(14.65), (hi + lo) / 2 + 4, "next instruction", size=11, anchor="middle", color=MUTED)
-    y, hi, lo = t.signal("write latch", [(0, 8, "bus"), (8, 16, "bus")], AREA["regs"][0])
+    y, hi, lo = t.signal("write registers", [(0, 8, "bus"), (8, 16, "bus")], AREA["regs"][0])
     f.text(t.X(4), (hi + lo) / 2 + 4, "from step 1: nothing to write", size=12, anchor="middle", color=MUTED)
     f.text(t.X(12), (hi + lo) / 2 + 4, "r1's new value, the address 1, \"write\"", size=12, anchor="middle",
            weight="bold")
-    t.signal("-WE", [(0, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL, note=("only when the latch says \"write\"", 10.1))
+    t.signal("-WE", [(0, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL, note=("only when the write registers say \"write\"", 10.1))
     y, hi, lo = t.signal("RAM address", [(0, 3, "bus"), (3, 8, "bus"), (8, 11, "bus"), (11, 16, "bus")],
                          AREA["regs"][0])
     f.text(t.X(1.5), (hi + lo) / 2 + 4, "(no write)", size=11, anchor="middle", color=MUTED)
@@ -340,16 +340,16 @@ def late_write():
     f.text(t.X(13.5), (hi + lo) / 2 + 4, "read: not used", size=12, anchor="middle", color=MUTED)
     t.signal("-WSTB", [(0, 1, 1), (1, 2, 0), (2, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL,
              note=("every cycle", 2.1))
-    # the value's path: R into the latch at the commit, the latch into the RAM at -WE
+    # the value's path: R into the write registers at the commit, then into the RAM at -WE
     yR, yL, yW = 150 + 56 + 22, 150 + 2 * 56 + 22, 150 + 3 * 56 + 22
     f.wire([(t.X(7.6), yR + 14), (t.X(8.3), yL - 6)], DATA, 2.5)
     f.wire([(t.X(9.5), yL + 18), (t.X(9.5), yW - 12)], DATA, 2.5)
-    f.text(24, 578, "R is ready only late in its cycle, while the RAMs are reading. So at the commit latches keep it, with "
+    f.text(24, 578, "R is ready only late in its cycle, while the RAMs are reading. So at the commit the write registers keep it, with "
                     "the register's number and \"write\", and the RAMs write it", size=13)
     f.text(24, 598, "in the next cycle's phases 0-2, before that cycle's reads. -WSTB pulses every cycle; -WE, the "
-                    "RAMs' write, only after a commit that latched \"write\".", size=13)
+                    "RAMs' write, only after a commit that kept \"write\".", size=13)
     t.key(24, 634)
-    f.legend(24, 662, [("wire", DATA, "the value's path: into the latch at the commit, into the RAMs at -WE")],
+    f.legend(24, 662, [("wire", DATA, "the value's path: into the write registers at the commit, into the RAMs at -WE")],
              size=12)
     f.save(out("late-write.svg"))
 
@@ -442,7 +442,7 @@ def worked_example():
         ("ADD r1, r2, r3", "3 cycles, 1 \u00b5s", [
             ("mmu", "FETCH", ["the MMU/data card", "reads the instruction"]),
             ("arith", "step 1", ["bus A = r2, bus B = r3;", "the ALU starts: ADD"]),
-            ("arith", "step 2, END", ["R = the ALU's result,", "latched for r1"]),
+            ("arith", "step 2, END", ["R = the ALU's result,", "held for r1"]),
             ("regs", "(next FETCH)", ["phases 0-2:", "r1 is written"])]),
         ("LW r1, 8(r2)", "3 cycles", [
             ("mmu", "FETCH", ["as above"]),

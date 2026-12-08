@@ -68,10 +68,11 @@ when the CPU card is out, and for clocking the CPU card a step at a time.
   are faster families, used where the card must keep up with its 24 MHz oscillator; LVC runs at 3.3 V and joins the Pico
   to the 5 V card. A **GAL** is a small programmable logic chip (here the ATF22V10C): some gates and a few flip-flops,
   whose logic is written as equations in the netlist (the list of every part and connection).
-- A **register** is a group of flip-flops that holds a value. A **latch** here is a register that takes in its inputs
-  on a clock edge and holds them (the 74ACT574 and 74HCT574). A **buffer** (the 74HCT541) passes eight signals one way
-  and can be switched off, its outputs then letting go of the wires. A **counter** (the 74F161) is a register that adds
-  1 on a clock edge.
+- A **register** is a group of flip-flops that holds a value; the 74ACT574 and 74HCT574 are register chips that take in
+  their inputs on a clock edge and hold them. (Such chips are often called latches, but a **latch**, strictly, is a chip
+  whose outputs follow its inputs while it is enabled; on this page only the TIL311 digits have one.) A **buffer** (the
+  74HCT541) passes eight signals one way and can be switched off, its outputs then letting go of the wires. A
+  **counter** (the 74F161) is a register that adds 1 on a clock edge.
 - **Three-state**: an output that can drive its line high or low, or let go of it. **Open-collector**: an output that
   can only pull its line low (the 7406). A resistor (a **pull-up**) holds the line high when nothing pulls it, so
   several cards can share one line.
@@ -208,7 +209,7 @@ copy of each.
 | 2 | GSYS: reset, the requests, `-FAST`, the grants | SCLKSEL: sample at 12 MHz, not on `CLK` | GO: a DMA cycle not yet done |
 | 3 | GLR: the result bus `LR0`–`LR31` | SETUP: the trigger RAMs being written | ACT: a capture running |
 | 4 | GJ3: the CPU card's control lines on J3 | TNOW: trigger now | DONE: the capture has finished |
-| 5 | ALONE: the card runs the bus | LIVE: the slices show the latches, not the RAMs | ARM: armed, not yet running |
+| 5 | ALONE: the card runs the bus | LIVE: the slices show the sample registers, not the RAMs | ARM: armed, not yet running |
 | 6 | ODACK: pull `-ACK` low | DMAWR: a DMA cycle is a write | TRIG: the trigger condition, now |
 | 7 | ODWAIT: pull `-WAIT` low | XCLKEN: the CPU card on the card's `XCLK` | SNAP: the clock after a DMA cycle |
 
@@ -226,7 +227,7 @@ used for the areas in every picture on this page.
 <thead><tr><th>Colour</th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
-<td><b>The capture slices</b></td><td>22 × 74ACT574 sample latches; 22 × CY7C199 capture RAMs (32K × 8); 22 × 74HCT541 (one in each slice; the slices' three capture chips are U18–U20, U22–U24, … U100–U102)</td>
+<td><b>The capture slices</b></td><td>22 × 74ACT574 sample registers; 22 × CY7C199 capture RAMs (32K × 8); 22 × 74HCT541 (one in each slice; the slices' three capture chips are U18–U20, U22–U24, … U100–U102)</td>
 <td>Record all 167 lines, sample after sample, in a ring of 32,768 samples; give them to the Pico.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>The drive registers</b></td><td>19 × 74HCT574 (U21, U25, … U93: one in each of slices 0–18); U139, U141, U142 7406; U140 74HCT273 (the interrupt register)</td>
@@ -259,21 +260,21 @@ slices fill most of the board in columns, the drive registers in the lower rows 
 ![The block diagram, drawn as the card stands. Along the bottom, the bus connectors J1, J2 and J3 with their lines: the
 address and BE0-BE3 (blue), the data D0-D31 (green), the strobes, -ACK, -WAIT, CLK, -RES, -IRQ0-7 and every -BREQ and
 -BGNT (red), and the local link LR0-31 with the CPU card's control lines, FAULT, STALL, -CPUIN and -MMUIN (black): 167
-lines sampled. Every line goes up into the 22 slices (teal, at the right), each a 74ACT574 latch, a CY7C199 RAM and a
-74HCT541 to the local bus, with a 74HCT574 drive register in slices 0-18 (pink, inside). A2-A31 and the strobes -MRD,
--MWR and -IACK go to the trigger (yellow, in the middle), which sends TRIG to the slices' capture control. The control
-logic (violet, at the left), joined to the bus both ways, takes CLK, -CLK and -BGNT0 in and gives CLK and -CLK (alone),
-XCLK and -XCLKEN out; it sends the sample clock, the write, the capture address and the drive enables to the slices,
-SETUP to the trigger, and the open-collector controls to U139, U141 and U142, the 7406s (pink), which pull -ACK, -WAIT,
--LOCK, -IRQ0-7, -BREQ0 and PWROK. Across the middle runs the card's local bus (XD0-7, XA0-6, -XWR, -XRD), in the host
-link's orange, joining the control logic, the trigger's setup, the slices, the host link above (the Pico and a 74LVC245,
-orange, with its USB to the front edge) and the status digits (grey, the front edge, at the top
+lines sampled. Every line goes up into the 22 slices (teal, at the right), each a 74ACT574 sample register, a CY7C199
+RAM and a 74HCT541 to the local bus, with a 74HCT574 drive register in slices 0-18 (pink, inside). A2-A31 and the
+strobes -MRD, -MWR and -IACK go to the trigger (yellow, in the middle), which sends TRIG to the slices' capture control.
+The control logic (violet, at the left), joined to the bus both ways, takes CLK, -CLK and -BGNT0 in and gives CLK and
+-CLK (alone), XCLK and -XCLKEN out; it sends the sample clock, the write, the capture address and the drive enables to
+the slices, SETUP to the trigger, and the open-collector controls to U139, U141 and U142, the 7406s (pink), which pull
+-ACK, -WAIT, -LOCK, -IRQ0-7, -BREQ0 and PWROK. Across the middle runs the card's local bus (XD0-7, XA0-6, -XWR, -XRD),
+in the host link's orange, joining the control logic, the trigger's setup, the slices, the host link above (the Pico and
+a 74LVC245, orange, with its USB to the front edge) and the status digits (grey, the front edge, at the top
 left)](images/debug-card-block-diagram.svg)
 
-Two paths cross the card. **Up** from the bus: every one of the 167 lines goes into a slice's sample latch, and the
-capture logic decides when the latches take a sample and when the RAMs store it. **Across**, on the local bus: the
-Pico writes the controls and the drive registers, reads the samples back, and fills the trigger RAMs. In DRIVE a third
-path runs **down**: the drive registers onto the bus, each group switched on by GAL DBDRV as section 2 describes.
+Two paths cross the card. **Up** from the bus: every one of the 167 lines goes into a slice's sample register, and the
+capture logic decides when the sample registers take a sample and when the RAMs store it. **Across**, on the local bus:
+the Pico writes the controls and the drive registers, reads the samples back, and fills the trigger RAMs. In DRIVE a
+third path runs **down**: the drive registers onto the bus, each group switched on by GAL DBDRV as section 2 describes.
 
 The card has five GALs of control, each with one job:
 
@@ -292,9 +293,9 @@ A sixth, **DBTRIG**, makes the trigger (section 7).
 The card cuts its 167 lines into **22 slices of up to eight** (slices 8, 10 and 21 are not full). The register number of
 a slice's drive register and of its sample is the slice's number in hex. Every slice is the same little circuit:
 
-![Above, one slice, slice 0 drawn (D0-D7): eight lines in to U18, a 74ACT574 sample latch that takes the lines at each
-sample; the slice's own 8-bit bus from it to U19, a CY7C199 capture RAM (32K x 8, one sample an address) addressed by
-CA14-0, the capture address shared by all the slices; then U20, a 74HCT541, onto the local bus XD0-7 for the Pico to
+![Above, one slice, slice 0 drawn (D0-D7): eight lines in to U18, a 74ACT574 sample register that takes the lines at
+each sample; the slice's own 8-bit bus from it to U19, a CY7C199 capture RAM (32K x 8, one sample an address) addressed
+by CA14-0, the capture address shared by all the slices; then U20, a 74HCT541, onto the local bus XD0-7 for the Pico to
 read. Below, U21, a 74HCT574 drive register (slices 0-18 only), loaded from XD0-7 and driving the same eight lines while
 its group is enabled. Below that, all 22 slices in a row as tall teal columns, each numbered and labelled with its
 lines, and at its foot its drive group in pink: 0-3 D (D0-31); 4-8 BUS (A2-31, BE0-3, -MRD, -MWR, -IACK); 9-10 SYS
@@ -302,16 +303,16 @@ lines, and at its foot its drive group in pink: 0-3 D (D0-31); 4-8 BUS (A2-31, B
 19-21 none, no drive register, though 7406s of their own pull some of their lines (PWROK, -LOCK, -IRQ0-7, -BREQ0,
 -BGNT0, -ACK, -WAIT, FAULT, FC0-3, STALL, -CPUIN, -MMUIN)](images/debug-card-slices.svg)
 
-- a **sample latch** (74ACT574) takes the eight lines at each edge of the sample clock;
+- a **sample register** (74ACT574) takes the eight lines at each edge of the sample clock;
 - a **capture RAM** (CY7C199, 32K × 8) beside it on the slice's own 8-bit bus stores one sample at each address;
 - a **buffer** (74HCT541) lets the Pico read the slice's bus;
 - in slices 0 to 18, a **drive register** (74HCT574), written by the Pico, can put a value onto the same eight lines in
   DRIVE.
 
-**Who drives a slice's bus.** The latch and the RAM share it. While a capture runs, the latch drives it and the RAM
-stores what it shows. Afterwards the RAM drives it, showing the sample at the capture address, and the Pico reads the
-stored samples through the buffer. With LIVE set the latch drives it at all times, so the Pico reads the lines as they
-were at the last sample.
+**Who drives a slice's bus.** The sample register and the RAM share it. While a capture runs, the sample register drives
+it and the RAM stores what it shows. Afterwards the RAM drives it, showing the sample at the capture address, and the
+Pico reads the stored samples through the buffer. With LIVE set the sample register drives it at all times, so the Pico
+reads the lines as they were at the last sample.
 
 | Slice | Its lines, bit 0 first | Drive group |
 |---|---|---|
@@ -354,11 +355,11 @@ half period that follows, and CA moves on by one after each write. CA has 15 bit
 ![The capture as a ring of 32,768 addresses (CA14-0), the write position going round clockwise. A yellow arc, the n
 samples after the trigger, runs from a red mark, the trigger's sample, to a second red mark, the stop: CA. The rest of
 the ring, teal, holds the samples kept from before the trigger. Beside it four steps: 1, ARM: every sample edge the
-latches take all 167 lines and the RAMs write them at CA, which steps by one; at 32,768 it goes back to 0, the oldest is
-overwritten, and bit 7 of register 42 says the ring has wrapped. 2, the trigger: a bus cycle at an address a pattern
-matches; from that edge the post-trigger counter counts. 3, n samples later, DONE: the capture stops; CA points one past
-the last sample written, and the trigger's sample is at CA - n - 1. 4, reading back, oldest first: from CA round to CA -
-1 if the ring wrapped, from 0 if not](images/debug-card-ring.svg)
+sample registers take all 167 lines and the RAMs write them at CA, which steps by one; at 32,768 it goes back to 0, the
+oldest is overwritten, and bit 7 of register 42 says the ring has wrapped. 2, the trigger: a bus cycle at an address a
+pattern matches; from that edge the post-trigger counter counts. 3, n samples later, DONE: the capture stops; CA points
+one past the last sample written, and the trigger's sample is at CA - n - 1. 4, reading back, oldest first: from CA
+round to CA - 1 if the ring wrapped, from 0 if not](images/debug-card-ring.svg)
 
 **A capture, step by step.** GAL DBCAP runs it, clocked by the sample clock:
 
@@ -419,7 +420,7 @@ card does it **one bus cycle at a time**, by DMA, through the arbiter, exactly a
 2. The Pico writes **GO** (`44`). The GO flag, status bit 2, is set.
 3. **GAL DBSEQ**, clocked by `CLK`, asks for the bus on `-BREQ0`, waits for the grant `-BGNT0`, runs exactly one bus
    cycle (longer if a slow card holds it with `-WAIT`), and lets the bus go.
-4. At the cycle's end the sample latches take every line, and in the half clock after it the capture RAMs store them
+4. At the cycle's end the sample registers take every line, and in the half clock after it the capture RAMs store them
    at CA: a **snapshot** of the cycle as it ended. So a read's data, and whether a card answered with `-ACK`, are kept.
    CA then moves on by one, so a run of DMA cycles leaves its snapshots at consecutive addresses.
 5. GO clears. The Pico, which has been reading the status until bit 2 is 0, reads the snapshot.
@@ -428,10 +429,10 @@ card does it **one bus cycle at a time**, by DMA, through the arbiter, exactly a
 DRIVE. CLK at the top, its rising edges numbered 1 to 5. GO (status bit 2) rises when the host writes it, before edge 1,
 and falls at edge 4. -BREQ0 falls at edge 1 (the card asks) and rises at edge 4. -BGNT0 falls just after edge 2 (the
 arbiter grants) and rises just after edge 5. A, BE, -MWR: the MMU/data card's until edge 2, nobody's from edge 2 to edge
-3, the debug card's from edge 3 to edge 4 (changing just after edge 3), nobody's until edge 5, then the MMU/data
-card's again. D0-D31: nobody's except from edge 3 to edge 4, the word from the card. -ACK low from a little after edge 3
-until just after edge 4: the memory card. SNAP high from edge 4 to edge 5: the latches took the lines at edge 4. A key
-explains a band as a value on the lines, grey as changing and not valid yet, a dashed line as nobody driving, and a
+3, the debug card's from edge 3 to edge 4 (changing just after edge 3), nobody's until edge 5, then the MMU/data card's
+again. D0-D31: nobody's except from edge 3 to edge 4, the word from the card. -ACK low from a little after edge 3 until
+just after edge 4: the memory card. SNAP high from edge 4 to edge 5: the sample registers took the lines at edge 4. A
+key explains a band as a value on the lines, grey as changing and not valid yet, a dashed line as nobody driving, and a
 square line as a single line high or low](images/debug-card-dma-timing.svg)
 
 | `CLK` edge | What happens |
@@ -440,7 +441,7 @@ square line as a single line high or low](images/debug-card-dma-timing.svg)
 | 1 | DBSEQ asks: `-BREQ0` goes low |
 | 2 | the arbiter, finding the bus free, grants slot 0: `-BGNT0` goes low (status bit 1). While the grant is out the MMU/data card's drivers are off |
 | 3 | the cycle: DBSEQ turns on the drive registers of the address, the byte enables and the strobe, and, for a write, the data. The memory card answers with `-ACK` |
-| 4 | the cycle ends (a card holding `-WAIT` low would hold it here): the memory card takes the write, and the latches take every line. SNAP: GO clears, `-BREQ0` is let go, the drivers turn off |
+| 4 | the cycle ends (a card holding `-WAIT` low would hold it here): the memory card takes the write, and the sample registers take every line. SNAP: GO clears, `-BREQ0` is let go, the drivers turn off |
 | 5 | SNAP ends; the arbiter takes back `-BGNT0` and the MMU/data card has the bus again |
 
 From GO to done is three or four clocks, about 1 to 1.3 µs at 3 MHz: three clocks from edge 1, and GO may come at any
@@ -506,8 +507,8 @@ a value on the lines and a square line as a single line](images/debug-card-xclk.
 
 `XCLK` and `-XCLKEN` are the card's own two lines, the only ones it drives at LISTEN: no other card drives them, so
 nothing can fight. So at LISTEN the host can step a program and record it. A capture sampling on `CLK` takes one sample
-per eight STEPs. Or LIVE with the 12 MHz sample clock lets the latches follow the lines, so between STEPs the slices
-show the lines as they stand.
+per eight STEPs. Or LIVE with the 12 MHz sample clock lets the sample registers follow the lines, so between STEPs the
+slices show the lines as they stand.
 
 ## 11. The host link and the front edge
 
@@ -651,10 +652,10 @@ card's clock, step it through one microcycle, run it at half speed, and give it 
    its own clock, so `-RES` rises only at the next `XCLK` pulse.
 4. **One phase**: `46` (STEP), from the Mac `python3 tools/dbgcard.py step`. One pulse of `XCLK`, one of the CPU's
    eight phases; nothing moves until the next STEP. `step 8` gives eight: one microcycle, one bus clock.
-5. **To watch it**: `41` ← `A4` (XCLKEN, LIVE and SCLKSEL, the 12 MHz sample clock): the latches follow the lines, so
-   between STEPs a read of any slice shows its lines as they stand. Or, with the switch at LISTEN, arm a capture as in
-   13.2, keeping XCLKEN set in every write of `41`: then each eight STEPs give one sample. (At DRIVE a capture does not
-   start: section 7.)
+5. **To watch it**: `41` ← `A4` (XCLKEN, LIVE and SCLKSEL, the 12 MHz sample clock): the sample registers follow the
+   lines, so between STEPs a read of any slice shows its lines as they stand. Or, with the switch at LISTEN, arm a
+   capture as in 13.2, keeping XCLKEN set in every write of `41`: then each eight STEPs give one sample. (At DRIVE a
+   capture does not start: section 7.)
 6. **Run at half speed**: `41` ← `82` (XCLKEN and CLKRUN): `XCLK` runs at 12 MHz, the machine at 1.5 MHz. `41` ← `80`
    stops it again.
 7. **Give the CPU card its oscillator back**: hold the reset as in step 1, then `41` ← `00` (`raw "XCLK OFF"`), then

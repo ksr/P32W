@@ -146,7 +146,7 @@ def block_diagram():
     f.wire([(650, XB + 14), (650, 308)], LB, 2.5, arrow="end")
     f.text(658, 296, "set up from the host", size=11, color=LB, weight="bold")
     # the slices
-    f.chip(840, 300, 440, 200, "capture", "the 22 slices", "each: a 74ACT574 latch, a CY7C199 RAM,",
+    f.chip(840, 300, 440, 200, "capture", "the 22 slices", "each: a 74ACT574 sample register, a CY7C199 RAM,",
            "a 74HCT541 to the local bus", size=13)
     f.area(870, 440, 380, 44, "drive", rx=5)
     f.text(1060, 467, "slices 0-18: a 74HCT574 drive register each", size=12, anchor="middle")
@@ -216,7 +216,7 @@ def slices():
     f.text(24, 100, "One slice (slice 0 drawn: D0-D7)", size=15, weight="bold")
     f.wire([(40, 200), (140, 200)], DATA, 3, arrow="end")
     f.text(40, 190, "8 lines", size=12, color=DATA, weight="bold")
-    f.chip(142, 150, 200, 100, "capture", "U18 74ACT574", "the sample latch", "takes the lines at each sample",
+    f.chip(142, 150, 200, 100, "capture", "U18 74ACT574", "the sample register", "takes the lines at each sample",
            size=13)
     f.wire([(344, 200), (440, 200)], DATA, 3, arrow="both")
     f.text(350, 190, "the slice's bus", size=11, color=DATA, weight="bold")
@@ -233,7 +233,7 @@ def slices():
     f.text(160, 372, "loaded from XD0-7; drives the same 8 lines while its group is enabled", size=12)
     f.wire([(980, 222), (980, 360), (664, 360)], DATA, 2.5, arrow="end")
     f.wire([(140, 360), (90, 360), (90, 204)], DATA, 2.5, arrow="end")
-    f.text(24, 440, "The RAM is on the slice's bus beside the latch: while a capture runs the latch drives the bus and "
+    f.text(24, 440, "The RAM is on the slice's bus beside the sample register: while a capture runs the register drives the bus and "
                     "the RAM stores it; afterwards the RAM drives it, so the Pico reads the stored samples.", size=12)
     # the strip
     f.text(24, 500, "All 22 slices", size=15, weight="bold")
@@ -262,7 +262,7 @@ def slices():
         f.text((xa + xb) / 2, 936, lab, size=12, anchor="middle", weight="bold")
     f.text(24, 972, "Slices 19 to 21 have no drive register: the lines in them that the card can pull have open-collector "
                     "7406s of their own, and CLK and -CLK come from GAL DBCLK.", size=12)
-    f.legend(24, 1010, [("wire", DATA, "data"), ("wire", ADDR, "address"), ("capture", "capture: latch, RAM, buffer"),
+    f.legend(24, 1010, [("wire", DATA, "data"), ("wire", ADDR, "address"), ("capture", "capture: sample register, RAM, buffer"),
                        ("drive", "drive register and its group")], size=12)
     f.save(out("slices.svg"))
 
@@ -301,7 +301,7 @@ def ring():
     f.text(cx, cy + 16, "(CA14-0)", size=12, anchor="middle", color=MUTED, mono=True)
     # the text on the right
     f.lines(660, 140, [("1. ARM.", {"weight": "bold"}),
-                       "   Every sample edge the latches take all 167 lines,",
+                       "   Every sample edge the sample registers take all 167 lines,",
                        "   and the RAMs write them at CA, which steps by one.",
                        "   At 32,768 it goes back to 0: the oldest is overwritten,",
                        "   and bit 7 of register 42 says the ring has wrapped.",
@@ -389,7 +389,7 @@ def dma_timing():
              note=("the word, from the card", 3.25))
     t.signal("-ACK", [(-0.4, 3.3, 1), (3.3, 4.08, 0), (4.08, 6.1, 1)], CTRL, note=("the memory card", 3.35))
     t.signal("SNAP", [(-0.4, 4.05, 0), (4.05, 5.05, 1), (5.05, 6.1, 0)], CTRL,
-             note=("the latches took the lines at edge 4", 4.1))
+             note=("the sample registers took the lines at edge 4", 4.1))
     for k in range(7):
         x = t.X(k)
         f.path("M%g,%g L%g,%g" % (x, 688, x, 696), INK, 1.5)
@@ -440,7 +440,7 @@ def regmap():
     f.text(hx, 110, "XA", size=13, weight="bold", mono=True)
     f.text(wx, 110, "a write", size=13, weight="bold")
     f.text(rx, 110, "a read", size=13, weight="bold")
-    rows = [("00-12", ("slice 0-18's drive register", "drive"), ("slice 0-18's sample (latch or RAM)", "capture")),
+    rows = [("00-12", ("slice 0-18's drive register", "drive"), ("slice 0-18's sample (register or RAM)", "capture")),
             ("13-15", ("nothing", None), ("slice 19-21's sample", "capture")),
             ("40", ("CTRL0: ALONE, the group bits, ODACK, ODWAIT", "control"), ("status: DRIVE, -BGNT0, GO, ...",
                                                                                   "control")),

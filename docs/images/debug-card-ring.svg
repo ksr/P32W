@@ -16,7 +16,7 @@
 <text x="360" y="334" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">32,768 addresses</text>
 <text x="360" y="356" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">(CA14-0)</text>
 <text x="660" y="140" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">1. ARM.</text>
-<text x="660" y="156.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   Every sample edge the latches take all 167 lines,</text>
+<text x="660" y="156.9" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   Every sample edge the sample registers take all 167 lines,</text>
 <text x="660" y="173.8" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   and the RAMs write them at CA, which steps by one.</text>
 <text x="660" y="190.7" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   At 32,768 it goes back to 0: the oldest is overwritten,</text>
 <text x="660" y="207.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">   and bit 7 of register 42 says the ring has wrapped.</text>

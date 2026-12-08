@@ -11,7 +11,7 @@
 <rect x="140" y="124" width="520" height="34" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="152" y="146" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 0-18's drive register</text>
 <rect x="690" y="124" width="520" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="702" y="146" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 0-18's sample (latch or RAM)</text>
+<text x="702" y="146" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">slice 0-18's sample (register or RAM)</text>
 <text x="40" y="187" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">13-15</text>
 <rect x="140" y="162" width="520" height="34" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text x="152" y="184" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">nothing</text>

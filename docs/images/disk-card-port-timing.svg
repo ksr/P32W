@@ -84,7 +84,7 @@
 <path d="M597.2,638 L603.2,620 L692,620 L698,638 L692,656 L603.2,656 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M698,638 L704,620 L1209.44,620 L1215.44,638 L1209.44,656 L704,656 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M1215.44,638 L1252.4,638" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="891.2" y="670" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">from the drive; then from the read latch</text>
+<text x="891.2" y="670" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">from the drive; then from the read register</text>
 <text x="24" y="701" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D0-D15</text>
 <path d="M143.6,696 L363.691,696" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
 <path d="M363.691,696 L369.691,678 L692,678 L698,696 L692,714 L369.691,714 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
@@ -92,7 +92,7 @@
 <path d="M1218.8,696 L1252.4,696" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
 <text x="891.2" y="728" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">lanes 0 and 1: CD, passed through</text>
 <path d="M876.08,500 L876.08,735" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="3 3"/>
-<text x="882.08" y="752" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">-DIOR rises: the read latch takes CD</text>
+<text x="882.08" y="752" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">-DIOR rises: the read register takes CD</text>
 <path d="M194,768 L194,776" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="194" y="792" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0</text>
 <path d="M362,768 L362,776" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
