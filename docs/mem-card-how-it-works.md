@@ -433,9 +433,10 @@ when the RAM stores the data and the MMU/data card checks -ACK](images/mem-card-
    MMU/data card looks at `-ACK` as in a read. The bus keeps the address and the data steady until just after this
    edge.
 
-**No waiting.** A slow card can stretch a bus cycle by pulling another line, `-WAIT`, low. The memory card never
-needs it: at 3 MHz the 55 ns RAM has more than 100 ns to spare, and the card has no `-WAIT` driver at all. The design
-is good for 3 MHz even if every part is as slow as its datasheet allows.
+**No waiting.** A slow card can stretch a bus cycle by pulling another line, `-WAIT`, low. The memory card
+is designed not to need it: at 3 MHz, with parts of typical speed, the 55 ns RAM has time to spare, and the card has
+no `-WAIT` driver at all. Whether a read is in time with every part as slow as its datasheet allows is being checked
+again (section 11).
 
 ## 9. The bus signals the card uses
 
@@ -468,6 +469,11 @@ The design was checked in three ways (details on [Memory card](mem-card.md), sec
   time), because the datasheets of most of these chips give no minimum delays. The write depends on the address and
   data staying steady just past the edge that ends the cycle; the design expects it, and only a built card can show
   it.
+- **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing program reported
+  every path in time, but it times only the latest-arriving path into each line, and the I/O card's slower reads hid
+  this card's. Timed on their own, with every part at its datasheet maximum, a read from this card reaches the bus's
+  data lines about 70 ns before the cycle ends, where the MMU/data card and the CPU card need about 97 ns. With typical
+  parts the read is in time with room to spare.
 - **4 MHz.** The CPU card has a jumper for 4 MHz (a 250 ns cycle). At the parts' typical speeds the design is
   expected to work there, and a simulation of the CPU, MMU/data, memory and I/O cards at 4 MHz ran its test program
   correctly; but with every part at its slowest the design is promised only at 3 MHz. Whether a given machine runs at
