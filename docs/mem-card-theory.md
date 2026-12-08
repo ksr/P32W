@@ -4,6 +4,8 @@
 D128, 2026-11-16: the `-ACK` gate a 7406), `generators/card_mem.py`. The card's summary and jumpers are in
 [the memory card](mem-card.md). D50, D52, D60, D63.
 
+The same card explained with pictures, for a first reading: [memory card: how it works](mem-card-how-it-works.md).
+
 ## 1. What the card does
 
 A memory card is a **bus slave**: it never starts a cycle, it only answers
