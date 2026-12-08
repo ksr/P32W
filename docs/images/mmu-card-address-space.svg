@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The P32W's 4 GiB address space as user mode and supervisor mode see it">
+<title>The P32W's 4 GiB address space as user mode and supervisor mode see it</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1119" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The address space: 4 GiB, seen from each mode</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">A 32-bit address reaches 4 GiB. User mode sees only the lower half, through the TLB; supervisor mode sees all of it as it is.</text>
+<text x="315" y="106" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">user mode</text>
+<text x="755" y="106" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">supervisor mode</text>
+<rect x="200" y="120" width="230" height="170" rx="0" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
+<text x="315" y="186" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">not allowed</text>
+<text x="315" y="204.2" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">a privilege fault</text>
+<rect x="200" y="290" width="230" height="170" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="315" y="346" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">translated</text>
+<text x="315" y="364.2" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">page by page,</text>
+<text x="315" y="382.4" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">through the TLB</text>
+<rect x="640" y="120" width="230" height="340" rx="0" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<path d="M640,290 L870,290" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="755" y="170" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the operating system</text>
+<text x="755" y="188.2" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">and the cards'</text>
+<text x="755" y="206.4" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">device registers</text>
+<text x="755" y="340" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the programs' pages,</text>
+<text x="755" y="358.2" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="normal">in physical memory</text>
+<text x="755" y="442" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">not translated: the address is used as it is</text>
+<text x="190" y="134" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0xFFFF_FFFF</text>
+<text x="630" y="134" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0xFFFF_FFFF</text>
+<text x="190" y="295" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x8000_0000</text>
+<text x="630" y="295" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x8000_0000</text>
+<text x="190" y="456" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0000_0000</text>
+<text x="630" y="456" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0000_0000</text>
+<text x="444" y="284" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the upper half</text>
+<text x="444" y="308" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">the lower half</text>
+<text x="24" y="500" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">MAR's top bit tells the halves apart. GAL FAULTA reads it with the mode: in user mode an access to the upper half is refused before any bus cycle.</text>
+<rect x="24" y="523" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="536" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">translated through the TLB</text>
+<rect x="259.9" y="523" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="287.9" y="536" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">refused: a privilege fault</text>
+</svg>

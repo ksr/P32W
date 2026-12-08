@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="LW r1, 8(r2): the address 0x0040_1238 followed through the TLB to the bus as 0x0012_3238">
+<title>LW r1, 8(r2): the address 0x0040_1238 followed through the TLB to the bus as 0x0012_3238</title>
+<defs><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1239" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A load, end to end: LW r1, 8(r2), in user mode, process 5</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">r2 = 0x0040_1230, so MAR = 0x0040_1238. The page 0x00401 is in the TLB, mapped to physical page 0x00123.</text>
+<circle cx="40" cy="146" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="40" y="151" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="62" y="151" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">MAR</text>
+<rect x="150" y="126" width="420" height="40" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<text x="555" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M540,132 L540,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="525" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M510,132 L510,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="495" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M480,132 L480,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="465" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M450,132 L450,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="435" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M420,132 L420,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="405" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M390,132 L390,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="375" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M360,132 L360,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="345" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M330,132 L330,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="315" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M300,132 L300,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="285" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M270,132 L270,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="255" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M240,132 L240,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="225" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M210,132 L210,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="195" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M180,132 L180,160" fill="none" stroke="#0f766e" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="165" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="570" y="126" width="180" height="40" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5"/>
+<text x="735" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M720,132 L720,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="705" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M690,132 L690,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="675" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M660,132 L660,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="645" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M630,132 L630,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="615" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M600,132 L600,160" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="585" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="750" y="126" width="360" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="2.5"/>
+<text x="1095" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1080,132 L1080,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1065" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1050,132 L1050,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1035" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1020,132 L1020,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1005" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M990,132 L990,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="975" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M960,132 L960,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="945" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M930,132 L930,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="915" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M900,132 L900,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="885" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M870,132 L870,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="855" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M840,132 L840,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="825" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M810,132 L810,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="795" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M780,132 L780,160" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="765" y="152" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="165" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">31</text>
+<text x="555" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">18</text>
+<text x="585" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">17</text>
+<text x="735" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">12</text>
+<text x="765" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">11</text>
+<text x="1095" y="118" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<text x="360" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the page number is bits 31-12, 0x00401:</text>
+<text x="360" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">all 20 are compared with the VPN</text>
+<text x="660" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the index:</text>
+<text x="660" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">000001 = entry 1</text>
+<text x="930" y="192" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the place in the page, 0x238:</text>
+<text x="930" y="207.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">passes straight through</text>
+<circle cx="40" cy="300" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="40" y="305" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="62" y="305" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">the TLB</text>
+<text x="62" y="323" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">entry 1, data half</text>
+<rect x="750.4" y="280" width="368" height="46" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<text x="934.4" y="309" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0x00401</text>
+<text x="1118.4" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">0</text>
+<text x="753.4" y="272" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">19</text>
+<rect x="603.2" y="280" width="147.2" height="46" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<text x="676.8" y="309" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">5</text>
+<text x="750.4" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">20</text>
+<text x="606.2" y="272" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">27</text>
+<rect x="235.2" y="280" width="368" height="46" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+<text x="419.2" y="309" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0x00123</text>
+<text x="603.2" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">28</text>
+<text x="238.2" y="272" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">47</text>
+<rect x="216.8" y="280" width="18.4" height="46" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="2.5"/>
+<text x="226" y="309" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="235.2" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">48</text>
+<rect x="198.4" y="280" width="18.4" height="46" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="2.5"/>
+<text x="207.6" y="309" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="216.8" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">49</text>
+<rect x="180" y="280" width="18.4" height="46" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="2.5"/>
+<text x="189.2" y="309" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="198.4" y="272" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">50</text>
+<path d="M660,228 L660,256" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<circle cx="40" cy="400" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="40" y="405" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<path d="M934.4,326 L934.4,380" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M676.8,326 L676.8,380" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="476.8" y="382" width="497.6" height="40" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="725.6" y="408" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">VPN = MAR's page number, ASID = 5 = the ASID register: MATCH</text>
+<circle cx="40" cy="478" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="40" y="483" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<rect x="150" y="456" width="740" height="46" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="520" y="485" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">aligned; user mode, lower half; valid; a load needs neither W nor X: no fault, BUSCYC</text>
+<circle cx="40" cy="590" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
+<text x="40" y="595" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="62" y="595" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">on the bus</text>
+<rect x="150" y="570" width="600" height="40" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+<text x="735" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M720,576 L720,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="705" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M690,576 L690,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="675" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M660,576 L660,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="645" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M630,576 L630,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="615" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M600,576 L600,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="585" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M570,576 L570,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="555" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M540,576 L540,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="525" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M510,576 L510,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="495" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M480,576 L480,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="465" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M450,576 L450,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="435" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M420,576 L420,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="405" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M390,576 L390,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="375" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M360,576 L360,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="345" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M330,576 L330,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="315" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M300,576 L300,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="285" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M270,576 L270,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="255" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M240,576 L240,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="225" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M210,576 L210,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="195" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M180,576 L180,604" fill="none" stroke="#6d28d9" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="165" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="750" y="570" width="360" height="40" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="2.5"/>
+<text x="1095" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1080,576 L1080,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1065" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1050,576 L1050,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1035" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M1020,576 L1020,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="1005" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M990,576 L990,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="975" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M960,576 L960,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="945" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M930,576 L930,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="915" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M900,576 L900,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="885" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M870,576 L870,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="855" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M840,576 L840,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="825" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M810,576 L810,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="795" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<path d="M780,576 L780,604" fill="none" stroke="#4b5563" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="765" y="596" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="165" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">31</text>
+<text x="555" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">18</text>
+<text x="585" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">17</text>
+<text x="735" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">12</text>
+<text x="765" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">11</text>
+<text x="1095" y="562" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<path d="M419.2,326 L419.2,454" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M419.2,504 L419.2,566" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="427.2" y="548" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">the PFN, 0x00123</text>
+<path d="M930,228 L930,246 L1170,246 L1170,540 L930,540 L930,566" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="1162" y="470" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the place in</text>
+<text x="1162" y="485.6" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">the page</text>
+<text x="630" y="636" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">0x0012_3238 goes out on A2-A31 with -MRD and all four byte enables;</text>
+<text x="630" y="652.9" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">the memory card for the bottom 16 MiB answers, and the word goes to R for r1</text>
+<rect x="24" y="713" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the TLB and its tag</text>
+<rect x="199.4" y="713" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="227.4" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the index</text>
+<rect x="308.8" y="713" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="336.8" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the checks</text>
+<rect x="424.8" y="713" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="452.8" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the physical page, to the bus</text>
+<rect x="666.2" y="713" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="694.2" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the place in the page, unchanged</text>
+<path d="M927.4,722 L953.4,722" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="959.4" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address bits</text>
+<path d="M1060.6,722 L1086.6,722" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="1092.6" y="726" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">compared</text>
+</svg>

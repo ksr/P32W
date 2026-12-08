@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="654" viewBox="0 0 1320 654" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Where the MMU/data card sits in the machine">
+<title>Where the MMU/data card sits in the machine</title>
+<defs><marker id="arr-15803d-17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-1f2328-17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-2563eb-17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-78350f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78350f"/></marker><marker id="arr-dc2626-17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1319" height="653" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Where the MMU/data card sits in the machine</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The MMU/data card is the CPU's door to memory: it runs every bus cycle the CPU needs.</text>
+<text x="960" y="70" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">Seen from the side:</text>
+<rect x="960" y="118" width="304" height="7" rx="1" fill="#d1d5db" stroke="#1f2328" stroke-width="1"/>
+<rect x="968" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="998" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1028" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+<rect x="1058" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1088" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1118" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1148" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1178" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1208" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="1238" y="80" width="3" height="38" rx="0" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.2"/>
+<text x="952" y="126" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">slot 0, the front</text>
+<text x="1272" y="126" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">slot 9</text>
+<rect x="40" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="48" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 0</text>
+<text x="95" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Debug</text>
+<text x="49" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">test equipment:</text>
+<text x="49" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">records the bus</text>
+<text x="49" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">for a Mac, and</text>
+<text x="49" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">can run bus</text>
+<text x="49" y="268" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">cycles itself</text>
+<path d="M57,395 L57,330" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-1f2328-17)" marker-start="url(#arr-1f2328-17)"/>
+<path d="M57,395 L57,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
+<rect x="156" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="164" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 1</text>
+<text x="211" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">CPU</text>
+<text x="165" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">runs the</text>
+<text x="165" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">program; makes</text>
+<text x="165" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the clock CLK</text>
+<text x="165" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">and the reset</text>
+<path d="M173,395 L173,330" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626-17)" marker-start="url(#arr-dc2626-17)"/>
+<path d="M173,395 L173,446" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<path d="M198,395 L198,330" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-1f2328-17)" marker-start="url(#arr-1f2328-17)"/>
+<path d="M198,395 L198,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
+<rect x="272" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="3.5"/>
+<text x="280" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 2</text>
+<text x="327" y="174" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">MMU/data</text>
+<text x="281" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">does the CPU's</text>
+<text x="281" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus reads and</text>
+<text x="281" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">writes; maps</text>
+<text x="281" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">its addresses</text>
+<text x="281" y="268" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">(the MMU)</text>
+<path d="M289,330 L289,395" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb-17)"/>
+<path d="M289,395 L289,410" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M314,395 L314,330" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d-17)" marker-start="url(#arr-15803d-17)"/>
+<path d="M314,395 L314,428" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M339,395 L339,330" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626-17)" marker-start="url(#arr-dc2626-17)"/>
+<path d="M339,395 L339,446" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<path d="M364,395 L364,330" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-1f2328-17)" marker-start="url(#arr-1f2328-17)"/>
+<path d="M364,395 L364,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
+<rect x="388" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="396" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 3</text>
+<text x="443" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Memory</text>
+<text x="397" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">RAM for the</text>
+<text x="397" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">first 16 MiB,</text>
+<text x="397" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">and the boot</text>
+<text x="397" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">ROM</text>
+<path d="M405,395 L405,330" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb-17)"/>
+<path d="M405,395 L405,410" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M430,395 L430,330" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d-17)" marker-start="url(#arr-15803d-17)"/>
+<path d="M430,395 L430,428" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M455,395 L455,330" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626-17)" marker-start="url(#arr-dc2626-17)"/>
+<path d="M455,395 L455,446" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<rect x="504" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="512" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 4</text>
+<text x="559" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Memory</text>
+<text x="513" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">RAM for the</text>
+<text x="513" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">next 16 MiB</text>
+<rect x="620" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="628" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 5</text>
+<text x="675" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">I/O</text>
+<text x="629" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">serial ports,</text>
+<text x="629" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the console,</text>
+<text x="629" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">timer, clock,</text>
+<text x="629" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">USB, network</text>
+<rect x="736" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="744" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 6</text>
+<text x="791" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Disk</text>
+<text x="745" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the disks; can</text>
+<text x="745" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">copy to and</text>
+<text x="745" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">from memory by</text>
+<text x="745" y="251" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">itself (DMA)</text>
+<rect x="852" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="860" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 7</text>
+<text x="907" y="174" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Video</text>
+<text x="861" y="200" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the screen,</text>
+<text x="861" y="217" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">keyboard and</text>
+<text x="861" y="234" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">mouse</text>
+<rect x="968" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="976" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 8</text>
+<text x="1023" y="174" font-size="14" fill="#57606a" text-anchor="middle" font-weight="bold">free</text>
+<text x="977" y="200" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">room for more</text>
+<text x="977" y="217" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">memory cards</text>
+<rect x="1084" y="150" width="110" height="180" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1092" y="142" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">slot 9</text>
+<text x="1139" y="174" font-size="14" fill="#57606a" text-anchor="middle" font-weight="bold">free</text>
+<rect x="30" y="396" width="1270" height="84" rx="4" fill="#fafafa" stroke="#1f2328" stroke-width="1.5"/>
+<path d="M40,410 L1208,410" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M40,428 L1208,428" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M40,446 L1208,446" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<path d="M40,466 L372,466" fill="none" stroke="#1f2328" stroke-width="4" stroke-linejoin="round"/>
+<text x="386" y="471" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">J3, the local link: slots 0, 1 and 2 only</text>
+<path d="M1216,400 L1216,476" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="1224" y="411" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">the back:</text>
+<text x="1224" y="424" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">pull-ups,</text>
+<text x="1224" y="437" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">clock</text>
+<text x="1224" y="450" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">termination,</text>
+<text x="1224" y="463" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">power in</text>
+<path d="M1292,260 L1292,394" fill="none" stroke="#78350f" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-78350f)"/>
+<text x="1286" y="226" font-size="12" fill="#78350f" text-anchor="middle" font-weight="bold">+5 V</text>
+<text x="1286" y="241" font-size="12" fill="#78350f" text-anchor="middle" font-weight="bold">supply</text>
+<text x="40" y="506" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The backplane (the bar) lies flat; each card stands in it on three 96-pin connectors, J1, J2 and J3. Each coloured line stands for many wires.</text>
+<text x="40" y="524" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Slots 3 to 9 take the memory, I/O, disk and video cards in any order: this is one arrangement.</text>
+<path d="M40,552 L66,552" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="72" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M140.2,552 L166.2,552" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="172.2" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M220.6,552 L246.6,552" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="252.6" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control: strobes, -ACK, CLK</text>
+<path d="M452.8,552 L478.8,552" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
+<text x="484.8" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the local link (J3)</text>
+<rect x="632.2" y="543" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="660.2" y="556" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the card on this page</text>
+<text x="40" y="584" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives them. Both ways: either.</text>
+<text x="40" y="610" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">It drives the address and the strobes for every card, carries the data both ways, and hears -ACK from the card that answers (slot 3, a memory card, drawn as one example).</text>
+<text x="40" y="628" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Its arbiter also decides which card may use the bus when the disk or debug card asks.</text>
+</svg>

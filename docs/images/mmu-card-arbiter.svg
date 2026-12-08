@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The bus arbiter: requests from slots 0 and 3 to 9, one grant at a time, by priority">
+<title>The bus arbiter: requests from slots 0 and 3 to 9, one grant at a time, by priority</title>
+<defs><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1179" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The arbiter: one master at a time</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">GAL ARB on this card. Each slot that may be master has its own request and grant wires.</text>
+<rect x="520" y="150" width="190" height="330" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="615" y="301.65" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">U65 GAL ARB</text>
+<text x="615" y="319.65" font-size="15" fill="#6d28d9" text-anchor="middle" font-weight="normal">the arbiter</text>
+<text x="615" y="337.65" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">clocked by CLK</text>
+<rect x="60" y="162" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="182" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 0 (debug)</text>
+<path d="M200,171 L518,171" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,184 L202,184" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<text x="300" y="166" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BREQ0 in</text>
+<text x="390" y="166" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-BGNT0 out (dashed)</text>
+<rect x="60" y="202" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="222" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 3</text>
+<path d="M200,211 L518,211" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,224 L202,224" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="242" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="262" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 4</text>
+<path d="M200,251 L518,251" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,264 L202,264" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="282" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="302" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 5</text>
+<path d="M200,291 L518,291" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,304 L202,304" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="322" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="342" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 6</text>
+<path d="M200,331 L518,331" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,344 L202,344" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="362" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="382" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 7</text>
+<path d="M200,371 L518,371" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,384 L202,384" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="402" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="422" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 8</text>
+<path d="M200,411 L518,411" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,424 L202,424" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<rect x="60" y="442" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="462" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">slot 9</text>
+<path d="M200,451 L518,451" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,464 L202,464" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arr-dc2626)"/>
+<path d="M615,120 L615,148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="623" y="126" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-LOCK: while low, no new grant</text>
+<text x="790" y="172" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Who wins, when several ask at once:</text>
+<circle cx="804" cy="204" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="209" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="826" y="209" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 0, the debug card</text>
+<circle cx="804" cy="236" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="241" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="826" y="241" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 9</text>
+<circle cx="804" cy="268" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="273" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="826" y="273" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 8</text>
+<circle cx="804" cy="300" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="305" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="826" y="305" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 7</text>
+<circle cx="804" cy="332" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="337" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="826" y="337" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 6</text>
+<circle cx="804" cy="364" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="369" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="826" y="369" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 5</text>
+<circle cx="804" cy="396" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="401" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="826" y="401" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 4</text>
+<circle cx="804" cy="428" r="11" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="804" y="433" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+<text x="826" y="433" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">slot 3</text>
+<text x="24" y="506" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At a rising edge of CLK, if no grant is out and -LOCK is high, ARB grants the first request in that order. The master keeps the bus while it holds its request;</text>
+<text x="24" y="526" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">when it lets go, its grant drops at the next edge. With no grant out the bus is this card's, for the CPU.</text>
+<path d="M24,546 L50,546" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="550" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a request (-BREQ), into ARB; the dashed line, its grant (-BGNT), back</text>
+</svg>

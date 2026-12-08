@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="830" viewBox="0 0 1240 830" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The timing of a load through the MMU/data card in one microcycle">
+<title>The timing of a load through the MMU/data card in one microcycle</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1239" height="829" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A load in one microcycle: 333 ns at 3 MHz</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">From the commit that loads MAR to the commit that takes the data. Design times from the parts' datasheets; the card is not built.</text>
+<path d="M194,130 L194,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M312,130 L312,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M430,130 L430,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M548,130 L548,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M666,130 L666,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M784,130 L784,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M902,130 L902,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1020,130 L1020,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1138,130 L1138,690" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="253" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="371" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="489" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="607" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="725" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="843" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="961" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="1079" y="122" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold"></text>
+<text x="24" y="180" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">CCLK</text>
+<path d="M146.8,194 L194,194" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M194,156 L666,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M666,194 L1138,194" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,156 L1185.2,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M194,156 L194,194" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M666,156 L666,194" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,156 L1138,194" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="205.8" y="208" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the commit</text>
+<text x="24" y="240" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">MAR</text>
+<path d="M146.8,235 L152.8,216 L258.807,216 L264.807,235 L258.807,254 L152.8,254 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M264.807,235 L270.807,216 L1179.2,216 L1185.2,235 L1179.2,254 L270.807,254 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="276.607" y="268" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">valid at 25 ns</text>
+<text x="24" y="300" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TLB entry</text>
+<path d="M146.8,295 L152.8,276 L301.291,276 L307.291,295 L301.291,314 L152.8,314 Z" fill="#e5e7eb" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M307.291,295 L313.291,276 L1179.2,276 L1185.2,295 L1179.2,314 L313.291,314 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="319.091" y="328" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">out at 40 ns</text>
+<text x="24" y="360" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">BUSCYC</text>
+<path d="M146.8,374 L448.905,374" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M448.905,336 L1185.2,336" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M448.905,336 L448.905,374" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="460.705" y="388" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">MATCH, no fault: 90 ns</text>
+<text x="24" y="420" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A2-A31</text>
+<path d="M146.8,415 L152.8,396 L499.551,396 L505.551,415 L499.551,434 L152.8,434 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M505.551,415 L511.551,396 L1179.2,396 L1185.2,415 L1179.2,434 L511.551,434 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="517.351" y="448" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the physical address on the bus: 110 ns</text>
+<text x="24" y="480" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MRD</text>
+<path d="M146.8,456 L505.551,456" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M505.551,494 L1138,494" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,456 L1185.2,456" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M505.551,456 L505.551,494" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,456 L1138,494" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="517.351" y="508" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the strobe</text>
+<text x="24" y="540" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-ACK</text>
+<path d="M146.8,516 L590.52,516" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M590.52,554 L1138,554" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,516 L1185.2,516" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M590.52,516 L590.52,554" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,516 L1138,554" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="602.32" y="568" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">the memory card answers</text>
+<text x="24" y="600" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D0-D31</text>
+<path d="M146.8,595 L590.52,595" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M590.52,595 L596.52,576 L754.457,576 L760.457,595 L754.457,614 L596.52,614 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M760.457,595 L766.457,576 L1132,576 L1138,595 L1132,614 L766.457,614 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1138,595 L1185.2,595" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="772.257" y="628" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">data: 200 ns</text>
+<text x="24" y="660" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">R</text>
+<path d="M146.8,655 L152.8,636 L811.102,636 L817.102,655 L811.102,674 L152.8,674 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M817.102,655 L823.102,636 L1155.6,636 L1161.6,655 L1155.6,674 L823.102,674 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="828.902" y="688" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">steered onto R: 220 ns</text>
+<path d="M194,694 L194,702" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="194" y="718" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0</text>
+<path d="M505.551,694 L505.551,702" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="505.551" y="718" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">110</text>
+<path d="M760.457,694 L760.457,702" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="760.457" y="718" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">200</text>
+<path d="M1138,694 L1138,702" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1138" y="718" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">333 ns</text>
+<text x="24" y="760" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-ACK at 140 ns is the memory card's two GAL delays after the strobe. A slow card would also pull -WAIT, and the whole microcycle would repeat.</text>
+<path d="M24,800 L30,791 L58,791 L64,800 L58,809 L30,809 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="72" y="805" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
+<path d="M224,800 L230,791 L258,791 L264,800 L258,809 L230,809 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="272" y="805" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
+<path d="M444,800 L484,800" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="492" y="805" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
+<path d="M664,791 L678,791 L678,809 L704,809" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="712" y="805" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+</svg>
