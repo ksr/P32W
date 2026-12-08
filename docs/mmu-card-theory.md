@@ -197,9 +197,9 @@ wants it **right-aligned on R**, sign- or zero-extended (`load_extract()`).
 
 | R's byte | Comes from | Through |
 |---|---|---|
-| 0 (R7:0) | the addressed lane: MAR[1:0]'s for a byte, lane 0 or 2 for a halfword, lane 0 for a word | four 74HCT253 (dual 4:1) |
-| 1 (R15:8) | lane 1 (a halfword at 0, a word), lane 3 (a halfword at 2), the fill (a byte), or **the vector** D7:0 (the acknowledge cycle) | four 74HCT253 |
-| 2–3 (R31:16) | lanes 2–3 (a word), or the fill | four 74HCT257 |
+| 0 (R7:0) | the addressed lane: MAR[1:0]'s for a byte, lane 0 or 2 for a halfword, lane 0 for a word | four 74F253 (dual 4:1) |
+| 1 (R15:8) | lane 1 (a halfword at 0, a word), lane 3 (a halfword at 2), the fill (a byte), or **the vector** D7:0 (the acknowledge cycle) | four 74F253 |
+| 2–3 (R31:16) | lanes 2–3 (a word), or the fill | four 74F257 |
 
 **The fill** is 0, or for a signed load the sign bit (R7 for a byte, R15
 for a halfword), which STEER reads back from R itself.
@@ -275,7 +275,7 @@ the static timing pass, [timing.md](timing.md) (D71, D72, D149), times the
 card as wired against the datasheets and finds every path meeting 3 MHz at
 the worst case*):
 
-> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). Ken chose faster parts (D162, "(a) Set B"): with the load steering in 74F and the memory card's bank select and data transceivers in 74F / 74ACT, 3 MHz passes at worst case again (40.4 ns of 41.7) and 4 MHz at typical delays (26.8 ns of 31.25); [timing.md](timing.md).
 
 | Step | Approximately |
 |---|---|

@@ -19,7 +19,7 @@ window (window 7, `0xFFFF_F000`, by default; D52), registers in the top
 
 | Address | Device | Level (default) |
 |---|---|---|
-| `FF00`–`FF07`, `FF08`–`FF0F`, `FF30`–`FF37`, `FF38`–`FF3F` | **four UARTs**, TL16C550 (1.8432 MHz clock), each on a **DB9 plug at the front edge** through a MAX232A (TXD, RXD, RTS, CTS at RS-232 levels, wired as a PC's COM port) | 2, 3, 2, 3 |
+| `FF00`–`FF07`, `FF08`–`FF0F`, `FF30`–`FF37`, `FF38`–`FF3F` | **four UARTs**, TL16C550 (1.8432 MHz clock), each on a **DE-9 plug at the front edge** through a MAX232A (TXD, RXD, RTS, CTS at RS-232 levels, wired as a PC's COM port) | 2, 3, 2, 3 |
 | `FF10` TCOUNT, `FF14` TRELOAD, `FF18` TCTRL | **the timer**: 32 bits, 1 MHz, reload, pending (words only) | 0 |
 | `FF20`, `FF21` | **the input and output ports**, 8 bits each, on 10-pin IDC headers | — |
 | `FF40`, `FF41` | **the real-time clock**, DS12C887 (D23): register number, register | 5 |
@@ -52,7 +52,7 @@ level, and the acknowledge cycle still tells them apart.
 | Block | Parts | ICs |
 |---|---|---|
 | **Bus interface** | 2 × 74HCT541 (A2–A7, BE0–3, `-MRD`, `-MWR`, `-IACK`, CLK, `-RES`: one load per line); 2 × 74HCT688 (A31–A16 all ones); GALs IOSEL (the window), IOBE (size, lane), IODEC1 (the byte devices' selects), IODEC2 (the other registers), IOSTB (strobes, byte lanes, `-ACK`); 4 × 74HCT245 (D lanes ↔ the byte bus ID0–7) | 13 |
-| **UARTs** | 4 × TL16C550, the 1.8432 MHz oscillator; 4 × MAX232A; 4 × DB9 (right angle, front edge) | 9 |
+| **UARTs** | 4 × TL16C550, the 1.8432 MHz oscillator; 4 × MAX232A; 4 × DE-9 (right angle, front edge) | 9 |
 | **Timer** | 8 × 74F163 (~TCOUNT, counting up); 4 × 74HCT374 (~TRELOAD, on the load bus LD); 12 × 74HCT540 (D → LD, LD → D, count → D, each inverting); GALs TIMDEC (the paths), TIMCTL (enable, pending, prescaler) | 26 |
 | **Status word** | 74HCT541, 74HCT125 (the devices' requests → the status bus SB), 4 × 74HCT541 (SB → D: TCTRL, `FFF4`); pull-downs | 6 |
 | **Ports** | 74HCT541 in, 74HCT574 out, 74HCT541 read-back | 3 |

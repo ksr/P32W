@@ -1980,7 +1980,7 @@ asked how it reaches J3 and the arbitration lines: "Dedicated debug slot".
 docs/io-card.md; `generators/card_io.py`.
 
 - **86 ICs, 16 GALs**, plus the Pico 2 W and the WIZ850io: four TL16C550
-  UARTs, each through a MAX232A to a DB9 plug at the front edge (D50), the 32-bit timer (P32's design: the
+  UARTs, each through a MAX232A to a DE-9 plug at the front edge (D50), the 32-bit timer (P32's design: the
   complement counting up, the reload register on a load bus, inverting
   buffers), the status word, the ports on IDC headers, the DS12C887, two
   CH376S module sockets, the network mailbox (P32's design: two latches,
@@ -2212,7 +2212,7 @@ phase of the 41.7) and about 4.9 MHz at typical delays (25.4 ns).
 > only the latest arrival into each net, and an excepted path hid the rest;
 > timing every path, **182 endpoints fail** at 3 MHz worst case (the
 > fastest worst-case clock is 2.37 MHz); 3 MHz passes at typical delays,
-> 4 MHz does not. The cure is being studied for Ken.
+> 4 MHz does not. Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.
 
 - **The I/O card's byte devices take two clocks** (UARTs, clock, USB,
   mailbox, ports, ID): GAL IOSTB's W1 register and `-WAIT` (a spare
@@ -2421,7 +2421,7 @@ reached through `-WAIT` or polling.
 - **The layout rules so far:** the I/O card's Pico with its USB port at the
   front edge; the revision printed as REV 1 (not REV A) beside the board's
   name and cottageworker.com; jumpers in a row along the bottom edge; the
-  cable connectors (DB9s, VGA) at the front edge facing out.
+  cable connectors (DE-9s, VGA) at the front edge facing out.
 
 ## D78 — A dedicated 5 V supply on screw terminals; a supervisor makes PWROK (2026-10-29; Ken: "I am going to use a dedicated +5V 30A supply ... So I think the bus card just needs heavy duty screw terminals"; agreed to the rest; "assume supply also has +12v or there is a second supply for +12")
 
@@ -2491,7 +2491,7 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
   shared nets, in rows that snake left and right. The buses that touch
   nearly every chip (D, the byte bus, MAR, R) swamp that ordering, so a
   function ends up across the whole card: on the I/O card UART 1, its
-  MAX232 and its DB9 spanned 299 × 165 mm, the bus decode 208 × 258 mm.
+  MAX232 and its DE-9 spanned 299 × 165 mm, the bus decode 208 × 258 mm.
   And every row stopped short of the whole front strip by the widest
   front part (the Pico), so the right quarter of the card stayed empty.
 - **A row per function**, the card's own (`place_rows`), placed afresh:
@@ -2499,11 +2499,11 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
     lane (its 245, status 541, the timer's 540s, 374 and 163s share the
     lane's D and load-bus lines), lane 3 to 0 so the counters' carry runs
     down; each UART's 16550, MAX232 and pump capacitors at the end of the
-    row beside its DB9; the acknowledge logic by J2; the mailbox latches,
+    row beside its DE-9; the acknowledge logic by J2; the mailbox latches,
     the 3.3 V regulator and the Pico's pull-ups beside the Pico; the nine
     74LS145s in the bottom row, each above its three level jumpers. The
-    port headers J8 / J9 now stand above the DB9s (front order J10, J11,
-    J8, J9, J4-J7, A2, A1), which brings the DB9s level with the UARTs.
+    port headers J8 / J9 now stand above the DE-9s (front order J10, J11,
+    J8, J9, J4-J7, A2, A1), which brings the DE-9s level with the UARTs.
   - **Memory card:** its grid as before, the columns spread across the
     card to 300 mm (channels between the lanes).
   - **MMU / data card:** a row per register, each with its multiplexer and
@@ -2514,7 +2514,7 @@ Replaces D68's ATX power entry, and the backlog's second ATX entry
     A first try with all the drivers onto R in rows by J3 was 118 m.
 - **Rows spread across the card** (`place_spread`): a row's gaps widen
   until it ends at `place_right` or short of the front-edge part beside it
-  (the Pico, a DB9), worked out at the row's final height. Rows packed at
+  (the Pico, a DE-9), worked out at the row's final height. Rows packed at
   2.5 mm left the vertical layers nothing but the single gaps between DIP
   pins to cross them; spread, the I/O card's lane rows have 10 mm
   channels. The wire-length estimate rises a few per cent; the router
@@ -6575,3 +6575,46 @@ construction instead. GAL equations only; no part, board or zip changed.
     hold at least a bus clock after AS falls. In iocard_test, all 5 had 8
     periods. The trace and the cycle count (1,178) equal `p32uemu -C`'s.
 - **Fuse files** for DKSEQ and NSTB regenerated (hardware/gal).
+
+## D162 — The read path in fast parts: 3 MHz at worst case again (2026-12-08; Ken: "(a) Set B (Recommended)")
+
+- **Why** (D157): timed every path, 182 endpoints failed at 3 MHz worst
+  case, all on one chain: a memory read through the MMU / data card's load
+  steering onto R. That covers a fetch on to the control store and the
+  pipeline register, the IR, RET's read into the MAR, and the disk
+  card's vector.
+- **Studied** (2026-12-08, for Ken):
+  - **(a) faster parts on that chain;**
+  - **(b) one wait state on every memory read:** 39.5% more cycles,
+    measured with `tools/isamix.sh`, which is slower than (c);
+  - **(c) a lower clock:** 18.432 MHz, 2.30 MHz, 23% slower.
+- **Chosen (Ken): (a), Set B.**
+  - **The MMU / data card's load steering:** 8 × 74HCT253 → **74F253**,
+    4 × 74HCT257 → **74F257**.
+  - **Each memory card:** its bank select 74HCT138 → **74F138**, and its
+    four data transceivers 74HCT245 → **74ACT245**.
+  - Pin for pin, the same DIP footprints: **no re-placement and no
+    re-route.** The silkscreen prints each IC's type, so the two boards'
+    silk changes; that, and any zip, wait for Ken's word.
+- **What it gives** (docs/timing.md):
+  - **3 MHz worst case: 0 failing**, the tightest path needing a 40.4 ns
+    oscillator phase of the 41.7 (3% in hand).
+  - **4 MHz (the jumper, D74) at typical delays: 0 failing**, 26.8 ns of
+    31.25 (14% in hand).
+  - A device's read data is needed on D only **60 ns** before the cycle
+    ends (was 140, D159), well inside the video chip's 140. A memory
+    card's own reads need 87 ns.
+  - The DMA and debug runs pass.
+- **What it costs:**
+  - **Supply:** about +0.17 A typical, +0.24 A max with one memory card
+    (docs/power-budget.md: 15.2 A / 27.5 A).
+  - **Parts:** 17 chips with one memory card, 5 more for each further card.
+  - **Availability** (distributors' pages, 2026-12-08, no datasheet
+    downloaded): TI lists SN74F253N and CD74ACT245E as active; SN74F257N
+    is in production, at Digi-Key with a 12-week lead and aftermarket
+    stock; Digi-Key lists SN74F138N. Check stock before an order.
+- **For the bench:**
+  - The 74F figures are over 0–70 °C; the HCT figures are over −40–85 °C.
+  - The memory card's 74ACT245s drive the backplane's D lines with fast
+    edges, as the MMU / data card's 74ACT541s already drive its address
+    lines: look for ringing on D on the first boards.

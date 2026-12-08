@@ -455,8 +455,9 @@ def build():
                 w(x, "A%d" % j, "%s%d" % (q, bit) if bit in have else "GND"); w(x, "Y%d" % j, LR(bit))
     gal("STEER", "load steering", {"RMEMN": "RMEM_N", "RMARN": "RMAR_N", "B0ENN": "B0EN_N", "B23ENN": "B23EN_N",
                                    "B1ENN": "B1EN_N", "MAR023N": "MAR023_N"})
+    # (the load steering in 74F: the read data's path from D to R, every load and fetch; D162, Ken: "(a) Set B")
     for m in range(4):
-        x = U("74HCT253", "load steering, byte 0: the addressed lane")
+        x = U("74F253", "load steering, byte 0: the addressed lane")
         w(x, "S0", "B0S0"); w(x, "S1", "B0S1"); w(x, "-1OE", "B0EN_N"); w(x, "-2OE", "B0EN_N")
         for h in (1, 2):
             j = 2 * m + h - 1
@@ -464,14 +465,14 @@ def build():
                 w(x, "%dI%d" % (h, lane), D(8 * lane + j))
             w(x, "%dY" % h, LR(j))
     for m in range(4):
-        x = U("74HCT253", "load steering, byte 1: lane 1, lane 3, the vector, the fill")
+        x = U("74F253", "load steering, byte 1: lane 1, lane 3, the vector, the fill")
         w(x, "S0", "B1S0"); w(x, "S1", "B1S1"); w(x, "-1OE", "B1EN_N"); w(x, "-2OE", "B1EN_N")
         for h in (1, 2):
             j = 2 * m + h - 1
             w(x, "%dI0" % h, D(8 + j)); w(x, "%dI1" % h, D(24 + j)); w(x, "%dI2" % h, D(j)); w(x, "%dI3" % h, "FILL")
             w(x, "%dY" % h, LR(8 + j))
     for m in range(4):
-        x = U("74HCT257", "load steering, bytes 2-3: the data or the fill")
+        x = U("74F257", "load steering, bytes 2-3: the data or the fill")
         w(x, "S", "HISEL"); w(x, "-OE", "B23EN_N")
         for ch in range(1, 5):
             j = 16 + 4 * m + ch - 1

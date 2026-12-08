@@ -114,7 +114,7 @@ one's `-BAUDOUT` is its receive clock: baud = 1.8432 MHz / (16 × divisor)
 (programmers-guide §6.1). INTRPT, active high, is its request (`UINTk`).
 
 A **MAX232A** each: SOUT → TXD and `-RTS` → RTS out, RXD → SIN and CTS
-→ `-CTS` in, with four 100 nF pump capacitors. A **DB9 plug** each
+→ `-CTS` in, with four 100 nF pump capacitors. A **DE-9 plug** each
 (J4–J7) at the front edge, wired as a PC's COM port: 2 RXD, 3 TXD, 5 GND,
 7 RTS, 8 CTS, the shell to ground. `-DSR` and `-DCD` are tied low, `-RI`
 high; `-DTR`, `-OUT1`, `-OUT2` are not used. So the modem status's CTS is
@@ -323,7 +323,7 @@ ignored, as `p32io.h`.
 | the CH376S (usb-design.md §1) | pulses of at least 30 ns (write) and 40 ns (read); at least 1.5 µs after a command byte and 0.6 µs between data bytes, which P32W meets by itself |
 | the whole machine | 3 MHz at the datasheets' worst case, the byte devices' second clock allowed (docs/timing.md, D72); the TL16C550's and DS12C887's set-up and hold around their strobes still to check (io-card.md §6) |
 
-> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). Ken chose faster parts (D162, "(a) Set B"): with the load steering in 74F and the memory card's bank select and data transceivers in 74F / 74ACT, 3 MHz passes at worst case again (40.4 ns of 41.7) and 4 MHz at typical delays (26.8 ns of 31.25); [timing.md](timing.md).
 
 ## 16. Verified
 

@@ -322,7 +322,7 @@ D("74LS145", "DIP16", dict(
     [("O%d" % k, (str(p), "oc")) for k, p in enumerate((1, 2, 3, 4, 5, 6, 7, 9, 10, 11))] +
     [("A", ("15", "in")), ("B", ("14", "in")), ("C", ("13", "in")), ("D", ("12", "in")),
      ("GND", ("8", "gnd")), ("VCC", ("16", "pwr"))]), value="SN74LS145N")
-# the I/O card's serial ports (D50): RS-232 transceivers and DB9 plugs at the front edge
+# the I/O card's serial ports (D50): RS-232 transceivers and DE-9 plugs at the front edge
 D("MAX232A", "DIP16", {"C1+": ("1", "pas"), "V+": ("2", "pas"), "C1-": ("3", "pas"), "C2+": ("4", "pas"),
                        "C2-": ("5", "pas"), "V-": ("6", "pas"), "T2OUT": ("7", "out"), "R2IN": ("8", "in"),
                        "R2OUT": ("9", "out"), "T2IN": ("10", "in"), "T1IN": ("11", "in"), "R1OUT": ("12", "out"),

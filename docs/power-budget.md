@@ -21,8 +21,8 @@ chip for ACT on the dot or capture clock (10 mA at most).
 | Card | Typical | Maximum | The largest share |
 |---|---|---|---|
 | CPU | 4.45 A | 7.82 A | 35 × GAL: 4.55 A at most |
-| MMU / data | 1.79 A | 3.37 A | 7 × CY7C199: 1.08 A at most |
-| memory | 0.34 A | 0.84 A | 3 × GAL: 0.39 A at most |
+| MMU / data | 1.94 A | 3.57 A | 7 × CY7C199: 1.08 A at most |
+| memory | 0.36 A | 0.88 A | 3 × GAL: 0.39 A at most |
 | I/O | 2.28 A | 3.90 A | 16 × GAL: 2.08 A at most |
 | disk | 1.79 A | 2.86 A | 15 × GAL: 1.95 A at most |
 | video | 1.16 A | 2.28 A | 5 × GAL: 0.65 A at most |
@@ -33,8 +33,8 @@ chip for ACT on the dot or capture clock (10 mA at most).
 
 | Machine | Typical | Maximum |
 |---|---|---|
-| every card, 1 memory card | 15.1 A | 27.3 A |
-| every card, 4 memory cards | 16.1 A | 29.1 A |
+| every card, 1 memory card | 15.2 A | 27.5 A |
+| every card, 4 memory cards | 16.3 A | 29.4 A |
 
 Wired from the supply directly, not through the backplane, but from the same +5 V rail (D78):
 
@@ -45,7 +45,7 @@ Wired from the supply directly, not through the backplane, but from the same +5 
 
 **The supply** (D78): a dedicated +5 V supply on the backplane's M4
 bolts. The full machine (four memory cards) is **16 A typical, 29 A at
-most** on +5 V; with its drives on the same rail, 17 A typical, 31 A
+most** on +5 V; with its drives on the same rail, 18 A typical, 31 A
 at most. So **30 A at least, 40 A recommended**: the worst case adds every
 part's datasheet maximum, which never happen together, but a cheap
 supply sags near its rating. The drives' +12 V (the hard drives' motors)
@@ -64,7 +64,7 @@ regulator, no heatsink needed. The Picos and the Tang Nano make their
 own 3.3 V from 5 V.
 
 **Where the current goes:** the GALs (ATF22V10C, about 85 mA each,
-whether they switch or not) are 7.5 A of the 16.1 A typical. Microchip's
+whether they switch or not) are 7.5 A of the 16.3 A typical. Microchip's
 quarter-power and zero-power 22V10s (CQ, CQZ) draw a fraction of that
 but are slower (15–20 ns); which GALs could take them is a question for
 the timing pass against the datasheets (backlog).
@@ -116,22 +116,22 @@ the timing pass against the datasheets (backlog).
 | GAL | 8 | 0.68 A | 1.04 A | datasheet: ATF22V10C-7 / -10, ICC (commercial) |
 | 74F161 | 8 | 0.30 A | 0.44 A | datasheet: as the 74F163 |
 | 74ABT377 | 7 | 35 mA | 0.21 A | datasheet: 30 mA with its outputs low |
+| 74F253 | 8 | 96 mA | 0.16 A | datasheet |
 | 74F521 | 4 | 80 mA | 0.12 A | estimate: the F family's comparators |
 | 74ACT541 | 11 | 44 mA | 0.11 A | estimate: switching at 12.5-24 MHz |
 | 74HCT157 | 27 | 27 mA | 0.11 A | estimate: switching at the bus clock |
 | 74HCT541 | 24 | 24 mA | 96 mA | estimate: switching at the bus clock |
-| 74HCT253 | 8 | 8 mA | 32 mA | estimate: switching at the bus clock |
+| 74F257 | 4 | 60 mA | 92 mA | datasheet |
 | 74HCT161 | 8 | 8 mA | 32 mA | estimate: switching at the bus clock |
 | 74ACT157 | 2 | 8 mA | 20 mA | estimate: switching at 12.5-24 MHz |
 | 74HCT377 | 5 | 5 mA | 20 mA | estimate: switching at the bus clock |
-| 74HCT257 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
 | 74HCT138 | 3 | 3 mA | 12 mA | estimate: switching at the bus clock |
 | 74ACT08 | 1 | 4 mA | 10 mA | estimate: switching at 12.5-24 MHz |
 | LED | 1 | 3 mA | 5 mA | estimate: with its resistor |
 | 74HCT00 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HCT32 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HC05 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| **total** | | **1.79 A** | **3.37 A** | |
+| **total** | | **1.94 A** | **3.57 A** | |
 
 ## The memory card
 
@@ -141,11 +141,11 @@ the timing pass against the datasheets (backlog).
 | AS6C4008 | 32 | 40 mA | 0.24 A | datasheet: one bank of 4 active (typ: a third of the cycles); the others deselected (4 / 50 uA) |
 | SST39SF020A | 4 | 0 mA | 0.12 A | datasheet: deselected after booting (30 uA); max: all four read |
 | 7406 | 1 | 30 mA | 51 mA | datasheet: its outputs off 30 mA typical, all on 51 mA at most (TI SDLS031A) |
-| 74HCT245 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
+| 74ACT245 | 4 | 16 mA | 40 mA | estimate: switching at 12.5-24 MHz |
+| 74F138 | 1 | 13 mA | 20 mA | datasheet |
 | 74HCT541 | 3 | 3 mA | 12 mA | estimate: switching at the bus clock |
 | LED | 1 | 3 mA | 5 mA | estimate: with its resistor |
-| 74HCT138 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| **total** | | **0.34 A** | **0.84 A** | |
+| **total** | | **0.36 A** | **0.88 A** | |
 
 ## The I/O card
 

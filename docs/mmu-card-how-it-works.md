@@ -144,7 +144,7 @@ At the normal clock of 3 MHz, memory is designed to answer in time, so each acce
 (With parts of typical speed it does, with room to spare; with every part at its slowest it is being checked again:
 see the last section.)
 
-*Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*
+*Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). Ken chose faster parts on the read path (D162): with them 3 MHz passes at worst case again, with 3% in hand, and 4 MHz with typical parts, with 14% in hand.*
 
 ## 3. The card at a glance
 
@@ -167,7 +167,7 @@ are not grouped together on the board; they are scattered among the chips of the
 <td><b>The bus cycle, the arbiter and the lock</b></td><td>U50–U55 6 × 74HCT157 and U56–U59 4 × 74ACT541 (the physical address); U60 GAL STROBE; U61–U64 4 × 74HCT541 (the store data); U46 GAL LOCKG, U65 GAL ARB, U66 74HC05 (the lock and the arbiter); the request pull-ups</td>
 <td>Put the address, strobes, byte enables and store data on the bus; decide which card may use the bus.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
-<td><b>Load steering</b></td><td>U115 GAL STEER; U116–U123 8 × 74HCT253; U124–U127 4 × 74HCT257</td>
+<td><b>Load steering</b></td><td>U115 GAL STEER; U116–U123 8 × 74F253; U124–U127 4 × 74F257</td>
 <td>Move a loaded byte or halfword to the bottom of R and extend it to 32 bits.</td></tr>
 <tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fef08a;border:3px solid #a16207;border-radius:3px"></span></td>
 <td><b>Control registers</b></td><td>TLBHI: U67–U74 8 × 74HCT157, U75–U78 4 × 74ABT377; TLBLO: U79–U81 3 × 74ABT377; ASID: U82 74HCT377; BADADDR: U83–U87 5 × 74HCT157, U88–U91 4 × 74HCT377; U92 74HCT138 (which register a write goes to)</td>
@@ -371,9 +371,9 @@ R:
 
 | R's bits | Come from | Through |
 |---|---|---|
-| 7–0 | the addressed lane: any lane for a byte, lane 0 or 2 for a halfword, lane 0 for a word | four 74HCT253 (each two 4-to-1 multiplexers) |
-| 15–8 | the lane above the addressed one for a halfword or a word, the fill for a byte, or the interrupt vector from lane 0 in an acknowledge cycle (section 11) | four 74HCT253 |
-| 31–16 | lanes 2 and 3 for a word, or the fill | four 74HCT257 (each four 2-to-1 multiplexers) |
+| 7–0 | the addressed lane: any lane for a byte, lane 0 or 2 for a halfword, lane 0 for a word | four 74F253 (each two 4-to-1 multiplexers) |
+| 15–8 | the lane above the addressed one for a halfword or a word, the fill for a byte, or the interrupt vector from lane 0 in an acknowledge cycle (section 11) | four 74F253 |
+| 31–16 | lanes 2 and 3 for a word, or the fill | four 74F257 (each four 2-to-1 multiplexers) |
 
 **The fill** is 0 for an unsigned load (`LBU`, `LHU`). For a signed load it is a copy of the value's top bit, so that
 a negative number stays negative in 32 bits. STEER reads that bit back from R itself: bit 7 once the byte is in R's
