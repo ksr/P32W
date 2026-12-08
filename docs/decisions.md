@@ -2208,6 +2208,12 @@ The fixes for D71's failures. docs/timing.md now: **the machine meets
 3 MHz at worst case** (every path; the tightest needs a 40.4 ns oscillator
 phase of the 41.7) and about 4.9 MHz at typical delays (25.4 ns).
 
+> **Corrected 2026-12-08 (D157):** this was not true. The pass then kept
+> only the latest arrival into each net, and an excepted path hid the rest;
+> timing every path, **182 endpoints fail** at 3 MHz worst case (the
+> fastest worst-case clock is 2.37 MHz); 3 MHz passes at typical delays,
+> 4 MHz does not. The cure is being studied for Ken.
+
 - **The I/O card's byte devices take two clocks** (UARTs, clock, USB,
   mailbox, ports, ID): GAL IOSTB's W1 register and `-WAIT` (a spare
   74HC05 gate) hold the first; `-RD` runs to the cycle's end, `-WR` a
@@ -6441,3 +6447,80 @@ line, the cards note and the LED's +5V at 270; BACK at 90.
 - **Silk only:** tracks, vias, pads, parts, planes and outline compared with the
   board at 4b4775f: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
   The backplane is not built or ordered (on the next order).
+
+## D157 — The timing pass times every path (2026-12-08; Ken: "Fix the tool")
+
+`generators/p32timing.py` kept only the latest arrival at each net and
+judged the exceptions on that one path. A later path that an exception
+relaxed (the I/O card's two clocks, D72) or excused (a false path) then
+hid every other path into the same register: the machine's single-cycle
+reads from the memory card were not timed at all, and "0 failing" at
+3 MHz worst case was not true.
+
+- **The tool.** Each net now keeps its latest arrival for each set of
+  exceptions the path has met so far (where it started, which nets and
+  parts it passed), so a relaxed or excused path never hides another.
+  Every pairing of a tag with an exception is checked against the
+  path's own match as it runs. `--failing FILE` writes every failing
+  endpoint with its worst path. The run takes about a minute, as before.
+- **Exceptions the old pass never needed**, because the hidden paths were
+  never seen; each from the design's own rule, in `p32timing_config.py`:
+  the video card's chip access, four clocks (D104); a disk port access,
+  three clocks (D66); a load's size never shapes a fetch, and a load's
+  data never reaches the opcode mux or the IR; a load's or store's size
+  from the IR has two cycles (no access in the step after a fetch); a
+  read step's data goes only to the IR, the register file or (RET's
+  LOADW) the MAR; the disk card's vector goes to CAUSE, not the MAR; and
+  the video card named with the device cards that are never fetched
+  from. The two that rest on the microcode are checked against it on
+  every run.
+- **What it shows** (docs/timing.md): at 3 MHz worst case **182
+  endpoints fail**, all in read cycles: a fetch's data through the opcode
+  mux and the control store to the pipeline register (−88 ns), RET's
+  stack read into the MAR (−73), the IR (−35), and the disk card's vector
+  into CAUSE (−39). The typical corner passes at 3 MHz; at 4 MHz typical
+  the fetch's decode fails (56 endpoints, −17 ns). A device's read data
+  must be on D 142.5 ns before the cycle ends (RET's read into the MAR),
+  over the 140 ns the video card's chip gives, so the pass's read-data
+  check fails until that is decided.
+- **Nothing in the design is changed here.** The choice (faster parts, a
+  wait state, a lower clock) is Ken's, after this list.
+
+## D159 — The stack is never on a device card (2026-12-08; Ken: "Exclude, as a rule")
+
+(D158 is on `fix/res-pulldown`, not merged yet.)
+
+- **The question** (D157): a device's read data must be on D 142.5 ns
+  before the cycle ends, over the 140 ns (`READ_SETUP`) the video card's
+  chip gives. The path is RET's stack read (LOADW) into the MAR.
+- **The rule (Ken):** *the stack is never on a device card*. A stack read
+  is a memory card's, so RET's read into the MAR joins the fetch's
+  endpoints (the pipeline register, the IR) as a memory card's alone
+  (`MEMORY_ONLY` in `p32timing.py`), out of the device figure.
+- **Checked every run:** `p32timing_config.py` fails unless RET's LOADW is
+  the microcode's only read step into the MAR.
+- **What it means for software:** SP must point into memory, never into a
+  device window (programmers-guide.md). The kernel's and every user stack
+  are already in RAM.
+- **The figures** (docs/timing.md, 3 MHz worst case): a device's data must
+  be on D **140 ns** before the cycle ends (into the MMU / data card's
+  U76), exactly the 140 the video card's chip gives, with nothing in hand;
+  the pass's read-data check passes again. A memory card's own reads need
+  158 ns (the fetch). The 182 failing endpoints are unchanged: this moves
+  the device figure only.
+
+## D160 — `SWAP` only on memory addresses (2026-12-08; Ken: "Yes, a rule")
+
+- **Why** (the hold-time study, 2026-12-08): `SWAP`'s locked read
+  (LOADW) is followed at once by its write (STOREW), the only place in the
+  microcode where a bus read is followed directly by a bus write. On a
+  device card the read buffers go off as late as about 115 ns into the next
+  cycle at worst case (video-card-acrtc.md §8), while the MMU / data card's
+  store drivers come on within about 50 ns: two drivers on D for up to
+  about 70 ns. A memory card's buffers are not at issue.
+- **The rule (Ken):** *`SWAP` only on memory addresses*; never on a device
+  window. Beside D159's rule for the stack, in programmers-guide.md.
+- **Not checked by hardware:** a `SWAP` on a device address is not trapped;
+  the rule is the programmer's. Every `SWAP` in the tree is on RAM (the
+  tests: isa_test, bus_test, vm_test, swap_dma); the kernel and the
+  library use none.

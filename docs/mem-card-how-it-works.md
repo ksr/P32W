@@ -478,3 +478,4 @@ The design was checked in three ways (details on [Memory card](mem-card.md), sec
   expected to work there, and a simulation of the CPU, MMU/data, memory and I/O cards at 4 MHz ran its test program
   correctly; but with every part at its slowest the design is promised only at 3 MHz. Whether a given machine runs at
   4 MHz will be known only on the bench.
+  *Corrected 2026-12-08 (D157): the timing pass now times every path; with every part at its slowest, 182 endpoints fail at 3 MHz, up to 88 ns late (memory reads, mostly the fetch), and the fastest such clock is 2.37 MHz. With typical parts 3 MHz passes; 4 MHz does not (16.5 ns short). The cure is being studied for Ken.*

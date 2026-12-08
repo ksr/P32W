@@ -21,7 +21,9 @@ arrive against the clock edge that takes it:
   * Launch: a register's output changes at its clock edge + insertion +
     clock-to-output. Arrival times propagate through every combinational
     arc (buffer, gate, mux, adder, SRAM address-to-data, GAL product term,
-    3-state enable), the latest arrival kept.
+    3-state enable). Every path is timed: each net keeps its latest
+    arrival for each set of exceptions the path has met so far (Tags), so
+    a path an exception relaxes never hides one it does not.
   * Capture: a register (or an SRAM's write strobe) needs its data by the
     next of its own clock edges after the launching edge, less its setup.
     The slack, and the oscillator period at which it would be zero, give
@@ -31,7 +33,10 @@ arrive against the clock edge that takes it:
     Paths between oscillators (the debug card's) cross through
     synchronizers and are listed, not timed.
 
-    python3 p32timing.py [--doc FILE] [--paths N]
+    python3 p32timing.py [--doc FILE] [--failing FILE]
+
+  --failing FILE writes every failing endpoint of every analysis, each with
+  its worst path in full, not only the groups docs/timing.md shows.
 """
 import os, sys, importlib, itertools, collections, fnmatch
 
@@ -759,39 +764,41 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
     stem = lambda n: n.rstrip("0123456789").rstrip("_").rstrip("0123456789")
     sizes = collections.Counter(stem(n) for comp in comps for n in comp)
     busstem = {n: stem(n) for comp in comps if len(comp) > 1 for n in comp if sizes[stem(n)] >= 8}
+    tags = Tags(exceptions)
+    res.dfs_cut = 0
     def pass_from(e, starts):
-        """Latest arrival at every net from these launches: in the order of
-        the graph's strongly connected parts; inside a loop (a bus through
-        transceivers and back) only simple paths, never a net twice."""
+        """The latest arrival at every net from these launches, for each
+        exception tag (Tags): in the order of the graph's strongly connected
+        parts; inside a loop (a bus through transceivers and back) only simple
+        paths, never a net twice. A path an exception relaxes or excuses
+        never hides a path it does not: they carry different tags."""
         arr, pred, last = {}, {}, {}
-        def also(b, t, by, how):
-            """the latest arrival at an own net (below) by each last part"""
-            if b in ownnets:
+        def put(b, tg, t, how, by):
+            d_ = arr.setdefault(b, {})
+            if t > d_.get(tg, -1e9) + 1e-9:
+                d_[tg] = t; pred[(b, tg)] = how
+            if b in ownnets:                     # the latest arrival at an own net (below) by each last part
                 l = last.setdefault(b, {})
-                if t > l.get(by, (-1e9,))[0] + 1e-9:
-                    l[by] = (t, how)
+                if t > l.get((by, tg), (-1e9,))[0] + 1e-9:
+                    l[(by, tg)] = (t, how)
         for n, t, p, c in starts:
-            if t > arr.get(n, -1e9):
-                arr[n] = t; pred[n] = ("launch", p, c)
-            also(n, t, None, ("launch", p, c))
+            put(n, tags.launch(p, n), t, ("launch", p, c), None)
         for ci in order:
             members = comps[ci]
             if len(members) == 1:
                 a = members[0]
                 if a not in arr:
                     continue
-                ta = arr[a]
-                for b, d, p, pa, pb in graph.fanout.get(a, ()):
-                    if (a, b, p.name) in blocked:
-                        continue
-                    if ta + d > arr.get(b, -1e9) + 1e-9:
-                        arr[b] = ta + d; pred[b] = ("arc", a, p, pa, pb, d)
-                    also(b, ta + d, p.name, ("arc", a, p, pa, pb, d))
+                for tg, ta in list(arr[a].items()):
+                    for b, d, p, pa, pb in graph.fanout.get(a, ()):
+                        if (a, b, p.name) in blocked:
+                            continue
+                        put(b, tags.step(tg, p, b), ta + d, ("arc", a, tg, p, pa, pb, d), p.name)
                 continue
             inside = set(members)
-            entries = [(arr[a], a) for a in members if a in arr]
-            budget = [50000]
-            def dfs(a, t, nets, hist, steps):
+            entries = [(t, a, tg) for a in members for tg, t in arr.get(a, {}).items()]
+            budget = [50000 * max(1, len({tg for t, a, tg in entries}))]
+            def dfs(a, tg, t, nets, hist, steps):
                 budget[0] -= 1
                 if budget[0] < 0:
                     return
@@ -799,11 +806,10 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                     if (a, b, p.name) in blocked:
                         continue
                     tb = t + d
+                    gb = tags.step(tg, p, b)
                     st = steps + ((a, p, pa, pb, d, b),)
                     if b not in inside:
-                        also(b, tb, p.name, ("path", entry[0], st))
-                        if tb > arr.get(b, -1e9) + 1e-9:
-                            arr[b] = tb; pred[b] = ("path", entry[0], st)
+                        put(b, gb, tb, ("path", entry[0], st), p.name)
                         continue
                     if b in nets:
                         continue
@@ -813,16 +819,16 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                         if sb in hist:
                             continue              # back onto a bus this path left: a read and a write at once
                         h = hist + (sb,)
-                    also(b, tb, p.name, ("path", entry[0], st))
-                    if tb > arr.get(b, -1e9) + 1e-9:
-                        arr[b] = tb; pred[b] = ("path", entry[0], st)
-                    nets.add(b); dfs(b, tb, nets, h, st); nets.discard(b)
+                    put(b, gb, tb, ("path", entry[0], st), p.name)
+                    nets.add(b); dfs(b, gb, tb, nets, h, st); nets.discard(b)
             entry = [None]
-            saved = {a: pred.get(a) for t, a in entries}
-            for t, a in sorted(entries, reverse=True):
+            saved = {(a, tg): pred.get((a, tg)) for t, a, tg in entries}
+            for t, a, tg in sorted(entries, key=lambda x: -x[0]):
                 sa = busstem.get(a)
-                entry[0] = (a, saved[a])
-                dfs(a, t, {a}, (sa,) if sa else (), ())
+                entry[0] = (a, tg, saved[(a, tg)])
+                dfs(a, tg, t, {a}, (sa,) if sa else (), ())
+            if budget[0] < 0:
+                res.dfs_cut += 1
         return arr, pred, last
     # A memory reads out and is written through the same pins. The latest arrival at such a net can be the
     # chip's own read-out (its address or its output enable changing), which its own write never takes: but it
@@ -841,33 +847,40 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
             later = [ce + k * H for k in (0, 1, 2) for ce in c.edges if ce + k * H > e + 1e-9]
             if not later:
                 continue
-            ce = min(later)
-            path = trace(pred, n)
-            at = arr[n]
-            if path and path[-1][1] is p and path[-1][4] is not None:
-                others = [x for by, x in last.get(n, {}).items() if by != p.name]
-                if not others:
-                    res.excepted["a chip's own output into its own capture"] += 1
+            first = min(later)
+            clocknet = c.via[-1] if c.via else None
+            why_here = set()                      # each reason counted once for this capture and launch edge
+            for tg, at in arr[n].items():
+                path = trace(pred, n, tag=tg)
+                if path and path[-1][1] is p and path[-1][4] is not None:
+                    others = [x for (by, t2), x in last.get(n, {}).items() if by != p.name and t2 == tg]
+                    if not others:
+                        why_here.add("a chip's own output into its own capture")
+                        continue
+                    at, how = max(others, key=lambda x: x[0])
+                    path = trace(pred, n, how)
+                extra, why = tags.exception(tg, p, pin, mode, clocknet)
+                assert (extra, why) == exception(exceptions, path, p, pin, mode, clocknet), \
+                    "the exception tag disagrees with the path's own match at %s %s" % (p.name, pin)
+                if extra is None:
+                    why_here.add(why)
                     continue
-                at, how = max(others, key=lambda x: x[0])
-                path = trace(pred, n, how)
-            extra, why = exception(exceptions, path, p, pin, mode, c.via[-1] if c.via else None)
-            if extra is None:
+                ce = first
+                if extra:
+                    ahead = sorted(later)
+                    ce = ahead[min(extra, len(ahead) - 1)]
+                req = ce + c.ins - s
+                slack = req - at
+                # the oscillator period at which this path's slack is zero: the
+                # edges' distances scale with the period, the delays do not
+                k = (ce - e) / period
+                fixed = at - e - c.ins + s
+                tmin = fixed / k if k > 0 else float("inf")
+                key = (p.name, pin)
+                if key not in worst or tmin > worst[key][1]:
+                    worst[key] = (slack, tmin, p, pin, n, at - e, ce - e, path, e, ce)
+            for why in why_here:
                 res.excepted[why] += 1
-                continue
-            if extra:
-                ahead = sorted(later)
-                ce = ahead[min(extra, len(ahead) - 1)]
-            req = ce + c.ins - s
-            slack = req - at
-            # the oscillator period at which this path's slack is zero: the
-            # edges' distances scale with the period, the delays do not
-            k = (ce - e) / period
-            fixed = at - e - c.ins + s
-            tmin = fixed / k if k > 0 else float("inf")
-            key = (p.name, pin)
-            if key not in worst or tmin > worst[key][1]:
-                worst[key] = (slack, tmin, p, pin, n, at - e, ce - e, path, e, ce)
     res.ends = sorted(worst.values(), key=lambda x: -x[1])
     return res
 
@@ -1021,29 +1034,84 @@ def condensation(graph):
     order = list(range(len(comps) - 1, -1, -1))
     return order, comp_of, comps
 
-def trace(pred, n, how=None):
+def trace(pred, n, how=None, tag=0):
     """The path to n: [(net, part, pin in, pin out, delay)] from the launch
-    (how: its last step, when that is not the latest arrival's)."""
+    (how: its last step, when that is not the latest arrival's). pred is
+    keyed by (net, tag): the latest arrival with that exception tag."""
     out = []
     seen = set()
-    x = how if how is not None else pred.get(n)
+    x = how if how is not None else pred.get((n, tag))
     while x is not None and len(out) < 400:
         if x[0] == "launch":
             out.append((n, x[1], "clk", "q", None))
             break
         if x[0] == "path":                      # a whole path through a loop, from its entry
-            (a, before), steps = x[1], x[2]
+            (a, atag, before), steps = x[1], x[2]
             for (fa, p, pa, pb, d, b) in reversed(steps):
                 out.append((b, p, pa, pb, d))
             n, x = a, before
             continue
-        _, a, p, pa, pb, d = x
+        _, a, atag, p, pa, pb, d = x
         if (n, a) in seen:
             break
         seen.add((n, a))
         out.append((n, p, pa, pb, d))
-        n, x = a, pred.get(a)
+        n, x = a, pred.get((a, atag))
     return list(reversed(out))
+
+class Tags:
+    """Which exceptions a path has met so far, as bits: for exception i, bit 3i
+    its launch matches (frm, frmfn), 3i+1 it has passed a net in thru, 3i+2 a
+    part whose function is in thrufn (a condition not given counts as met).
+    Each bit, once set, stays set along the path. Two paths into a net with
+    the same tag meet the same exception at every capture, so only the later
+    of them matters; paths with different tags are kept apart."""
+    def __init__(self, exceptions):
+        self.ex = list(exceptions)
+        self.full = [7 << (3 * i) for i in range(len(self.ex))]
+        self.base = 0
+        for i, x in enumerate(self.ex):
+            if not x.thru:
+                self.base |= 2 << (3 * i)
+            if not x.thrufn:
+                self.base |= 4 << (3 * i)
+        self._net, self._fn, self._start = {}, {}, {}
+    def net(self, n):
+        b = self._net.get(n)
+        if b is None:
+            b = 0
+            for i, x in enumerate(self.ex):
+                if x.thru and any(fnmatch.fnmatch(n, t) for t in x.thru):
+                    b |= 2 << (3 * i)
+            self._net[n] = b
+        return b
+    def fn(self, f):
+        b = self._fn.get(f)
+        if b is None:
+            b = 0
+            for i, x in enumerate(self.ex):
+                if x.thrufn and any(fnmatch.fnmatch(f, t) for t in x.thrufn):
+                    b |= 4 << (3 * i)
+            self._fn[f] = b
+        return b
+    def launch(self, part, n):
+        b = self._start.get(part.name)
+        if b is None:
+            b = self.base
+            for i, x in enumerate(self.ex):
+                if x.starts_at(part):
+                    b |= 1 << (3 * i)
+            self._start[part.name] = b
+        return b | self.net(n)
+    def step(self, tag, part, b):
+        return tag | self.net(b) | self.fn(part.fn)
+    def exception(self, tag, p, pin, mode=None, clocknet=None):
+        """As exception(), from the tag: the first exception whose path half the tag has met and whose endpoint
+        half this capture meets."""
+        for i, x in enumerate(self.ex):
+            if tag & self.full[i] == self.full[i] and x.ends_at(p, pin, mode, clocknet):
+                return x.extra, x.why
+        return 0, ""
 
 def exception(exceptions, path, p, pin, mode=None, clocknet=None):
     """(extra edges, reason): 0 = timed normally; None = not timed (false)."""
@@ -1065,6 +1133,26 @@ class Exc:
                  thrufn=None):
         self.extra, self.why, self.frm, self.thru, self.to, self.pin = extra, why, frm, thru, to, pin
         self.mode, self.clock, self.tofn, self.frmfn, self.thrufn = mode, clock, tofn, frmfn, thrufn
+    def ends_at(self, p, pin, mode=None, clocknet=None):
+        """The endpoint's half of matches(): the cycle, the clock, the capturing part and pin."""
+        if self.mode and self.mode != mode:
+            return False
+        if self.clock and not any(fnmatch.fnmatch(clocknet or "", c) for c in self.clock):
+            return False
+        if self.to and not any(fnmatch.fnmatch(p.name, f) for f in self.to):
+            return False
+        if self.tofn and not any(fnmatch.fnmatch(p.fn, f) for f in self.tofn):
+            return False
+        if self.pin and not any(fnmatch.fnmatch(pin, f) for f in self.pin):
+            return False
+        return True
+    def starts_at(self, part):
+        """The launching part's half: frm and frmfn."""
+        if self.frmfn and not any(fnmatch.fnmatch(part.fn, f) for f in self.frmfn):
+            return False
+        if self.frm and not any(fnmatch.fnmatch(part.name, f) for f in self.frm):
+            return False
+        return True
     def matches(self, start, nets, p, pin, mode=None, clocknet=None, startfn="", fns=()):
         if self.thrufn and not any(fnmatch.fnmatch(f, t) for f in fns for t in self.thrufn):
             return False
@@ -1110,6 +1198,7 @@ def run_modes(g, run):
         if merged is None:
             merged = r
             continue
+        merged.dfs_cut += r.dfs_cut
         best = {(x[2].name, x[3]): x for x in merged.ends}
         for x in r.ends:
             k = (x[2].name, x[3])
@@ -1156,15 +1245,23 @@ def summary_line(run, corner, res):
     per = tmin * run.get("phases", 8) if run.get("phases", 8) == 8 and run["root"].endswith("OSC") else tmin
     return bad, tmin
 
-def read_setup(res):
+# What only a memory card's data reaches: a fetch's (the pipeline register, the IR: instructions come from memory)
+# and a stack read's (the MAR: RET's LOADW, the one read step into it; D159, Ken: the stack is never on a device card)
+MEMORY_ONLY = ("pipeline register*", "IR bits*", "MAR bits*")
+
+def read_setup(res, fetch=False):
     """How long before a read cycle's last edge a slave's data must be on the backplane's D lines: over the read
     cycle's endpoints whose worst path comes through a D line, the path from D on and the register's set-up, less
     how late that register's clock is. (ns, the part, its pin), or None. A device with a clock of its own (the
-    video card's chip) is checked against p32timing_config.READ_SETUP, which this must not exceed."""
+    video card's chip) is checked against p32timing_config.READ_SETUP, which this must not exceed: so the endpoints
+    only a memory card's data reaches (MEMORY_ONLY: a fetch's and a stack read's; instructions and the stack are
+    only in memory, D159) are left out. fetch=True gives the figure for those alone, a memory card's data."""
     import re
     worst = None
     for slack, tm, p, pin, n, arr, bud, path, e, ce in res.ends:
         if not path or path[0][0] != "[read cycle]":
+            continue
+        if any(fnmatch.fnmatch(p.fn, f) for f in MEMORY_ONLY) != fetch:
             continue
         t, at_d = 0.0, None
         for net, pp, pa, pb, d in path:
@@ -1207,6 +1304,15 @@ def doc(outpath, results):
           "MMU / data card's load steering to the register that takes it):", ""]
     for run, corner, g, res in results:
         rs = read_setup(res) if run["root"] == "cpu/OSC" and "mmu" in run["cards"] else None
+        if rs:
+            L.append("- %s, %s: **%.0f ns** (into %s %s)" % (run["name"], "worst case" if corner == "max" else "typical", rs[0], rs[1].name, rs[2]))
+    L += ["", "A memory card's own reads, a fetch's (on through the opcode mux and the",
+          "control store to the pipeline register, or into the IR) and a stack read's",
+          "(RET's return address into the MAR), are not a device's: instructions and the",
+          "stack are only in memory (D159, Ken: the stack is never on a device card).",
+          "Their data must be on D:", ""]
+    for run, corner, g, res in results:
+        rs = read_setup(res, fetch=True) if run["root"] == "cpu/OSC" and "mmu" in run["cards"] else None
         if rs:
             L.append("- %s, %s: **%.0f ns** (into %s %s)" % (run["name"], "worst case" if corner == "max" else "typical", rs[0], rs[1].name, rs[2]))
     L += ["", "A device that answers from a clock of its own is held to `READ_SETUP`,",
@@ -1294,6 +1400,14 @@ def doc(outpath, results):
           "  figures used (§6). An output into a backplane line carries 200 pF, not",
           "  the datasheet's 50: about 0.06 ns a pF more for HCT, 0.02 for ACT, F,",
           "  LVC and the GALs, and 3 ns for the line. A radial or local line: 50 pF.",
+          "- **Every path:** arrival times are kept, at each net, for each set of",
+          "  exceptions (§3) the path has met so far: where it started and which nets",
+          "  and parts it passed. So a path that an exception gives more time, or",
+          "  excuses, never hides another path into the same register that has no",
+          "  such allowance: each register input is timed by the worst of all its",
+          "  paths. Inside a loop (a",
+          "  bus through transceivers and back) the simple paths are searched, each",
+          "  net once.",
           "- **Clocks:** each register's clock pin is traced back to its oscillator",
           "  through the most direct route (its clock input, not the decode that gates",
           "  it); its insertion delay counts, so skew between cards does too.",
@@ -1309,18 +1423,38 @@ def doc(outpath, results):
     with open(outpath, "w") as fh:
         fh.write("\n".join(L))
 
+def failing(outpath, results):
+    """Every failing endpoint, worst first, with its worst path (Markdown)."""
+    L = ["# Every failing endpoint", "",
+         "*Written by `generators/p32timing.py --failing`: each register input whose worst path misses its",
+         "edge at the analysis's design clock, with that path in full.*", ""]
+    for run, corner, g, res in results:
+        bad = [x for x in res.ends if x[1] > run["period"] + 1e-6]
+        L += ["## %s, %s: %d failing" % (run["name"], "worst case" if corner == "max" else "typical", len(bad)), ""]
+        for slack, tm, p, pin, n, arr, bud, path, e, ce in bad:
+            mode = path[0][0].strip("[]") if path and path[0][4] == "mode" else "every cycle"
+            L.append("- **%s.%s** %s (%s), %s: slack %.1f ns; arrives %.1f ns after its launching edge, %.1f allowed; "
+                     "needs an oscillator of %.1f ns" % (p.name, pin, p.dev, p.fn, mode, slack, arr, bud, tm))
+            L += ["", "  ```"] + ["  " + l for l in describe(path)] + ["  ```", ""]
+        L.append("")
+    with open(outpath, "w") as fh:
+        fh.write("\n".join(L))
+
 def main():
     args = sys.argv[1:]
     results = analyse_all()
     for run, corner, g, res in results:
         bad, tmin = summary_line(run, corner, res)
-        print("%s, %s: %d endpoints, %d failing; fastest %.1f ns" % (run["name"], corner, len(res.ends), len(bad), tmin))
+        print("%s, %s: %d endpoints, %d failing; fastest %.1f ns" % (run["name"], corner, len(res.ends), len(bad), tmin)
+              + ("; %d loop searches cut short" % res.dfs_cut if res.dfs_cut else ""))
     import p32timing_config as CFG
     late = [(run["name"], corner, read_setup(res)) for run, corner, g, res in results
             if run["root"] == "cpu/OSC" and "mmu" in run["cards"]]
     late = [(name, corner, rs[0]) for name, corner, rs in late if rs and rs[0] > CFG.READ_SETUP + 1e-6]
     if "--doc" in args:
         doc(args[args.index("--doc") + 1], results)
+    if "--failing" in args:
+        failing(args[args.index("--failing") + 1], results)
     if late:
         sys.exit("read data must be on D %.1f ns before a cycle's end (%s, %s): more than READ_SETUP, %.1f"
                  % (late[0][2], late[0][0], late[0][1], CFG.READ_SETUP))

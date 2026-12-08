@@ -453,6 +453,8 @@ the machine needs a slave's read data on the D lines: **140 ns** before a
 cycle's last edge at worst case, 71 typical. The chip's word is checked
 against that figure in 2.
 
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+
 **4. The card in a machine at gate level** (`generators/sim_sys.py
 --video`): the CPU, MMU / data, memory, I/O and video cards as wired, with
 `p32io.h`'s models at the pins of the chip and of the ATmega328P. A short

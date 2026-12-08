@@ -41,12 +41,76 @@ MACHINE_EXC = [
     # instructions are fetched from memory cards only: a device's read data never
     # reaches the instruction register or the opcode decode
     Exc(None, "instructions come only from memory: no fetch from a device card", mode="read",
-        thru=["io/*", "disk/*"], frm=["cpu/*", "mmu/*", "io/*", "disk/*"],
+        thru=["io/*", "disk/*", "video/*"], frm=["cpu/*", "mmu/*", "io/*", "disk/*", "video/*"],
         tofn=["pipeline register*", "IR bits*", "opcode*", "control store*"]),
+    # The three below were hidden until every path was timed: a later path the list already relaxed, or excused,
+    # hid each of them at the registers they reach (2026-12-08).
+    # the video card's chip access is four clocks, -WAIT holding three (D104): U9 opens the data buffers in the
+    # middle of clock 2 and the read data is taken at the end of clock 4. The chip's own times are
+    # generators/sim_video_timing.py's.
+    Exc(2, "the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's "
+        "end (D104)", frm=["video/U9"], mode="read"),
+    # a disk port access is three clocks, -WAIT holding two (D66): the port's data buffers open only in the strobe
+    # step (DOEN needs STRB, GAL DKSEQ's), and the data is taken at the end of clock 3: one clock after the strobe
+    # step begins, two after the cycle does
+    Exc(1, "a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins",
+        frm=["disk/U8"], thru=["disk/P[0-9]_DD*", "disk/DOEN[0-9]"]),
+    Exc(2, "a disk port access: three clocks (D66); its data taken at the end of clock 3",
+        thru=["disk/P[0-9]_DD*", "disk/DOEN[0-9]"]),
+    # a load's size and sign (SIZE0, SIZE1, SIGNED, from the opcode decode table) shape only a load or a store
+    # (FAULTA's access_size: a fetch is a word), and a load's data never reaches the opcode mux or the IR, which
+    # take R only after a FETCH. A GAL's model gives every input an arc to every output, so the tool cannot see it.
+    Exc(None, "a load's size never shapes a fetch, and a load's data never reaches the opcode mux", mode="read",
+        thru=["SIZE[01]", "SIGNED"], thrufn=["opcode mux*"]),
+    Exc(None, "a load's size never shapes a fetch, and a load's data never reaches the IR", mode="read",
+        thru=["SIZE[01]", "SIGNED"], tofn=["IR bits*"]),
+    # a load's or a store's size and sign come from the IR through the opcode decode table; the IR is loaded by a
+    # fetch, and no instruction loads or stores in the step after its fetch (checked below, from the microcode),
+    # so the IR has settled a whole cycle before any access whose size it gives
+    Exc(1, "a load's or store's size from the IR: no access in the step after the fetch that loads the IR",
+        frmfn=["IR bits*"], thru=["SIZE[01]", "SIGNED"]),
+    # in a read step R is the bus's data (p32ucode's static check) and goes only where the step names: the IR, the
+    # register file, or (a swap's LOADW) the MAR; never the PC, the MDR or the control registers (checked below,
+    # from the microcode). The PC's and the MAR's loads in a read step come from the PC and the MAR's own counter.
+    Exc(None, "a read step's data goes only to the IR, the register file or (LOADW) the MAR", mode="read",
+        thru=["LR[0-9]*"], tofn=["MDR bits*", "PC bits*", "shadow PC*", "TLBHI*", "TLBLO*", "ASID*", "STATUS*"]),
+    # the disk card's vector (VHIT needs -IACK) is read only in an acknowledge step, which writes R to the register
+    # file (CAUSE), not to the MAR: the MAR takes R only in a swap's LOADW
+    Exc(None, "an acknowledge's vector goes to CAUSE in the register file, never to the MAR", mode="read",
+        thru=["disk/VHIT"], tofn=["MAR bits*"]),
     # the ALU's result latches: clocked by the FPGA after an ALUGO commit, read
     # (RSRC = ALU) in a later microword, never the one that started it
     Exc(1, "the ALU's result: read in a later microcycle than ALUGO's (D21)", frmfn=["ALU result*"]),
 ]
+
+def _no_access_after_fetch():
+    """The microcode facts two exceptions above rest on: no instruction's first step after its fetch is a load,
+    a store or a swap's access; and a read step's R goes only to the IR, the register file or the MAR."""
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "microcode"))
+    import p32ucode as M
+    M.build()
+    sized = {M.MEM[k] for k in ("LOAD", "STORE", "LOADW", "STOREW", "CHECKW")}
+    hits = sorted({k for k, steps in M.U.items() if steps for word in steps[0] if M.field(word, "MEM") in sized})
+    if hits:
+        raise SystemExit("p32timing_config: an access in the step after a fetch (%s): the IR's size exception "
+                         "no longer holds" % (hits,))
+    # and the one the read step's exception rests on: a read step's R goes only to the IR, the register file or MAR
+    reads = {M.MEM[k] for k in ("FETCH", "LOAD", "LOADW", "IACK")}
+    allowed = {M.RDST[k] for k in ("IR", "REG", "MAR")}
+    words = [M.FETCH] + [st for steps in M.U.values() for st in steps]
+    odd = {M.field(wd, "RDST") for st in words for wd in st if M.field(wd, "MEM") in reads} - allowed
+    if odd:
+        raise SystemExit("p32timing_config: a read step loads R into %s: the read step's exception no longer holds"
+                         % sorted(odd))
+    # and the one the device figure's rule rests on (D159): the only read into the MAR is RET's stack read (LOADW),
+    # and the stack is never on a device card, so the MAR's read paths are a memory card's alone (MEMORY_ONLY)
+    into_mar = sorted({(k, M.field(wd, "MEM")) for k, steps in M.U.items() for st in steps for wd in st
+                       if M.field(wd, "MEM") in reads and M.field(wd, "RDST") == M.RDST["MAR"]})
+    if into_mar != [((0, M.OPC["RET"][0]), M.MEM["LOADW"])]:
+        raise SystemExit("p32timing_config: a read into the MAR other than RET's stack read (%s): D159's device "
+                         "figure no longer holds" % into_mar)
+_no_access_after_fetch()
 
 DISK_DMA_EXC = [
     # the I/O card's byte devices take two clocks, -WAIT holding the first (D72)

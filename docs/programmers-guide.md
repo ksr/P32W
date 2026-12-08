@@ -105,6 +105,13 @@ operands swapped).
 is **full-descending**: `sp` points at the last word pushed, and `PUSH`
 decrements before storing. Keep `sp` a multiple of 4.
 
+**Two rules for the hardware's sake** (Ken, 2026-12-08). *The stack is
+never on a device card* (D159): `sp` always points into memory (a memory
+card), never into a device window; the timing of `RET`'s read relies on it.
+*`SWAP` only on memory addresses* (D160): its read is followed at once by
+its write, and a device card's read buffers may still be on. Neither is
+trapped: they are the programmer's to keep.
+
 **A calling convention** (used by the library and the examples; the ISA does
 not impose one): arguments in `r2`–`r5`, the result in `r1`; a routine may
 clobber `r10`–`r14`; it preserves `r1`–`r9` except the result. System calls

@@ -15,11 +15,11 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2843 | 0 | oscillator 40.4 ns: a **3.09 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2843 | 0 | oscillator 25.4 ns: a **4.93 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2843 | 0 | oscillator 25.4 ns: a **4.93 MHz** bus clock (design: 4 MHz) |
-| the disk card's DMA cycles (3 MHz) | worst case | 1293 | 0 | 247.0 ns (design 333.3 ns) |
-| the disk card's DMA cycles (3 MHz) | typical | 1293 | 0 | 144.4 ns (design 333.3 ns) |
+| the machine at 3 MHz | worst case | 2843 | 182 | oscillator 52.7 ns: a **2.37 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2843 | 0 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2843 | 56 | oscillator 33.3 ns: a **3.75 MHz** bus clock (design: 4 MHz) |
+| the disk card's DMA cycles (3 MHz) | worst case | 1293 | 0 | 253.5 ns (design 333.3 ns) |
+| the disk card's DMA cycles (3 MHz) | typical | 1293 | 0 | 150.3 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 41.0 ns (design 41.7 ns) |
 | the debug card alone (12 MHz timing mode) | typical | 536 | 0 | 22.6 ns (design 41.7 ns) |
 
@@ -31,6 +31,16 @@ MMU / data card's load steering to the register that takes it):
 - the machine at 3 MHz, typical: **71 ns** (into mmu/U76 D0)
 - the machine at 4 MHz (the clock jumper), typical: **71 ns** (into mmu/U76 D0)
 
+A memory card's own reads, a fetch's (on through the opcode mux and the
+control store to the pipeline register, or into the IR) and a stack read's
+(RET's return address into the MAR), are not a device's: instructions and the
+stack are only in memory (D159, Ken: the stack is never on a device card).
+Their data must be on D:
+
+- the machine at 3 MHz, worst case: **158 ns** (into cpu/U6 D0)
+- the machine at 3 MHz, typical: **100 ns** (into cpu/U6 D0)
+- the machine at 4 MHz (the clock jumper), typical: **100 ns** (into cpu/U6 D0)
+
 A device that answers from a clock of its own is held to `READ_SETUP`,
 140 ns (`p32timing_config.py`): the video card's chip, whose word is on D at
 least that long before the cycle ends at every phase of its clock
@@ -41,6 +51,113 @@ least that long before the cycle ends at every phase of its clock
 Each group is the endpoints of one kind of chip on one card that fail in
 one kind of bus cycle, with the edges' distance; its worst path in full
 (each step: the delay, the chip, its pins, the net reached).
+
+### the machine at 3 MHz, worst case
+
+- **cpu 74ACT574** (pipeline register, microword bits 0-7), 104 endpoints, read cycle: needs an oscillator of 52.7 ns; cpu/U6.D0, arriving 429 ns after its launching edge, 333 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM2
+     10.0  mmu/U47 GAL_FAULTA MEM2->ISFETCH  mmu/ISFETCH
+      8.6  mmu/U27 74ACT157 3A->3Y  mmu/TA6
+     15.0  mmu/U38 CY7C199 A6->IO7  mmu/E47
+     35.0  mmu/U54 74HCT157 4A->4Y  mmu/PA31
+     13.5  mmu/U59 74ACT541 A5->Y5  A31
+     10.0  mem/U1 GAL_MSEL A31->CARDRD  mem/CARDRD
+     10.0  mem/U2 GAL_MBANK CARDRD->RAMENN  mem/RAMENN
+     42.0  mem/U11 74HCT138 -G2A->Y0  mem/BANK0_N
+     55.0  mem/U12 AS6C4008 -CE->DQ7  mem/MD7
+     40.0  mem/U7 74HCT245 B8->A8  D7
+     51.0  mmu/U119 74HCT253 2I0->2Y  LR7
+     10.0  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     41.0  mmu/U127 74HCT257 4B->4Y  LR31
+      8.0  cpu/U24 74F153 2I1->2Y  cpu/NOP7
+     55.0  cpu/U5 SST39SF010A A12->DQ0  cpu/UW0
+  ```
+- **mmu 74F161** (MAR bits 6-9), 30 endpoints, read cycle: needs an oscillator of 50.8 ns; mmu/U11.C, arriving 411 ns after its launching edge, 333 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM2
+     10.0  mmu/U47 GAL_FAULTA MEM2->ISFETCH  mmu/ISFETCH
+      8.6  mmu/U27 74ACT157 3A->3Y  mmu/TA6
+     15.0  mmu/U38 CY7C199 A6->IO7  mmu/E47
+     35.0  mmu/U54 74HCT157 4A->4Y  mmu/PA31
+     13.5  mmu/U59 74ACT541 A5->Y5  A31
+     10.0  mem/U1 GAL_MSEL A31->CARDRD  mem/CARDRD
+     10.0  mem/U2 GAL_MBANK CARDRD->RAMENN  mem/RAMENN
+     42.0  mem/U11 74HCT138 -G2A->Y0  mem/BANK0_N
+     55.0  mem/U12 AS6C4008 -CE->DQ7  mem/MD7
+     40.0  mem/U7 74HCT245 B8->A8  D7
+     51.0  mmu/U119 74HCT253 2I0->2Y  LR7
+     10.0  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     51.0  mmu/U120 74HCT253 1I3->1Y  LR8
+     35.0  mmu/U3 74HCT157 3A->3Y  mmu/MARIN8
+  ```
+- **cpu 74ABT377** (IR bits 8-15), 24 endpoints, read cycle: needs an oscillator of 46.1 ns; cpu/U29.D0, arriving 376 ns after its launching edge, 333 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM2
+     10.0  mmu/U47 GAL_FAULTA MEM2->ISFETCH  mmu/ISFETCH
+      8.6  mmu/U27 74ACT157 3A->3Y  mmu/TA6
+     15.0  mmu/U38 CY7C199 A6->IO7  mmu/E47
+     35.0  mmu/U54 74HCT157 4A->4Y  mmu/PA31
+     13.5  mmu/U59 74ACT541 A5->Y5  A31
+     10.0  mem/U1 GAL_MSEL A31->CARDRD  mem/CARDRD
+     10.0  mem/U2 GAL_MBANK CARDRD->RAMENN  mem/RAMENN
+     42.0  mem/U11 74HCT138 -G2A->Y0  mem/BANK0_N
+     55.0  mem/U12 AS6C4008 -CE->DQ7  mem/MD7
+     40.0  mem/U7 74HCT245 B8->A8  D7
+     51.0  mmu/U119 74HCT253 2I0->2Y  LR7
+     10.0  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     51.0  mmu/U120 74HCT253 1I3->1Y  LR8
+  ```
+- **debug 74ACT574** (slice 13: sample latch (LR8, LR9, LR10, LR11, LR12, LR13, LR14, LR15)), 24 endpoints, read cycle: needs an oscillator of 45.0 ns; debug/U70.D0, arriving 379 ns after its launching edge, 333 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
+     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
+     10.0  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
+     10.0  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
+     70.0  disk/U11 74HCT245 -OE->A8  D7
+     51.0  mmu/U119 74HCT253 2I0->2Y  LR7
+     10.0  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     51.0  mmu/U120 74HCT253 1I3->1Y  LR8
+  ```
+
+### the machine at 4 MHz (the clock jumper), typical
+
+- **cpu 74ACT574** (pipeline register, microword bits 0-7), 56 endpoints, read cycle: needs an oscillator of 33.3 ns; cpu/U6.D0, arriving 271 ns after its launching edge, 250 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM2
+      6.0  mmu/U47 GAL_FAULTA MEM2->ISFETCH  mmu/ISFETCH
+      5.2  mmu/U27 74ACT157 3A->3Y  mmu/TA6
+     12.8  mmu/U34 CY7C199 A6->IO3  mmu/E27
+      6.9  mmu/U45 74F521 Q3->-P=Q  mmu/EQ3N
+      6.0  mmu/U46 GAL_LOCKG EQ3N->MATCH  mmu/MATCH
+      6.0  mmu/U48 GAL_FAULTB MATCH->BUSCYC  mmu/BUSCYC
+      9.6  mmu/U60 GAL_STROBE BUSCYC->MRDN  -MRD
+      6.0  mem/U1 GAL_MSEL MRDN->CARDRD  mem/CARDRD
+      6.0  mem/U2 GAL_MBANK CARDRD->RAMENN  mem/RAMENN
+     21.0  mem/U11 74HCT138 -G2A->Y0  mem/BANK0_N
+     46.8  mem/U12 AS6C4008 -CE->DQ7  mem/MD7
+     20.0  mem/U7 74HCT245 B8->A8  D7
+     25.5  mmu/U119 74HCT253 2I0->2Y  LR7
+      6.0  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     20.5  mmu/U127 74HCT257 4B->4Y  LR31
+      5.0  cpu/U24 74F153 2I1->2Y  cpu/NOP7
+     46.8  cpu/U5 SST39SF010A A12->DQ0  cpu/UW0
+  ```
 
 ## 3. What is not timed, and why
 
@@ -82,6 +199,14 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
+- the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
+- a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).
+- a disk port access: three clocks (D66); its data taken at the end of clock 3 (2 more edges allowed).
+- a load's size never shapes a fetch, and a load's data never reaches the opcode mux (not a path).
+- a load's size never shapes a fetch, and a load's data never reaches the IR (not a path).
+- a load's or store's size from the IR: no access in the step after the fetch that loads the IR (1 more edge allowed).
+- a read step's data goes only to the IR, the register file or (LOADW) the MAR (not a path).
+- an acknowledge's vector goes to CAUSE in the register file, never to the MAR (not a path).
 - the ALU's result: read in a later microcycle than ALUGO's (D21) (1 more edge allowed).
 
 **the machine at 4 MHz (the clock jumper):**
@@ -95,6 +220,14 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
+- the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
+- a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).
+- a disk port access: three clocks (D66); its data taken at the end of clock 3 (2 more edges allowed).
+- a load's size never shapes a fetch, and a load's data never reaches the opcode mux (not a path).
+- a load's size never shapes a fetch, and a load's data never reaches the IR (not a path).
+- a load's or store's size from the IR: no access in the step after the fetch that loads the IR (1 more edge allowed).
+- a read step's data goes only to the IR, the register file or (LOADW) the MAR (not a path).
+- an acknowledge's vector goes to CAUSE in the register file, never to the MAR (not a path).
 - the ALU's result: read in a later microcycle than ALUGO's (D21) (1 more edge allowed).
 
 **the disk card's DMA cycles (3 MHz):**
@@ -143,6 +276,14 @@ cycle's decision; a radial `-BREQ` before the arbiter's next look.
   figures used (§6). An output into a backplane line carries 200 pF, not
   the datasheet's 50: about 0.06 ns a pF more for HCT, 0.02 for ACT, F,
   LVC and the GALs, and 3 ns for the line. A radial or local line: 50 pF.
+- **Every path:** arrival times are kept, at each net, for each set of
+  exceptions (§3) the path has met so far: where it started and which nets
+  and parts it passed. So a path that an exception gives more time, or
+  excuses, never hides another path into the same register that has no
+  such allowance: each register input is timed by the worst of all its
+  paths. Inside a loop (a
+  bus through transceivers and back) the simple paths are searched, each
+  net once.
 - **Clocks:** each register's clock pin is traced back to its oscillator
   through the most direct route (its clock input, not the decode that gates
   it); its insertion delay counts, so skew between cards does too.

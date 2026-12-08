@@ -275,6 +275,8 @@ the static timing pass, [timing.md](timing.md) (D71, D72, D149), times the
 card as wired against the datasheets and finds every path meeting 3 MHz at
 the worst case*):
 
+> **Corrected 2026-12-08 (D157):** the timing pass now times every path, not only the latest into each net. At 3 MHz worst case **182 endpoints fail**, all in read cycles (the worst 88 ns late: a fetch through the opcode mux and the control store to the pipeline register; also RET's stack read into the MAR, the disk card's vector into the register file, and the IR); the fastest worst-case clock is **2.37 MHz**. 3 MHz passes at typical delays; 4 MHz at typical delays does not (56 endpoints, 16.5 ns short). The cure (faster parts, a wait state on memory reads, or a lower clock) is being studied for Ken; [timing.md](timing.md) has the list.
+
 | Step | Approximately |
 |---|---|
 | MAR valid after the commit (estimated for a 74HCT161; a 74F161 since D72, faster) | 25 ns |
