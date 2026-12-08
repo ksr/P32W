@@ -27,7 +27,7 @@ chip for ACT on the dot or capture clock (10 mA at most).
 | disk | 1.79 A | 2.86 A | 15 × GAL: 1.95 A at most |
 | video | 1.16 A | 2.28 A | 5 × GAL: 0.65 A at most |
 | debug | 3.25 A | 6.11 A | 24 × CY7C199: 3.72 A at most |
-| backplane | 5 mA | 93 mA | the +5V LED and the supervisor; the pull-ups with every pulled line low |
+| backplane | 5 mA | 95 mA | the +5V LED and the supervisor; the pull-ups with every pulled line low |
 
 ## The machine
 
