@@ -13,16 +13,9 @@ and the instructions it runs in [the instruction set](isa-v0.md). The netlist (t
 is `generators/card_cpu.py`.
 
 **How the card stands today.** The card is designed, its board is laid out and routed, and its design has been checked
-in simulation, but it has not been ordered or built. Its silkscreen is still to be turned so that every label reads
-upright with the card standing in the machine, and the pre-order check holds it until that is done (D150). Nothing
-on this page has been measured on a real card. Where the page gives a time, it is what the card **is designed to** do,
-from the parts' datasheets.
-
-**A change in waiting.** A revision of the CPU card is being designed on the branch `design/front-panel`
-([decisions](decisions.md), D156), for a front panel card in slot 3: two more GALs (CONSOLE and CONREQ) give the
-microcode a console mode, so that after a HALT the panel can examine the registers. With no panel card fitted the
-card works as before. Nothing on this page has changed for it yet; this page describes the card as it is on the main
-branch.
+in simulation, but it has not been ordered or built. Nothing on this page has been measured on a real card. Where the
+page gives a time, it is what the card **is designed to** do, from the parts' datasheets. What is still open, including
+a revision being designed for a front panel card, is listed at the end, in "What is not yet confirmed".
 
 ![The CPU card standing in the machine, bus connectors at the bottom and the front edge with its lamps and buttons at
 the top. Each chip is tinted in its area's colour from the table in section 3; the areas are spread across the board,
@@ -40,9 +33,10 @@ control arrows to the bus (the clock and reset out, the interrupts in); the MMU/
 data](images/cpu-card-in-the-machine.svg)
 
 - **The CPU card** (slot 1) runs the program.
-- **[The MMU/data card](mmu-card-how-it-works.md)** (slot 2) does everything to do with memory for the CPU: it holds the memory address,
-  translates it (the MMU, memory management unit, turns the addresses a program uses into the physical addresses of
-  the memory chips), runs the bus cycle and sorts the bytes of a load into place.
+- **[The MMU/data card](mmu-card-how-it-works.md)** (slot 2) does everything to do with memory for the CPU: it holds
+  the memory address, translates it (the MMU, memory management unit, turns the addresses a program uses into the
+  physical addresses of the memory chips), runs the bus cycle (one read or write on the bus, section 10) and sorts the
+  bytes of a load into place.
 - **The local link** joins the two. It is the third connector, J3, wired only between slots 0, 1 and 2. On it the CPU
   card tells the MMU/data card what each step needs from memory, and the MMU/data card answers with the data, a
   "wait" (`STALL`) or a fault (`FAULT`).
@@ -59,6 +53,18 @@ slots). The CPU card uses J2 and J3, and J1 only for power.
 
 **Words this page uses.**
 
+- **The chips.** Most are 74-series logic. The letters after "74" name a family of the same functions: 74HCT and
+  74ACT are CMOS, 74F (bipolar) and 74ABT (BiCMOS) are faster still, 74LVC runs at 3.3 V. A **GAL** is a small programmable logic
+  chip: its logic is a set of equations burned into it, and each GAL on the card is named after its equations (GAL
+  CLKGEN makes the clock). A **flash** chip is memory that keeps its contents without power; here it holds tables.
+  The **U numbers** in the pictures (U19, U162) are the chips' references, printed beside them on the board.
+- **Register chips and latches.** A 74ACT574 or 74HCT377 is eight flip-flops in one chip: it takes the value on its
+  inputs at a clock edge and holds it. A **latch** on this page is such a chip holding a value for later.
+- A **multiplexer** passes one of several inputs to its output, chosen by select lines. A **decoder** turns a number
+  into one active output of several: an **enable**, the line that switches one chip's outputs on.
+- A **pull-down** resistor holds a line at 0 V whenever nothing drives it.
+- A **strobe** is a short pulse that tells a chip to act now: `-WSTB` tells the register RAMs to write.
+- The **silkscreen** is the white printing on the board: each chip's reference and type, each control's name.
 - **Microcode** is the CPU's inner program. Each machine instruction (`ADD`, a load, a branch) is carried out as a
   short sequence of **microinstructions**, one per clock. Each microinstruction is a 56-bit **microword**: a row of
   bits, each field of which sets one part of the card (which register to read, what the arithmetic unit does, where
@@ -87,6 +93,8 @@ slots). The CPU card uses J2 and J3, and J1 only for power.
   name ending in `_N`, such as `ABORT_N`, means the same.
 - Numbers in hexadecimal are written `0x1012_3000`, or `0x10123000`; the underscore only groups the digits.
 - `IR[31:24]` means bits 31 down to 24 of the IR.
+- Decisions about the design are numbered D1, D2, … in [the decisions log](decisions.md); a number such as D72 on
+  this page points to the decision that explains a choice.
 
 ## 2. The idea: three buses and one edge
 
@@ -347,8 +355,8 @@ and **less than unsigned** in about 40 ns, and GAL COND sends the answer to the 
   sign-extended or zero-extended, shifted up 16 bits, or turned into a branch or jump distance (times 4, since
   instructions are 4 bytes); or the constants 4 and 0.
 - **The PC** is eight 74HCT161 counters holding bits 31–2 (instructions sit at multiples of 4, so bits 1 and 0 are
-  always 0). It counts up by 4 at the commit when the word says `PCINC`, and loads from R for a jump or branch. The MMU
-  / data card keeps a copy of it (the shadow PC), which counts with it, so the next fetch's address is there with no
+  always 0). It counts up by 4 at the commit when the word says `PCINC`, and loads from R for a jump or branch. The
+  MMU/data card keeps a copy of it (the shadow PC), which counts with it, so the next fetch's address is there with no
   extra cycle.
 
 ### 8.5 The store data
@@ -412,6 +420,14 @@ the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.s
 | 2 | step 1 | A = `r2`; the address adder adds 8; the sum goes on R | the memory address (on the MMU/data card) ← `r2` + 8 |
 | 3 | step 2, END | The local link says LOAD, word. The MMU/data card translates the address, runs the bus cycle, and puts the word on R. The write port is set to `r1`. | `r1` latched for the late write |
 
+In cycle 3 the MMU/data card runs a bus cycle like the read in this picture (the same one is drawn on
+[the backplane's page](backplane-how-it-works.md), section 3). The CPU card sees none of it: it gets the word on R
+before the commit, or a `STALL` that holds the commit while a slow card asks for more time or another card has the bus.
+
+![One bus cycle: a read, then a write, each one period of CLK, 333 ns. The MMU/data card drives the address and
+-MRD (or -MWR and the data) from about 110 ns into the cycle; the card that owns the address pulls -ACK low and, for
+a read, drives the data; the master checks -ACK at the end of the cycle](images/backplane-bus-cycle.svg)
+
 If the load **faults** (its page is not in memory, say), the MMU/data card raises `FAULT` in cycle 3. The abort
 cancels the write to `r1`, the cause is latched, and the next word is the TRAP sequence. The saved PC points at this
 same load, so it runs again once the operating system has dealt with the fault.
@@ -466,15 +482,31 @@ faster parts on the condition path.
 
 ## 13. How it was checked
 
-The card has not been built. Its design was checked in these ways (details on [the CPU card](cpu-card.md) §4):
+The card has not been built. Its design was checked in these ways (details in section 4 of
+[the CPU card](cpu-card.md)):
 
 - every GAL's equations against its specification, for every input;
 - the netlist's electrical checks (every pin connected, no two outputs driving one line);
 - **the card as wired runs programs** (`generators/sim_cpu.py`): every chip simulated, the real GAL equations and the
-  real microcode in its flash chips, with the memory side modelled by the emulator. All 17 test programs run with the
-  state after every instruction identical to the instruction-level emulator's, and the cycle count identical to the
-  microcode emulator's. `make test` runs five of them;
+  real microcode in its flash chips, with the memory side modelled. It is compared with the project's two
+  **emulators**, programs that imitate the P32W on an ordinary computer: `p32emu` one instruction at a time, and
+  `p32uemu` one microword at a time, by running the real microcode. All 17 test programs run with the state after
+  every instruction identical to `p32emu`'s, and the cycle count identical to `p32uemu`'s. The repository's test
+  command (`make test`), run after every change, includes five of them;
 - the timing check above.
 
-Not yet checked: the FPGA's side of the ALU's exchange (still to be written), and anything that needs a real card on
-the bench.
+## 14. What is not yet confirmed
+
+- **Not built, not ordered.** Every time on this page is a design figure from the datasheets.
+- **The silkscreen** is still to be turned so that every label reads upright with the card standing in the machine
+  (D150). Until then the pre-order check (the test every board must pass before it is sent to be made) holds the card.
+- **The ALU's FPGA side** (the program inside the Tang Nano that answers GO) is still to be written; the card's side
+  is designed and simulated.
+- **The ALU module's USB socket:** do not plug a cable into it while the card is powered, until it is confirmed that
+  the module's 5 V is isolated from its USB socket.
+- **4 MHz** (the CLOCK jumper) is expected at the parts' typical speeds and is to be tried on the bench.
+- **A revision in waiting** (D156). A revision of the card is being designed on the branch `design/front-panel`, for a
+  front panel card in slot 3: two more GALs (CONSOLE and CONREQ) give the microcode a console mode, so that after a
+  HALT the panel can examine the registers. With no panel card fitted the card works as before. This page describes
+  the card as it is on the main branch.
+- Anything that needs a real card on the bench.
