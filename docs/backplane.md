@@ -90,6 +90,7 @@ with docs/bus.md or with the cards:
 | R5 | 10k | PWROK pull-up |
 | R6 | 10k | `-FAST` pull-up: the CPU card's clock jumper, open = 3 MHz (D74) |
 | R9, R10, R11 | 1k | `-MRD`, `-MWR`, `-IACK` pull-ups: a master may let a strobe go while it is still low (D128) |
+| R12 | 2.2k | `-RES` pull-down: with nothing driving it, every card stays in reset (D158). **In the netlist only:** not yet placed on the board |
 | RN1 | 2.2k × 8, bussed (SIP-9) | `-IRQ0`–`-IRQ7` pull-ups |
 | RN2–RN12 | 10k × 8, bussed (SIP-9) | hold D0–31, A2–31, BE0–3; each network on eight consecutive pins of one connector column, so it stands beside the socket rows on the board (D79; some resistors unused) |
 | R7, C1 / R8, C2 | 100, 150 pF | AC termination of CLK / `-CLK` past slot 9 |
@@ -170,6 +171,19 @@ breaks the rule either way:
   74HCT574s and 74HCT541s (6 mA) do. The gate-level simulation could not
   show this: it takes a pull-up as instant.
 - **PWROK**: 10k, for the supervisor's open-collector output (D78).
+- **The one pull-down, `-RES`** (D158): the CPU card drives it totem-pole,
+  so the rule above gives it no pull-up; but with the CPU card out, or
+  before it or the debug card drives the line, it would float. **2.2k to
+  GND** (R12) holds it low then, so every card stays in reset and a grant
+  that floats meanwhile does nothing. Its size is set by the GALs' pin
+  keepers: seven ATF22V10C inputs sit on `-RES` (three on the CPU card,
+  four on the MMU / data card), each holding its last level until about
+  40 µA turns it; at the input threshold, about 1.4 V, 2.2k sinks 640 µA
+  against 280 µA (10k would give 140 µA). The driver sources 2.3 mA more
+  while `-RES` is high. The generator checks that `-RES` is the only line
+  pulled down, at that value, with a totem-pole driver, and strong enough
+  for the GAL inputs the cards put on it. `CLK` and `-CLK` have no
+  resistor (Ken).
 - **Not here:** the radial `-BREQ` lines (the MMU / data card pulls them
   up, so an empty slot asks for nothing, D62), and J3's lines (between the
   CPU and the MMU / data card, which drive them).

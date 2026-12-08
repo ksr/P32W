@@ -60,6 +60,20 @@ HOLD = ["D%d" % i for i in range(32)] + ["A%d" % i for i in range(2, 32)] + \
 # driving the address or the data. 1k has it at 2.0 V in 0.1 us, before the
 # address and data lines (still on 10k) have moved; a driver sinks 5 mA.
 STROBE_R = [("-MRD", "1k"), ("-MWR", "1k"), ("-IACK", "1k")]
+# The one pull-down (D158, Ken: "-RES pull-down only"). -RES is the CPU card's
+# totem-pole output (and the debug card's, while it drives), so it has no
+# pull-up; with the CPU card out, or before either drives it, it would float.
+# Held low, every card stays in reset (the disk card's DMA engine too), and a
+# grant that floats meanwhile does nothing. Its size is set by the GALs' pin
+# keepers, not by speed: each ATF22V10C input on -RES holds its last level
+# until about 40 uA turns it (D128), and seven sit on the line (CPU card U25,
+# U164, U165; MMU / data card U1, U46, U48, U65). Turned at the input
+# threshold, about 1.4 V: 10k gives 140 uA there, less than the 280 uA asked;
+# 2.2k gives 640 uA, and the driver sources 2.3 mA more while -RES is high
+# (a GAL is good for 4 mA at 2.4 V). Let go, the line falls through 2.2k and
+# about 200 pF in about 0.5 us. CLK and -CLK get none (Ken: no resistors on them).
+PULLDOWN_R = [("-RES", "2.2k")]
+KEEPER_A, KEEPER_TURN_V = 40e-6, 1.4     # an ATF22V10C pin keeper (D128); where the pull-down must turn it
 
 def pull_networks():
     """The bussed networks, each on eight consecutive pins of one connector
@@ -167,6 +181,13 @@ def build():
         c.part(ref, "R", "%s pull-up" % n, value=val)
         c.net("VCC", (ref, "1")); c.net(n, (ref, "2"))
         strobe_refs.append(ref)
+    # the pull-down on -RES (D158), numbered after the rest so that R1-R11 stay who they were
+    down_refs = []
+    for n, val in PULLDOWN_R:
+        ref = "R%d" % r; r += 1
+        c.part(ref, "R", "%s pull-down" % n, value=val)
+        c.net(n, (ref, "1")); c.net("GND", (ref, "2"))
+        down_refs.append(ref)
     # bypass: one 100 nF beside each socket, a 10 uF per slot, a 1000 uF at each power entry
     k = len(TERMINATED) + 1
     for slot in SLOTS:
@@ -203,7 +224,7 @@ def build():
                                            ["U1"] + refs("C100N", "supervisor") + refs("C10U", "supervisor")
                                            + refs("C100N", "decoupling U1") + ["R5", "D1", "R1"],
                                            refs("MH_M3")]),
-        ("Bus pull-ups and the clock's termination", [["R2", "R3", "R4", "R6"] + strobe_refs,
+        ("Bus pull-ups and the clock's termination", [["R2", "R3", "R4", "R6"] + strobe_refs + down_refs,
                                                      ["RN%d" % i for i in range(1, len(PULL_RN) + 1)],
                                                      ["R7", "C1", "R8", "C2"]]),
     ] + [("Slots %d-%d%s" % (a, a + 1, " (the debug card, the CPU)" if a == 0 else ""), sockets(a, a + 1))
@@ -212,6 +233,10 @@ def build():
     return c
 
 # ---------------------------------------------------------------- checks against the bus and the cards
+def _ohms(val):
+    v = val.split()[0]
+    return float(v[:-1]) * 1e3 if v.endswith("k") else float(v)
+
 def system_check(c):
     errs = []
     nets = c.nets
@@ -228,7 +253,7 @@ def system_check(c):
         if n not in ("VCC", "GND") and not n.startswith(("T_", "PWR_", "LED")) and n != "PWROK" and len(socks) < 2:
             errs.append("net %s reaches %d socket(s)" % (n, len(socks)))
     # each card in each slot it may sit in: every connector pin it uses is wired there
-    drivers = {}
+    drivers, keepers = {}, {}
     for m, slots in CARD_SLOTS.items():
         card = importlib.import_module(m).build()[0]
         used = {(r, p): n for n, ps in card.nets.items() for r, p in ps if r in CONNECTORS}
@@ -243,6 +268,8 @@ def system_check(c):
                 if r in CONNECTORS:
                     continue
                 drivers.setdefault(n, set()).add(DEV[card.parts[r][0]]["pins"][p][1])
+                if card.parts[r][0].startswith("GAL_") and DEV[card.parts[r][0]]["pins"][p][1] == "in":
+                    keepers[n] = keepers.get(n, 0) + 1     # one card of each kind
     # the pull-up rule: a J1 / J2 bus line no card drives totem-pole ("out")
     # has a resistor to VCC here, and only such lines do
     pulled = {n for n, ps in nets.items() if n != "VCC"
@@ -257,6 +284,24 @@ def system_check(c):
             errs.append("bus line %s: no totem-pole driver on any card (%s) and no pull-up" % (n, sorted(t)))
         if not need and n in pulled:
             errs.append("bus line %s: pulled up, but a card drives it totem-pole" % n)
+    # the pull-down rule (D158): only the lines in PULLDOWN_R have a resistor to GND,
+    # each at its value, and each is driven totem-pole by some card (the driver
+    # that pulls it up against the resistor)
+    down = {n: c.parts[r][2] for n, ps in nets.items() if n != "GND"
+            for r, p in ps if c.parts[r][0] == "R" and
+            any(where.get((r, q)) == "GND" for q in DEV["R"]["pins"] if q != p)}
+    if down != dict(PULLDOWN_R):
+        errs.append("pull-downs %s, D158 says %s" % (sorted(down.items()), PULLDOWN_R))
+    for n, val in PULLDOWN_R:
+        if "out" not in drivers.get(n, set()):
+            errs.append("%s pulled down, but no card drives it totem-pole" % n)
+        if n in pulled:
+            errs.append("%s pulled down and up" % n)
+        # strong enough to turn every GAL input's pin keeper on the line (one card of each kind fitted)
+        need = keepers.get(n, 0) * KEEPER_A
+        if KEEPER_TURN_V / _ohms(val) < need:
+            errs.append("%s: %s gives %.0f uA at %.1f V, less than its %d GAL pin keepers' %.0f uA"
+                        % (n, val, KEEPER_TURN_V / _ohms(val) * 1e6, KEEPER_TURN_V, keepers.get(n, 0), need * 1e6))
     for n in TERMINATED:
         if "out" not in drivers.get(n, set()):
             errs.append("%s terminated, but no card drives it totem-pole" % n)

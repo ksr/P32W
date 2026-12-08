@@ -6486,6 +6486,43 @@ reads from the memory card were not timed at all, and "0 failing" at
 - **Nothing in the design is changed here.** The choice (faster parts, a
   wait state, a lower clock) is Ken's, after this list.
 
+## D158 — A pull-down on `-RES`, on the backplane (2026-12-08; Ken: "-RES pull-down only")
+
+(D156 is on `design/front-panel` and D157 on `fix/timing-every-path`, neither merged yet.)
+
+- **The gap:** `CLK`, `-CLK` and `-RES` have no resistor anywhere (the pull-up
+  rule, backplane.md §2.2, gives none to a line a card drives totem-pole).
+  With the CPU card out, while the debug card is in LISTEN or its Pico is
+  starting, or before the Mac switches a group on, they float on every card
+  fitted, and so do the grants with the MMU / data card out.
+- **Chosen (Ken):** one pull-down, on `-RES`; none on `CLK` / `-CLK`. Held
+  low, every card stays in reset (the disk card's DMA engine too), which
+  also makes a floating grant harmless. The grants get nothing of their own.
+- **Where and what:** the backplane, R12, **2.2k** from `-RES` to GND
+  (Ken, 2026-12-08: "2.2k (Recommended)", over the 10k first proposed).
+  - **The value comes from the GALs' pin keepers, not from speed.** Seven
+    ATF22V10C inputs sit on `-RES`: GALs COND, STATUS and IMASK on the CPU
+    card (U25, U164, U165), MMUCTL, LOCKG, FAULTB and ARB on the MMU / data
+    card (U1, U46, U48, U65). Each holds its last level until about 40 µA
+    turns it (D128). To take the line from high to low with no driver, the
+    resistor must sink 7 × 40 = 280 µA at the input threshold, about 1.4 V.
+    10k (the first proposal) gives 140 µA there and may not turn them;
+    **2.2k gives 640 µA**.
+  - **Its cost:** the driver sources 2.3 mA more while `-RES` is high. That
+    is GAL PANEL's output on the CPU card (rated 4 mA at 2.4 V) or the debug
+    card's 74ACT574 (24 mA). Let go, the line falls in about 0.5 µs (2.2k,
+    about 200 pF).
+  - The timing pass reads only pull-ups, so it is unchanged.
+- **Its test** (`card_backplane.py`, run by `make test` §7a): `-RES` is the
+  only line with a resistor to GND, at 2.2k, and some card drives it
+  totem-pole. The resistor must also sink 40 µA at 1.4 V for every GAL
+  input the cards put on the line, one card of each kind.
+- **Not done yet (waits for Ken / the PM):** R12's place on the board and
+  its route (the proposal: the empty field behind slot 9's J3), the
+  schematic and its PDF, the renders, the gerbers and the zip. Until then
+  the board file has no R12, and `sim_backplane.py`, which reads the board
+  file, does not model it. The backplane is held: not built, not ordered.
+
 ## D159 — The stack is never on a device card (2026-12-08; Ken: "Exclude, as a rule")
 
 (D158 is on `fix/res-pulldown`, not merged yet.)
