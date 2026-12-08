@@ -6,197 +6,197 @@
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Fitted reads 0, open reads 1. On the card they run up its right-hand edge as it stands, JP1 nearest the bus; here they are laid on their side.</text>
 <rect x="30" y="110" width="116" height="200" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="88" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the window</text>
-<rect x="46" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="46" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="52" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP1</text>
-<text x="52" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="52" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="118" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="118" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="124" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP1</text>
+<text x="124" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="124" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="82" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="82" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="88" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP2</text>
 <text x="88" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="88" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="118" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="118" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="124" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP3</text>
-<text x="124" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="124" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="46" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="46" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="52" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP3</text>
+<text x="52" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="52" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="88" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">window 7</text>
 <rect x="154" y="110" width="116" height="200" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
 <text x="212" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the timer</text>
-<rect x="170" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="170" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="166" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="176" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4</text>
-<text x="176" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="176" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="242" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="242" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="238" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="248" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP4</text>
+<text x="248" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="248" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="206" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="206" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="202" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
 <text x="212" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP5</text>
 <text x="212" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="212" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<rect x="242" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="242" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="238" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="248" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6</text>
-<text x="248" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="248" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="170" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="170" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="166" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="176" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP6</text>
+<text x="176" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="176" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="212" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 0</text>
 <rect x="278" y="110" width="116" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="336" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UART 0</text>
-<rect x="294" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="294" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="290" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="300" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP7</text>
-<text x="300" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="300" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="366" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="366" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="362" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="372" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP7</text>
+<text x="372" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="372" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="330" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="330" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="336" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP8</text>
 <text x="336" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="336" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="366" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="366" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="362" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="372" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP9</text>
-<text x="372" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="372" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="294" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="294" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="290" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="300" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP9</text>
+<text x="300" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="300" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="336" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 2</text>
 <rect x="402" y="110" width="116" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="460" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UART 1</text>
-<rect x="418" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="418" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="424" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP10</text>
-<text x="424" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="424" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="490" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="490" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="496" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP10</text>
+<text x="496" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="496" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="454" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="454" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="460" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP11</text>
 <text x="460" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="460" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="490" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="490" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="486" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="496" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP12</text>
-<text x="496" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="496" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="418" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="418" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="414" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="424" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP12</text>
+<text x="424" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="424" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="460" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 3</text>
 <rect x="526" y="110" width="116" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="584" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UART 2</text>
-<rect x="542" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="542" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="538" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="548" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP13</text>
-<text x="548" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="548" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="614" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="614" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="610" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="620" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP13</text>
+<text x="620" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="620" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="578" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="578" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="584" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP14</text>
 <text x="584" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="584" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="614" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="614" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="610" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="620" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP15</text>
-<text x="620" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="620" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="542" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="542" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="538" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="548" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP15</text>
+<text x="548" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="548" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="584" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 2</text>
 <rect x="650" y="110" width="116" height="200" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="708" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UART 3</text>
-<rect x="666" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="666" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="672" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP16</text>
-<text x="672" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="672" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="738" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="738" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="744" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP16</text>
+<text x="744" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="744" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="702" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="702" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="708" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP17</text>
 <text x="708" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="708" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="738" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="738" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="734" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="744" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP18</text>
-<text x="744" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="744" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="666" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="666" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="662" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="672" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP18</text>
+<text x="672" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="672" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <text x="708" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 3</text>
 <rect x="774" y="110" width="116" height="200" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-<text x="832" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the clock</text>
-<rect x="790" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="790" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="796" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP19</text>
-<text x="796" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="796" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="832" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the RTC</text>
+<rect x="862" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="862" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="868" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP19</text>
+<text x="868" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="868" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="826" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="826" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="822" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
 <text x="832" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP20</text>
 <text x="832" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="832" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
-<rect x="862" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="862" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="868" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP21</text>
-<text x="868" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="868" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="790" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="790" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="796" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP21</text>
+<text x="796" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="796" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="832" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 5</text>
 <rect x="898" y="110" width="116" height="200" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="956" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">USB 0</text>
-<rect x="914" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="914" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="910" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="920" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP22</text>
-<text x="920" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="920" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="986" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="986" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="982" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="992" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP22</text>
+<text x="992" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="992" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="950" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="950" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="956" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP23</text>
 <text x="956" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="956" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="986" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="986" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="992" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP24</text>
-<text x="992" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="992" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="914" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="914" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="920" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP24</text>
+<text x="920" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="920" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="956" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 6</text>
 <rect x="1022" y="110" width="116" height="200" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="1080" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">USB 1</text>
-<rect x="1038" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="1038" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="1034" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
-<text x="1044" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP25</text>
-<text x="1044" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="1044" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<rect x="1110" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="1110" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="1106" y="156" width="20" height="36" rx="3" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<text x="1116" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP25</text>
+<text x="1116" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="1116" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
 <rect x="1074" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="1074" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="1080" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP26</text>
 <text x="1080" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="1080" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="1110" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="1110" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="1116" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP27</text>
-<text x="1116" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="1116" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="1038" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="1038" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="1044" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP27</text>
+<text x="1044" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="1044" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="1080" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 6</text>
 <rect x="1146" y="110" width="116" height="200" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="1204" y="132" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">network</text>
-<rect x="1162" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="1162" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="1168" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP28</text>
-<text x="1168" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
-<text x="1168" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="1234" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="1234" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="1240" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP28</text>
+<text x="1240" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 0</text>
+<text x="1240" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <rect x="1198" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="1198" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <text x="1204" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP29</text>
 <text x="1204" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 1</text>
 <text x="1204" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
-<rect x="1234" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<rect x="1234" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
-<text x="1240" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP30</text>
-<text x="1240" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
-<text x="1240" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="1162" y="160" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<rect x="1162" y="176" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
+<text x="1168" y="214" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">JP30</text>
+<text x="1168" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 2</text>
+<text x="1168" y="254" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
 <text x="1204" y="290" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">level 7</text>
-<text x="24" y="350" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Read the three bits from the right: bit 2, bit 1, bit 0. The timer's level 0 is all three fitted; UART 1's level 3 is bits 1 and 0 open, bit 2 fitted.</text>
+<text x="24" y="350" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Bit 2 on the left, as a number is written. The timer's level 0 is all three fitted; UART 1's level 3 (011) is bit 2 fitted, bits 1 and 0 open.</text>
 <text x="24" y="372" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Devices on this card may share a level. No other card may use a level this card uses.</text>
 <rect x="30" y="392" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>
 <rect x="30" y="408" width="12" height="12" rx="2" fill="#d4a017" stroke="#1f2328" stroke-width="1"/>

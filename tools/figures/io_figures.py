@@ -29,7 +29,7 @@ def out(name): return os.path.join(OUT, "io-card-" + name)
 
 # ---------------------------------------------------------------------------------------------------------------
 def machine():
-    links = {1: [(CTRL, "in", "-IRQ0-7")],
+    links = {1: [(CTRL, "out"), (CTRL, "in", "-IRQ0-7")],
              2: [(ADDR, "out"), (DATA, "both"), (CTRL, "both")],
              5: [(ADDR, "in"), (DATA, "both"), (CTRL, "both")]}
     in_the_machine(out("in-the-machine.svg"), "io-card", links,
@@ -37,7 +37,7 @@ def machine():
                    "The I/O card answers the reads and writes addressed to its registers, and asks for interrupts.",
                    notes=["The MMU/data card drives the address and the strobes; the I/O card (slot 5, one possible "
                           "place) carries the data both ways and answers with -ACK and, for a byte register, -WAIT.",
-                          "Its interrupt requests, -IRQ0 to -IRQ7, go to the CPU card. Its cables leave by the front "
+                          "Its interrupt requests, -IRQ0 to -IRQ7, go to the CPU card, which drives the clock CLK and reset. Its cables leave by the front "
                           "edge, at the top of the card."])
 
 
@@ -57,11 +57,11 @@ MAP = [  # (offset of the word, [(first byte, bytes, area, label)], a note on th
     (0x38, [(k, 1, "serial", UART_REGS[k]) for k in range(4)], "UART 3"),
     (0x3C, [(k, 1, "serial", UART_REGS[4 + k]) for k in range(4)], "UART 3"),
     (0x40, [(0, 1, "rtc", "reg. no."), (1, 1, "rtc", "register")], "the real-time clock"),
-    (0x50, [(0, 1, "net", "USB 0 data"), (1, 1, "net", "USB 0 cmd"), (2, 1, "net", "NDATA"),
+    (0x50, [(0, 1, "net", "USB 0 data"), (1, 1, "net", "USB 0 cmd/stat"), (2, 1, "net", "NDATA"),
             (3, 1, "net", "NSTAT")], "USB 0, the network"),
-    (0x54, [(0, 1, "net", "USB 1 data"), (1, 1, "net", "USB 1 cmd")], "USB 1"),
-    (0xF0, [(0, 1, "irq", "ID: 1"), (1, 1, "irq", "rev.: 0")], "every device card has these"),
-    (0xF4, [(0, 4, "irq", "the interrupt status: a bit per device")], "two rows, at the same place"),
+    (0x54, [(0, 1, "net", "USB 1 data"), (1, 1, "net", "USB 1 cmd/stat")], "USB 1"),
+    (0xF0, [(0, 1, "irq", "ID: 1"), (1, 1, "irq", "revision: 0")], "every device card has these"),
+    (0xF4, [(0, 4, "irq", "the interrupt status: a bit per device")], "every device card has this"),
 ]
 
 
@@ -122,7 +122,7 @@ def block_diagram():
            size=13, anchor="middle", weight="bold")
     # the devices
     devs = [(40, 210, "serial", "UARTs 0-3", "U15, U17, U19, U21", "TL16C550; MAX232A each"),
-            (270, 150, "rtc", "the clock", "U58 DS12C887", "date and time"),
+            (270, 150, "rtc", "the RTC", "U58 DS12C887", "date and time"),
             (440, 180, "net", "USB 0, USB 1", "J10, J11", "CH376S modules"),
             (640, 230, "net", "the mailbox", "U60 MBOX, U62, U64", "to the Pico and network"),
             (890, 160, "ports", "the ports", "U55-U57", "8 in, 8 out")]
@@ -135,7 +135,7 @@ def block_diagram():
     f.lines(352, 140, ["(its own", "battery)"], size=11, color=MUTED, anchor="middle")
     # the timer and the status, on D directly
     f.chip(1080, DY, 210, DH, "timer", "the timer", "U23-U48", "8 x 74F163: 32 bits", size=13)
-    f.chip(1080, 420, 210, 92, "irq", "the status bus", "U49-U54", "TCTRL, FFF4 onto D", size=13)
+    f.chip(1080, 420, 160, 92, "irq", "the status bus", "U49-U54", "TCTRL, FFF4 to D", size=13)
     f.wire([(1185, DY + DH), (1185, 418)], CTRL, 2.5)
     f.text(1193, 360, "EN, PEND", size=11, color=CTRL, weight="bold")
     # the byte bus
@@ -156,10 +156,10 @@ def block_diagram():
             f.path("M%g,%g L%g,%g" % (x + w / 2 + 18, DY + DH, x + w / 2 + 18, RQ), CTRL, 2, dash="6 4")
     f.text(1006, 536, "each device's request", size=11, color=CTRL, weight="bold")
     # the lane transceivers
-    f.chip(420, 440, 300, 78, "bus", "the lane transceivers", "U10-U13: 4 x 74HCT245", "only the access's lane on",
+    f.chip(420, 440, 300, 78, "bus", "the lane transceivers", "U10-U13: 4 x 74HCT245", "only the lane in use on",
            size=13)
     f.wire([(570, BY + 4), (570, 438)], DATA, 3, arrow="both")
-    f.wire([(570, 520), (570, 782)], DATA, 3, arrow="both")
+    f.wire([(570, 520), (570, 742)], DATA, 3, arrow="both")
     # the decode
     f.chip(40, 560, 330, 120, "bus", "the decode and the strobes", "U1-U9, U59: buffers, 2 x 74HCT688,",
            "GALs IOSEL, IOBE, IODEC1, IODEC2, IOSTB, NSTB", size=13)
@@ -183,9 +183,9 @@ def block_diagram():
     f.wire([(860, 682), (860, 804)], CTRL, 3)
     f.text(868, 712, "-IRQ0 to -IRQ7", size=11, color=CTRL, weight="bold")
     f.wire([(940, 548), (940, BY + 4)], DATA, 2.5)
-    f.text(948, 470, "the vector", size=11, color=DATA, weight="bold")
-    f.wire([(1185, 514), (1185, 782)], DATA, 3)
-    f.wire([(1250, 782), (1250, 302)], DATA, 3, arrow="both")
+    f.text(932, 470, "the vector", size=11, color=DATA, weight="bold", anchor="end")
+    f.wire([(1185, 514), (1185, 742)], DATA, 3, arrow="end")
+    f.wire([(1250, 742), (1250, 302)], DATA, 3, arrow="both")
     f.text(1240, 560, "D0-D31", size=11, color=DATA, weight="bold", anchor="end")
     # the bus
     f.rect(24, 740, 1272, 76, stroke=INK, fill="#f6f8fa", sw=1.5, rx=4)
@@ -195,7 +195,7 @@ def block_diagram():
         f.text(620, y - 5, label, size=11, color=c, weight="bold")
     f.text(660, 840, "J1, J2: the bus (J3 brings only power in this slot)", size=14, anchor="middle", weight="bold")
     f.legend(24, 866, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "control"),
-                       ("bus", "bus and decode"), ("serial", "serial"), ("timer", "timer"), ("rtc", "clock")],
+                       ("bus", "bus and decode"), ("serial", "serial"), ("timer", "timer"), ("rtc", "RTC")],
              size=12)
     f.legend(24, 894, [("net", "USB, network"), ("ports", "ports"), ("irq", "interrupts, status")], size=12)
     f.path("M%g,%g L%g,%g" % (500, 890, 540, 890), CTRL, 2, dash="6 4")
@@ -212,7 +212,7 @@ def byte_timing():
     f = Figure(1240, 900, "A byte read and a byte write on the I/O card: two clocks, with -WAIT holding the first")
     f.title_block("A byte register takes two clocks: 667 ns at 3 MHz",
                   "-WAIT holds the cycle for one extra clock. Design figures; the card is not built. Edges marked "
-                  "'after the decode' are drawn, not timed.")
+                  "'after the decode' are drawn by eye, not to a computed time.")
     t = Timing(f, 24, 150, 230, row_h=58, name_w=170)
     t.steps(4, ["clock 1, CLK high", "clock 1, CLK low", "clock 2, CLK high", "clock 2, CLK low"], 140, 790)
     t.signal("CLK", [(-0.3, 0, 0), (0, 1, 1), (1, 2, 0), (2, 3, 1), (3, 4, 0), (4, 4.3, 1)], CTRL)
@@ -222,7 +222,7 @@ def byte_timing():
     t.signal("-ACK", [(-0.3, dec, 1), (dec, 4.1, 0), (4.1, 4.3, 1)], CTRL,
              note=("after the decode: this card answers", dec + 0.05))
     t.signal("-WAIT", [(-0.3, dec, 1), (dec, 2.08, 0), (2.08, 4.3, 1)], CTRL,
-             note=("low through clock 1: one more clock", dec + 0.05))
+             note=("low through clock 1: asks for one more clock", dec + 0.05))
     t.signal("W1", [(-0.3, 2.08, 0), (2.08, 4.08, 1), (4.08, 4.3, 0)], CTRL, note=("set: the second clock", 2.13))
     t.signal("-RD (a read)", [(-0.3, 1.03, 1), (1.03, 4.08, 0), (4.08, 4.3, 1)], CTRL,
              note=("from the middle of clock 1 to the end", 1.08))
@@ -236,8 +236,8 @@ def byte_timing():
         x = t.X(k)
         f.path("M%g,%g L%g,%g" % (x, 788, x, 796), INK, 1.5)
         f.text(x, 812, ["0", "167", "333", "500", "667 ns"][k], size=12, anchor="middle")
-    f.text(24, 846, "At the edge that ends clock 1 the MMU/data card sees -WAIT low and runs the cycle again "
-                    "unchanged; at the edge that ends clock 2 it takes a read's data.", size=13)
+    f.text(24, 846, "At the edge that ends clock 1 the MMU/data card sees -WAIT low and stretches the cycle by "
+                    "one more clock, everything unchanged; at the edge that ends clock 2 it takes a read's data.", size=13)
     t.key(24, 880)
     f.save(out("byte-timing.svg"))
 
@@ -266,19 +266,19 @@ def timer():
         f.wire([(x, gy + gh + 46), (x, gy + gh + 8)], CTRL, 2.5)
         f.text(x, gy + gh + 64, "PEND sets", size=12, anchor="middle", color=CTRL, weight="bold")
         f.text(x, gy + gh + 22 + 60, "%d ms" % (20 * i), size=12, anchor="middle", color=MUTED)
-    f.text(gx + 14, gy + gh - 16, "down by 1 every 1 us", size=12, color=MUTED, italic=True)
+    f.text(gx + 14, gy + gh - 16, "down by 1 every 1 \u00b5s", size=12, color=MUTED, italic=True)
     f.text(gx + period + 8, gy - 6, "reloaded from TRELOAD", size=12, color=MUTED, italic=True)
     # the registers and the build
     y = 470
     f.chip(40, y, 250, 80, "timer", "TCOUNT (FF10)", "74F163 x 8", "holds the count, inverted", size=13)
     f.chip(330, y, 250, 80, "timer", "TRELOAD (FF14)", "74HCT374 x 4", "holds the start value, inverted", size=13)
     f.chip(620, y, 250, 80, "timer", "TCTRL (FF18)", "GAL TIMCTL", "bit 0 EN, bit 1 PEND", size=13)
-    f.chip(910, y, 250, 80, "timer", "the 540s", "74HCT540 x 12", "invert on the way in and out", size=13)
+    f.chip(910, y, 250, 80, "timer", "the inverting buffers", "74HCT540 x 12", "invert on the way in and out", size=13)
     f.wire([(455, y + 82), (455, y + 96), (165, y + 96), (165, y + 84)], AREA["timer"][0], 2.5)
     f.text(310, y + 112, "reload", size=11, color=AREA["timer"][0], anchor="middle", weight="bold")
     f.text(24, 610, "The counters count the inverse of TCOUNT up, which is the same as counting TCOUNT down; TCOUNT = 0 "
                     "is then the counters all ones, signalled by their carry.", size=13)
-    f.text(24, 632, "Writing 1 to TCTRL's bit 1 clears PEND; writing 3 keeps the timer on and clears it.", size=13)
+    f.text(24, 632, "Writing 1 to TCTRL's bit 1 clears PEND; writing 3 keeps the timer on and clears PEND.", size=13)
     f.save(out("timer.svg"))
 
 
@@ -287,8 +287,8 @@ def mailbox():
     f = Figure(1280, 700, "The network mailbox: the request latch, the reply latch and the flags between the P32W and "
                           "the Pico")
     f.title_block("The mailbox between the P32W and the Pico",
-                  "Two one-byte latches and a few flags. The P32W's side runs at 5 V on its clock; the Pico's side at "
-                  "3.3 V on its own.")
+                  "Two one-byte latches and a few flags. The P32W's side runs at 5 V on the bus clock CLK; the Pico's "
+                  "side runs at 3.3 V on its own clock.")
     # the 5 V / 3.3 V line
     f.path("M%g,%g L%g,%g" % (490, 80, 490, 600), MUTED, 2, dash="8 6")
     f.text(480, 96, "5 V: the P32W's side", size=12, color=MUTED, anchor="end", weight="bold")
@@ -316,8 +316,13 @@ def mailbox():
     f.chip(1030, 360, 220, 100, "net", "A2 WIZ850io", "W5500, RJ45", "on the front edge", size=13)
     f.wire([(1140, 292), (1140, 358)], CTRL, 2.5, arrow="both")
     f.text(1148, 330, "SPI", size=12, color=CTRL, weight="bold")
+    # the Pico's strobes straight to the latches: -PRD turns U63 on, PWR clocks the reply latch
+    f.wire([(1028, 205), (784, 205)], CTRL, 2.5, arrow="end")
+    f.text(800, 224, "-PRD (GP8)", size=11, color=CTRL, weight="bold")
+    f.wire([(1028, 230), (980, 230), (980, 365), (424, 365)], CTRL, 2.5, arrow="end")
+    f.text(500, 386, "PWR (GP9): clocks the reply latch", size=11, color=CTRL, weight="bold")
     # MBOX and the status
-    f.chip(200, 450, 260, 110, "net", "U60 GAL MBOX", "the flags, on CLK", "TXE, RXF, IEN, RST", size=13)
+    f.chip(200, 450, 260, 110, "net", "U60 GAL MBOX", "holds the flags, clocked by CLK", "TXE, RXF, IEN; the RESET pulse", size=13)
     f.chip(560, 450, 220, 80, "net", "U66 CD74HC4050", "at 3.3 V", "TXE, RXF to the Pico", size=13)
     f.wire([(460, 490), (558, 490)], CTRL, 2.5)
     f.wire([(780, 490), (1000, 490), (1000, 250), (1028, 250)], CTRL, 2.5)
@@ -334,7 +339,7 @@ def mailbox():
 
 
 # ---------------------------------------------------------------------------------------------------------------
-JUMPER_DEVS = [("the timer", 0), ("UART 0", 2), ("UART 1", 3), ("UART 2", 2), ("UART 3", 3), ("the clock", 5),
+JUMPER_DEVS = [("the timer", 0), ("UART 0", 2), ("UART 1", 3), ("UART 2", 2), ("UART 3", 3), ("the RTC", 5),
                ("USB 0", 6), ("USB 1", 6), ("network", 7)]
 
 
@@ -358,7 +363,7 @@ def jumpers():
         f.area(x - 10, y - 40, 116, 200, kind, rx=6)
         f.text(x + 48, y - 18, name, size=13, anchor="middle", weight="bold")
         for b in range(3):
-            jx = x + b * 36
+            jx = x + (2 - b) * 36
             fitted = not (value >> b & 1)
             jumper(f, jx + 6, y + 10, fitted)
             f.text(jx + 12, y + 64, "JP%d" % (jp + b), size=11, anchor="middle", mono=True)
@@ -368,8 +373,8 @@ def jumpers():
         f.text(x + 48, y + 140, ("window %d" if gi == 0 else "level %d") % value, size=14, anchor="middle",
                weight="bold")
         x += 124
-    f.text(24, 350, "Read the three bits from the right: bit 2, bit 1, bit 0. The timer's level 0 is all three fitted; "
-                    "UART 1's level 3 is bits 1 and 0 open, bit 2 fitted.", size=13)
+    f.text(24, 350, "Bit 2 on the left, as a number is written. The timer's level 0 is all three fitted; "
+                    "UART 1's level 3 (011) is bit 2 fitted, bits 1 and 0 open.", size=13)
     f.text(24, 372, "Devices on this card may share a level. No other card may use a level this card uses.", size=13)
     jumper(f, 30, 392, True)
     f.text(56, 414, "fitted: 0", size=13)
@@ -411,6 +416,8 @@ def interrupts():
                        "output 0 pulls -IRQ0 low.", "",
                        ("Not asking:", {"weight": "bold"}), "D = 1, so the code is 8 + 0 = 8:",
                        "output 8, wired to nothing.", "",
+                       "A device on level 5, not asking:", "the code is 8 + 5 = 13; for 10 to 15",
+                       "the 74LS145 pulls no output at all.", "",
                        "Outputs can only pull low, so devices", "on one level share its line."], size=13)
     # the acknowledge
     y = 430
@@ -428,13 +435,12 @@ def interrupts():
             f.wire([(x - 34, y + 70), (x - 2, y + 70)], CTRL if i < 4 else DATA, 2.5)
     f.text(24, y + 160, "With the default jumpers (window 7) and the timer asking on level 0: the vector is "
                         "7 x 16 + 0 = 0x70. It lands in bits 15-8 of the CPU's CAUSE register.", size=13)
-    f.text(24, y + 182, "If none of this card's devices asks on level n, the card stays silent and another card "
-                        "may answer.", size=13)
+    f.text(24, y + 182, "If none of this card's devices is asking on level n, the card stays silent.", size=13)
     # the status register
     sy = y + 230
     f.text(24, sy, "The interrupt status register, FFF4: a bit per device, the same request that drives its level",
            size=15, weight="bold")
-    names = ["timer", "UART 0", "UART 1", "UART 2", "UART 3", "clock", "USB 0", "USB 1", "network"]
+    names = ["timer", "UART 0", "UART 1", "UART 2", "UART 3", "RTC", "USB 0", "USB 1", "network"]
     kinds = ["timer", "serial", "serial", "serial", "serial", "rtc", "net", "net", "net"]
     for b in range(9):
         x = 40 + (8 - b) * 130
@@ -558,7 +564,7 @@ def tinted_render():
     full = Image.new("RGBA", (im.width + 40, im.height + top + 40 + lh * rows), (255, 255, 255, 255))
     full.paste(im, (20, top))
     d = ImageDraw.Draw(full)
-    d.text((24, 22), "The card standing in the machine, its connectors along the bottom. (The board's own printing "
+    d.text((24, 22), "The card standing in the machine, its connectors along the bottom. (The board's silkscreen text "
                      "still reads sideways.)", font=lf, fill=(87, 96, 106, 255))
     for i, (k, t) in enumerate(legend):
         x = 30 + (i % cols) * (full.width - 30) / cols

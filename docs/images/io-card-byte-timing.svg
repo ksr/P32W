@@ -3,7 +3,7 @@
 <defs></defs>
 <rect x="0.5" y="0.5" width="1239" height="899" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A byte register takes two clocks: 667 ns at 3 MHz</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">-WAIT holds the cycle for one extra clock. Design figures; the card is not built. Edges marked 'after the decode' are drawn, not timed.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">-WAIT holds the cycle for one extra clock. Design figures; the card is not built. Edges marked 'after the decode' are drawn by eye, not to a computed time.</text>
 <path d="M194,140 L194,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <path d="M424,140 L424,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <path d="M654,140 L654,790" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
@@ -50,7 +50,7 @@
 <path d="M672.4,388 L1183,388" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M403.315,388 L403.315,424" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M672.4,388 L672.4,424" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="414.815" y="438" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">low through clock 1: one more clock</text>
+<text x="414.815" y="438" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">low through clock 1: asks for one more clock</text>
 <text x="24" y="469" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">W1</text>
 <path d="M125,482 L672.4,482" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M672.4,446 L1132.4,446" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
@@ -93,7 +93,7 @@
 <text x="884" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">500</text>
 <path d="M1114,788 L1114,796" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="1114" y="812" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">667 ns</text>
-<text x="24" y="846" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At the edge that ends clock 1 the MMU/data card sees -WAIT low and runs the cycle again unchanged; at the edge that ends clock 2 it takes a read's data.</text>
+<text x="24" y="846" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">At the edge that ends clock 1 the MMU/data card sees -WAIT low and stretches the cycle by one more clock, everything unchanged; at the edge that ends clock 2 it takes a read's data.</text>
 <path d="M24,880 L30,871 L58,871 L64,880 L58,889 L30,889 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="72" y="885" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
 <path d="M224,880 L230,871 L258,871 L264,880 L258,889 L230,889 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>

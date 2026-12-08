@@ -3,7 +3,7 @@
 <defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
 <rect x="0.5" y="0.5" width="1279" height="699" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The mailbox between the P32W and the Pico</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Two one-byte latches and a few flags. The P32W's side runs at 5 V on its clock; the Pico's side at 3.3 V on its own.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Two one-byte latches and a few flags. The P32W's side runs at 5 V on the bus clock CLK; the Pico's side runs at 3.3 V on its own clock.</text>
 <path d="M490,80 L490,600" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
 <text x="480" y="96" font-size="12" fill="#57606a" text-anchor="end" font-weight="bold">5 V: the P32W's side</text>
 <text x="500" y="96" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold">3.3 V: U63, U66 and the Pico (the 74HCT parts read 3.3 V as a 1)</text>
@@ -39,10 +39,14 @@
 <text x="1140" y="429.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">on the front edge</text>
 <path d="M1140,292 L1140,358" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
 <text x="1148" y="330" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">SPI</text>
+<path d="M1028,205 L784,205" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="800" y="224" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-PRD (GP8)</text>
+<path d="M1028,230 L980,230 L980,365 L424,365" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="500" y="386" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">PWR (GP9): clocks the reply latch</text>
 <rect x="200" y="450" width="260" height="110" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="330" y="493.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U60 GAL MBOX</text>
-<text x="330" y="509.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">the flags, on CLK</text>
-<text x="330" y="524.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TXE, RXF, IEN, RST</text>
+<text x="330" y="509.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">holds the flags, clocked by CLK</text>
+<text x="330" y="524.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">TXE, RXF, IEN; the RESET pulse</text>
 <rect x="560" y="450" width="220" height="80" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="670" y="478.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">U66 CD74HC4050</text>
 <text x="670" y="494.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">at 3.3 V</text>
