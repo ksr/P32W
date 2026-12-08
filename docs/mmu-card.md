@@ -76,6 +76,12 @@ It has no clock of its own: `CCLK` (the commit), `CLK` (the bus) and
   instruction identical to `p32emu`'s and the cycles to `p32uemu`'s**.
 - Not yet exercised: STALL (no slow slave, no DMA master in the
   simulation), the arbiter and the lock against a DMA master.
+  Correction 2026-12-08: since D75 (2026-10-28) the gate-level machine
+  has both: `diskdma_test` runs the disk card's DMA engine as a master
+  through this card's arbiter, with the CPU using the bus between its
+  cycles (STALL on `DMAOWN`), and `disk_test`'s port accesses hold
+  `-WAIT` (STALL on a slow slave). The lock against a DMA master is still
+  tested only on `p32uemu` (`swap_dma`), not at gate level.
 
 ## 4. Next
 
