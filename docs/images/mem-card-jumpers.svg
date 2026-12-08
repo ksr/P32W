@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The six jumpers of the memory card, set for window 0's card with two banks and the boot ROM">
+<title>The six jumpers of the memory card, set for window 0's card with two banks and the boot ROM</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="999" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The jumpers: window 0's card, two banks, the boot ROM</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Drawn as they sit on the card standing in the machine: a column at the right-hand edge, near the bottom.</text>
+<rect x="170" y="92" width="170" height="368" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="255" y="86" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">the card's edge →</text>
+<text x="150" y="135" font-size="14" fill="#a16207" text-anchor="end" font-weight="bold">JP6 ROMEN</text>
+<rect x="233" y="123" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="123" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<text x="360" y="128" font-size="13" fill="#57606a" text-anchor="start" font-weight="bold">open: reads 1</text>
+<text x="360" y="145" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">open: this card has the ROM</text>
+<text x="150" y="193" font-size="14" fill="#c2410c" text-anchor="end" font-weight="bold">JP5 BANKS2</text>
+<rect x="233" y="181" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="181" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="227" y="176" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<text x="360" y="186" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">fitted: reads 0</text>
+<text x="360" y="203" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">banks bit 2 = 0</text>
+<text x="150" y="251" font-size="14" fill="#c2410c" text-anchor="end" font-weight="bold">JP4 BANKS1</text>
+<rect x="233" y="239" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="239" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="227" y="234" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<text x="360" y="244" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">fitted: reads 0</text>
+<text x="360" y="261" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">banks bit 1 = 0</text>
+<text x="150" y="309" font-size="14" fill="#c2410c" text-anchor="end" font-weight="bold">JP3 BANKS0</text>
+<rect x="233" y="297" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="297" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<text x="360" y="302" font-size="13" fill="#57606a" text-anchor="start" font-weight="bold">open: reads 1</text>
+<text x="360" y="319" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">banks bit 0 = 1</text>
+<text x="150" y="367" font-size="14" fill="#c2410c" text-anchor="end" font-weight="bold">JP2 WIN1</text>
+<rect x="233" y="355" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="355" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="227" y="350" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<text x="360" y="360" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">fitted: reads 0</text>
+<text x="360" y="377" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">window bit 1 = 0</text>
+<text x="150" y="425" font-size="14" fill="#c2410c" text-anchor="end" font-weight="bold">JP1 WIN0</text>
+<rect x="233" y="413" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="255" y="413" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="227" y="408" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<text x="360" y="418" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">fitted: reads 0</text>
+<text x="360" y="435" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">window bit 0 = 0</text>
+<rect x="600" y="100" width="370" height="130" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="616" y="126" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">WIN1, WIN0 = 0, 0: window 0</text>
+<text x="616" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">BANKS2-0 = 0, 0, 1 = 1: two banks</text>
+<text x="616" y="170" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">(the count is one less than the banks)</text>
+<text x="616" y="192" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">ROMEN open: the ROM is on this card</text>
+<rect x="600" y="250" width="370" height="128" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="616" y="276" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Each jumper joins its line to ground.</text>
+<text x="616" y="298" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">When it is off, a 10k resistor in RN1</text>
+<text x="616" y="320" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">pulls the line up to +5 V. So a fitted</text>
+<text x="616" y="342" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">jumper reads 0, an open one reads 1.</text>
+<text x="24" y="520" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">On the board the six are JP1 to JP6, labelled on the silkscreen beside each one, with RN1 (10k x 8) beside them, to their left.</text>
+<rect x="24" y="533" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="52" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">window and bank count</text>
+<rect x="212.6" y="533" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="240.6" y="546" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the ROM jumper</text>
+</svg>

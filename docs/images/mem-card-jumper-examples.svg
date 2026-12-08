@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="408" viewBox="0 0 1100 408" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Four example cards and their jumper settings">
+<title>Four example cards and their jumper settings</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1099" height="407" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Four example cards</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">A black link is a fitted jumper (reads 0); bare pins are open (reads 1).</text>
+<text x="431" y="104" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">WIN1</text>
+<text x="541" y="104" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">WIN0</text>
+<text x="651" y="104" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">BANKS2</text>
+<text x="761" y="104" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">BANKS1</text>
+<text x="871" y="104" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="bold">BANKS0</text>
+<text x="981" y="104" font-size="13" fill="#a16207" text-anchor="middle" font-weight="bold">ROMEN</text>
+<rect x="16" y="114" width="1068" height="54" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="30" y="145" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Window 0, 2 banks (4 MiB), the ROM</text>
+<rect x="413" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="435" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="407" y="128" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="523" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="545" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="517" y="128" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="633" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="655" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="627" y="128" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="743" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="765" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="737" y="128" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="853" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="875" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="963" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="985" y="133" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="16" y="176" width="1068" height="54" rx="4" fill="#fafafa" stroke="#d0d7de" stroke-width="1"/>
+<text x="30" y="207" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Window 0, 8 banks (16 MiB), the ROM</text>
+<rect x="413" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="435" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="407" y="190" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="523" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="545" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="517" y="190" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="633" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="655" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="743" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="765" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="853" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="875" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="963" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="985" y="195" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="16" y="238" width="1068" height="54" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="30" y="269" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Window 1, 4 banks (8 MiB)</text>
+<rect x="413" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="435" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="407" y="252" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="523" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="545" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="633" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="655" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="627" y="252" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="743" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="765" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="853" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="875" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="963" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="985" y="257" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="957" y="252" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="16" y="300" width="1068" height="54" rx="4" fill="#fafafa" stroke="#d0d7de" stroke-width="1"/>
+<text x="30" y="331" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Window 3, 1 bank (2 MiB)</text>
+<rect x="413" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="435" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="523" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="545" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="633" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="655" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="627" y="314" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="743" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="765" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="737" y="314" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="853" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="875" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="847" y="314" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<rect x="963" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="985" y="319" width="14" height="14" rx="2" fill="#9ca3af" stroke="#1f2328" stroke-width="1"/>
+<rect x="957" y="314" width="48" height="24" rx="6" fill="#222" stroke="#111" stroke-width="1"/>
+<text x="24" y="390" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Every card on the bus needs its own window. Only window 0's card has ROMEN open; on every other card it is fitted.</text>
+</svg>

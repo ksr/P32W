@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="720" viewBox="0 0 1060 720" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The bottom 64 MiB of the P32W's physical addresses: four windows, and window 0's banks">
+<title>The bottom 64 MiB of the P32W's physical addresses: four windows, and window 0's banks</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1059" height="719" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Memory: four windows of 16 MiB, each window eight banks of 2 MiB</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Left: the bottom 64 MiB, one window per memory card. Right: window 0 opened up, on a card with four banks fitted.</text>
+<rect x="150" y="497.5" width="190" height="122.5" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="554.75" font-size="16" fill="#0f766e" text-anchor="middle" font-weight="bold">window 0</text>
+<text x="245" y="574.75" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">one memory card</text>
+<text x="138" y="625" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0000_0000</text>
+<rect x="150" y="375" width="190" height="122.5" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="432.25" font-size="16" fill="#0f766e" text-anchor="middle" font-weight="bold">window 1</text>
+<text x="245" y="452.25" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">one memory card</text>
+<text x="138" y="502.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0100_0000</text>
+<rect x="150" y="252.5" width="190" height="122.5" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="309.75" font-size="16" fill="#0f766e" text-anchor="middle" font-weight="bold">window 2</text>
+<text x="245" y="329.75" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">one memory card</text>
+<text x="138" y="380" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0200_0000</text>
+<rect x="150" y="130" width="190" height="122.5" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="245" y="187.25" font-size="16" fill="#0f766e" text-anchor="middle" font-weight="bold">window 3</text>
+<text x="245" y="207.25" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">one memory card</text>
+<text x="138" y="257.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0300_0000</text>
+<text x="138" y="135" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0400_0000</text>
+<rect x="150" y="70" width="190" height="52" rx="0" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="245" y="92" font-size="12" fill="#57606a" text-anchor="middle" font-weight="bold">above 64 MiB: not memory</text>
+<text x="245" y="110" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">(the other cards answer high up)</text>
+<rect x="150" y="130" width="190" height="490" rx="0" fill="none" stroke="#1f2328" stroke-width="2"/>
+<path d="M340,497.5 L640,130 M340,620 L640,620" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<rect x="640" y="558.75" width="210" height="61.25" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="628" y="625" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0000_0000</text>
+<rect x="640" y="589.375" width="210" height="30.625" rx="0" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="745" y="609.688" font-size="12" fill="#a16207" text-anchor="middle" font-weight="bold">boot ROM: the first MiB</text>
+<text x="745" y="579.062" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 0 (its first MiB is hidden)</text>
+<rect x="640" y="497.5" width="210" height="61.25" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="628" y="563.75" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0020_0000</text>
+<text x="745" y="533.125" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 1</text>
+<rect x="640" y="436.25" width="210" height="61.25" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="628" y="502.5" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0040_0000</text>
+<text x="745" y="471.875" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 2</text>
+<rect x="640" y="375" width="210" height="61.25" rx="0" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="628" y="441.25" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0060_0000</text>
+<text x="745" y="410.625" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">bank 3</text>
+<rect x="640" y="313.75" width="210" height="61.25" rx="0" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="628" y="380" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0080_0000</text>
+<text x="745" y="349.375" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">bank 4: not fitted</text>
+<rect x="640" y="252.5" width="210" height="61.25" rx="0" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="628" y="318.75" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x00A0_0000</text>
+<text x="745" y="288.125" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">bank 5: not fitted</text>
+<rect x="640" y="191.25" width="210" height="61.25" rx="0" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="628" y="257.5" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x00C0_0000</text>
+<text x="745" y="226.875" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">bank 6: not fitted</text>
+<rect x="640" y="130" width="210" height="61.25" rx="0" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="628" y="196.25" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x00E0_0000</text>
+<text x="745" y="165.625" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">bank 7: not fitted</text>
+<text x="628" y="135" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">0x0100_0000</text>
+<rect x="640" y="130" width="210" height="490" rx="0" fill="none" stroke="#1f2328" stroke-width="2"/>
+<path d="M864,379 L870,379 L870,616 L864,616" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="878" y="477.5" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">fitted: the card answers</text>
+<text x="878" y="493.1" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">(BANKS jumpers = 3,</text>
+<text x="878" y="508.7" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">one less than four)</text>
+<path d="M864,134 L870,134 L870,371 L864,371" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="878" y="232.5" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">not fitted: nobody</text>
+<text x="878" y="248.1" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">answers, and the</text>
+<text x="878" y="263.7" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">MMU / data card reports</text>
+<text x="878" y="279.3" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">a bus error</text>
+<text x="878" y="638" font-size="11" fill="#a16207" text-anchor="start" font-weight="normal">the ROM is on window 0's card only</text>
+<text x="878" y="652.3" font-size="11" fill="#a16207" text-anchor="start" font-weight="normal">(ROMEN open)</text>
+<rect x="24" y="689" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="702" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">RAM</text>
+<rect x="95.45" y="689" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="123.45" y="702" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">boot ROM</text>
+<rect x="202.65" y="689" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="230.65" y="702" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">not memory, or not fitted: no answer</text>
+<text x="640" y="702" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">each address marks the start of its block</text>
+</svg>

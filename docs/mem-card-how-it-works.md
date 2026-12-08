@@ -15,35 +15,36 @@ ordered or built: Ken is holding it (2026-12-02). Nothing on this page has been 
 page gives a time or a current, it is what the card **is designed to** do, from the parts' datasheets and from a
 simulation of every gate.
 
-> **Pictures to come.** The pictures on this page are marked *Picture to come* until the shared drawing style for
-> these pages is settled. The text says what each picture will show.
+![The memory card standing in the machine, bus connectors at the bottom: eight columns of RAM chips (banks 0 to 7)
+and a column of ROM chips, four rows (lanes 0 to 3), the logic chips in a strip above the connectors, the jumpers at
+the bottom right](images/mem-card-render-tinted.png)
 
-*Picture to come: the board (the KiCad render), standing as it does in the machine with its bus connectors at the
-bottom, each area tinted in its colour from the table in section 3.*
+*The card as it stands in the machine, its bus connectors at the bottom. Each area is outlined in its colour from the
+table in section 3.*
 
 ## 1. Where the card sits in the machine
 
 The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U, 340 mm deep, the size used in
-industrial card racks). The cards stand in a **backplane**: a board that lies flat in the frame and carries the same
+industrial card racks). The cards stand in a **[backplane](backplane-how-it-works.md)**: a board that lies flat in the frame and carries the same
 wires to every card. Those shared wires are the **bus**.
 
-*Picture to come: the backplane seen from above with its ten slots. Slot 0 the debug card, slot 1 the CPU card,
-slot 2 the MMU / data card, slots 3 to 9 the memory, I/O, disk and video cards. The memory card is highlighted. Arrows
-show who drives what: the address and the strobes from the MMU / data card to every card, the data both ways, and
-`-ACK` from the memory card back.*
+![The ten slots of the backplane with the cards standing in them: debug, CPU, MMU / data, two memory cards, I/O,
+disk, video and two free slots; arrows show the MMU / data card driving the address, the memory cards
+listening to it and answering](images/mem-card-in-the-machine.svg)
 
 The cards that matter to the memory card are:
 
-- **The CPU card** (slot 1) runs the program. It also makes the bus clock, `CLK`, for every card.
-- **The MMU / data card** (slot 2) is the CPU's door to the bus. The CPU works with *virtual* addresses, the ones a
+- **[The CPU card](cpu-card-how-it-works.md)** (slot 1) runs the program. It also makes the bus clock, `CLK`, for every card.
+- **[The MMU / data card](mmu-card-how-it-works.md)** (slot 2) is the CPU's door to the bus. The CPU works with *virtual* addresses, the ones a
   program sees; the MMU (memory management unit) turns each one into a *physical* address, the one that goes out on
   the bus. The MMU / data card then runs the bus cycle: it puts the address on the bus, says whether it is a read or
   a write, and moves the data.
 - **The memory cards** (any of slots 3 to 9) only answer. They never start a bus cycle of their own. A card that only
   answers is called a **bus slave**; the card running the cycle is the **bus master**.
-- **The other cards** (I/O, disk, video) share the same bus. The disk card can also become a bus master and read or
+- **The other cards** ([I/O](io-card-how-it-works.md), [disk](disk-card-how-it-works.md),
+  [video](video-card-how-it-works.md)) share the same bus. The disk card can also become a bus master and read or
   write memory by itself. This is called **DMA** (direct memory access). The memory card answers it exactly as it
-  answers the CPU.
+  answers the CPU. So can [the debug card](debug-card-how-it-works.md) in slot 0, the machine's built-in test bench.
 
 The slot does not matter to a memory card: the jumpers, not the slot, decide which part of memory it holds. Every
 card goes in with its parts facing the front of the frame (toward slot 0).
@@ -90,9 +91,8 @@ pin name is a place on the connector, not a signal: the signal `BE0` is on pin J
 The P32W has a 32-bit physical address, but only the bottom 64 MiB of it is for memory. The memory cards divide
 those 64 MiB into four **windows** of 16 MiB each, one per card:
 
-*Picture to come: a coloured bar of the bottom 64 MiB of the physical address space, divided into windows 0 to 3,
-with their addresses. Window 0 is expanded to show its eight banks of 2 MiB, with the boot ROM over the first MiB of
-bank 0.*
+![The bottom 64 MiB as four windows of 16 MiB, and window 0 opened up into eight banks of 2 MiB: banks 0 to 3
+fitted, banks 4 to 7 not fitted, the boot ROM over the first MiB of bank 0](images/mem-card-map.svg)
 
 | Window | Physical addresses | On window 0's card only |
 |---|---|---|
@@ -120,32 +120,31 @@ always there), and the banks that answer are the memory it uses
 
 ## 3. The card at a glance
 
-*Picture to come: the tinted render again, labelled with the area names below.*
-
-The colours below are the ones used for the card's areas in every picture on this page.
+The colours below are the ones used for the card's areas in every picture on this page, and in the tinted picture of
+the board at the top of the page.
 
 <table>
 <thead><tr><th></th><th>Area</th><th>Parts</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#0f766e;border:2px solid #0f766e;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ccfbf1;border:3px solid #0f766e;border-radius:3px"></span></td>
 <td><b>RAM</b></td><td>U12–U43: 32 × AS6C4008 (512K × 8 static RAM, 55 ns)</td>
 <td>Eight banks of four chips. Bank <i>b</i>'s chip for lane <i>l</i> is U(12 + 4<i>b</i> + <i>l</i>): bank 0 is U12–U15, bank 7 is U40–U43.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#a16207;border:2px solid #a16207;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fef08a;border:3px solid #a16207;border-radius:3px"></span></td>
 <td><b>Boot ROM</b></td><td>U44–U47: 4 × SST39SF020A (256K × 8 flash, 70 ns)</td>
 <td>The monitor, one chip per lane. Fitted on window 0's card only.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#6d28d9;border:2px solid #6d28d9;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ede9fe;border:3px solid #6d28d9;border-radius:3px"></span></td>
 <td><b>Decode</b></td><td>U1 GAL MSEL, U2 GAL MBANK, U11 74HCT138, U48 7406</td>
 <td>Decides whether a cycle is for this card, picks the bank or the ROM, and answers with <code>-ACK</code>.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#be185d;border:2px solid #be185d;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#fce7f3;border:3px solid #be185d;border-radius:3px"></span></td>
 <td><b>Strobes</b></td><td>U3 GAL MWE</td>
 <td>Makes each lane's write strobe and the chips' read enable.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4b5563;border:2px solid #4b5563;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#f3f4f6;border:3px solid #4b5563;border-radius:3px"></span></td>
 <td><b>Buffers</b></td><td>U4–U6: 3 × 74HCT541; U7–U10: 4 × 74HCT245</td>
 <td>Copy the address from the bus to the chips, and pass the data between the bus and the chips.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#c2410c;border:2px solid #c2410c;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#ffedd5;border:3px solid #c2410c;border-radius:3px"></span></td>
 <td><b>Jumpers</b></td><td>JP1–JP6; RN1 (10k × 8)</td>
 <td>The card's window, the number of banks fitted, and whether it carries the ROM.</td></tr>
-<tr><td><span style="display:inline-block;width:1.1em;height:1.1em;background:#4d7c0f;border:2px solid #4d7c0f;border-radius:3px"></span></td>
+<tr><td><span style="display:inline-block;width:1.2em;height:1.2em;background:#eedfd0;border:3px solid #78350f;border-radius:3px"></span></td>
 <td><b>Power</b></td><td>D1 POWER LED (green) and R1 1k; C1–C48 100 nF; C49 10 µF</td>
 <td>Shows the card has +5 V; a bypass capacitor beside every chip.</td></tr>
 </tbody>
@@ -156,14 +155,16 @@ strobe and buffer chips sit in a strip just above them, so the bus signals have 
 strip, the memory chips stand in a grid: each **column** is one bank, bank 0 at the left and bank 7 to its right,
 with the boot ROM as the last column on the right; each **row** is one byte lane, lane 0 lowest. So the 19 address
 lines run straight along the rows past every chip, and each lane's eight data lines run along its own row. The six
-jumpers are in the bottom right-hand corner, and the POWER LED is at the top.
+jumpers are in the bottom right-hand corner, and the POWER LED is in the top left-hand corner.
 
 ## 4. The block diagram
 
-*Picture to come: the block diagram. The bus (J1, J2) along the bottom. Three kinds of line in three colours: the
-address (A2–A31 into the 74HCT541s and the GALs; MA0–MA18 to every chip), the data (D0–D31 through the 74HCT245s to
-MD0–MD31 on every chip), and control (`-MRD`, `-MWR`, `BE0`–`BE3`, `CLK` in; `-ACK` out; the chip selects and
-strobes inside). The blocks in their area colours.*
+![The block diagram: the bus connectors at the left; the address in blue into GAL MSEL, GAL MBANK, the
+74HCT138 and the 74HCT541s; the data in green through the 74HCT245s; control in red: the strobes into GAL MWE, the
+chip selects and -ACK](images/mem-card-block-diagram.svg)
+
+The address is drawn in blue, the data in green and control in red, in every picture on this page. The drawing runs
+left to right from the bus connectors, which on the card itself are along the bottom edge.
 
 A cycle passes through the card in this order:
 
@@ -182,8 +183,8 @@ Sections 5 to 7 take these one at a time.
 A physical address has 32 bits, `A31` down to `A0`. The bus carries only `A2`–`A31`: the bottom two bits pick a byte
 inside a 32-bit word, and the byte enables do that job instead. The memory card cuts the rest into four fields:
 
-*Picture to come: the 32 address bits as a coloured strip, cut into the fields below, with the example address
-`0x0154_3210` written under it bit by bit.*
+![The 32 address bits of 0x0154_3210 written out, cut into the fields: must be 0, window, bank, word in the
+bank, byte](images/mem-card-address-fields.svg)
 
 | Bits | Field | Used by | Meaning |
 |---|---|---|---|
@@ -196,8 +197,8 @@ inside a 32-bit word, and the byte enables do that job instead. The memory card 
 **A worked example.** Take a card jumpered for window 1 with four banks fitted, and let the CPU read the word at
 physical address `0x0154_3210`.
 
-*Picture to come: the address `0x0154_3210` followed step by step through MSEL, MBANK, the 74HCT138 and the chips,
-each step in its area colour.*
+![The read of 0x0154_3210 in five steps: the window (MSEL), the bank (MBANK), the chips (the 74HCT138), the word
+(the 74HCT541s) and the data (MWE and the 74HCT245s)](images/mem-card-address-walk.svg)
 
 1. **The window.** `A31`–`A26` are all 0, and `A25`–`A24` are `01`: window 1. The card's WIN jumpers say window 1
    (WIN1 fitted, WIN0 open: binary `01`), so GAL MSEL decides the cycle is for this card. Because it is a read
@@ -222,8 +223,8 @@ its own window.
 
 ## 6. The jumpers
 
-*Picture to come: the six jumpers in the bottom right-hand corner as they sit on the card, labelled, with the
-settings of window 0's card (one bank, the ROM) drawn on them.*
+![The six jumpers JP1 to JP6 in a column at the right-hand edge of the card, set for window 0's card with two banks
+and the ROM: WIN0, WIN1, BANKS1 and BANKS2 fitted, BANKS0 and ROMEN open](images/mem-card-jumpers.svg)
 
 Each jumper connects its signal to ground. When it is off, a 10k resistor in RN1 pulls the signal up to +5 V
 ("pulled up": a resistor holds the line high whenever nothing else pulls it down). So **fitted reads 0 and open reads
@@ -242,8 +243,8 @@ The window is a number from 0 to 3 in WIN1, WIN0; the bank count is a number fro
 one less than the number of banks. The "minus one" lets three jumpers count to eight banks, since a card with no
 banks would be no use.
 
-*Picture to come: the jumper settings as small drawn jumper rows (a link drawn where fitted), one row for each of the
-cases below.*
+![Four example cards with their six jumpers drawn: a black link where a jumper is fitted, bare pins where it is
+open](images/mem-card-jumper-examples.svg)
 
 | The card | WIN1 | WIN0 | BANKS2 | BANKS1 | BANKS0 | ROMEN |
 |---|---|---|---|---|---|---|
@@ -292,7 +293,8 @@ the ROM chips.
 
 MBANK also drives the four 74HCT245 data transceivers (a **transceiver** passes data in either direction, and can be
 turned off). `XOEN` turns them on exactly when the card answers, so a card that is not answering never touches the
-data bus. `DIRW` points them toward the chips for a write and toward the bus for a read.
+data bus. `DIRW` points them toward the chips for a write and toward the bus for a read. And it tells GAL MWE, with
+`RAMWR`, that the cycle is a write to a fitted bank (section 7.4).
 
 **The answer, `-ACK`.** The bus line `-ACK` is shared by every card. It is **open-drain**: any card can pull it low,
 but none drives it high. A 1k resistor on the backplane pulls it up when nobody is pulling it down. The memory card
@@ -341,9 +343,11 @@ written on the card. The ROM is programmed in a programmer, off the card.
 
 One bus cycle is one period of `CLK`: 333 ns at 3 MHz. `CLK` is high for the first half and low for the second.
 
-*Picture to come: the timing of a read and of a write, drawn as waveforms. The rows: `CLK`; the address and byte
-enables; `-MRD` or `-MWR`; `-ACK`; `-OE` or `-WE`; the data. A key beside it showing how a bus (several lines drawn as
-a band) is drawn, the shading for "not yet valid", and the middle line for "nobody driving".*
+Each picture below has a key along its bottom: a band is a value on a group of lines, a grey band is lines that are
+changing and not yet valid, and a dashed middle line is lines that nobody drives.
+
+![A read cycle: CLK; the address and byte enables valid by about 110 ns; -MRD low; -ACK and the chips' -OE low after
+about 30 ns of decoding; the data on D0-D31 by about 200 ns, taken at the rising edge of CLK](images/mem-card-read-cycle.svg)
 
 **A read** (the CPU loading data, or fetching an instruction):
 
@@ -355,6 +359,10 @@ a band) is drawn, the shading for "not yet valid", and the middle line for "nobo
    about 200 ns into the cycle.
 4. The MMU / data card passes the data on to the CPU card, which takes it on the rising edge of `CLK` that ends the
    cycle, at 333 ns.
+
+![A write cycle: CLK; the address and byte enables; -MWR low; the data from the start of the cycle; -ACK low after
+decoding; each enabled lane's -WE low in CLK's second half, rising with CLK, when the RAM stores the
+data](images/mem-card-write-cycle.svg)
 
 **A write** (the CPU storing data):
 
