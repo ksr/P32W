@@ -1887,6 +1887,9 @@ simulator (`generators/sim_cpu.py`).
   before its reads (phases 3–7): no bypass.
 - **196 ICs** (23 GALs, each checked exhaustively against its spec),
   through-hole; the ALU on the Tang Nano 20K behind its LVC latches.
+  Correction 2026-12-08: today the card has 195 U-numbered parts, 35 of
+  them GALs (`generators/card_cpu.py` and the board it generates; the 195
+  include the two oscillators, the Tang Nano module and its LD1117).
 - **Verified:** the card as wired runs the 17 cross-check programs with
   the state at every instruction equal to `p32emu`'s and the cycle count
   equal to `p32uemu`'s; `make test` runs five.
