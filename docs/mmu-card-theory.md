@@ -8,6 +8,8 @@ implements is `p32uemu`'s model of it (`translate()`, `mem_cycle()`,
 architecture it serves: `isa-system.md` (virtual memory, faults), D12, D13,
 D17, D51, D54, D57, D59, D62.
 
+The same card explained with pictures, for a first reading: [MMU / data card: how it works](mmu-card-how-it-works.md).
+
 ## 1. What the card does
 
 The MMU / data card stands between the CPU card and the system bus. In
