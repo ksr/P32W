@@ -579,6 +579,7 @@ def tinted_render():
     d = ImageDraw.Draw(over)
     font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 24)
     hexrgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    onboard = lambda h: tuple(round(c * 165 / 255 + g * (255 - 165) / 255) for c, g in zip(hexrgb(h), (39, 70, 50)))   # a tint as it looks on the board
     tags = []
     for kind, refs in GROUPS.items():
         line = RENDER_LINE[kind]
@@ -590,7 +591,7 @@ def tinted_render():
             x0, y0, x1, y1 = boxes[ref]
             (ax, ay), (bx, by) = P(x0 - 1.2, y0 - 1.2), P(x1 + 1.2, y1 + 1.2)
             l, r_, t, b = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
-            d.rounded_rectangle([l, t, r_, b], 8, fill=hexrgb(line) + (80,), outline=hexrgb(line) + (255,),
+            d.rounded_rectangle([l, t, r_, b], 8, fill=hexrgb(line) + (165,), outline=hexrgb(line) + (255,),
                                 width=5 if kind != "power" or not ref.startswith("C") or ref == "C49" else 4)
             if ref not in NO_TAG:
                 tags.append(((l + r_) / 2, t, TAG_AT.get(ref, TAG.get(ref, ref)), line))
@@ -663,7 +664,7 @@ def tinted_render():
         else:
             x = 30 + (i % cols) * (full.width - 30) / cols
             y = sheet.height + 24 + (i // cols) * lh
-        d.rounded_rectangle([x, y, x + 34, y + 30], 5, fill=hexrgb(AREA[k_][1]), outline=hexrgb(AREA[k_][0]), width=4)
+        d.rounded_rectangle([x, y, x + 34, y + 30], 5, fill=onboard(RENDER_LINE[k_]), outline=hexrgb(RENDER_LINE[k_]), width=4)
         d.text((x + 46, y), t, font=lf, fill=ink)
     full = full.convert("RGB")
     full.thumbnail((1400, 1500))

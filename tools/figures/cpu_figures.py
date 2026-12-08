@@ -581,6 +581,7 @@ def tinted_render():
     d = ImageDraw.Draw(over)
     font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 30)
     hexrgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    onboard = lambda h: tuple(round(c * 165 / 255 + g * (255 - 165) / 255) for c, g in zip(hexrgb(h), (39, 70, 50)))   # a tint as it looks on the board
     tags = []
     for kind, refs in GROUPS.items():
         line = RENDER_LINE[kind]
@@ -588,7 +589,7 @@ def tinted_render():
             x0, y0, x1, y1 = boxes[ref]
             (ax, ay), (bx, by) = P(x0 - 0.8, y0 - 0.8), P(x1 + 0.8, y1 + 0.8)
             l, r_, t, b = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
-            d.rounded_rectangle([l, t, r_, b], 6, fill=hexrgb(line) + (95,), outline=hexrgb(line) + (255,), width=4)
+            d.rounded_rectangle([l, t, r_, b], 6, fill=hexrgb(line) + (165,), outline=hexrgb(line) + (255,), width=4)
             if ref in TAG:
                 tags.append(((l + r_) / 2, t, TAG[ref], line))
     im = Image.alpha_composite(im, over)
@@ -613,7 +614,7 @@ def tinted_render():
     for i, (k, t) in enumerate(legend):
         x = 30 + (i % cols) * (full.width - 30) / cols
         y = top + im.height + 30 + (i // cols) * lh
-        d.rounded_rectangle([x, y, x + 46, y + 40], 6, fill=hexrgb(AREA[k][1]), outline=hexrgb(AREA[k][0]), width=5)
+        d.rounded_rectangle([x, y, x + 46, y + 40], 6, fill=onboard(RENDER_LINE[k]), outline=hexrgb(RENDER_LINE[k]), width=5)
         d.text((x + 60, y - 1), t, font=lf, fill=(31, 35, 40, 255))
     full = full.convert("RGB")
     full.thumbnail((1400, 1600))

@@ -567,13 +567,14 @@ def tinted_render():
     over = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(over)
     hexrgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    onboard = lambda h: tuple(round(c * 165 / 255 + g * (255 - 165) / 255) for c, g in zip(hexrgb(h), (39, 70, 50)))   # a tint as it looks on the board
     rects = {}
     for kind, refs in GROUPS.items():
         line = RENDER_LINE[kind]
         for ref in refs:
             x0, y0, x1, y1 = boxes[ref]
             (l, t), (r_, b) = P(x0 - 1.0, y0 - 1.0), P(x1 + 1.0, y1 + 1.0)
-            d.rounded_rectangle([l, t, r_, b], 5, fill=hexrgb(line) + (110,), outline=hexrgb(line) + (255,), width=4)
+            d.rounded_rectangle([l, t, r_, b], 5, fill=hexrgb(line) + (165,), outline=hexrgb(line) + (255,), width=4)
             rects[ref] = (l, t, r_, b, line)
     im = Image.alpha_composite(im, over)
     # the inset: the back of the board, cropped and enlarged
@@ -637,7 +638,7 @@ def tinted_render():
     for i, (kk, t) in enumerate(legend):
         x = lm + (i % cols) * (full.width - lm) / cols
         y = sheet.height + 20 + (i // cols) * lh
-        d.rounded_rectangle([x, y, x + 52, y + 44], 6, fill=hexrgb(AREA[kk][1]), outline=hexrgb(AREA[kk][0]), width=5)
+        d.rounded_rectangle([x, y, x + 52, y + 44], 6, fill=onboard(RENDER_LINE[kk]), outline=hexrgb(RENDER_LINE[kk]), width=5)
         d.text((x + 68, y), t, font=lf, fill=ink)
     full = full.convert("RGB")
     full.thumbnail((1800, 1400))
