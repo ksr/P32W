@@ -15,7 +15,8 @@
  * microcycles). Addresses, values and bytes in commands are hex (an optional
  * 0x or $), counts decimal; numbers in replies are decimal JSON numbers.
  *
- *   hello              "emulator" (p32emu or p32uemu), "protocol" 1, "video" 1
+ *   hello              "emulator" (p32emu or p32uemu), "protocol" 1, "video" 1,
+ *                      "panel" (1: the front panel card is fitted, -FPI)
  *   status             the status alone (so is an empty line)
  *   regs               + "r" (r0..r15), "sp_other" (the other mode's r15),
  *                      "status", "imask", "epc", "cause", "badaddr", "vbr",
@@ -67,6 +68,18 @@
  *                      "a", "b", "r" (the three buses), "alua", "alub",
  *                      "aluop", "mar", "mdr", "ir", "rf" (the register file's
  *                      32), "next" [SEQ, OPCODE, STEP, COND] (the next)
+ *   panel [sr HEX | halt | run | reg | mem | paths | bus | press BUTTON]
+ *                      the front panel (D156; -FPI, p32dbg --panel): a lever
+ *                      set, or a button pressed (load, exam, dep, cont, step,
+ *                      start, boot, reset; reset only with HALT up), then
+ *                      "panel": its levers ("sr", "halt", "reg", "paths"),
+ *                      "pending" (the buttons pressed and not yet read by
+ *                      the console), and its lamps as the interface card
+ *                      drives them (front-panel-design.md section 4):
+ *                      "address", "data" and "lamps" (POWER RUN CONSOLE HALT
+ *                      KERNEL USER READ WRITE MEM REG ERROR, those lit).
+ *                      Running, BUS shows the latest bus cycle, PATHS the
+ *                      last microcycle's (p32uemu; "paths" 0 in p32emu: dark)
  *   reset              the reset: the CPU (PC 0, supervisor mode, interrupts
  *                      off, the TLB and the timer cleared) and the video
  *                      card's registers; memory, disks and the counts kept
@@ -146,6 +159,8 @@ static int dbg_read(uint32_t a, int phys, uint8_t *v);  /* 0: nothing there, or 
 static int dbg_write(uint32_t a, int phys, uint8_t v);
 static void dbg_cpu_reset(void);
 static int dbg_ustate(struct sbuf *s);                  /* the same; 0: not this emulator (p32emu) */
+static int dbg_con_mode(void);                          /* in console mode (D156) */
+static int dbg_paths(uint32_t *a, uint32_t *d);         /* the panel's PATHS lamps; 0: not this emulator (p32emu) */
 
 enum { DS_STOPPED, DS_RUNNING, DS_HALTED };
 static int dbg_on, dbg_lfd = -1, dbg_state = DS_STOPPED;
@@ -250,6 +265,42 @@ static uint32_t dbg_video_sum(void)                     /* what the screen shows
     return h;
 }
 
+/* the front panel (D156): its levers and lamps, as the interface card shows them (GALs PSW and PDISP) */
+static void dbg_panel(struct sbuf *s)
+{
+    int con = dbg_con_mode(), sup = dbg_supervisor(), paths = (pnl_sw & PSW_PATHS) != 0, havep = 1;
+    uint32_t a, d;
+    const char *lit[12];
+    int n = 0;
+    lit[n++] = "POWER";
+    if (con) {                                          /* the console's registers */
+        a = pnl_lampa, d = pnl_lampd;
+        lit[n++] = "CONSOLE";
+        lit[n++] = "HALT";                              /* (HALTL: the lever or console mode) */
+        if (pnl_lamps & 16) lit[n++] = "KERNEL";
+        if (pnl_lamps & 32) lit[n++] = "USER";
+        if (pnl_lamps & 1) lit[n++] = "READ";
+        if (pnl_lamps & 2) lit[n++] = "WRITE";
+        lit[n++] = (pnl_lamps & 4) ? "REG" : "MEM";
+        if (pnl_lamps & 8) lit[n++] = "ERROR";
+    } else {                                            /* running: the bus, or the paths */
+        if (dbg_state == DS_RUNNING) lit[n++] = "RUN";
+        if (pnl_sw & PSW_HALT) lit[n++] = "HALT";
+        lit[n++] = sup ? "KERNEL" : "USER";
+        if (paths) {
+            if (!(havep = dbg_paths(&a, &d))) a = d = 0;
+        } else {
+            a = pnl_ba, d = pnl_bd;
+            lit[n++] = pnl_bw ? "WRITE" : "READ";
+        }
+    }
+    sb_add(s, "\"panel\":{\"sr\":%u,\"halt\":%d,\"reg\":%d,\"paths\":%d,\"pending\":%u,\"address\":%u,\"data\":%u,"
+           "\"havepaths\":%d,\"lamps\":\"", pnl_sr, (pnl_sw & PSW_HALT) != 0, (pnl_sw & PSW_REG) != 0, paths,
+           pnl_press, a, d, havep);
+    for (int k = 0; k < n; k++) sb_add(s, "%s%s", k ? " " : "", lit[k]);
+    sb_add(s, "\"},");
+}
+
 /* one command line; returns 1 if the machine is to run on */
 static DBG_COLD int dbg_command(char *line)
 {
@@ -269,7 +320,7 @@ static DBG_COLD int dbg_command(char *line)
     const char *cmd = argc ? argv[0] : "";
     sb_add(&s, "{");
     if (!strcmp(cmd, "hello"))
-        sb_add(&s, "\"emulator\":\"%s\",\"protocol\":1,\"video\":%d,", dbg_name, vid_fitted);
+        sb_add(&s, "\"emulator\":\"%s\",\"protocol\":1,\"video\":%d,\"panel\":%d,", dbg_name, vid_fitted, pnl_fitted);
     else if (!strcmp(cmd, "status") || !cmd[0]) ;
     else if (!strcmp(cmd, "regs")) with_regs = 1;
     else if (!strcmp(cmd, "step") || !strcmp(cmd, "ustep")) {
@@ -403,6 +454,34 @@ static DBG_COLD int dbg_command(char *line)
         sb_add(&s, "],");
     } else if (!strcmp(cmd, "ustate")) {
         if (!dbg_ustate(&s)) { ok = 0; snprintf(err, sizeof err, "ustate: p32uemu only"); }
+    } else if (!strcmp(cmd, "panel")) {
+        const char *w = argc > 1 ? argv[1] : "";
+        uint32_t v;
+        if (!pnl_fitted) { ok = 0; snprintf(err, sizeof err, "panel: no panel card (-FPI; p32dbg --panel)"); }
+        else if (!*w) ;
+        else if (!strcmp(w, "sr")) {
+            if (argc > 2 && dbg_num(argv[2], &v)) pnl_sr = v;
+            else { ok = 0; snprintf(err, sizeof err, "panel sr HEX"); }
+        }
+        else if (!strcmp(w, "halt"))  pnl_sw |= PSW_HALT;
+        else if (!strcmp(w, "run"))   pnl_sw &= ~PSW_HALT;
+        else if (!strcmp(w, "reg"))   pnl_sw |= PSW_REG;
+        else if (!strcmp(w, "mem"))   pnl_sw &= ~PSW_REG;
+        else if (!strcmp(w, "paths")) pnl_sw |= PSW_PATHS;
+        else if (!strcmp(w, "bus"))   pnl_sw &= ~PSW_PATHS;
+        else if (!strcmp(w, "press") && argc > 2) {
+            int b = 0;
+            while (b < 8 && strcmp(argv[2], pnl_btn[b])) b++;
+            if (b == 8) { ok = 0; snprintf(err, sizeof err, "panel press load|exam|dep|cont|step|start|boot|reset"); }
+            else if (b < 7) pnl_press |= 1u << b;       /* (the console reads it from SW, which clears it) */
+            else if (!(pnl_sw & PSW_HALT)) { ok = 0; snprintf(err, sizeof err, "panel: RESET works only with HALT up"); }
+            else {                                      /* the card pulls PWROK: the whole machine resets */
+                dbg_cpu_reset();
+                dbg_ran = 0;
+                vid_reset();
+            }
+        } else { ok = 0; snprintf(err, sizeof err, "panel [sr HEX | halt | run | reg | mem | paths | bus | press BUTTON]"); }
+        if (pnl_fitted) dbg_panel(&s);
     } else if (!strcmp(cmd, "reset")) {
         dbg_cpu_reset();
         dbg_ran = 0;                            /* (p32uemu: the RESET sequence is no instruction) */
@@ -414,7 +493,7 @@ static DBG_COLD int dbg_command(char *line)
         dbg_send(&s);
         exit(0);
     } else { ok = 0; snprintf(err, sizeof err, "no command %s (hello, status, regs, step, ustep, run, until, pause, "
-                              "break, mem, poke, set, key, console, kbd, scan, video, trace, ustate, reset, quit)", cmd); }
+                              "break, mem, poke, set, key, console, kbd, scan, video, trace, ustate, panel, reset, quit)", cmd); }
     if (resume && ok) {
         dbg_state = DS_RUNNING;
         dbg_reason = "";

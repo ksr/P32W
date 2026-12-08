@@ -2119,6 +2119,8 @@ static int uart_at(uint32_t a)
  *   after N          wait until N more instructions have run
  *   end              stop the emulator (exit 0)
  * -FL FILE: after each press and console, the lamps, a line to FILE.
+ * -FPI fits the card with no script: the debugger (-dbg, p32dbg --panel) works
+ * its levers and reads its lamps (p32dbg.h's panel command).
  *
  * The debug card as a software panel (section 8a): it drives -CONREQ and
  * -PANELIN by open drain, and reaches the console's save area by DMA (the
@@ -2154,6 +2156,17 @@ static void (*pnl_reset_hook)(void);    /* the emulator's -RES */
 static const char *const pnl_btn[8] = { "load", "exam", "dep", "cont", "step", "start", "boot", "reset" };
 
 static int pnl_dconreq, pnl_dpanelin;   /* the debug card's -CONREQ and -PANELIN (section 8a) */
+/* -FPI: the card fitted with no script, its levers worked by the debugger (-dbg, p32dbg --panel). The
+   lamps while running show the latest bus cycle (BUS), recorded as each completes: */
+static uint32_t pnl_ba, pnl_bd;         /* its address (physical) and data */
+static int pnl_bw;                      /* a write */
+static int pnl_restart;                 /* p32emu: a reset from the debugger; console mode first if HALT is up */
+/* v: the word on the bus, each byte in its lane; a write of fewer than 4 bytes shows its own lanes only */
+static inline void pnl_bus(uint32_t pa, uint32_t v, int w, int size)
+{
+    uint32_t m = size == 4 ? 0xFFFFFFFFu : ((1u << (8 * size)) - 1) << (8 * (pa & 3));
+    pnl_ba = pa; pnl_bd = w ? v & m : v; pnl_bw = w;
+}
 static uint32_t pnl_dseen = 0xFFFFFFFFu; /* V_COUNT at the last dwait */
 #define CONPAGE     0x001FE000u         /* the console's page with no panel card (console.inc) */
 #define C_AREA      0xF20u
@@ -2687,6 +2700,10 @@ static int io_option(int argc, char **argv, int i)
         pnl_fitted = 1;
         return 2;
     }
+    if (!strcmp(o, "-FPI")) {                    /* ... worked by the debugger (-dbg: its panel commands) */
+        pnl_fitted = 1;
+        return 1;
+    }
     if (!strcmp(o, "-DP") && i + 1 < argc) {     /* the debug card as a software panel, no panel card (8a) */
         if (!(pnl_script = fopen(argv[i + 1], "r"))) { perror(argv[i + 1]); return -1; }
         return 2;
@@ -2819,6 +2836,7 @@ static void io_init(int trace)
     "  -KM FILE the mouse sends FILE's packets (three hex bytes a line) once a program has turned it on\n" \
     "  -dbg PORT  the debug server on 127.0.0.1:PORT (0: any; tools/p32dbg), the video card fitted\n" \
     "  -FP SCRIPT  the front panel card fitted (D156), its levers and buttons worked by SCRIPT\n" \
+    "  -FPI        the front panel card fitted, worked from the debugger (-dbg: its panel command)\n" \
     "  -DP SCRIPT  no panel card: the debug card as a software panel, worked by SCRIPT (D156)\n" \
     "  -FL FILE    ... the lamps (and the debug card's reads) to FILE\n" \
     "  -N      the network coprocessor, on the Mac's network (10.0.2.2 is the Mac; docs/net-mailbox.md)\n" \

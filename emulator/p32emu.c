@@ -348,12 +348,17 @@ static uint32_t load_acc(uint32_t a, int size, enum access acc)
         uint32_t v;
         if (io_read(pa, size, &v))
             trap(EXC_BUSERROR, pa, "no device answers at this I/O address (or wrong access size)");
+        if (pnl_fitted) pnl_bus(pa, v << (8 * (pa & 3)), 0, size);   /* (the panel's BUS lamps: the latest cycle, */
         return v;
     }
     uint8_t *p = map(pa, 0);
     uint32_t v = 0;
     for (int i = size - 1; i >= 0; i--)
         v = v << 8 | p[i];
+    if (pnl_fitted) {                   /* its data as on the bus: the whole word from memory, */
+        const uint8_t *q = p - (pa & 3);   /* a device's lanes; a write's lanes (as p32uemu's) */
+        pnl_bus(pa, (uint32_t)q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24, 0, 4);
+    }
     return v;
 }
 
@@ -370,9 +375,11 @@ static void store(uint32_t a, int size, uint32_t v)
     if (pa >= IO_BASE) {
         if (io_write(pa, size, v))
             trap(EXC_BUSERROR, pa, "no device answers at this I/O address (or wrong access size)");
+        if (pnl_fitted) pnl_bus(pa, v << (8 * (pa & 3)), 1, size);
         return;
     }
     uint8_t *p = map(pa, 1);
+    if (pnl_fitted) pnl_bus(pa, v << (8 * (pa & 3)), 1, size);
     for (int i = 0; i < size; i++, v >>= 8)
         p[i] = (uint8_t)v;
 }
@@ -462,6 +469,8 @@ static uint32_t sh_ie, sh_im;           /* IE, IMASK before it */
 /* -dbg (p32dbg.h): the machine as the debug server sees it */
 static uint32_t dbg_status_pc(void) { return pc; }
 static int dbg_supervisor(void) { return (status & ST_S) != 0; }
+static int dbg_con_mode(void) { return (status & ST_CON) != 0; }
+static int dbg_paths(uint32_t *a, uint32_t *d) { (void)a; (void)d; return 0; }   /* (no microcycles here) */
 static unsigned long long dbg_instrs(void) { return icount; }
 static unsigned long long dbg_cycles(void) { return icount; }   /* (no microcycles here) */
 static int dbg_ustate(struct sbuf *s) { (void)s; return 0; }
@@ -541,6 +550,7 @@ static void dbg_cpu_reset(void)                 /* as -RES (p32uemu: the RESET s
     status = ST_S;
     shadow = con_shadow = halt_con = 0;
     t_enable = t_pending = 0;
+    pnl_restart = 1;                    /* (with -dbg: console mode before the first instruction if HALT is up) */
 }
 
 static int slow;                        /* -s or -dbg (set before run) */
@@ -594,8 +604,14 @@ static void run(unsigned long long limit)
         if (pnl_script && pnl_boundary(icount, (status & ST_CON) != 0))
             continue;                   /* the panel's RESET: from the top */
         if (slow) {                     /* -s or -dbg: one test between instructions for both */
-            if (dbg_on)
+            if (dbg_on) {
                 dbg_boundary(pc);
+                if (pnl_restart) {      /* a reset from the debugger: the RESET sequence's END sees -CONREQ (D156) */
+                    pnl_restart = 0;
+                    if (pnl_fitted && !(status & ST_CON) && pnl_conreq())
+                        console_enter();
+                }
+            }
             if (strace)
                 fprintf(strace, "%08X %c %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X o=%08X st=%X epc=%08X cause=%08X bad=%08X\n",
                     pc, (status & ST_S) ? 'S' : 'U', r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],

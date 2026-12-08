@@ -1,0 +1,37 @@
+# the front panel in the debugger (p32dbg --panel, D156): emulator/test/run_tests.sh runs these
+# against the monitor alone in both emulators. Stopped, a lever is set and the machine run to the
+# console's poll loop, so that each step is the same every time.
+panel
+panel halt
+until con_poll
+panel
+panel sr 100000
+panel load
+until con_poll
+panel exam
+until con_poll
+panel
+panel sr 12345678
+panel dep
+until con_poll
+panel
+m 100000 4
+panel exam
+until con_poll
+panel
+panel reg
+panel sr 10
+panel load
+until con_poll
+panel exam
+until con_poll
+panel
+panel run
+panel reset
+panel halt
+panel reset
+until con_poll
+panel
+panel paths
+panel
+quit

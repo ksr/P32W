@@ -6611,3 +6611,12 @@ other questions (its §10) are still open. Decided so far:
     console mode. Emulator code, `sim_cpu.py`'s panel lines, the expected
     lamps (`panel.expect`, `bothpanels.expect`) and `sim_console.py`'s
     comparison only: no board, GAL, microcode or ROM changed.
+- **The front panel in the browser debugger** (2026-12-06; Ken: "can you
+  update the web based emulator to include the front panel"). `python3
+  tools/p32dbg --panel` fits the card (`-FPI`, the card with no script) and
+  draws its face: the lamps of section 4 and the 42 levers, clicked. The
+  debug server gains `panel` (the levers, the lamps); the emulators record
+  each bus cycle for the BUS display while the card is in, and p32uemu
+  gives R and the microword's fields for PATHS. A debugger reset with HALT
+  up enters console mode before the first instruction, as the hardware's.
+  Emulator and debugger only: no board, GAL, microcode or ROM changed.

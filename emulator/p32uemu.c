@@ -271,12 +271,14 @@ static int mem_cycle_sized(unsigned kind, int lsize, uint32_t store_data, uint32
                 card_waits = 0;
                 return fault(EXC_BUSERROR, pa);
             }
+            if (pnl_fitted) pnl_bus(pa, store_data, 1, size);     /* (the panel's BUS lamps: the latest cycle) */
         } else {
             if (io_read(pa, size, &v)) {
                 card_waits = 0;
                 return fault(EXC_BUSERROR, pa);
             }
             *read_data = v << (8 * lane);
+            if (pnl_fitted) pnl_bus(pa, *read_data, 0, 4);
         }
         return 0;
     }
@@ -297,6 +299,7 @@ static int mem_cycle_sized(unsigned kind, int lsize, uint32_t store_data, uint32
     } else {
         *read_data = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
     }
+    if (pnl_fitted) pnl_bus(pa, store ? store_data : *read_data, store, store ? size : 4);
     return 0;
 }
 
@@ -593,6 +596,22 @@ static int cycle_hooks;                         /* -D or -dbg: cycle() looks at 
 static int dbg_boundary_now(void) { return useq == 0 && ustep == 0; }
 static uint32_t dbg_status_pc(void) { return dbg_boundary_now() ? pc : dbg_ipc; }
 static int dbg_supervisor(void) { return super(); }
+static int dbg_con_mode(void) { return (status & ST_CON) != 0; }
+/* the panel's PATHS display (front-panel-design.md section 5.2): what the card's path listener latches at the
+   last commit, the microcycle last run. ADDRESS 15-0: RSRC, RDST, MEM, SIZE, PCINC, MARPC, MARINC, LOCKREQ
+   (card_panel.py's PATH_FIELDS); DATA: R. SIZE as the CPU card's decode table gives it (word but for loads
+   and stores, an unused opcode 0) */
+static int dbg_paths(uint32_t *a, uint32_t *d)
+{
+    uint64_t w = ucode[dbg_uidx];
+    unsigned op = ir >> 24, f = p32_fmt[op];
+    unsigned mfmt = (f == F_LD || f == F_ST || f == F_X || f == F_P) && op != OP_SWAP;
+    unsigned size = f == F_ILLEGAL ? 0 : mfmt ? ((op & 3) < 2 ? (op & 3) : 2) : 2;
+    *a = UF_RSRC(w) | UF_RDST(w) << 4 | UF_MEM(w) << 7 | size << 10 | UF_PCINC(w) << 12 | UF_MARPC(w) << 13
+       | UF_MARINC(w) << 14 | UF_LOCK(w) << 15;
+    *d = dbg_busr;
+    return 1;
+}
 static unsigned long long dbg_instrs(void) { return icount; }
 static unsigned long long dbg_cycles(void) { return ucycles; }
 

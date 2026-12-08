@@ -26,12 +26,15 @@ the same Shell as the commands, as YACC1-D's y1dbg.
                       machine is stopped is dropped
   POST /api/mem       {"addr": "...", "phys": bool}: the memory window, kept as
                       written (so sp or r3 follows the register)
+  POST /api/panel     {"set": "halt" | "run" | "reg" | "mem" | "paths" | "bus" |
+                      "sr HEX" | "press BUTTON"}: the front panel's levers (p32dbg
+                      --panel; the state then has "panel": its levers and lamps)
 
 The page asks for the state ten times a second while the machine runs. A lock
 keeps the commands to the emulator one at a time. Bound to 127.0.0.1 only: in
 a codespace, GitHub forwards the port to a private https address.
 """
-import json, os, sys, threading
+import json, os, re, sys, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from .debugger import ROOT, code, disasm, mouse_packets, ufields, usummary, uaddr_name, UNAMES
@@ -123,8 +126,16 @@ class App:
                 out["u"] = u
             out["con"], out["con_total"] = sh.con[con:] if con <= len(sh.con) else sh.con, len(sh.con)
             out["log"], out["log_total"] = self.log[log:] if log <= len(self.log) else self.log, len(self.log)
+            if emu.hello.get("panel"):
+                out["panel"] = emu.ok("panel")["panel"]
             out["syms"] = sh.syms.sources
             return out
+
+    def panel(self, what):
+        """a lever or a button of the front panel; its error (RESET at RUN) as the reply's note"""
+        with self.lock:
+            r = self.emu.cmd("panel " + what)
+            return {"ok": True, "note": r.get("error", "")} if "panel" in r else {"ok": False, "note": r.get("error", "")}
 
 
 def serve(sh, port):
@@ -182,6 +193,11 @@ def serve(sh, port):
                 elif self.path == "/api/mouse":
                     app.mouse(int(body.get("dx", 0)), int(body.get("dy", 0)), int(body.get("buttons", 0)) & 7)
                     self.reply({"ok": True})
+                elif self.path == "/api/panel":
+                    w = str(body.get("set", ""))
+                    if not re.fullmatch(r"(halt|run|reg|mem|paths|bus|sr [0-9A-Fa-f]{1,8}|press [a-z]+)", w):
+                        return self.reply({"error": "not a lever"}, 400)
+                    self.reply(app.panel(w))
                 elif self.path == "/api/mem":
                     app.mem = (str(body.get("addr", "sp")) or "sp", bool(body.get("phys")))
                     self.reply({"ok": True})

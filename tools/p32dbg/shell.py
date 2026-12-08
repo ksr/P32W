@@ -25,6 +25,8 @@ kbd TEXT         type on the PS/2 keyboard: the screen's console, /dev/tty4 (the
 mouse DX DY [B]  the PS/2 mouse moves DX steps right and DY up (decimal) with the buttons B down (1 left, 2 right, 4 middle)
 console          UART 0's output since the last console
 waitfor TEXT [S] run until UART 0 prints TEXT (at most S seconds; for scripts)
+panel [LEVER | sr HEX | press BUTTON]   the front panel (p32dbg --panel): its lamps and levers; a lever
+                 (halt run reg mem paths bus), the 32 SR levers, or a button (load exam dep cont step start boot reset)
 sym              where the symbols come from           sleep S     wait S seconds (a run runs on)
 help | quit
 An address is hex (F06A, $F06A, 0xF06A), a symbol (uart_puts, swtch), r0..r15, sp, pc, or one of them
@@ -297,6 +299,40 @@ class Shell:
             self.fetch_console()
             time.sleep(0.02)
         return "found %r" % text
+
+    def panel_text(self, p):
+        bits = lambda v: " ".join("".join("1" if v >> (31 - 4 * g - i) & 1 else "." for i in range(4)) for g in range(8))
+        return "\n".join([
+            "ADDRESS %s  %s" % (hx(p["address"]), bits(p["address"])),
+            "DATA    %s  %s" % (hx(p["data"]), bits(p["data"])),
+            "lamps   %s" % p["lamps"],
+            "levers  SR %s  %s  %s  %s%s" % (hx(p["sr"]), "HALT" if p["halt"] else "RUN", "REG" if p["reg"] else "MEM",
+                                            "PATHS" if p["paths"] else "BUS",
+                                            "  (PATHS: p32uemu only, dark here)" if p["paths"] and not p["havepaths"] else "")])
+
+    def c_panel(self, rest):
+        """the front panel: its lamps; a lever or a button first. In scripts a button waits until the console has
+        read it, and HALT until console mode (when running), at most the timeout"""
+        a = rest.split()
+        if not a:
+            return self.panel_text(self.emu.ok("panel")["panel"])
+        if a[0] in ("load", "exam", "dep", "cont", "step", "start", "boot", "reset"):
+            a = ["press"] + a                                   # (panel exam: panel press exam)
+        if a[0] == "sr" and len(a) == 2:
+            a[1] = "%X" % self.addr(a[1])
+        p = self.emu.ok("panel " + " ".join(a))["panel"]
+        if self.wait and self.emu.status.get("state") == "running":
+            end = time.time() + self.timeout
+            w = a[1] if a[0] == "press" and len(a) > 1 else a[0]
+            want = (lambda p: "CONSOLE" in p["lamps"]) if w in ("halt", "reset") else \
+                   (lambda p: not p["pending"]) if a[0] == "press" else None
+            while want and not want(p) and time.time() < end:
+                time.sleep(0.02)
+                p = self.emu.ok("panel")["panel"]
+            if want:
+                time.sleep(0.2)                                 # (the console acts on it: microseconds of its time)
+                p = self.emu.ok("panel")["panel"]
+        return self.panel_text(p)
 
     def c_sym(self, rest):
         return "symbols: " + (", ".join(self.syms.sources) or "none")

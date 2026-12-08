@@ -706,8 +706,24 @@ examines and deposits memory by DMA, loads programs, resets the machine
 **The emulators.** `p32emu` and `p32uemu` gain the console mode and a
 panel model, so the console program is tested in `make test` like the
 monitor (a recorded session of presses and lamps). The emulator's
-debugger page could draw the panel as well: lamps you watch, switches
-you click.
+debugger page draws the panel as well: lamps you watch, switches you
+click (as built, 2026-12-06: `python3 tools/p32dbg --panel`, below).
+
+**The panel in the debugger (2026-12-06; Ken: "can you update the web
+based emulator to include the front panel").** `tools/p32dbg --panel`
+fits the card in either emulator (`-FPI`: the card with no script) and
+draws its face on the page as `p32fpanel_pcb.py` places it: DATA over
+ADDRESS over the 32 SR levers, the eleven status lamps over the ten
+function levers. Click a lever, or type SR in hex. The lamps are those of
+§4, sampled at each look (ten a second while running): in console mode
+the console's; running, the latest bus cycle (BUS) or R and the last
+microword's fields (PATHS, p32uemu only: p32emu has no microcycles). The
+debug server's `panel` command (`emulator/p32dbg.h`) sets the levers and
+reports the lamps; the debugger's `panel` command does the same in
+scripts. Not modelled there: EXAM and DEP while running (the card's DMA,
+tested at gate level by `sim_panel.py`), RUN dark in WAIT, the debounce.
+`make test` runs a recorded panel session in both emulators and the page's
+calls (`tools/p32dbg/tests`).
 
 ## 10. Ken's answers (2026-12-03)
 

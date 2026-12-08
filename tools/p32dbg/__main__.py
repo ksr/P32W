@@ -41,6 +41,7 @@ def main():
     ap.add_argument("-d", "--disk", default=os.environ.get("P32W_DISK", os.path.join(ROOT, "software", "build", "disk.img")),
                     help="the disk (default software/build/disk.img, or P32W_DISK, as tools/p32w)")
     ap.add_argument("--no-disk", action="store_true", help="no disk: the monitor alone")
+    ap.add_argument("--panel", action="store_true", help="the front panel card fitted (D156): its lamps and levers")
     ap.add_argument("--emu-arg", action="append", default=[], help="another emulator option (e.g. --emu-arg=-M --emu-arg=2)")
     ap.add_argument("-c", action="append", default=[], help="commands (cmd; cmd), their output on stdout")
     ap.add_argument("--script", help="commands from a file")
@@ -57,7 +58,7 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(ROOT, "assembler", "p32asm.py"), mon, "-o", rom], capture_output=True, text=True)
     if r.returncode:
         sys.exit("p32dbg: the monitor did not assemble: %s" % (r.stderr or r.stdout).strip())
-    args = list(a.emu_arg)
+    args = list(a.emu_arg) + (["-FPI"] if a.panel else [])
     if not a.no_disk:
         if not os.path.exists(a.disk):
             sys.exit("p32dbg: no disk %s (make -C software disk, or --no-disk)" % a.disk)

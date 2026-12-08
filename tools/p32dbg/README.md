@@ -14,12 +14,14 @@ python3 tools/p32dbg                     the browser UI: open http://127.0.0.1:8
 python3 tools/p32dbg -u                  the same with p32uemu: the microcode, cycle by cycle
 python3 tools/p32dbg -d copy.img         another disk (else software/build/disk.img, as tools/p32w)
 python3 tools/p32dbg --no-disk           the monitor alone
+python3 tools/p32dbg --panel             with the front panel card fitted: its lamps and levers on the page
 python3 tools/p32dbg -c "s 10; r; d"     commands, their output on stdout, then exit
 python3 tools/p32dbg --script FILE       commands from a file (then the UI, with --ui web)
 ```
 
 Options: `-u` (p32uemu), `-d IMG` (the disk; `P32W_DISK` too; it is written as
-P32W writes it, so try things on a copy), `--no-disk`, `--emu-arg=ARG` (any
+P32W writes it, so try things on a copy), `--no-disk`, `--panel` (the front
+panel card fitted, D156: the emulator's `-FPI`), `--emu-arg=ARG` (any
 other emulator option, e.g. `--emu-arg=-M --emu-arg=2` for two memory cards),
 `-c "cmd; cmd"` (`\;` keeps a semicolon in a command), `--script FILE`,
 `--ui web|none`, `--port N` (default 8832; 0, any free one), `--timeout S`
@@ -71,6 +73,30 @@ address only you can reach.
   SSP).
 - **Memory**: 256 bytes at an address kept as written (`sp`, `r4+10`,
   `ttread`), so it follows the register; as a load sees it, or physical.
+- **Front panel** (`--panel`, D156; docs/front-panel-design.md): the panel
+  board's face, laid out as `generators/p32fpanel_pcb.py` places it. DATA
+  over ADDRESS over the 32 SR levers, bit 31 on the left in groups of four;
+  the eleven status lamps (POWER RUN CONSOLE HALT KERNEL USER READ WRITE MEM
+  REG ERROR) over the ten function levers (HALT / RUN, MEM / REG, PATHS /
+  BUS, LOAD ADDR, EXAM / DEP, CONT, STEP, START, BOOT, RESET). Click a lever
+  to flip it, or type SR in hex in the box; EXAM / DEP is one lever: its
+  upper half EXAM, its lower DEP.
+  - The lamps are what the interface card drives (GALs PSW and PDISP),
+    sampled at each look, ten times a second while running, as the real
+    ones are a sample. In console mode: the console's ADDRESS, DATA and
+    status lamps, with HALT lit. Running: RUN, the mode, and at BUS the
+    latest bus cycle (its physical address, the data in its byte lanes,
+    READ or WRITE); at PATHS, R and the last microword's fields (RSRC, RDST,
+    MEM, SIZE, PCINC, MARPC, MARINC, LOCKREQ on ADDRESS 15-0), in p32uemu
+    only: p32emu has no microcycles, so the lamps are dark there.
+  - The console reads the levers while the machine runs: press Run, then
+    HALT up stops it in console mode at the next instruction. A HALT
+    instruction enters console mode too, as with the card in. RESET works
+    only with HALT up, and then the machine enters console mode before
+    the ROM's first instruction (CPC 0).
+  - Not modelled: EXAM and DEP while running (the card's DMA, tested at
+    gate level by `generators/sim_panel.py`), RUN dark while the kernel
+    idles in WAIT, and the debounce.
 
 ## The command language
 
@@ -91,6 +117,8 @@ kbd TEXT         type on the PS/2 keyboard: the screen's console, /dev/tty4 (the
 mouse DX DY [B]  the PS/2 mouse moves DX steps right and DY up (decimal) with the buttons B down (1 left, 2 right, 4 middle)
 console          UART 0's output since the last console
 waitfor TEXT [S] run until UART 0 prints TEXT (at most S seconds; for scripts)
+panel [LEVER | sr HEX | press BUTTON]   the front panel (--panel): its lamps and levers; a lever
+                 (halt run reg mem paths bus), the 32 SR levers, or a button (load exam dep cont step start boot reset)
 sym              where the symbols come from           sleep S     wait S seconds (a run runs on)
 help | quit
 ```
@@ -113,7 +141,11 @@ An address is hex (`F06A`, `$F06A`, `0xF06A`), a symbol (`uart_puts`, `swtch`),
 - **Symbols**: the monitor's labels (assembled again with a listing) and the
   kernel's (`kernel/unix.map` and its objects, statics too, as `tools/uprof.py`).
 - **In scripts** `c`, `until` and `n` wait for the stop (at most `--timeout`);
-  in the page they return at once and the page follows the state.
+  in the page they return at once and the page follows the state. While
+  running, a scripted `panel press` waits until the console has read the
+  button, and `panel halt` or `panel reset` until console mode. Stopped,
+  `panel` only sets the lever: `until con_poll` then runs the console
+  round its poll loop once, so it acts on it (`tests/panel.cmds`).
 
 ## Files
 
@@ -125,4 +157,4 @@ An address is hex (`F06A`, `$F06A`, `0xF06A`), a symbol (`uart_puts`, `swtch`),
 | `shell.py` | the command language |
 | `web.py`, `web/index.html` | the browser UI: a local HTTP server (the standard library) and the page |
 | `__main__.py` | the command line |
-| `tests/` | the tests `make test` runs (section 22): a session of commands in both emulators, recorded, and the browser side (`web_test.py`) |
+| `tests/` | the tests `make test` runs (section 22): a session of commands in both emulators, recorded; the front panel's (`panel.cmds`), recorded; and the browser side (`web_test.py`), with the panel too |
