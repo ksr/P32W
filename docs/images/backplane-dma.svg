@@ -3,7 +3,7 @@
 <defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
 <rect x="0.5" y="0.5" width="1199" height="469" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">A worked example: the disk card takes the bus</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Slot 2 holds the arbiter (on the MMU / data card); slot 5 the disk card. A thick red line is low, a thin one high.</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Slot 2 holds the arbiter (on the MMU/data card); slot 5 the disk card. A thick red line is low, a thin one high.</text>
 <rect x="24" y="80" width="222" height="340" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
 <circle cx="46" cy="104" r="13" fill="#1f2328" stroke="#1f2328" stroke-width="1.5"/>
 <text x="46" y="109" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
@@ -107,7 +107,7 @@
 <path d="M1009,196 L1009,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="1071" y="326" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">J1: address, data, strobes</text>
 <text x="974" y="356" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-BREQ5 and -BGNT5</text>
-<text x="974" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">high; the MMU / data</text>
+<text x="974" y="374" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">high; the MMU/data</text>
 <text x="974" y="392" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">card drives again</text>
 <text x="24" y="448" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The slot matters only in step 2: when two cards ask at the same clock edge, slot 0 wins, then the highest-numbered slot.</text>
 </svg>

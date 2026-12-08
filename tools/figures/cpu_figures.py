@@ -45,12 +45,12 @@ def machine():
              2: [(ADDR, "out"), (DATA, "both"), (CTRL, "both")]}
     in_the_machine(out("in-the-machine.svg"), "cpu-card", links,
                    "Where the CPU card sits in the machine",
-                   "The CPU card runs the program; the MMU / data card beside it does all its work with memory, "
+                   "The CPU card runs the program; the MMU/data card beside it does all its work with memory, "
                    "over the local link.",
                    notes=["On the bus the CPU card drives only the clock (CLK, -CLK) and the reset (-RES), for every "
                           "card, and listens to the eight interrupt lines -IRQ0 to -IRQ7.",
-                          "It never drives the bus's address or data: it asks the MMU / data card, over the local "
-                          "link, and the MMU / data card runs the bus cycle."])
+                          "It never drives the bus's address or data: it asks the MMU/data card, over the local "
+                          "link, and the MMU/data card runs the bus cycle."])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -132,7 +132,7 @@ def block_diagram():
     f.wire([(340, YR), (340, 342)], DATA, 3)
     f.text(346, 480, "jump: PC", size=11, color=DATA, weight="bold")
     f.text(1300, YR + 22, "LR0-LR31: the local link (J3),", size=12, anchor="end", color=DATA, weight="bold")
-    f.text(1300, YR + 40, "to and from the MMU / data card", size=12, anchor="end", color=DATA)
+    f.text(1300, YR + 40, "to and from the MMU/data card", size=12, anchor="end", color=DATA)
 
     # ---- below R: the glue, the IR, the status ----
     f.chip(40, 730, 230, 56, "glue", "R's decoders, the abort", "U180-U193", None, size=13)
@@ -428,14 +428,14 @@ def worked_example():
     mmu = ("#6b7280", PAPER)
     rows = [
         ("ADD r1, r2, r3", "3 cycles, 1 \u00b5s", [
-            ("mmu", "FETCH", ["the MMU / data card", "reads the instruction"]),
+            ("mmu", "FETCH", ["the MMU/data card", "reads the instruction"]),
             ("arith", "step 1", ["A = r2, B = r3;", "the ALU starts: ADD"]),
             ("arith", "step 2, END", ["R = the ALU's result,", "latched for r1"]),
             ("regs", "(next FETCH)", ["phases 0-2:", "r1 is written"])]),
         ("LW r1, 8(r2)", "3 cycles", [
             ("mmu", "FETCH", ["as above"]),
             ("arith", "step 1", ["the address adder:", "r2 + 8 to the MMU"]),
-            ("mmu", "step 2, END", ["the MMU / data card", "loads; R into r1"]),
+            ("mmu", "step 2, END", ["the MMU/data card", "loads; R into r1"]),
             ("regs", "(next FETCH)", ["phases 0-2:", "r1 is written"])]),
         ("BEQ r1, r2, label", "4 cycles taken, 3 not", [
             ("mmu", "FETCH", ["as above"]),
@@ -463,7 +463,7 @@ def worked_example():
     f.text(x0 + 2 * (cw + gap) + 10, yb + ch + 22, "not taken: step 2's \"false\" word ends the instruction",
            size=12, color=MUTED, italic=True)
     f.legend(24, 532, [("wire", CTRL, "a commit"), ("arith", "the arithmetic"), ("regs", "the registers"),
-                       ("off", "the MMU / data card, over the local link (dashed)")], size=13)
+                       ("off", "the MMU/data card, over the local link (dashed)")], size=13)
     f.save(out("worked-example.svg"))
 
 

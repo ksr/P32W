@@ -37,7 +37,7 @@ def machine():
                    "like books on a shelf.",
                    notes=["Slot 0 is the front. Past slot 9, at the back, are the parts no card can hold and the "
                           "bolts where the +5 V supply's cables arrive.",
-                          "The debug, MMU / data and disk cards can drive the address (become bus master); the "
+                          "The debug, MMU/data and disk cards can drive the address (become bus master); the "
                           "others only listen to it and answer."])
 
 
@@ -88,7 +88,7 @@ def wires():
     f.path("M%g,%g L%g,%g" % (SX0 + 14, yl, SX0 + 2 * SDX + 14, yl), INK, 5)
     for s in range(3):
         f.dot(SX0 + s * SDX + 14, yl, INK, 6)
-    f.text(SX0 - 6, tops["J3"] + h + 26, "the local link: 62 lines between the CPU card (slot 1) and the MMU / data "
+    f.text(SX0 - 6, tops["J3"] + h + 26, "the local link: 62 lines between the CPU card (slot 1) and the MMU/data "
            "card (slot 2); the debug card (slot 0) can listen.", size=12, weight="bold")
     f.text(SX0 - 6, tops["J3"] + h + 44, "In slots 3 to 9, J3 carries only power.", size=12)
     f.legend(24, 656, [("wire", ADDR, "a bused line (here an address line)"), ("wire", CTRL, "a request pair"),
@@ -237,14 +237,14 @@ def power_good():
 def dma():
     f = Figure(1200, 470, "The disk card in slot 5 takes the bus, in five steps")
     f.title_block("A worked example: the disk card takes the bus",
-                  "Slot 2 holds the arbiter (on the MMU / data card); slot 5 the disk card. A thick red line is low, "
+                  "Slot 2 holds the arbiter (on the MMU/data card); slot 5 the disk card. A thick red line is low, "
                   "a thin one high.")
     steps = [
         ("The request", 0, 1, "slot2", ["the disk card pulls", "-BREQ5 low"]),
         ("The grant", 0, 0, "slot2", ["the arbiter pulls", "-BGNT5 low"]),
         ("The hand-over", 0, 0, None, ["nobody drives the bus;", "the pull-ups hold it"]),
         ("Disk is master", 0, 0, "slot5", ["the disk card drives", "J1; a memory card", "answers on -ACK"]),
-        ("Giving it back", 1, 1, "slot2", ["-BREQ5 and -BGNT5", "high; the MMU / data", "card drives again"]),
+        ("Giving it back", 1, 1, "slot2", ["-BREQ5 and -BGNT5", "high; the MMU/data", "card drives again"]),
     ]
     pw, gap, x0, y0 = 222, 12, 24, 80
     for i, (title, req, gnt, master, words) in enumerate(steps):

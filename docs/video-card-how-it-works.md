@@ -32,12 +32,12 @@ industrial card racks). The cards stand in a **backplane**, a board lying flat i
 **the bus**, to every card.
 
 *Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card, slot 2 the
-MMU / data card, slots 3 to 9 memory, I/O, disk and video (highlighted). Arrows: the address and strobes from the MMU /
+MMU/data card, slots 3 to 9 memory, I/O, disk and video (highlighted). Arrows: the address and strobes from the MMU /
 data card into the video card, the data both ways, `-ACK` and `-WAIT` back, the interrupt lines to the CPU card. A
 monitor, keyboard and mouse at the video card's front edge. The picture's memory drawn inside the video card, with no
 arrow to the bus.*
 
-- **The CPU card** (slot 1) runs the program. When it writes a command to the video card, the **MMU / data card**
+- **The CPU card** (slot 1) runs the program. When it writes a command to the video card, the **MMU/data card**
   (slot 2) runs the bus cycle for it.
 - **The video card** (any of slots 3 to 9) is a **bus slave**: it only answers cycles addressed to its few registers.
   It also pulls an interrupt line when the chip or the keyboard needs attention.
@@ -183,7 +183,7 @@ the middle line for "nobody driving".*
   flicker for a few nanoseconds while an unrelated address settles, and the chip might take that flicker as an access.
   A flip-flop's output changes only at its clock edge.
 - **A write ends half a clock early**: the chip takes the data as CS rises, and the bus holds it half a clock more.
-- **A read's data** is taken by the MMU / data card at the end of clock 4.
+- **A read's data** is taken by the MMU/data card at the end of clock 4.
 
 At 3 MHz an access is 1.33 µs, and CS is low 833 ns for a read and 667 ns for a write. At 4 MHz a write's CS is low
 500 ns, the tightest figure, still above the 477 ns asked. The card's own registers (status, PS/2, ID) answer in one
@@ -276,7 +276,7 @@ acknowledge path: `-IACK` and A4–A2 into the 74F138, GAL VINT, GAL VRD putting
 
 - **Asking.** A **74LS145** for each device (a decoder with open-collector outputs) pulls the line of its jumpered level
   while the device asks, and no line when it does not.
-- **Who is it?** When the CPU takes the level, the MMU / data card runs an **acknowledge cycle** (`-IACK` low, the level
+- **Who is it?** When the CPU takes the level, the MMU/data card runs an **acknowledge cycle** (`-IACK` low, the level
   on A4 to A2). A 74F138 decodes the level, GAL VINT finds which of the card's devices is asking on it, and GAL VRD puts
   the vector on lane 0: with window 5, `0x50` for the keyboard or `0x51` for the chip.
 
@@ -312,7 +312,7 @@ note](video-card-acrtc.md) §4.7–4.9):
   against the bus clock, at 3 and 4 MHz, with the parts slow and fast: 480 runs, all pass.
 - **The bus side as wired**, at gate level: every register, 12 bus errors, the PS/2 handshake, both interrupts and
   their vectors, the jumpers; 22 planted wiring faults, each caught.
-- **The card in a machine**, at gate level with the CPU, MMU / data, memory and I/O cards: a test program runs with the
+- **The card in a machine**, at gate level with the CPU, MMU/data, memory and I/O cards: a test program runs with the
   same trace and the same cycles as the emulator, at 3 and 4 MHz.
 
 Still for the bench: the chip's real delays where its manual gives none, the ATmega firmware's real timings, and the

@@ -77,7 +77,7 @@
 <circle cx="104" cy="520" r="6" fill="#1f2328"/>
 <circle cx="200" cy="520" r="6" fill="#1f2328"/>
 <circle cx="296" cy="520" r="6" fill="#1f2328"/>
-<text x="84" y="586" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">the local link: 62 lines between the CPU card (slot 1) and the MMU / data card (slot 2); the debug card (slot 0) can listen.</text>
+<text x="84" y="586" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">the local link: 62 lines between the CPU card (slot 1) and the MMU/data card (slot 2); the debug card (slot 0) can listen.</text>
 <text x="84" y="604" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">In slots 3 to 9, J3 carries only power.</text>
 <path d="M24,652 L50,652" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
 <text x="56" y="656" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a bused line (here an address line)</text>

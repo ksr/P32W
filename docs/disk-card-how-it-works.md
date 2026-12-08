@@ -13,7 +13,7 @@ is [the disk card](disk-card.md); its registers as a program sees them are in th
 `generators/card_disk.py`.
 
 **How the card stands today.** The card is designed, its board is laid out and routed, and it has been checked in
-simulation with the CPU, MMU / data, memory and I/O cards, but it has not been ordered or built. Its silkscreen is still
+simulation with the CPU, MMU/data, memory and I/O cards, but it has not been ordered or built. Its silkscreen is still
 to be turned so that every label reads upright with the card standing in the machine, and the pre-order check holds it
 until that is done (D150). Nothing on this page has been measured on a real card. Where the page gives a time, it is
 what the card **is designed to** do, from the parts' datasheets and the ATA standard's timings.
@@ -32,15 +32,15 @@ industrial card racks). The cards stand in a **backplane**, a board lying flat i
 **the bus**, to every card.
 
 *Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card, slot 2 the
-MMU / data card, slots 3 to 9 memory, I/O, disk (highlighted) and video. Two sets of arrows. As a slave: the address and
-strobes from the MMU / data card into the disk card, the data both ways, `-ACK` and `-WAIT` back. As a master: the disk
-card's request to the arbiter on the MMU / data card, the grant back, then the disk card driving the address and
+MMU/data card, slots 3 to 9 memory, I/O, disk (highlighted) and video. Two sets of arrows. As a slave: the address and
+strobes from the MMU/data card into the disk card, the data both ways, `-ACK` and `-WAIT` back. As a master: the disk
+card's request to the arbiter on the MMU/data card, the grant back, then the disk card driving the address and
 strobes to a memory card. Ribbon cables and the CompactFlash cards leave the front edge.*
 
-- **The CPU card** (slot 1) runs the program. When it reads or writes a register on this card, the **MMU / data card**
+- **The CPU card** (slot 1) runs the program. When it reads or writes a register on this card, the **MMU/data card**
   (slot 2) runs the bus cycle for it.
 - **The disk card** (any of slots 3 to 9) is usually a **bus slave**: it answers the cycles addressed to its
-  registers. While its DMA engine is copying, it is also a **bus master**: it asks the MMU / data card's **arbiter** for
+  registers. While its DMA engine is copying, it is also a **bus master**: it asks the MMU/data card's **arbiter** for
   the bus, and runs its own cycles to a **memory card**.
 - **The drives** hang off the card's front edge: CompactFlash cards on adapters, and hard drives on ribbon cables.
 
@@ -224,7 +224,7 @@ the acknowledge path: `-IACK` and A4–A2 into the 74HCT85, then DKVEC putting t
 - **Asking.** GAL DKIRQ combines the sources. A **74LS145** (a decoder with open-collector outputs) takes the three level
   jumpers and "anyone asking": when someone asks, the output for that level pulls its `-IRQ` line low; when nobody does,
   the decoder's input is 8 or more, and outputs 8 and 9 are not connected, so no line is pulled.
-- **Who is it?** When the CPU takes the level, the MMU / data card runs an **acknowledge cycle**: `-IACK` low and the
+- **Who is it?** When the CPU takes the level, the MMU/data card runs an **acknowledge cycle**: `-IACK` low and the
   level on address lines A4 to A2. A 74HCT85 compares them with the jumpers; if they match and a source is asking,
   GAL DKVEC puts the **vector** on lane 0: the window × 16 + the lowest asking source (ports 0 to 3, the engine 4). In
   window 6 that is `0x60` to `0x64`.
@@ -258,7 +258,7 @@ A sector is moved a 32-bit word at a time. Going from the drive to memory, each 
 1. **Read the drive's data register:** the low halfword. This is exactly a CPU port access (three clocks), run by the
    engine through the same circuits. The first halfword goes into the **in buffer's** low half (two 74HCT574s).
 2. **Read it again:** the high halfword, into the in buffer's high half.
-3. **Write the word to memory.** The engine pulls its slot's **`-BREQ`** (bus request). The arbiter on the MMU / data card
+3. **Write the word to memory.** The engine pulls its slot's **`-BREQ`** (bus request). The arbiter on the MMU/data card
    answers with **`-BGNT`** (bus grant). The engine then drives the address (from DMAADR's counters), all four byte
    enables, `-MWR` and the word, for one bus cycle. The memory card answers with `-ACK` as it would for the CPU. Then the
    address counts up, the count counts down, and the engine lets go of the bus.
@@ -309,7 +309,7 @@ of a new board.
 
 `LHU r2, 0xFFFFEF20(r0)`: read port 2's data register (IDE channel A), two bytes of a sector.
 
-1. **Clock 1 (S = 0).** The MMU / data card puts `0xFFFF_EF20` on the address lines, enables lanes 0 and 1 (a
+1. **Clock 1 (S = 0).** The MMU/data card puts `0xFFFF_EF20` on the address lines, enables lanes 0 and 1 (a
    halfword), and pulls `-MRD`. DKSEL: this card. DKBE: a halfword. DKDEC: a port register, the data register. DKSTB
    pulls `-ACK` and turns lanes 0 and 1 toward the bus. Port 2's cable gets DA2–0 = 0 and `-CS0`. DKSEQ pulls `-WAIT`,
    so the CPU waits.
@@ -318,7 +318,7 @@ of a new board.
 3. **The edge.** `-DIOR` rises; the read latch takes CD0–15. Port 2's transceivers turn off.
 4. **Clock 3 (S = 2).** The read latch drives CD0–15; lanes 0 and 1 carry it onto `D0`–`D15` (the drive's first byte
    in bits 7 to 0). `-WAIT` is released.
-5. **The end of clock 3** ends the cycle. The MMU / data card puts the halfword at the bottom of R, and the CPU writes
+5. **The end of clock 3** ends the cycle. The MMU/data card puts the halfword at the bottom of R, and the CPU writes
    it to `r2`. Three clocks: 1 µs.
 
 **Port 2's interrupt.** When the drive on port 2 finishes its command, it raises INTRQ2. At the default jumpers (window
@@ -333,7 +333,7 @@ The card has not been built. Its design was checked in these ways (details on
 
 - every one of the 15 GALs' equations against its specification, for every input;
 - the netlist's electrical checks;
-- **at gate level, with the CPU, MMU / data, memory and I/O cards**: a test of the ports (the ID, an empty port reading
+- **at gate level, with the CPU, MMU/data, memory and I/O cards**: a test of the ports (the ID, an empty port reading
   00, both drives on IDE channel A, a CompactFlash card written and read back, the interrupt through vector `0x62`)
   matches the emulator in every instruction, every cycle and the written disk image; and a test of the DMA engine
   (sectors moved both ways while the CPU uses the card, the interrupt through `0x64`, a transfer stopped with an error)

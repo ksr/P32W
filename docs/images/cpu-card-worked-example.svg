@@ -8,7 +8,7 @@
 <text x="24" y="164" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">3 cycles, 1 µs</text>
 <rect x="250" y="110" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="260" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">FETCH</text>
-<text x="260" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card</text>
+<text x="260" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU/data card</text>
 <text x="260" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">reads the instruction</text>
 <rect x="500" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="510" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
@@ -37,7 +37,7 @@
 <path d="M493,232 L493,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="750" y="240" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="760" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, END</text>
-<text x="760" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card</text>
+<text x="760" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU/data card</text>
 <text x="760" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">loads; R into r1</text>
 <path d="M743,232 L743,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="1000" y="240" width="236" height="76" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
@@ -73,5 +73,5 @@
 <rect x="285.3" y="519" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
 <text x="313.3" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the registers</text>
 <rect x="428.25" y="519" width="22" height="16" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-<text x="456.25" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU / data card, over the local link (dashed)</text>
+<text x="456.25" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the MMU/data card, over the local link (dashed)</text>
 </svg>

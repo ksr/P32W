@@ -2,7 +2,7 @@
 
 The CPU card is the P32W's processor: the part that reads instructions and carries them out. It holds the 32
 registers, the arithmetic, the program counter and the decoding of instructions, all built from ordinary logic chips,
-programmable logic (GALs) and memory chips. One thing it does not do is talk to memory: that is the MMU / data card's
+programmable logic (GALs) and memory chips. One thing it does not do is talk to memory: that is the MMU/data card's
 job, in the next slot, over a private link between the two cards.
 
 This page explains the card with pictures, for a reader who knows 74-series logic but has never seen the P32W. The
@@ -34,17 +34,17 @@ The P32W is a 32-bit computer built from ordinary logic chips on large cards (9U
 industrial card racks). The cards stand in a **backplane**, a board lying flat in the frame that carries the same wires,
 **the bus**, to every card.
 
-![The ten slots of the backplane with the cards standing in them: debug, CPU (outlined heavily), MMU / data, two
+![The ten slots of the backplane with the cards standing in them: debug, CPU (outlined heavily), MMU/data, two
 memory cards, I/O, disk, video and two free slots. The local link joins slots 0, 1 and 2 only. The CPU card has only
-control arrows to the bus (the clock and reset out, the interrupts in); the MMU / data card drives the address and the
+control arrows to the bus (the clock and reset out, the interrupts in); the MMU/data card drives the address and the
 data](images/cpu-card-in-the-machine.svg)
 
 - **The CPU card** (slot 1) runs the program.
-- **[The MMU / data card](mmu-card-how-it-works.md)** (slot 2) does everything to do with memory for the CPU: it holds the memory address,
+- **[The MMU/data card](mmu-card-how-it-works.md)** (slot 2) does everything to do with memory for the CPU: it holds the memory address,
   translates it (the MMU, memory management unit, turns the addresses a program uses into the physical addresses of
   the memory chips), runs the bus cycle and sorts the bytes of a load into place.
 - **The local link** joins the two. It is the third connector, J3, wired only between slots 0, 1 and 2. On it the CPU
-  card tells the MMU / data card what each step needs from memory, and the MMU / data card answers with the data, a
+  card tells the MMU/data card what each step needs from memory, and the MMU/data card answers with the data, a
   "wait" (`STALL`) or a fault (`FAULT`).
 - **The other cards** ([memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md),
   [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md)) are on the bus, which runs through
@@ -102,9 +102,9 @@ The card is built around **three 32-bit buses**:
 |---|---|---|---|
 | **A** | the first operand | a register; the PC | the ALU, the address adder, the comparator |
 | **B** | the second operand | a register; the immediate unit (a number taken from the instruction) | the ALU, the address adder, the comparator, the store data |
-| **R** | the result | the ALU, the address adder, the immediate unit, the store data, the MMU / data card (load data), the status registers | the registers, the PC, the IR, the store data; the MMU / data card |
+| **R** | the result | the ALU, the address adder, the immediate unit, the store data, the MMU/data card (load data), the status registers | the registers, the PC, the IR, the store data; the MMU/data card |
 
-R is the same 32 wires as the local link's `LR0`–`LR31`: the result bus runs straight off the card to the MMU / data
+R is the same 32 wires as the local link's `LR0`–`LR31`: the result bus runs straight off the card to the MMU/data
 card. So a value loaded from memory arrives on R as if it were a result, and an address the CPU works out leaves on R.
 
 In every microcycle the microword chooses **one source for each bus**. Decoders turn each choice into a single enable,
@@ -172,7 +172,7 @@ the register RAMs writing in phases 0-2 and reading A and B in phases 3-7](image
 - **The registers are written in phases 0–2 and read in phases 3–7** (section 6).
 
 **Holding the clock.** If the commit edge is left out, the microcycle simply runs again with the same microword, and
-nothing has changed. CLKGEN leaves it out when the MMU / data card raises `STALL` (another card has the bus, or a slow
+nothing has changed. CLKGEN leaves it out when the MMU/data card raises `STALL` (another card has the bus, or a slow
 card asked for more time), and when GAL PANEL raises `HOLD` (the front panel is stepping, the machine has halted, or a
 WAIT instruction is waiting for an interrupt). Running the same word twice is harmless: it computes the same thing
 again.
@@ -295,7 +295,7 @@ At FETCH's commit the instruction goes into the **IR** (four 74ABT377s). Then tw
 
 - **The opcode table**, addressed by the opcode, says whether the opcode exists, whether it is allowed only in
   supervisor mode, which bits must be zero, and, for a load or store, its size (byte, halfword, word) and whether it
-  is signed. The size and sign go to the MMU / data card on the local link.
+  is signed. The size and sign go to the MMU/data card on the local link.
 - **The control-register table**, for the instructions that read or write a control register, says whether the number
   is a real one and where it is kept.
 
@@ -303,7 +303,7 @@ In step 1, **GAL DECODE** raises a **decode trap** if the opcode does not exist,
 (four 74HCT4002 NOR gates check seven groups of bits for zero), or if a supervisor-only instruction is run in user
 mode.
 
-**Cancelling a cycle (the abort).** A decode trap, a fault reported by the MMU / data card, or reset **aborts** the
+**Cancelling a cycle (the abort).** A decode trap, a fault reported by the MMU/data card, or reset **aborts** the
 cycle. GAL EVENTS lowers `ABORT_N`, and that disables the decoder that chooses R's destination and gates off the memory
 controls on the local link. So at the commit nothing the cycle would have changed changes: no register, no PC, no
 memory address. The sequencer goes to the TRAP sequence instead, and the cause is latched. Because the instruction has
@@ -333,7 +333,7 @@ A load or store needs an address: a register plus an offset from the instruction
 take an extra cycle, the card has its own **address adder**: eight 74F283 4-bit adders add bus A to the offset in the
 same cycle the register is read. The offset can be the instruction's 16-bit number (sign-extended: its top bit copied
 upward, so it can be negative), an 8-bit one, or a second register scaled by 1, 2, 4 or 8. The sum goes onto R and,
-usually, to the MMU / data card's memory address register at the commit.
+usually, to the MMU/data card's memory address register at the commit.
 
 ### 8.3 The comparator
 
@@ -355,7 +355,7 @@ and **less than unsigned** in about 40 ns, and GAL COND sends the answer to the 
 
 A store writes one, two or four bytes, which can land in any of the bus's four byte lanes (the four 8-bit parts of the
 data bus). The **MDR** (memory data register, four 74HCT377s) holds the value, and multiplexers put it on R with its
-bytes **copied** into every lane it might go to: a byte into all four lanes, a halfword into both halves. The MMU / data
+bytes **copied** into every lane it might go to: a byte into all four lanes, a halfword into both halves. The MMU/data
 card's byte enables then pick the lanes that are actually written. So the CPU card never needs to know the address's
 lowest bits.
 
@@ -380,7 +380,7 @@ FETCH](images/cpu-card-interrupts.svg)
 4. At the end of an instruction (an END word), with interrupts enabled and a request pending, GAL EVENTS sends the
    sequencer to the INTR sequence instead of FETCH.
 
-**The INTR sequence** saves the PC in EPC, and runs an **acknowledge cycle**: the MMU / data card asks the bus which
+**The INTR sequence** saves the PC in EPC, and runs an **acknowledge cycle**: the MMU/data card asks the bus which
 card is interrupting, and that card answers with a number, its **vector**, which goes into the CAUSE register. Then the
 PC is loaded from VBR (the address of the operating system's handler) and supervisor mode starts. **The TRAP sequence**
 is the same, without the acknowledge cycle; the **cause latch** holds the reason (a fault, a decode trap, a system call)
@@ -392,14 +392,14 @@ Each row is one 333 ns microcycle; "at the commit" is the edge that ends it.
 
 ![The three instructions as rows of cycle boxes with the commits between them. ADD: FETCH, step 1 (the ALU starts),
 step 2 (the result latched for r1), then r1 written in the next FETCH. LW: FETCH, step 1 (the address adder), step 2
-(the MMU / data card loads), then r1 written. BEQ: FETCH, step 1 (the comparator), step 2 true (the ALU adds the PC and
+(the MMU/data card loads), then r1 written. BEQ: FETCH, step 1 (the comparator), step 2 true (the ALU adds the PC and
 the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.svg)
 
 **`ADD r1, r2, r3`** (`0x1012_3000`; 3 cycles, 1 µs):
 
 | Cycle | Word | What happens | At the commit |
 |---|---|---|---|
-| 1 | FETCH | The MMU / data card reads the next instruction from memory; it arrives on R. The sequencer takes the opcode, `0x10`, straight off R. | IR ← the instruction; PC + 4 |
+| 1 | FETCH | The MMU/data card reads the next instruction from memory; it arrives on R. The sequencer takes the opcode, `0x10`, straight off R. | IR ← the instruction; PC + 4 |
 | 2 | step 1 | A = `r2` (field B), B = `r3` (field C). The ALU is told: ADD. GAL DECODE checks the instruction is legal. | the ALU latches A, B and ADD, and starts |
 | 3 | step 2, END | R = the ALU's result. The write port is set to `r1` (field A). The next fetch's address is set from the PC. | the result and `r1` latched for the late write; next: FETCH |
 | (4) | the next FETCH | in phases 0–2, `r1` is written | |
@@ -409,10 +409,10 @@ the distance), step 3 (the target into the PC)](images/cpu-card-worked-example.s
 | Cycle | Word | What happens | At the commit |
 |---|---|---|---|
 | 1 | FETCH | as above | IR, PC |
-| 2 | step 1 | A = `r2`; the address adder adds 8; the sum goes on R | the memory address (on the MMU / data card) ← `r2` + 8 |
-| 3 | step 2, END | The local link says LOAD, word. The MMU / data card translates the address, runs the bus cycle, and puts the word on R. The write port is set to `r1`. | `r1` latched for the late write |
+| 2 | step 1 | A = `r2`; the address adder adds 8; the sum goes on R | the memory address (on the MMU/data card) ← `r2` + 8 |
+| 3 | step 2, END | The local link says LOAD, word. The MMU/data card translates the address, runs the bus cycle, and puts the word on R. The write port is set to `r1`. | `r1` latched for the late write |
 
-If the load **faults** (its page is not in memory, say), the MMU / data card raises `FAULT` in cycle 3. The abort
+If the load **faults** (its page is not in memory, say), the MMU/data card raises `FAULT` in cycle 3. The abort
 cancels the write to `r1`, the cause is latched, and the next word is the TRAP sequence. The saved PC points at this
 same load, so it runs again once the operating system has dealt with the fault.
 

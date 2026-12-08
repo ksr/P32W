@@ -31,15 +31,15 @@ industrial card racks). The cards stand in a **backplane**, a board lying flat i
 **the bus**, to every card.
 
 *Picture to come: the backplane from above with its ten slots: slot 0 the debug card (highlighted), slot 1 the CPU card,
-slot 2 the MMU / data card, slots 3 to 9 memory, I/O, disk and video. The bus drawn past all ten; the local link drawn
+slot 2 the MMU/data card, slots 3 to 9 memory, I/O, disk and video. The bus drawn past all ten; the local link drawn
 joining slots 0, 1 and 2; the request lines from every slot drawn reaching slot 0 as well as slot 2. A USB cable from
 the debug card's front edge to a Mac.*
 
 - **Slot 0 is the debug card's own.** It is the front slot, and it is wired to more than any other: the whole bus (J1
   and J2), the **request and grant lines of every other slot** (so it sees what the arbiter sees), a request and grant
-  pair of its own, and **the local link** (J3), the private wires between the CPU card and the MMU / data card.
+  pair of its own, and **the local link** (J3), the private wires between the CPU card and the MMU/data card.
 - **The CPU card** (slot 1) runs the program, and makes the clock and the reset for every card.
-- **The MMU / data card** (slot 2) runs the CPU's bus cycles, and its **arbiter** decides which card may use the bus.
+- **The MMU/data card** (slot 2) runs the CPU's bus cycles, and its **arbiter** decides which card may use the bus.
   Slot 0's request has the highest priority, so the debug card can always get in.
 - **The other cards** (slots 3 to 9) are the ones the debug card most often tests.
 
@@ -55,7 +55,7 @@ local link, in slots 0 to 2). The debug card uses all three, **167 lines** in al
 - A **bus cycle** is one read or write on the bus, normally one tick of the bus clock `CLK`: 333 ns at the normal
   3 MHz. The **bus master** runs it; the **arbiter** decides who is master.
 - **DMA** (direct memory access): a card other than the CPU running bus cycles to memory.
-- The **local link** is the private set of wires between the CPU card and the MMU / data card, on J3. It carries the
+- The **local link** is the private set of wires between the CPU card and the MMU/data card, on J3. It carries the
   CPU's result bus (`LR0`–`LR31`) and the parts of each microcode step that say what memory should do.
 - **Microcode** is the CPU's inner program, one step (a **microcycle**) per tick of `CLK`.
 - **Three-state** outputs can drive a line high or low, or let go of it entirely. **Open-drain** outputs can only pull
@@ -90,7 +90,7 @@ its slot. GAL DBDRV, which makes every drive enable, reads them:
 | Cards in | What the debug card may drive "alone" |
 |---|---|
 | neither | everything: the clock, reset, the requests and grants, the bus cycle, the local link |
-| the MMU / data card only | the clock, reset, the other slots' requests, and the CPU's side of the local link (to test the MMU / data card); **not** the bus cycle's lines or the grants, which are that card's |
+| the MMU/data card only | the clock, reset, the other slots' requests, and the CPU's side of the local link (to test the MMU/data card); **not** the bus cycle's lines or the grants, which are that card's |
 | the CPU card | nothing alone: it may only borrow the bus through the arbiter, like any other card |
 
 Running a cycle beside a running CPU always goes through the arbiter's grant, and that is its protection.
@@ -153,7 +153,7 @@ eight lines. Then all 22 slices in a row, each labelled with what it carries and
 | 9–11 | reset, the bus requests and grants of slots 3 to 10, `CLK`, `-CLK`, `-FAST` | SYS (the grants their own) |
 | 12–15 | the local link's result bus, `LR0`–`LR31` | LR |
 | 16–18 | the local link's control lines from the CPU card | J3 |
-| 19–21 | `PWROK`, `-LOCK`, the interrupts, slot 0's request and grant, `-ACK`, `-WAIT`, the MMU / data card's fault lines and `STALL`, `-CPUIN`, `-MMUIN` | listened to only |
+| 19–21 | `PWROK`, `-LOCK`, the interrupts, slot 0's request and grant, `-ACK`, `-WAIT`, the MMU/data card's fault lines and `STALL`, `-CPUIN`, `-MMUIN` | listened to only |
 
 The lines in slices 19 to 21 are only listened to; the ones the card can pull (`-ACK`, `-WAIT`, `-LOCK`, `-IRQ0`–`-IRQ7`,
 `-BREQ0`) have open-drain drivers of their own (7406s), and `CLK` and `-CLK` come from GAL DBCLK.
@@ -218,10 +218,10 @@ and the middle line for "nobody driving".*
 | `CLK` edge | What happens |
 |---|---|
 | 1 | DBSEQ asks: `-BREQ0` goes low |
-| 2 | the arbiter, finding the bus free, grants: `-BGNT0` goes low. The MMU / data card's drivers go off while the grant is out |
+| 2 | the arbiter, finding the bus free, grants: `-BGNT0` goes low. The MMU/data card's drivers go off while the grant is out |
 | 3 | the cycle: the card drives the address, the byte enables, `-MWR` and the data. The memory card pulls `-ACK` and, in the second half of the clock, writes |
 | 4 | the cycle ends. The sample latches take every line. GO clears, `-BREQ0` is released, the drivers go off |
-| 5 | the arbiter drops `-BGNT0`; the MMU / data card has the bus back |
+| 5 | the arbiter drops `-BGNT0`; the MMU/data card has the bus back |
 
 From GO to done is three or four clocks, about 1 to 1.3 µs. The CPU is held (`STALL`) only if it wants the bus in those
 clocks; otherwise it runs on. Reading the word back is the same with `-MRD` low instead; the snapshot then holds the word
@@ -229,15 +229,15 @@ in slices 0–3 and `-ACK` in slice 20.
 
 ## 7. DRIVE alone: testing one card
 
-With the CPU card and the MMU / data card pulled out, nothing else makes the clock or the reset. Then the debug card
+With the CPU card and the MMU/data card pulled out, nothing else makes the clock or the reset. Then the debug card
 does:
 
 - **GAL DBCLK** makes `CLK` and `-CLK` from the card's oscillator, or one edge per command, and the card drives `-RES`.
 - The cycle sequencer needs no grant: the card is the only master.
 - So a **memory, I/O, disk or video card can be tested by itself**, a register at a time, every line it answers with
   recorded.
-- With **only the MMU / data card** in, the card plays the CPU's side of the local link: it sets the J3 lines for one
-  microcycle, pulses the commit and the write strobe as the CPU card would, and reads back what the MMU / data card
+- With **only the MMU/data card** in, the card plays the CPU's side of the local link: it sets the J3 lines for one
+  microcycle, pulses the commit and the write strobe as the CPU card would, and reads back what the MMU/data card
   answers (the result, `FAULT`, its cause, `STALL`). Any TLB, fault or byte-steering case can be checked a microcycle
   at a time.
 - It can also play the other slots' bus requests, to test the arbiter.
@@ -278,7 +278,7 @@ The card has not been built. Its design was checked in these ways (details on
 - **at gate level, as wired**: a capture in LISTEN while a program runs; DMA writes and reads beside a running CPU; the
   card alone with a memory card;
 - **the firmware itself**, run against the card's gate-level netlist in `make test`, through every function the card
-  has, playing the CPU to an MMU / data card alone among them.
+  has, playing the CPU to an MMU/data card alone among them.
 
 Before an order, by hand: which end of the MODE switch is LISTEN (with a meter on the part), that the hex digits stand
 upright with the front edge up, and the board files in the fab's own viewer.

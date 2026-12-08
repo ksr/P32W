@@ -95,7 +95,7 @@
 <path d="M340,690 L340,342" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <text x="346" y="480" font-size="11" fill="#15803d" text-anchor="start" font-weight="bold">jump: PC</text>
 <text x="1300" y="712" font-size="12" fill="#15803d" text-anchor="end" font-weight="bold">LR0-LR31: the local link (J3),</text>
-<text x="1300" y="730" font-size="12" fill="#15803d" text-anchor="end" font-weight="normal">to and from the MMU / data card</text>
+<text x="1300" y="730" font-size="12" fill="#15803d" text-anchor="end" font-weight="normal">to and from the MMU/data card</text>
 <rect x="40" y="730" width="230" height="56" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
 <text x="155" y="754.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">R's decoders, the abort</text>
 <text x="155" y="770.09" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U180-U193</text>

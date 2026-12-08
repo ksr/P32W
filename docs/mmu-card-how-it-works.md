@@ -1,13 +1,13 @@
-# MMU / data card: how it works
+# MMU/data card: how it works
 
-The MMU / data card is the CPU's door to memory. Every time the CPU reads an instruction, loads a value or stores
+The MMU/data card is the CPU's door to memory. Every time the CPU reads an instruction, loads a value or stores
 one, it is this card that holds the address, translates it from the address the program uses to the address of a real
 memory chip, checks that the program is allowed to make the access, runs the cycle on the bus, and hands the data back
 to the CPU with its bytes in the right place. It also decides which card may use the bus when another card asks.
 
 This page explains the card with pictures, for a reader who knows 74-series logic but has never seen the P32W. The
-full theory of operation, signal by signal, is [the MMU / data card: theory of operation](mmu-card-theory.md); the
-card's summary, with its parts by block and how it was checked, is [the MMU / data card](mmu-card.md). The virtual
+full theory of operation, signal by signal, is [the MMU/data card: theory of operation](mmu-card-theory.md); the
+card's summary, with its parts by block and how it was checked, is [the MMU/data card](mmu-card.md). The virtual
 memory it implements is described in [the system architecture](isa-system.md). The netlist (the list of every part and
 connection) is `generators/card_mmu.py`.
 
@@ -30,14 +30,14 @@ industrial card racks). The cards stand in a **backplane**, a board lying flat i
 **the bus**, to every card.
 
 *Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card, slot 2 the
-MMU / data card (highlighted), slots 3 to 9 memory, I/O, disk and video. The local link drawn as a band joining slots
-0, 1 and 2 only; the bus drawn past all ten. Arrows: the address and strobes from the MMU / data card to every card,
+MMU/data card (highlighted), slots 3 to 9 memory, I/O, disk and video. The local link drawn as a band joining slots
+0, 1 and 2 only; the bus drawn past all ten. Arrows: the address and strobes from the MMU/data card to every card,
 the data both ways, `-ACK` back from the card that answers; and the request lines from slots 3 to 9 to the arbiter on
 this card.*
 
 - **The CPU card** (slot 1) runs the program, but has no connection to the bus's address or data. When it needs
   memory, it asks this card.
-- **The MMU / data card** (slot 2) sits between the two worlds. On one side is the **local link** to the CPU card (the
+- **The MMU/data card** (slot 2) sits between the two worlds. On one side is the **local link** to the CPU card (the
   third connector, J3, wired only between slots 0, 1 and 2). On the other side is the **bus**, on J1 and J2, shared
   with every card.
 - **The memory cards and device cards** (slots 3 to 9) answer the cycles this card runs.
@@ -377,7 +377,7 @@ The debug card can run the machine with the CPU card pulled out. Then nothing dr
 
 ## 14. How it was checked
 
-The card has not been built. Its design was checked in these ways (details on [the MMU / data card](mmu-card.md)):
+The card has not been built. Its design was checked in these ways (details on [the MMU/data card](mmu-card.md)):
 
 - every GAL's equations against its specification, for every input; the fault GALs against the emulator's own
   translation routine, so the order of the checks is proved the same;

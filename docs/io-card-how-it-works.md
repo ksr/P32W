@@ -13,7 +13,7 @@ full theory of operation, signal by signal, with its open questions, is
 The netlist (the list of every part and connection) is `generators/card_io.py`.
 
 **How the card stands today.** The card is designed, its board is laid out and routed, and it has been checked in
-simulation with the CPU, MMU / data and memory cards, but it has not been ordered or built. Its silkscreen is still to
+simulation with the CPU, MMU/data and memory cards, but it has not been ordered or built. Its silkscreen is still to
 be turned so that every label reads upright with the card standing in the machine, and the pre-order check holds it
 until that is done (D150). Nothing on this page has been measured on a real card. Where the page gives a time, it is
 what the card **is designed to** do, from the parts' datasheets.
@@ -32,11 +32,11 @@ industrial card racks). The cards stand in a **backplane**, a board lying flat i
 **the bus**, to every card.
 
 *Picture to come: the backplane from above with its ten slots: slot 0 the debug card, slot 1 the CPU card, slot 2 the
-MMU / data card, slots 3 to 9 memory, I/O (highlighted), disk and video. Arrows: the address and strobes from the MMU /
+MMU/data card, slots 3 to 9 memory, I/O (highlighted), disk and video. Arrows: the address and strobes from the MMU /
 data card to every card; the data both ways; `-ACK` and `-WAIT` back from the I/O card; the interrupt lines from the
 I/O card to the CPU card. Cables leave the I/O card's front edge.*
 
-- **The CPU card** (slot 1) runs the program. When it reads or writes a device register, the **MMU / data card**
+- **The CPU card** (slot 1) runs the program. When it reads or writes a device register, the **MMU/data card**
   (slot 2) runs the bus cycle for it.
 - **The I/O card** (any of slots 3 to 9) is a **bus slave**: it never starts a cycle, it only answers the ones addressed
   to it. It also pulls the **interrupt lines** `-IRQ0`–`-IRQ7` when a device needs attention.
@@ -198,11 +198,11 @@ line, a band, the shading for "not yet valid", and the middle line for "nobody d
 
 1. **Clock 1.** The decode selects the register. IOSTB pulls `-ACK` and `-WAIT` low at once. Half way through the clock
    (when `CLK` falls) it pulls `-RD` or `-WR` low.
-2. **The end of clock 1.** The MMU / data card sees `-WAIT` low, so it holds everything on the bus for another clock,
+2. **The end of clock 1.** The MMU/data card sees `-WAIT` low, so it holds everything on the bus for another clock,
    and holds the CPU back with `STALL`. GAL IOSTB sets `W1`, "this is the second clock", and lets `-WAIT` go.
 3. **Clock 2.** `-WAIT` is high. For a write, `-WR` goes high half way through, so the chip takes the data with half a
    clock still to spare before it changes. For a read, `-RD` stays low to the end, so the data is still there when the
-   MMU / data card takes it.
+   MMU/data card takes it.
 4. **The end of clock 2** ends the cycle.
 
 The word registers (the timer, the interrupt status) and the interrupt acknowledge cycle need no wait: one clock.
@@ -335,7 +335,7 @@ inputs, and the device's request on the fourth (the top bit). When the device as
 and outputs 8 and 9 are not connected, so no line is pulled. One chip, no other gates: that is the trick. Because the
 outputs are open-collector, devices on one level can share the line.
 
-**Who is it? The acknowledge cycle.** When the CPU takes level *n*, the MMU / data card runs an **acknowledge cycle**:
+**Who is it? The acknowledge cycle.** When the CPU takes level *n*, the MMU/data card runs an **acknowledge cycle**:
 a bus cycle like a read, with `-IACK` low instead of `-MRD` and the level on address lines A4 to A2.
 
 1. A 74F138 decodes A4 to A2 into one line for that level.
@@ -356,13 +356,13 @@ asking and changes nothing.
 
 `LBU r10, 0xFFFFFF05(r0)`: read UART 0's line status register (LSR, register 5), at `0xFFFF_FF05`.
 
-1. **Clock 1.** The MMU / data card puts `0xFFFF_FF05` on the address lines, enables lane 1 only (the address ends in
+1. **Clock 1.** The MMU/data card puts `0xFFFF_FF05` on the address lines, enables lane 1 only (the address ends in
    `01`), and pulls `-MRD` low. GAL IOSEL: a read of this card. IOBE: a byte, in lane 1. IODEC1: UART 0. The UART's own
    register number comes from address bit 2 and the lane (1, 0, 1: register 5). IOSTB pulls `-ACK` and `-WAIT` low and
    turns lane 1's transceiver toward the bus; half way through, `-RD` falls, and the LSR byte crosses the byte bus to
    `D8`–`D15`.
 2. **The end of clock 1.** `-WAIT` is low, so the cycle is held and the CPU waits.
-3. **The end of clock 2** ends the cycle. The MMU / data card moves lane 1 to the bottom of the register, zero-extended,
+3. **The end of clock 2** ends the cycle. The MMU/data card moves lane 1 to the bottom of the register, zero-extended,
    and the CPU writes it to `r10`. Two clocks: 667 ns.
 
 ### 14.2 The timer's interrupt
@@ -388,7 +388,7 @@ The card has not been built. Its design was checked in these ways (details on
 
 - every GAL's equations against its specification, for every input, and their programming files through the fuse map;
 - the netlist's electrical checks;
-- **the card as wired, together with the gate-level CPU, MMU / data and memory cards**, runs a test of the whole card
+- **the card as wired, together with the gate-level CPU, MMU/data and memory cards**, runs a test of the whole card
   (the timer, its interrupt and vector, the clock, both USB controllers, five bus errors) with every instruction and
   every cycle matching the emulator: 302 instructions, 1,178 cycles. Only the insides of the UARTs, the clock chip, the
   USB modules and the Pico's firmware are models. A second test runs a request and a reply through the mailbox.

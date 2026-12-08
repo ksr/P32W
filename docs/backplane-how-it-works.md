@@ -41,7 +41,7 @@ the +5 V supply arriving at the back (right)](images/backplane-in-the-machine.sv
 |---|---|---|
 | 0 | [the debug card](debug-card-how-it-works.md) | lets a Mac watch every signal, or drive the machine itself |
 | 1 | [the CPU card](cpu-card-how-it-works.md) | runs the program; makes the bus clock and the reset |
-| 2 | [the MMU / data card](mmu-card-how-it-works.md) | the CPU's door to the bus; also decides who may use the bus |
+| 2 | [the MMU/data card](mmu-card-how-it-works.md) | the CPU's door to the bus; also decides who may use the bus |
 | 3 to 9 | [memory](mem-card-how-it-works.md), [I/O](io-card-how-it-works.md), [disk](disk-card-how-it-works.md), [video](video-card-how-it-works.md) | any of these, in any of these slots |
 
 Seven general slots are enough for a full machine: four memory cards, the I/O card, the disk card and the video card.
@@ -56,7 +56,7 @@ is not a socket. Every card goes in with its parts facing the front.
 - A **bus cycle** is one transfer on the bus: one read or one write. It takes one tick of the clock `CLK`, 333 ns at
   the normal 3 MHz.
 - The **bus master** is the card running the cycle: it puts out the address and says read or write. A **slave**
-  only answers. Most of the time the master is the MMU / data card, working for the CPU; the disk card and the debug
+  only answers. Most of the time the master is the MMU/data card, working for the CPU; the disk card and the debug
   card can also become masters.
 - A **strobe** is a signal that says "now": `-MRD` (memory read) and `-MWR` (memory write) mark a cycle as a read or
   a write.
@@ -66,7 +66,7 @@ is not a socket. Every card goes in with its parts facing the front.
   both high and low, is called **totem-pole**.
 - **Three-state** outputs can drive high, drive low, or let go of the line entirely, so that another card can drive
   it.
-- The **local link** is a private set of wires between the CPU card and the MMU / data card, on the third connector.
+- The **local link** is a private set of wires between the CPU card and the MMU/data card, on the third connector.
   It never reaches the other cards.
 
 **Conventions.**
@@ -83,7 +83,7 @@ The backplane does five jobs:
 
 1. **It carries the bus** to every slot: the same pin of the same connector is joined in all ten slots.
 2. **It carries the request lines**, which are not shared: each slot has its own pair of wires to the arbiter, the
-   circuit (on the MMU / data card) that decides which card may use the bus.
+   circuit (on the MMU/data card) that decides which card may use the bus.
 3. **It carries the local link** between slots 0, 1 and 2 only.
 4. **It holds the parts no card can hold**: if a card held a line's pull-up resistor, the line would float with that
    card pulled out. So the pull-ups, the clock's termination and the power-good chip are on the backplane.
@@ -166,7 +166,7 @@ sees every request just as the arbiter does. The debug card has a pair of its ow
 ### 4.3 The local link: slots 0, 1 and 2 only
 
 The third connector, J3, joins only the first three slots. In slots 1 and 2 it is the local link between the CPU card
-and the MMU / data card: 62 lines, including the 32-bit result bus and the parts of each microcode step that say what
+and the MMU/data card: 62 lines, including the 32-bit result bus and the parts of each microcode step that say what
 memory should do (**microcode** is the CPU's inner program, one step per clock, that carries out each instruction). In
 slot 0 the debug card can listen to the link, or, with the CPU card out, play the CPU's side of it. In slots 3 to 9,
 J3 carries only power.
@@ -221,7 +221,7 @@ It might be the same word again, or, once a line had drifted, a different one. W
 netlists and the datasheets.)
 
 **The lines with no pull-up** are those a card always drives: `CLK`, `-CLK` and `-RES` (from the CPU card), `XCLK` and
-`-XCLKEN` (from the debug card). The request lines' pull-ups are on the MMU / data card, beside the arbiter, not here.
+`-XCLKEN` (from the debug card). The request lines' pull-ups are on the MMU/data card, beside the arbiter, not here.
 J3 has none.
 
 ## 6. The clock
@@ -279,23 +279,23 @@ Here is the backplane at work when the disk card, in slot 5, wants to copy a sec
 memory access).
 
 ![Five panels: the disk card in slot 5 pulls -BREQ5 low; the arbiter in slot 2 pulls -BGNT5 low; for an instant
-nobody drives the bus; the disk card drives it; both lines go high and the MMU / data card drives the bus
+nobody drives the bus; the disk card drives it; both lines go high and the MMU/data card drives the bus
 again](images/backplane-dma.svg)
 
 1. **The request.** The disk card pulls its pin J2 A16 low. On the backplane that pin is the net `-BREQ5`, which runs
    to slot 2 (and slot 0) and nowhere else.
-2. **The grant.** The arbiter on the MMU / data card looks at all the requests at each rising edge of `CLK`. When no
+2. **The grant.** The arbiter on the MMU/data card looks at all the requests at each rising edge of `CLK`. When no
    grant is out and `-LOCK` is high (no card is in the middle of a locked pair of cycles), it grants the highest
    priority request: slot 0 first, then the highest-numbered slot. It pulls `-BGNT5` low, which the backplane carries
    back to slot 5's pin J2 A17.
-3. **The hand-over.** The MMU / data card's address, byte-enable, data and strobe drivers let go of the bus. For an
+3. **The hand-over.** The MMU/data card's address, byte-enable, data and strobe drivers let go of the bus. For an
    instant nobody drives those lines. The 10k pull-ups hold the address and data; the 1k pull-ups take the strobes
    high quickly, so no memory card sees a stray write (section 5).
 4. **The disk card is master from the next clock.** It drives the address, the byte enables, `-MWR` and the data on
    J1. These lines are bused, so every card sees them, but only the memory card whose window holds the address answers.
    It pulls `-ACK` low (open-drain, through the backplane's 1k).
 5. **Giving the bus back.** When it is done, the disk card lets go of the bus and releases `-BREQ5`, and the arbiter
-   drops `-BGNT5`. The MMU / data card takes the bus back for the CPU.
+   drops `-BGNT5`. The MMU/data card takes the bus back for the CPU.
 
 The slot matters only in step 2: among slots 3 to 9, the card in the higher slot wins when two ask at the same edge. Nothing else about a card
 depends on the slot it is in.
@@ -308,11 +308,11 @@ Nothing need be fitted in any slot from 3 to 9. An empty socket stays on every b
   data card makes the cycle a **bus error**, so a missing card never hangs the machine. The kernel finds out which
   cards are fitted this way.
 - **No wait** (`-WAIT` held high by its 680 Ω) and **no interrupt** (`-IRQ` lines held high by RN1).
-- **No request.** The MMU / data card's own 10k holds the slot's `-BREQ` high, so the slot is never granted.
+- **No request.** The MMU/data card's own 10k holds the slot's `-BREQ` high, so the slot is never granted.
 
 Three slots are special. With **slot 0** empty, the CPU card keeps its own clock. With **slot 1** empty (the debug
 card alone), the debug card makes the clock itself, and `-FAST` reads high: the 3 MHz setting. **Slot 2** must hold
-the MMU / data card for anything but the debug card working alone: without it, nothing drives the grants.
+the MMU/data card for anything but the debug card working alone: without it, nothing drives the grants.
 
 ## 10. Inside the board
 

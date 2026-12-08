@@ -54,6 +54,11 @@ def swatch(kind):
             'border-radius:3px"></span>' % (f, s))
 
 
+def _marker_id(color, head):
+    """The arrowhead's id: arr-<colour> for the usual size (as before), arr-<colour>-<size> for any other."""
+    return "arr-%s" % color[1:] if head == 11 else "arr-%s-%d" % (color[1:], head)
+
+
 class Figure:
     def __init__(self, w, h, title):
         self.w, self.h, self.title, self.parts, self.markers = w, h, title, [], set()
@@ -61,9 +66,10 @@ class Figure:
     # -- output -------------------------------------------------------------------------------------------------
     def svg(self):
         defs = "".join(
-            '<marker id="arr-%s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" '
-            'markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>' % (c[1:], c)
-            for c in sorted(self.markers))
+            '<marker id="%s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="%d" markerHeight="%d" '
+            'markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>' % (
+                _marker_id(c, n), n, n, c)
+            for c, n in sorted(self.markers))
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
                 'font-family="%s" font-size="14" role="img" aria-label="%s">\n<title>%s</title>\n<defs>%s</defs>\n'
                 '<rect x="0.5" y="0.5" width="%d" height="%d" rx="10" fill="%s" stroke="%s"/>\n%s\n</svg>\n' % (
@@ -98,18 +104,18 @@ class Figure:
         s, f = AREA[kind]
         self.rect(x, y, w, h, stroke=s, fill=f, sw=sw, rx=rx, dash=dash)
 
-    def path(self, d, color=INK, sw=2, arrow=None, dash=None, fill="none"):
-        """arrow: None, 'end', 'start' or 'both'."""
+    def path(self, d, color=INK, sw=2, arrow=None, dash=None, fill="none", head=11):
+        """arrow: None, 'end', 'start' or 'both'; head: the arrowhead's size in pixels."""
         m = ""
         if arrow:
-            self.markers.add(color)
-            if arrow in ("end", "both"): m += ' marker-end="url(#arr-%s)"' % color[1:]
-            if arrow in ("start", "both"): m += ' marker-start="url(#arr-%s)"' % color[1:]
+            self.markers.add((color, head))
+            if arrow in ("end", "both"): m += ' marker-end="url(#%s)"' % _marker_id(color, head)
+            if arrow in ("start", "both"): m += ' marker-start="url(#%s)"' % _marker_id(color, head)
         self.parts.append('<path d="%s" fill="%s" stroke="%s" stroke-width="%g" stroke-linejoin="round"%s%s/>' % (
             d, fill, color, sw, ' stroke-dasharray="%s"' % dash if dash else "", m))
 
-    def wire(self, pts, color=INK, sw=2, arrow="end", dash=None):
-        self.path("M" + " L".join("%g,%g" % p for p in pts), color, sw, arrow, dash)
+    def wire(self, pts, color=INK, sw=2, arrow="end", dash=None, head=11):
+        self.path("M" + " L".join("%g,%g" % p for p in pts), color, sw, arrow, dash, head=head)
 
     def dot(self, x, y, color=INK, r=3.5):
         self.parts.append('<circle cx="%g" cy="%g" r="%g" fill="%s"/>' % (x, y, r, color))
@@ -176,8 +182,8 @@ class Timing:
         for i, l in enumerate(labels):
             f.text((self.X(i) + self.X(i + 1)) / 2, y_top - 8, l, size=13, anchor="middle", color=MUTED, weight="bold")
 
-    def key(self, x, y):
-        """The key to the waveform shapes, in one line."""
+    def key(self, x, y, level="high, then low"):
+        """The key to the waveform shapes, in one line. level: the words for the single-line shape."""
         f, e = self.f, 6
         f.path("M%g,%g L%g,%g L%g,%g L%g,%g L%g,%g L%g,%g Z" % (x, y, x + e, y - 9, x + 40 - e, y - 9, x + 40, y,
                                                          x + 40 - e, y + 9, x + e, y + 9), INK, 1.8)
@@ -191,7 +197,7 @@ class Timing:
         f.text(x + 48, y + 5, "nobody drives the lines", size=12)
         x += 220
         f.path("M%g,%g L%g,%g L%g,%g L%g,%g" % (x, y - 9, x + 14, y - 9, x + 14, y + 9, x + 40, y + 9), CTRL, 2)
-        f.text(x + 48, y + 5, "high, then low", size=12)
+        f.text(x + 48, y + 5, level, size=12)
 
     def signal(self, name, pieces, color=INK, note=None, label_color=None):
         f = self.f
