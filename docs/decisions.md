@@ -6598,6 +6598,8 @@ construction instead. GAL equations only; no part, board or zip changed.
     half** (`SRTCI & CWR & !BCLK & !W1`). AS falls as the first clock ends,
     a whole clock (333 ns) before the bus moves on. W1 only changes while
     BCLK is high, when AS is already low, so there is no pulse.
+  - **Accepted** (2026-12-08; Ken: "Accept P32's version (Recommended)"):
+    `SRTCI & CWR & !BCLK & !W1` stays.
   - **No access is longer:** a byte device's access is two clocks, as before.
   - The timing pass no longer gives AS two clocks (`p32timing_config.py`):
     the number's set-up to AS's fall is now timed in one clock.
