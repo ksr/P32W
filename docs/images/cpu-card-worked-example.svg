@@ -12,7 +12,7 @@
 <text x="260" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">reads the instruction</text>
 <rect x="500" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="510" y="130" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
-<text x="510" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">A = r2, B = r3;</text>
+<text x="510" y="152" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bus A = r2, bus B = r3;</text>
 <text x="510" y="168" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the ALU starts: ADD</text>
 <path d="M493,102 L493,194" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="750" y="110" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
@@ -32,8 +32,8 @@
 <text x="260" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">as above</text>
 <rect x="500" y="240" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="510" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
-<text x="510" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the address adder:</text>
-<text x="510" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r2 + 8 to the MMU</text>
+<text x="510" y="282" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address adder: r2 + 8,</text>
+<text x="510" y="298" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the memory address</text>
 <path d="M493,232 L493,324" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="750" y="240" width="236" height="76" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="760" y="260" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, END</text>
@@ -52,8 +52,8 @@
 <text x="260" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">as above</text>
 <rect x="500" y="370" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="510" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 1</text>
-<text x="510" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the comparator:</text>
-<text x="510" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">r1 = r2 ? to bit 0</text>
+<text x="510" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">comparator: r1 = r2?</text>
+<text x="510" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">into microaddress bit 0</text>
 <path d="M493,362 L493,454" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <rect x="750" y="370" width="236" height="76" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="760" y="390" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">step 2, true</text>
@@ -65,7 +65,7 @@
 <text x="1010" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R = the target:</text>
 <text x="1010" y="428" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">into the PC</text>
 <path d="M993,362 L993,454" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
-<text x="760" y="468" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">not taken: step 2's "false" word ends the instruction</text>
+<text x="760" y="468" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">not taken: step 2's "false" microword ends the instruction</text>
 <path d="M24,528 L50,528" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <text x="56" y="532" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a commit</text>
 <rect x="135.2" y="519" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>

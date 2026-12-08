@@ -65,12 +65,12 @@
 <text x="957" y="246" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">from GAL COND:</text>
 <text x="957" y="261.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the comparator,</text>
 <text x="957" y="277.2" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a fault, ...</text>
-<text x="24" y="340" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Read as one number, 0 00010000 0010 0 is 0x0204: ADD owns the words 0x0200 to 0x021F, its 16 steps with two words each,</text>
-<text x="24" y="360" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">one for a false condition and one for a true one. A step that tests nothing has the same word in both.</text>
+<text x="24" y="340" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Read as one number, 0 00010000 0010 0 is 0x0204: ADD owns the microwords 0x0200 to 0x021F, its 16 steps with two microwords each,</text>
+<text x="24" y="360" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">one for a false condition and one for a true one. A step that tests nothing has the same microword in both.</text>
 <rect x="24" y="407" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
-<text x="52" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">comes from the instruction</text>
-<rect x="259.9" y="407" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-<text x="287.9" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">from the sequencer</text>
-<rect x="438.6" y="407" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="466.6" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">from the comparator and other tests (through GAL COND)</text>
+<text x="52" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the instruction's opcode (or an internal sequence's number)</text>
+<rect x="495.85" y="407" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="523.85" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">from the sequencer</text>
+<rect x="674.55" y="407" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="702.55" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">from the comparator and other tests (through GAL COND)</text>
 </svg>

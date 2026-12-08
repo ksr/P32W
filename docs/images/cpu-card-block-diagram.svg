@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="840" viewBox="0 0 1320 840" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W CPU card: three buses A, B and R, the microcode and the clock">
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="870" viewBox="0 0 1320 870" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the P32W CPU card: three buses A, B and R, the microcode and the clock">
 <title>Block diagram of the P32W CPU card: three buses A, B and R, the microcode and the clock</title>
 <defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
-<rect x="0.5" y="0.5" width="1319" height="839" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="1319" height="869" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The CPU card: block diagram</text>
 <text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Three 32-bit buses on the card: A and B carry the two operands, R the result. The microcode chooses who drives each one, every cycle.</text>
 <rect x="250" y="96" width="220" height="84" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
@@ -15,8 +15,8 @@
 <path d="M470,138 L560,138" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="515" y="130" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">microaddress</text>
 <rect x="910" y="96" width="250" height="84" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="1035" y="125.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the clock</text>
-<text x="1035" y="142.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">U1, U2 CLKGEN, U194, U195</text>
+<text x="1035" y="125.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">clock, reset, panel</text>
+<text x="1035" y="142.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">U1-U4, U194, U195</text>
 <text x="1035" y="159.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">eight phases a microcycle</text>
 <path d="M1110,180 L1110,212" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <text x="1102" y="206" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold">CCLK: the commit edge, to every register</text>
@@ -25,7 +25,9 @@
 <text x="1186" y="140.3" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">to the bus</text>
 <path d="M710,180 L710,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
 <path d="M80,238 L1000,238" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
-<text x="724" y="258" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">the microword's fields: who drives A, B and R, what the ALU does, who takes R ...</text>
+<text x="724" y="258" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">the microword's fields, to every block: who drives A, B and R, what the ALU does, ...</text>
+<path d="M400,238 L400,182" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="408" y="222" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">SEQ, COND</text>
 <path d="M120,238 L120,266" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M300,238 L300,266" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
 <path d="M450,238 L450,266" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
@@ -35,8 +37,9 @@
 <text x="125" y="404" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">copy A drives A,</text>
 <text x="125" y="419.6" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">copy B drives B</text>
 <rect x="240" y="270" width="120" height="70" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="300" y="301.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the PC</text>
-<text x="300" y="318.02" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">U77-U88</text>
+<text x="300" y="293.43" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the PC</text>
+<text x="300" y="309.03" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U77-U88</text>
+<text x="300" y="324.63" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">and its buffers</text>
 <rect x="390" y="270" width="140" height="70" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="460" y="301.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">immediate unit</text>
 <text x="460" y="317.09" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="normal">U89-U94</text>
@@ -62,7 +65,7 @@
 <path d="M635,600 L635,690" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <rect x="730" y="500" width="150" height="100" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
 <text x="805" y="537.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">address adder</text>
-<text x="805" y="554.34" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">U101-U116</text>
+<text x="805" y="554.34" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">U95-U116</text>
 <text x="805" y="571.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">A + offset</text>
 <circle cx="775" cy="400" r="4.5" fill="#15803d"/>
 <circle cx="835" cy="440" r="4.5" fill="#15803d"/>
@@ -85,7 +88,7 @@
 <text x="1165" y="632.09" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U127-U147</text>
 <circle cx="1225" cy="440" r="4.5" fill="#15803d"/>
 <path d="M1225,440 L1225,588" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<path d="M1130,650 L1130,690" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M1130,652 L1130,688" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <path d="M40,690 L1240,690" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round"/>
 <path d="M1236,690 L1300,690" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <text x="30" y="696" font-size="18" fill="#15803d" text-anchor="end" font-weight="bold">R</text>
@@ -97,8 +100,9 @@
 <text x="1300" y="712" font-size="12" fill="#15803d" text-anchor="end" font-weight="bold">LR0-LR31: the local link (J3),</text>
 <text x="1300" y="730" font-size="12" fill="#15803d" text-anchor="end" font-weight="normal">to and from the MMU/data card</text>
 <rect x="40" y="730" width="230" height="56" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="155" y="754.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">R's decoders, the abort</text>
+<text x="155" y="754.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">R's decoders, zero fill</text>
 <text x="155" y="770.09" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">U180-U193</text>
+<path d="M70,728 L70,692" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
 <rect x="330" y="730" width="150" height="56" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
 <text x="405" y="754.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the IR</text>
 <text x="405" y="770.09" font-size="13" fill="#78350f" text-anchor="middle" font-weight="normal">U28-U38</text>
@@ -108,12 +112,14 @@
 <text x="198" y="614" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">fields A, B, C</text>
 <path d="M480,766 L500,766" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
 <text x="504" y="770" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">opcode: to the sequencer</text>
-<path d="M226,150 L250,150" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
-<text x="222" y="154" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">opcode, condition</text>
+<path d="M226,124 L250,124" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="222" y="128" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">opcode</text>
+<path d="M226,156 L250,156" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="222" y="160" font-size="11" fill="#dc2626" text-anchor="end" font-weight="bold">condition</text>
 <rect x="800" y="730" width="170" height="56" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text x="885" y="754.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">status, interrupts</text>
 <text x="885" y="770.09" font-size="13" fill="#6d28d9" text-anchor="middle" font-weight="normal">U164-U179</text>
-<path d="M885,730 L885,690" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M885,728 L885,692" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
 <path d="M970,758 L996,758" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-start="url(#arr-dc2626)"/>
 <text x="1000" y="762" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-IRQ0 to -IRQ7, from the bus</text>
 <path d="M24,814 L50,814" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
@@ -122,18 +128,18 @@
 <text x="202.4" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">addresses (registers, microcode)</text>
 <path d="M435.6,814 L461.6,814" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
 <text x="467.6" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
-<rect x="535.8" y="805" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-<text x="563.8" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">microcode</text>
-<rect x="645.2" y="805" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="673.2" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">clock</text>
-<rect x="728.2" y="805" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-<text x="756.2" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">registers</text>
-<rect x="837.6" y="805" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="865.6" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">arithmetic</text>
-<rect x="953.6" y="805" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
-<text x="981.6" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">decode</text>
-<rect x="1043.2" y="805" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="1071.2" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">status</text>
-<rect x="1132.8" y="805" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
-<text x="1160.8" y="818" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">glue, store data</text>
+<rect x="24" y="835" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="52" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">microcode</text>
+<rect x="133.4" y="835" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="161.4" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">clock and front panel</text>
+<rect x="322" y="835" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="350" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">registers</text>
+<rect x="431.4" y="835" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="459.4" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">arithmetic</text>
+<rect x="547.4" y="835" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="575.4" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">instruction decode</text>
+<rect x="716.2" y="835" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="744.2" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">status and interrupts</text>
+<rect x="904.8" y="835" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="932.8" y="848" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">R glue and store data</text>
 </svg>

@@ -48,14 +48,14 @@ def machine():
                    "The CPU card runs the program; the MMU/data card beside it does all its work with memory, "
                    "over the local link.",
                    notes=["On the bus the CPU card drives only the clock (CLK, -CLK) and the reset (-RES), for every "
-                          "card, and listens to the eight interrupt lines -IRQ0 to -IRQ7.",
+                          "card, and -FAST with its jumper fitted; it listens to the interrupt lines -IRQ0 to -IRQ7.",
                           "It never drives the bus's address or data: it asks the MMU/data card, over the local "
                           "link, and the MMU/data card runs the bus cycle."], j3=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
 def block_diagram():
-    f = Figure(1320, 840, "Block diagram of the P32W CPU card: three buses A, B and R, the microcode and the clock")
+    f = Figure(1320, 870, "Block diagram of the P32W CPU card: three buses A, B and R, the microcode and the clock")
     f.title_block("The CPU card: block diagram",
                   "Three 32-bit buses on the card: A and B carry the two operands, R the result. The microcode "
                   "chooses who drives each one, every cycle.")
@@ -66,7 +66,7 @@ def block_diagram():
            "the 56-bit microword", size=14)
     f.wire([(470, 138), (560, 138)], ADDR, 3)
     f.text(515, 130, "microaddress", size=11, anchor="middle", color=ADDR, weight="bold")
-    f.chip(910, 96, 250, 84, "clock", "the clock", "U1, U2 CLKGEN, U194, U195", "eight phases a microcycle",
+    f.chip(910, 96, 250, 84, "clock", "clock, reset, panel", "U1-U4, U194, U195", "eight phases a microcycle",
            size=14)
     f.wire([(1110, 180), (1110, 212)], CTRL, 2.5)
     f.text(1102, 206, "CCLK: the commit edge, to every register", size=12, anchor="end", color=CTRL,
@@ -77,15 +77,17 @@ def block_diagram():
     # the microword's fields: one rail, a drop to each block above the buses
     f.wire([(710, 180), (710, 238)], CTRL, 4, arrow=None)
     f.wire([(80, 238), (1000, 238)], CTRL, 4, arrow=None)
-    f.text(724, 258, "the microword's fields: who drives A, B and R, what the ALU does, who takes R ...",
+    f.text(724, 258, "the microword's fields, to every block: who drives A, B and R, what the ALU does, ...",
            size=12, color=CTRL, weight="bold")
+    f.wire([(400, 238), (400, 182)], CTRL, 2.5)
+    f.text(408, 222, "SEQ, COND", size=11, color=CTRL, weight="bold")
     for x in (120, 300, 450):
         f.wire([(x, 238), (x, 266)], CTRL, 2.5)
 
     # ---- the sources of A and B ----
     f.chip(40, 270, 170, 170, "regs", "the registers", "U39-U76", None, size=14)
     f.lines(125, 404, ["copy A drives A,", "copy B drives B"], size=12, anchor="middle", color=MUTED, italic=True)
-    f.chip(240, 270, 120, 70, "arith", "the PC", "U77-U88", None, size=14)
+    f.chip(240, 270, 120, 70, "arith", "the PC", "U77-U88", "and its buffers", size=13)
     f.chip(390, 270, 140, 70, "arith", "immediate unit", "U89-U94", None, size=13)
 
     # the buses
@@ -104,7 +106,7 @@ def block_diagram():
 
     # ---- the users of A and B ----
     users = [(560, "the ALU", "U148-U163", "Tang Nano 20K", True),
-             (730, "address adder", "U101-U116", "A + offset", True),
+             (730, "address adder", "U95-U116", "A + offset", True),
              (900, "comparator", "U117-U126", "A vs B, 40 ns", False)]
     for x, name, refs, role, to_r in users:
         f.chip(x, 500, 150, 100, "arith", name, refs, role, size=14)
@@ -120,7 +122,7 @@ def block_diagram():
     f.chip(1090, 590, 150, 60, "glue", "store data", "U127-U147", None, size=13)
     f.dot(1225, YB, DATA, 4.5)
     f.wire([(1225, YB), (1225, 588)], DATA, 2.5)
-    f.wire([(1130, 650), (1130, YR)], DATA, 3)
+    f.wire([(1130, 652), (1130, YR - 2)], DATA, 3, arrow="both")
 
     # ---- R and what it feeds ----
     f.wire([(40, YR), (1240, YR)], DATA, 6, arrow=None)
@@ -135,22 +137,25 @@ def block_diagram():
     f.text(1300, YR + 40, "to and from the MMU/data card", size=12, anchor="end", color=DATA)
 
     # ---- below R: the glue, the IR, the status ----
-    f.chip(40, 730, 230, 56, "glue", "R's decoders, the abort", "U180-U193", None, size=13)
+    f.chip(40, 730, 230, 56, "glue", "R's decoders, zero fill", "U180-U193", None, size=13)
+    f.wire([(70, 728), (70, YR + 2)], DATA, 3)
     f.chip(330, 730, 150, 56, "decode", "the IR", "U28-U38", None, size=13)
     f.wire([(420, YR), (420, 728)], DATA, 3)
     f.wire([(360, 730), (360, 714), (190, 714), (190, 442)], ADDR, 2.5)
     f.text(198, 600, "register", size=11, color=ADDR, weight="bold")
     f.text(198, 614, "fields A, B, C", size=11, color=ADDR, weight="bold")
     stub(f, 480, 766, "opcode: to the sequencer", ADDR, side="right", length=20, size=11)
-    stub(f, 250, 150, "opcode, condition", ADDR, side="left", length=24, size=11)
+    stub(f, 250, 124, "opcode", ADDR, side="left", length=24, size=11)
+    stub(f, 250, 156, "condition", CTRL, side="left", length=24, size=11)
     f.chip(800, 730, 170, 56, "status", "status, interrupts", "U164-U179", None, size=13)
-    f.wire([(885, 730), (885, YR)], DATA, 3)
+    f.wire([(885, 728), (885, YR + 2)], DATA, 3, arrow="both")
     stub(f, 970, 758, "-IRQ0 to -IRQ7, from the bus", CTRL, side="right", length=26, arrow="start", size=11)
 
     f.legend(24, 818, [("wire", DATA, "data (A, B, R)"), ("wire", ADDR, "addresses (registers, microcode)"),
-                       ("wire", CTRL, "control"), ("ucode", "microcode"), ("clock", "clock"),
-                       ("regs", "registers"), ("arith", "arithmetic"), ("decode", "decode"),
-                       ("status", "status"), ("glue", "glue, store data")], size=12)
+                       ("wire", CTRL, "control")], size=12)
+    f.legend(24, 848, [("ucode", "microcode"), ("clock", "clock and front panel"),
+                       ("regs", "registers"), ("arith", "arithmetic"), ("decode", "instruction decode"),
+                       ("status", "status and interrupts"), ("glue", "R glue and store data")], size=12)
     f.save(out("block-diagram.svg"))
 
 
@@ -232,11 +237,11 @@ def microaddress():
                MUTED, 1.5)
         f.text(cx, y + 86, head, size=14, anchor="middle", weight="bold")
         f.lines(cx, y + 106, rows, size=12, anchor="middle", color=MUTED)
-    f.text(24, 340, "Read as one number, 0 00010000 0010 0 is 0x0204: ADD owns the words 0x0200 to 0x021F, its 16 steps "
-                    "with two words each,", size=13)
-    f.text(24, 360, "one for a false condition and one for a true one. A step that tests nothing has the same word in "
+    f.text(24, 340, "Read as one number, 0 00010000 0010 0 is 0x0204: ADD owns the microwords 0x0200 to 0x021F, its 16 steps "
+                    "with two microwords each,", size=13)
+    f.text(24, 360, "one for a false condition and one for a true one. A step that tests nothing has the same microword in "
                     "both.", size=13)
-    f.legend(24, 420, [("decode", "comes from the instruction"), ("ucode", "from the sequencer"),
+    f.legend(24, 420, [("decode", "the instruction's opcode (or an internal sequence's number)"), ("ucode", "from the sequencer"),
                        ("arith", "from the comparator and other tests (through GAL COND)")], size=13)
     f.save(out("microaddress.svg"))
 
@@ -249,7 +254,7 @@ def registers():
     f.title_block("32 registers: what each address holds",
                   "The program sees r0 to r15; the rest are kept for the trap handler and the microcode.")
     names = {0: "r0 (always 0)", 15: "r15: the user's stack pointer", 16: "EPC", 17: "CAUSE", 18: "BADADDR",
-             19: "VBR", 28: "the sink", 29: "not used", 30: "not used", 31: "r15: the system's stack pointer"}
+             19: "VBR", 28: "the sink", 29: "not used", 30: "not used", 31: "r15: the operating system's stack pointer"}
     for i in range(1, 15):
         names[i] = "r%d" % i
     for i in range(20, 28):
@@ -306,41 +311,46 @@ def registers():
 
 # ---------------------------------------------------------------------------------------------------------------
 def late_write():
-    f = Figure(1240, 600, "The late write: a result on R is written into the register file in the next cycle's "
+    f = Figure(1240, 690, "The late write: a result on R is written into the register file in the next cycle's "
                           "phases 0 to 2")
     f.title_block("The late write: two microcycles",
-                  "ADD r1, r2, r3 puts its result on R in its last cycle. The register is written in the first "
+                  "ADD r1, r2, r3 puts its result on R late in its last cycle. The register is written in the first "
                   "three phases of the next.")
     t = Timing(f, 24, 150, 62, row_h=56, name_w=170)
-    t.steps(16, [str(i % 8) for i in range(16)], 134, 470)
+    t.steps(16, [str(i % 8) for i in range(16)], 134, 526)
     f.text(t.X(4), 102, "cycle 1: ADD's last step (END)", size=14, anchor="middle", weight="bold")
     f.text(t.X(12), 102, "cycle 2: the next FETCH", size=14, anchor="middle", weight="bold")
     f.text(t.X(0) - 8, 126, "phase", size=12, anchor="end", color=MUTED)
-    f.path("M%g,%g L%g,%g" % (t.X(8), 90, t.X(8), 480), CTRL, 2.5)
-    f.text(t.X(8) + 6, 492, "the commit", size=12, color=CTRL, weight="bold")
+    f.path("M%g,%g L%g,%g" % (t.X(8), 90, t.X(8), 536), CTRL, 2.5)
+    f.text(t.X(8) + 6, 548, "the commit", size=12, color=CTRL, weight="bold")
     t.signal("CCLK", [(0, 4, 1), (4, 8, 0), (8, 12, 1), (12, 16, 0)], CTRL)
-    y, hi, lo = t.signal("R", [(0, 4, "x"), (4, 8, "bus"), (8, 9, "x"), (9, 16, "bus")], DATA)
+    y, hi, lo = t.signal("R", [(0, 4, "x"), (4, 8, "bus"), (8, 13.3, "x"), (13.3, 16, "bus")], DATA)
     f.text(t.X(6), (hi + lo) / 2 + 4, "r2 + r3", size=12, anchor="middle", weight="bold")
-    f.text(t.X(12.5), (hi + lo) / 2 + 4, "the instruction being fetched", size=12, anchor="middle", color=MUTED)
+    f.text(t.X(14.65), (hi + lo) / 2 + 4, "next instruction", size=11, anchor="middle", color=MUTED)
     y, hi, lo = t.signal("write latch", [(0, 8, "bus"), (8, 16, "bus")], AREA["regs"][0])
-    f.text(t.X(4), (hi + lo) / 2 + 4, "(the instruction before)", size=12, anchor="middle", color=MUTED)
-    f.text(t.X(12), (hi + lo) / 2 + 4, "r1's new value, and the address 1", size=12, anchor="middle", weight="bold")
+    f.text(t.X(4), (hi + lo) / 2 + 4, "from step 1: nothing to write", size=12, anchor="middle", color=MUTED)
+    f.text(t.X(12), (hi + lo) / 2 + 4, "r1's new value, the address 1, \"write\"", size=12, anchor="middle",
+           weight="bold")
+    t.signal("-WE", [(0, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL, note=("only when the latch says \"write\"", 10.1))
     y, hi, lo = t.signal("RAM address", [(0, 3, "bus"), (3, 8, "bus"), (8, 11, "bus"), (11, 16, "bus")],
                          AREA["regs"][0])
-    f.text(t.X(1.5), (hi + lo) / 2 + 4, "write", size=11, anchor="middle", color=MUTED)
-    f.text(t.X(5.5), (hi + lo) / 2 + 4, "read r2, r3", size=12, anchor="middle")
-    f.text(t.X(9.15), (hi + lo) / 2 + 4, "write r1", size=12, anchor="middle", weight="bold")
-    f.text(t.X(13.5), (hi + lo) / 2 + 4, "read: r1 is new", size=12, anchor="middle", weight="bold")
-    t.signal("-WSTB", [(0, 1, 1), (1, 2, 0), (2, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL)
-    # the value's path: R into the latch at the commit, the latch into the RAM at -WSTB
-    yR, yL, yW = 150 + 56 + 22, 150 + 2 * 56 + 22, 150 + 4 * 56 + 22
+    f.text(t.X(1.5), (hi + lo) / 2 + 4, "(no write)", size=11, anchor="middle", color=MUTED)
+    f.text(t.X(5.5), (hi + lo) / 2 + 4, "read: not used", size=12, anchor="middle", color=MUTED)
+    f.text(t.X(9.5), (hi + lo) / 2 + 4, "write r1", size=12, anchor="middle", weight="bold")
+    f.text(t.X(13.5), (hi + lo) / 2 + 4, "read: not used", size=12, anchor="middle", color=MUTED)
+    t.signal("-WSTB", [(0, 1, 1), (1, 2, 0), (2, 9, 1), (9, 10, 0), (10, 16, 1)], CTRL,
+             note=("every cycle", 2.1))
+    # the value's path: R into the latch at the commit, the latch into the RAM at -WE
+    yR, yL, yW = 150 + 56 + 22, 150 + 2 * 56 + 22, 150 + 3 * 56 + 22
     f.wire([(t.X(7.6), yR + 14), (t.X(8.3), yL - 6)], DATA, 2.5)
-    f.wire([(t.X(9.85), yL + 18), (t.X(9.85), yW - 12)], DATA, 2.5)
-    f.text(24, 520, "1. At the commit, latches take R, the register's number and \"write this cycle\".  2. In phases 0-2 "
-                    "the RAMs are at the write address;", size=13)
-    f.text(24, 540, "-WSTB writes in phase 1.  3. From phase 3 the RAMs read again, and any read of r1 gets the new "
-                    "value: nothing needs to bypass the registers.", size=13)
-    t.key(24, 578)
+    f.wire([(t.X(9.5), yL + 18), (t.X(9.5), yW - 12)], DATA, 2.5)
+    f.text(24, 578, "R is ready only late in its cycle, while the RAMs are reading. So at the commit latches keep it, with "
+                    "the register's number and \"write\", and the RAMs write it", size=13)
+    f.text(24, 598, "in the next cycle's phases 0-2, before that cycle's reads. -WSTB pulses every cycle; -WE, the "
+                    "RAMs' write, only after a commit that latched \"write\".", size=13)
+    t.key(24, 634)
+    f.legend(24, 662, [("wire", DATA, "the value's path: into the latch at the commit, into the RAMs at -WE")],
+             size=12)
     f.save(out("late-write.svg"))
 
 
@@ -377,7 +387,7 @@ def instruction():
 
 # ---------------------------------------------------------------------------------------------------------------
 def interrupts():
-    f = Figure(1300, 420, "The interrupt path: from the eight -IRQ lines to the INTR sequence")
+    f = Figure(1300, 456, "The interrupt path: from the eight -IRQ lines to the INTR sequence")
     f.title_block("An interrupt, from the bus to the microcode",
                   "The request is sampled on a clock edge first, so the rest of the card never sees it half-changed.")
     y, h = 130, 110
@@ -413,8 +423,10 @@ def interrupts():
     for i, (cx, rows) in enumerate(whens, 1):
         f.badge(cx, y + h + 34, i, AREA["status"][0] if i < 4 else AREA["ucode"][0])
         f.lines(cx, y + h + 70, rows, size=13, anchor="middle")
-    f.text(24, 400, "Then the INTR sequence saves the PC in EPC, asks the bus which card it is (the acknowledge "
+    f.text(24, 400, "Then the INTR sequence saves the PC in EPC, asks the bus which card is interrupting (the acknowledge "
                     "cycle), and starts the handler at VBR.", size=13)
+    f.legend(24, 436, [("status", "status and interrupts"), ("ucode", "microcode"), ("wire", CTRL, "control lines")],
+             size=12)
     f.save(out("interrupts.svg"))
 
 
@@ -429,17 +441,17 @@ def worked_example():
     rows = [
         ("ADD r1, r2, r3", "3 cycles, 1 \u00b5s", [
             ("mmu", "FETCH", ["the MMU/data card", "reads the instruction"]),
-            ("arith", "step 1", ["A = r2, B = r3;", "the ALU starts: ADD"]),
+            ("arith", "step 1", ["bus A = r2, bus B = r3;", "the ALU starts: ADD"]),
             ("arith", "step 2, END", ["R = the ALU's result,", "latched for r1"]),
             ("regs", "(next FETCH)", ["phases 0-2:", "r1 is written"])]),
         ("LW r1, 8(r2)", "3 cycles", [
             ("mmu", "FETCH", ["as above"]),
-            ("arith", "step 1", ["the address adder:", "r2 + 8 to the MMU"]),
+            ("arith", "step 1", ["address adder: r2 + 8,", "the memory address"]),
             ("mmu", "step 2, END", ["the MMU/data card", "loads; R into r1"]),
             ("regs", "(next FETCH)", ["phases 0-2:", "r1 is written"])]),
         ("BEQ r1, r2, label", "4 cycles taken, 3 not", [
             ("mmu", "FETCH", ["as above"]),
-            ("arith", "step 1", ["the comparator:", "r1 = r2 ? to bit 0"]),
+            ("arith", "step 1", ["comparator: r1 = r2?", "into microaddress bit 0"]),
             ("arith", "step 2, true", ["the ALU adds the PC", "and the distance"]),
             ("arith", "step 3, END", ["R = the target:", "into the PC"])]),
     ]
@@ -460,7 +472,7 @@ def worked_example():
                 xc = x - gap / 2
                 f.path("M%g,%g L%g,%g" % (xc, y - 8, xc, y + ch + 8), CTRL, 3)
     yb = 110 + 2 * (ch + 54)
-    f.text(x0 + 2 * (cw + gap) + 10, yb + ch + 22, "not taken: step 2's \"false\" word ends the instruction",
+    f.text(x0 + 2 * (cw + gap) + 10, yb + ch + 22, "not taken: step 2's \"false\" microword ends the instruction",
            size=12, color=MUTED, italic=True)
     f.legend(24, 532, [("wire", CTRL, "a commit"), ("arith", "the arithmetic"), ("regs", "the registers"),
                        ("off", "the MMU/data card, over the local link (dashed)")], size=13)
@@ -533,7 +545,7 @@ def front_panel():
                     "oscillator itself running or stepped.", size=13)
     f.text(24, 352, "The CLOCK jumper JP1 (3 or 4 MHz) is not at this edge: it is at the bottom of the card, beside "
                     "J3.", size=13)
-    f.legend(24, 386, [("clock", "the front panel (part of the clock and control area)"), ("arith", "the ALU")],
+    f.legend(24, 386, [("clock", "the front edge's controls (the clock and front panel area)"), ("arith", "the ALU")],
              size=13)
     f.save(out("front-panel.svg"))
 
@@ -586,8 +598,9 @@ def tinted_render():
         box = [cx - w / 2 - 7, ty - 40, cx + w / 2 + 7, ty - 4]
         d.rounded_rectangle(box, 5, fill=(255, 255, 255, 240), outline=hexrgb(line) + (255,), width=4)
         d.text((cx - w / 2, ty - 38), text, font=font, fill=(31, 35, 40, 255))
-    legend = [("clock", "clock, front panel"), ("ucode", "microcode"), ("decode", "decode"), ("regs", "registers"),
-              ("arith", "arithmetic"), ("status", "status, interrupts"), ("glue", "R glue, store data")]
+    legend = [("clock", "clock and front panel"), ("ucode", "microcode"), ("decode", "instruction decode"),
+              ("regs", "registers"), ("arith", "arithmetic"), ("status", "status and interrupts"),
+              ("glue", "R glue and store data")]
     lf = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 40)
     cols, lh = 4, 66
     rows = (len(legend) + cols - 1) // cols

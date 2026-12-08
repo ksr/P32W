@@ -13,7 +13,7 @@ from cardfig import Figure, Timing, AREA, ADDR, DATA, CTRL, INK, MUTED, RULE
 
 # (slot, key, name, a few words). The key is the card's how-it-works page: docs/<key>-how-it-works.md.
 CARDS = [
-    (0, "debug-card", "Debug", ["test equipment:", "records the bus", "for a Mac, and", "can run bus", "cycles itself"]),
+    (0, "debug-card", "Debug", ["test equipment:", "records the bus", "and the local", "link; can run", "bus cycles"]),
     (1, "cpu-card", "CPU", ["runs the", "program; makes", "the clock CLK", "and the reset"]),
     (2, "mmu-card", "MMU/data", ["does the CPU's", "bus reads and", "writes; maps", "its addresses", "(the MMU)"]),
     (3, "mem-card", "Memory", ["RAM for the", "first 16 MiB,", "and the boot", "ROM"]),
@@ -50,7 +50,7 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
         cx = sx + 8 + i * 30
         f.rect(cx, sy - 38, 3, 38, stroke=AREA["mark"][0] if CARDS[i][1] == mark else INK,
                fill="#e5e7eb", rx=0, sw=1.2)
-    f.text(sx - 8, sy + 8, "slot 0, the front", size=11, color=MUTED, anchor="end")
+    f.text(sx - 8, sy + 8, "slot 0", size=11, color=MUTED, anchor="end")
     f.text(sx + 10 * 30 + 12, sy + 8, "slot 9", size=11, color=MUTED)
     for slot, key, name, words in CARDS:
         x = x0 + slot * (w + gap)
@@ -61,7 +61,7 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
             f.area(x, top, w, bot - top, kind, sw=3.5 if key == mark else 1.5)
         f.text(x + 8, top - 8, "slot %d" % slot, size=12, color=MUTED, weight="bold")
         f.text(x + w / 2, top + 24, name, size=14, anchor="middle", weight="bold",
-               color=AREA["mark"][0] if key == mark else (INK if key else MUTED))
+               color=INK if key else MUTED)
         f.lines(x + 9, top + 50, words, size=12, gap=17, color=INK if key else MUTED)
         arrows = list(links.get(slot, [])) + ([(LINK, "both")] if j3 and slot < 3 else [])
         for j, link in enumerate(arrows):
@@ -94,11 +94,11 @@ def in_the_machine(path, mark, links, title, sub, notes=(), j3=False):
                       "and J3. Each coloured line stands for many wires.",
                       "Slots 3 to 9 take the memory, I/O, disk and video cards in any order: this is one arrangement."],
             size=13, gap=18)
-    f.legend(x0, 556, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "control: strobes, -ACK, CLK"),
+    f.legend(x0, 556, [("wire", ADDR, "address"), ("wire", DATA, "data"), ("wire", CTRL, "control: strobes, -ACK, clock, reset, interrupts"),
                        ("wire", LINK, "the local link (J3)")]
              + ([] if board else [("mark", "the card on this page")]), size=12)
     f.text(x0, 584, "An arrow into a card: the card listens to those lines. An arrow out of a card: the card drives "
-                    "them. Both ways: either.", size=12)
+                    "them. Both ways: either. Cards drawn without arrows are on the bus too.", size=12)
     for i, n in enumerate(notes):
         f.text(x0, 610 + 18 * i, n, size=12, color=MUTED)
     f.save(path)

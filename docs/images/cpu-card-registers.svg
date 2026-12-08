@@ -99,7 +99,7 @@
 <text x="158" y="693" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">not used</text>
 <rect x="150" y="699" width="210" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
 <text x="140" y="712" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal" font-family="Menlo, Consolas, monospace">31</text>
-<text x="158" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">r15: the system's stack pointer</text>
+<text x="158" y="712" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">r15: the operating system's stack pointer</text>
 <text x="140" y="100" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">address</text>
 <path d="M374,110 L382,110 L382,412 L374,412" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="392" y="262" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">the program's registers, r0 to r15</text>

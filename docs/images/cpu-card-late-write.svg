@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The late write: a result on R is written into the register file in the next cycle's phases 0 to 2">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="690" viewBox="0 0 1240 690" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The late write: a result on R is written into the register file in the next cycle's phases 0 to 2">
 <title>The late write: a result on R is written into the register file in the next cycle's phases 0 to 2</title>
 <defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
-<rect x="0.5" y="0.5" width="1239" height="599" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="1239" height="689" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The late write: two microcycles</text>
-<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">ADD r1, r2, r3 puts its result on R in its last cycle. The register is written in the first three phases of the next.</text>
-<path d="M194,134 L194,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M256,134 L256,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M318,134 L318,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M380,134 L380,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M442,134 L442,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M504,134 L504,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M566,134 L566,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M628,134 L628,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M690,134 L690,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M752,134 L752,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M814,134 L814,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M876,134 L876,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M938,134 L938,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M1000,134 L1000,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M1062,134 L1062,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M1124,134 L1124,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
-<path d="M1186,134 L1186,470" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">ADD r1, r2, r3 puts its result on R late in its last cycle. The register is written in the first three phases of the next.</text>
+<path d="M194,134 L194,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M256,134 L256,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M318,134 L318,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M380,134 L380,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M442,134 L442,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M504,134 L504,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M566,134 L566,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M628,134 L628,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M690,134 L690,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M752,134 L752,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M814,134 L814,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M876,134 L876,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M938,134 L938,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1000,134 L1000,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1062,134 L1062,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1124,134 L1124,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M1186,134 L1186,526" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <text x="225" y="126" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">0</text>
 <text x="287" y="126" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">1</text>
 <text x="349" y="126" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">2</text>
@@ -40,8 +40,8 @@
 <text x="442" y="102" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">cycle 1: ADD's last step (END)</text>
 <text x="938" y="102" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">cycle 2: the next FETCH</text>
 <text x="186" y="126" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">phase</text>
-<path d="M690,90 L690,480" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
-<text x="696" y="492" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">the commit</text>
+<path d="M690,90 L690,536" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="696" y="548" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">the commit</text>
 <text x="24" y="178" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">CCLK</text>
 <path d="M194,156 L442,156" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M442,190 L690,190" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
@@ -53,42 +53,52 @@
 <text x="24" y="234" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">R</text>
 <path d="M194,229 L200,212 L436,212 L442,229 L436,246 L200,246 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M442,229 L448,212 L684,212 L690,229 L684,246 L448,246 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M690,229 L696,212 L746,212 L752,229 L746,246 L696,246 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M752,229 L758,212 L1180,212 L1186,229 L1180,246 L758,246 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M690,229 L696,212 L1012.6,212 L1018.6,229 L1012.6,246 L696,246 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1018.6,229 L1024.6,212 L1180,212 L1186,229 L1180,246 L1024.6,246 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="566" y="233" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">r2 + r3</text>
-<text x="969" y="233" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the instruction being fetched</text>
+<text x="1102.3" y="233" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">next instruction</text>
 <text x="24" y="290" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">write latch</text>
 <path d="M194,285 L200,268 L684,268 L690,285 L684,302 L200,302 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M690,285 L696,268 L1180,268 L1186,285 L1180,302 L696,302 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="442" y="289" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(the instruction before)</text>
-<text x="938" y="289" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">r1's new value, and the address 1</text>
-<text x="24" y="346" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">RAM address</text>
-<path d="M194,341 L200,324 L374,324 L380,341 L374,358 L200,358 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M380,341 L386,324 L684,324 L690,341 L684,358 L386,358 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M690,341 L696,324 L870,324 L876,341 L870,358 L696,358 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M876,341 L882,324 L1180,324 L1186,341 L1180,358 L882,358 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="287" y="345" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">write</text>
-<text x="535" y="345" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">read r2, r3</text>
-<text x="761.3" y="345" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">write r1</text>
-<text x="1031" y="345" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">read: r1 is new</text>
-<text x="24" y="402" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-WSTB</text>
-<path d="M194,380 L256,380" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M256,414 L318,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M318,380 L752,380" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M752,414 L814,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M814,380 L1186,380" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M256,380 L256,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M318,380 L318,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M752,380 L752,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M814,380 L814,414" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="442" y="289" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">from step 1: nothing to write</text>
+<text x="938" y="289" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">r1's new value, the address 1, "write"</text>
+<text x="24" y="346" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-WE</text>
+<path d="M194,324 L752,324" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M752,358 L814,358" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M814,324 L1186,324" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M752,324 L752,358" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M814,324 L814,358" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="820.2" y="372" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">only when the latch says "write"</text>
+<text x="24" y="402" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">RAM address</text>
+<path d="M194,397 L200,380 L374,380 L380,397 L374,414 L200,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M380,397 L386,380 L684,380 L690,397 L684,414 L386,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M690,397 L696,380 L870,380 L876,397 L870,414 L696,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M876,397 L882,380 L1180,380 L1186,397 L1180,414 L882,414 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="287" y="401" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">(no write)</text>
+<text x="535" y="401" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">read: not used</text>
+<text x="783" y="401" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">write r1</text>
+<text x="1031" y="401" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">read: not used</text>
+<text x="24" y="458" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-WSTB</text>
+<path d="M194,436 L256,436" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M256,470 L318,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M318,436 L752,436" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M752,470 L814,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M814,436 L1186,436" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M256,436 L256,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M318,436 L318,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M752,436 L752,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M814,436 L814,470" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="324.2" y="484" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-style="italic">every cycle</text>
 <path d="M665.2,242 L708.6,278" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<path d="M804.7,302 L804.7,384" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
-<text x="24" y="520" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">1. At the commit, latches take R, the register's number and "write this cycle".  2. In phases 0-2 the RAMs are at the write address;</text>
-<text x="24" y="540" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">-WSTB writes in phase 1.  3. From phase 3 the RAMs read again, and any read of r1 gets the new value: nothing needs to bypass the registers.</text>
-<path d="M24,578 L30,569 L58,569 L64,578 L58,587 L30,587 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
-<text x="72" y="583" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
-<path d="M224,578 L230,569 L258,569 L264,578 L258,587 L230,587 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
-<text x="272" y="583" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
-<path d="M444,569 L458,569 L458,587 L484,587" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
-<text x="492" y="583" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+<path d="M783,302 L783,328" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="24" y="578" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">R is ready only late in its cycle, while the RAMs are reading. So at the commit latches keep it, with the register's number and "write", and the RAMs write it</text>
+<text x="24" y="598" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in the next cycle's phases 0-2, before that cycle's reads. -WSTB pulses every cycle; -WE, the RAMs' write, only after a commit that latched "write".</text>
+<path d="M24,634 L30,625 L58,625 L64,634 L58,643 L30,643 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="72" y="639" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
+<path d="M224,634 L230,625 L258,625 L264,634 L258,643 L230,643 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="272" y="639" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
+<path d="M444,625 L458,625 L458,643 L484,643" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="492" y="639" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a line, high or low</text>
+<path d="M24,658 L50,658" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="662" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the value's path: into the latch at the commit, into the RAMs at -WE</text>
 </svg>

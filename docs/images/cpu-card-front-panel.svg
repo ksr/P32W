@@ -55,7 +55,7 @@
 <text x="24" y="330" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">S3 has two levers: RUN / STEP and INSTR / MICRO, each position labelled at its end. S4 sets the oscillator itself running or stepped.</text>
 <text x="24" y="352" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">The CLOCK jumper JP1 (3 or 4 MHz) is not at this edge: it is at the bottom of the card, beside J3.</text>
 <rect x="24" y="373" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
-<text x="52" y="386" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the front panel (part of the clock and control area)</text>
-<rect x="445.8" y="373" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-<text x="473.8" y="386" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the ALU</text>
+<text x="52" y="386" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the front edge's controls (the clock and front panel area)</text>
+<rect x="488.7" y="373" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="516.7" y="386" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the ALU</text>
 </svg>
