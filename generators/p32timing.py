@@ -1130,14 +1130,17 @@ class Exc:
     (or any) to a capturing part (or any): extra edges (multicycle), or
     None (a false path), and why."""
     def __init__(self, extra, why, frm=None, thru=None, to=None, pin=None, mode=None, clock=None, tofn=None, frmfn=None,
-                 thrufn=None):
+                 thrufn=None, notclock=None):
         self.extra, self.why, self.frm, self.thru, self.to, self.pin = extra, why, frm, thru, to, pin
         self.mode, self.clock, self.tofn, self.frmfn, self.thrufn = mode, clock, tofn, frmfn, thrufn
+        self.notclock = notclock        # capture clocks it never covers
     def ends_at(self, p, pin, mode=None, clocknet=None):
         """The endpoint's half of matches(): the cycle, the clock, the capturing part and pin."""
         if self.mode and self.mode != mode:
             return False
         if self.clock and not any(fnmatch.fnmatch(clocknet or "", c) for c in self.clock):
+            return False
+        if self.notclock and any(fnmatch.fnmatch(clocknet or "", c) for c in self.notclock):
             return False
         if self.to and not any(fnmatch.fnmatch(p.name, f) for f in self.to):
             return False
@@ -1161,6 +1164,8 @@ class Exc:
         if self.mode and self.mode != mode:
             return False
         if self.clock and not any(fnmatch.fnmatch(clocknet or "", c) for c in self.clock):
+            return False
+        if self.notclock and any(fnmatch.fnmatch(clocknet or "", c) for c in self.notclock):
             return False
         if self.frm and not any(fnmatch.fnmatch(start, f) for f in self.frm):
             return False

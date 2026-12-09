@@ -28,7 +28,8 @@ MACHINE_EXC = [
     # (D72): their data, on the card's byte bus, and their strobes have both
     Exc(1, "the I/O card's byte devices: two clocks, -WAIT holding the first (D72)",
         thru=["io/ID[0-9]", "io/IORDN", "io/IOWRN", "io/REQCLK", "io/POCLK", "io/RTCAS",
-              "io/REPOEN", "io/STATOEN", "io/PORDN", "io/PINRDN"]),
+              "io/REPOEN", "io/STATOEN", "io/PORDN", "io/PINRDN"],
+        notclock=["io/RTCAS"]),     # (the clock's AS falls as the first clock ends, D161: the number on ID has one)
     Exc(1, "the I/O card's byte devices: two clocks, -WAIT holding the first (D72)",
         clock=["io/IOWRN", "io/REQCLK", "io/POCLK"]),     # (not the clock's AS: it falls as the first clock ends, D161)
     # the register file is written in phases 0-2, its address multiplexers then

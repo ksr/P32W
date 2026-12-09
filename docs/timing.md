@@ -260,7 +260,7 @@ cycle's decision; a radial `-BREQ` before the arbiter's next look.
 | AS6C4008 | Alliance Memory AS6C4008 v1.4 (-55) |
 | CD74HC4050 | https://www.ti.com/lit/ds/symlink/cd74hc4050.pdf |
 | CY7C199 | Cypress 38-00239-E (CY7C199-15) |
-| DS12C887 | ESTIMATE: its datasheet could not be fetched (Intel-mode read delay taken as 120) |
+| DS12C887 | Maxim / Analog Devices 19-5213 Rev 4 (DS12885-DS12C887A), p. 3, AC characteristics at 4.5-5.5 V (read data 120 after -RD; data 100 before -WR rises; the number 30 before AS falls and 10 after: tAHL) |
 | GAL-10 | https://ww1.microchip.com/downloads/en/DeviceDoc/doc0735.pdf (ATF22V10C-10) |
 | GAL-7 | https://ww1.microchip.com/downloads/en/DeviceDoc/doc0735.pdf (ATF22V10C-7; tCO 5.5 in DIP, footnote 2) |
 | SST39SF010A | Microchip DS20005022C, table 11 (-55: the control store, D18) |
