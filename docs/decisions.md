@@ -6635,6 +6635,16 @@ construction instead. GAL equations only; no part, board or zip changed.
   - Pin for pin, the same DIP footprints: **no re-placement and no
     re-route.** The silkscreen prints each IC's type, so the two boards'
     silk changes; that, and any zip, wait for Ken's word.
+  - **Boards updated** (2026-12-08; Ken: "Yes, update boards"): both
+    schematics, both boards' part values and silkscreen, relabelled in
+    place (`p32kicad_pcb.py --rework`), and the order zips, renders and
+    placement drawings made again. Every track, via, pad, footprint and
+    zone is as before; of each zip's 14 files only the front silkscreen
+    differs. DRC: 0 errors, 0 unconnected, 0 schematic differences (the one
+    warning, LED D1's footprint, as before). The new labels are no longer
+    than the old (74F253, 74F257, 74F138 shorter; 74ACT245 the same
+    length), so no label grows into a neighbour. Neither card is ordered;
+    the pre-order check comes later.
 - **What it gives** (docs/timing.md):
   - **3 MHz worst case: 0 failing**, the tightest path needing a 40.4 ns
     oscillator phase of the 41.7 (3% in hand).
