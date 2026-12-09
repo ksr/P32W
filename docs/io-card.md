@@ -85,7 +85,9 @@ level, and the acknowledge cycle still tells them apart.
   ends, a whole clock before the bus moves on (D161); the mailbox's flags
   see one clock of the access. Without it a read
   could not get back to the CPU in time (docs/timing.md, D71).
-- **The timer's reload latch takes D at the cycle's end** (D72), and its
+- **A write to the timer's words takes two clocks** (D163): the reload
+  latch takes D as the first clock ends, the value then held a whole
+  clock; TCOUNT and TCTRL act at the second clock's end. The timer's
   counters are 74F163s: their carry chain to ALLONES (eight stages) must
   settle within a clock of a load, which 74HCT's 40 ns a stage does not.
 - **The byte bus:** the four lane transceivers put the selected byte lane on

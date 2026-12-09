@@ -142,18 +142,25 @@ def gal_iodec2():
 
 def gal_iostb():
     """The byte devices' strobes, the byte lanes onto the byte bus, -ACK,
-    and the byte devices' wait state (D72): a byte access takes two clocks.
+    and the byte devices' wait state (D72): a byte access takes two clocks,
+    as does a write to the word registers (D163: the timer's reload latch).
     W1, a register on CLK, marks the second (set at the first clock's end,
     cleared at the second's); -WAIT through the first. -RD runs from the
     first clock's middle (the address settled) to the cycle's end, so the
     data stays until the master takes it; -WR from the first clock's middle
     to the second's, a whole clock, with half a clock of hold after it."""
-    b = GB("IOSTB", "I/O card: strobes, byte lanes, -ACK, the wait state", clock="BCLK")
+    # (the pins held where the laid-out card has them: the timer's W1 wire, D163, changed the equations' sizes)
+    b = GB("IOSTB", "I/O card: strobes, byte lanes, -ACK, the wait state", clock="BCLK",
+           pins={"W1": 18, "WAIT": 19, "IOWRN": 17, "LE0N": 20, "ACK": 16, "IORDN": 21, "LE1N": 15, "LE2N": 22,
+                 "LE3N": 14, "LDIR": 23})
     b.inp("BHIT1", "BHIT2", "WHIT", "CRD", "CWR").inp(*BBE).inp("INTA", "VHIT")
     byte = lambda v: v["BHIT1"] or v["BHIT2"]
-    acc = lambda v: byte(v) and (v["CRD"] or v["CWR"])
-    b.reg("W1", ["BHIT1", "BHIT2", "CRD", "CWR", "W1"], lambda v: acc(v) and not v["W1"])
-    b.com("WAIT", ["BHIT1", "BHIT2", "CRD", "CWR", "W1"], lambda v: acc(v) and not v["W1"])
+    # a byte device's access, and a write to the timer's or status words (D163: TRELOAD's latch takes the
+    # value as the first clock ends, held a whole clock after; TCOUNT and TCTRL act at the second's end)
+    acc = lambda v: (byte(v) and (v["CRD"] or v["CWR"])) or (v["WHIT"] and v["CWR"])
+    W = ["BHIT1", "BHIT2", "WHIT", "CRD", "CWR", "W1"]
+    b.reg("W1", W, lambda v: acc(v) and not v["W1"])
+    b.com("WAIT", W, lambda v: acc(v) and not v["W1"])
     b.com("IORDN", ["BHIT1", "BHIT2", "CRD", "BCLK", "W1"],
           lambda v: not (byte(v) and v["CRD"] and (not v["BCLK"] or v["W1"])))
     b.com("IOWRN", ["BHIT1", "BHIT2", "CWR", "BCLK", "W1"],
@@ -167,16 +174,21 @@ def gal_iostb():
 
 def gal_timdec():
     """The timer's data paths and the status word's (TCTRL, FFF4)."""
-    S = ["STCNT", "STREL", "STCTL", "SISR", "CRD", "CWR", "BCLK"]
-    b = GB("TIMDEC", "I/O card: timer and status paths").inp(*S)
+    S = ["STCNT", "STREL", "STCTL", "SISR", "CRD", "CWR", "BCLK", "W1"]
+    b = GB("TIMDEC", "I/O card: timer and status paths",
+           pins={"RCLK": 18, "RDCNTN": 19, "RDLDN": 17, "D2LDN": 20, "ROEN": 16, "STOEN": 21, "ISROEN": 15,
+                 "WRCNT": 22, "WRCTL": 14, "RDCTL": 23}).inp(*S)
     b.com("RDCNTN", ["STCNT", "CRD"], lambda v: not (v["STCNT"] and v["CRD"]))      # count -> D (inverted)
     b.com("RDLDN", ["STREL", "CRD"], lambda v: not (v["STREL"] and v["CRD"]))       # LD -> D (inverted): TRELOAD
     b.com("D2LDN", ["STCNT", "STREL", "CWR"], lambda v: not ((v["STCNT"] or v["STREL"]) and v["CWR"]))   # D -> LD
     b.com("ROEN", ["STCNT", "STREL", "CWR"], lambda v: (v["STCNT"] or v["STREL"]) and v["CWR"])       # reload off LD
-    # the reload latch takes D at the cycle's end (D72: the decode has the whole cycle)
-    b.com("RCLK", ["STREL", "CWR", "BCLK"], lambda v: not (v["STREL"] and v["CWR"] and not v["BCLK"]))
-    b.com("WRCNT", ["STCNT", "CWR"], lambda v: v["STCNT"] and v["CWR"])
-    b.com("WRCTL", ["STCTL", "CWR"], lambda v: v["STCTL"] and v["CWR"])
+    # a write to the timer's words takes two clocks (D163, Ken: "Add the wire"): the reload latch takes the value
+    # as the FIRST clock ends (RCLK low in its second half), the value then held a whole clock on D and LD, as the
+    # clock's AS (D161; W1 changes only while BCLK is high, when RCLK is already high: no pulse). TCOUNT and
+    # TCTRL act at the second clock's end, once (W1), as a one-clock write did at its end.
+    b.com("RCLK", ["STREL", "CWR", "BCLK", "W1"], lambda v: not (v["STREL"] and v["CWR"] and not v["BCLK"] and not v["W1"]))
+    b.com("WRCNT", ["STCNT", "CWR", "W1"], lambda v: v["STCNT"] and v["CWR"] and v["W1"])
+    b.com("WRCTL", ["STCTL", "CWR", "W1"], lambda v: v["STCTL"] and v["CWR"] and v["W1"])
     b.com("RDCTL", ["STCTL", "CRD"], lambda v: v["STCTL"] and v["CRD"])
     b.com("STOEN", ["STCTL", "SISR", "CRD"], lambda v: not ((v["STCTL"] or v["SISR"]) and v["CRD"]))
     b.com("ISROEN", ["SISR", "CRD"], lambda v: not (v["SISR"] and v["CRD"]))

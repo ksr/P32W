@@ -258,6 +258,8 @@ static int mem_cycle_sized(unsigned kind, int lsize, uint32_t store_data, uint32
             card_waits = store ? 2 : 3; /* (the disk card's ports: two wait states, a CPU read three: D66, D161) */
         if (t_hw && io_byte_device(pa, size))
             card_waits = 1;             /* (the I/O card's byte devices: one, D72) */
+        if (t_hw && store && io_timer_write(pa, size))
+            card_waits = 1;             /* (a write to the timer's or status words: one, D163) */
         if (t_hw && vid_chip_access(pa, size))
             card_waits = 3;             /* (the video card's chip: three, D104) */
         if (t_hw && store && vid_cmd_access(pa, size))

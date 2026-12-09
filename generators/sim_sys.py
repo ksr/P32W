@@ -550,7 +550,8 @@ class SystemSim(sim_cpu.CPU):
     def check_holds(self):
         """The disk card's read latch: its outputs go on CD (RLOEN falls) a whole bus clock after its clock
         (DIORN rises), never at the same edge. The I/O card's clock: the register number on ID, and the
-        write (-MWR low), held for a whole bus clock after AS falls."""
+        write (-MWR low), held for a whole bus clock after AS falls. The timer's reload latch: its value on D,
+        through the 540s onto LD, held for a whole bus clock after its clock RCLK rises (D163)."""
         h, t = self.holds, self.osc_ticks
         val = lambda n: self.sim.val.get(n)
         if self.diskcard:
@@ -579,14 +580,37 @@ class SystemSim(sim_cpu.CPU):
                         self.stop("HOLD: the clock's register number held %d oscillator periods after AS fell" % held, 254)
                     del h["as_t"]
             h["as"] = a
+            # the timer's reload latch (D163): its value's source, the bus D through the 540s (D2LDN low), held a
+            # whole bus clock after its clock RCLK rises. (Not the load bus LD itself: once the 540s let go, the
+            # latch drives LD with what it took, so LD shows no change even where the hold was a race.)
+            rclk = val("IO.RCLK")
+            ld = (val("IO.D2LDN"),) + tuple(val("D%d" % i) for i in range(32))
+            # (the source as it was just before the clock rose: a change in the same step is a hold of 0)
+            if "rclk_t" in h and h["rclk"] == 0 and rclk == 1:
+                self._reload_held(t)
+            if h["rclk"] == 0 and rclk == 1:
+                h["rclk_t"], h["rclk_ld"] = t, h["ld_prev"]
+            if "rclk_t" in h and ld != h["rclk_ld"]:
+                self._reload_held(t)
+            h["rclk"], h["ld_prev"] = rclk, ld
+
+    def _reload_held(self, t):
+        h = self.holds
+        held = t - h.pop("rclk_t")
+        h["reloads"] += 1
+        h["rclk_gap"] = min(h["rclk_gap"], held)
+        if held < self.HOLD_CLOCK:
+            self.stop("HOLD: the timer's reload value held %d oscillator periods after RCLK rose" % held, 254)
 
     def stop(self, msg, status):
         if self.holds is not None and status != 254:
             h = self.holds
             sys.stderr.write("holds: %d disk-port reads, the latch on CD %s periods after its clock at the least; "
-                             "%d clock AS, the number held %s periods after AS fell at the least\n"
+                             "%d clock AS, the number held %s periods after AS fell at the least; "
+                             "%d reload latch clocks, the value held %s periods after at the least\n"
                              % (h["reads"], h["read_gap"] if h["reads"] else "-", h["writes"],
-                                h["as_gap"] if h["writes"] else "-"))
+                                h["as_gap"] if h["writes"] else "-", h["reloads"],
+                                h["rclk_gap"] if h["reloads"] else "-"))
         super().stop(msg, status)
 
     def hook(self, phase):
@@ -654,13 +678,13 @@ def main():
     ap.add_argument("--disk", action="store_true", help="the disk card at gate level too (two wait states: compare with p32uemu -C)")
     ap.add_argument("--video", action="store_true", help="the video card at gate level too (compare with p32uemu -C)")
     ap.add_argument("--fast", action="store_true", help="the CPU card's clock jumper fitted (D74): compare with p32uemu -C -F")
-    ap.add_argument("--holds", action="store_true", help="watch the hold-time cures (D161): the disk read latch, the clock's AS")
+    ap.add_argument("--holds", action="store_true", help="watch the hold-time cures (D161, D163): the disk read latch, the clock's AS, the timer's reload latch")
     ap.add_argument("--opt", action="append", default=[], help="an emulator I/O option for the devices, e.g. --opt=-p --opt=0x5A")
     ap.add_argument("image")
     a = ap.parse_args()
     sim = SystemSim(a.image, a.trace, a.limit, a.mem, a.io, a.opt, a.disk, fast=a.fast, videocard=a.video)
     sim.holds = {"dior": None, "rlo": None, "as": None, "reads": 0, "read_gap": 10 ** 9, "writes": 0,
-                 "as_gap": 10 ** 9} if a.holds else None
+                 "as_gap": 10 ** 9, "rclk": None, "reloads": 0, "rclk_gap": 10 ** 9, "ld_prev": None} if a.holds else None
     sim.run()
 
 if __name__ == "__main__":

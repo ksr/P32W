@@ -6657,3 +6657,53 @@ construction instead. GAL equations only; no part, board or zip changed.
   - The memory card's 74ACT245s drive the backplane's D lines with fast
     edges, as the MMU / data card's 74ACT541s already drive its address
     lines: look for ringing on D on the first boards.
+
+## D163 — The timer's reload latch: W1 wired to TIMDEC, timer writes two clocks (2026-12-08; Ken: "Cure it too", "Add the wire (Recommended)")
+
+- **The problem** (the hold study, D157's sequel): the four 74HCT374s that
+  hold ~TRELOAD took the value as `RCLK` rose with CLK at the end of a
+  one-clock write: the edge at which the CPU's data and the decode go
+  away. `RCLK` comes through GAL TIMDEC, so it rises a GAL delay after
+  that edge: the latch's hold time was a race, like the disk latch's and
+  the clock's AS before D161.
+- **Why not equations alone:** TIMDEC did not see `W1`, and IOSTB, which
+  makes `W1` and the wait state, has all eleven inputs in use, so it cannot
+  see `STREL`. `RCLK` low in the first half of a one-clock write would pulse
+  at the next cycle's start while the old decode settles.
+- **The cure:**
+  - **One wire:** `W1` (IOSTB pin 18) to TIMDEC's spare input, pin 8.
+    Every other pin of both GALs stays where it was (held in
+    `card_io.py`).
+  - **IOSTB:** a word write to the card's registers (`WHIT & CWR`: TCOUNT,
+    TRELOAD, TCTRL, the status word) takes the wait state: **two clocks**,
+    as a byte device's access.
+  - **TIMDEC:** `RCLK = !(STREL & CWR & !BCLK & !W1)`: low in the first
+    clock's second half, rising as that clock ends. The value is then held
+    on D and the load bus for the whole second clock. `W1` changes only
+    while BCLK is high, when `RCLK` is already high: no pulse (as the
+    clock's AS, D161). `WRCNT` and `WRCTL` are gated with `W1`, so TCOUNT
+    and TCTRL act once, at the second clock's end, as a one-clock write did
+    at its end.
+- **Its cost:** a write to TCOUNT, TRELOAD or TCTRL (or a word write to
+  the status word) takes one clock more, 333 ns at 3 MHz. Reads are as
+  before. `iocard_test`: 1,192 cycles (was 1,178), 1,252 at 4 MHz (was
+  1,238).
+- **The emulator:** `p32uemu -C` charges such a write one wait state and
+  applies it at the access's edges (`io_hwedge()`): the reload latch at the
+  first, TCOUNT and TCTRL at the second. Through both clocks of a TCOUNT or
+  TRELOAD write the load bus carries the written value (the 540s drive it,
+  the 374s are off), so an expiry in either reloads that value: this also
+  settles io-card-theory §17.4, where `io_hwedge()` had used the old one.
+- **Tests:** `sim_sys.py --holds` now watches the reload latch too: the
+  value's source (D through the 540s, `D2LDN` low) must stay a whole bus
+  clock after `RCLK` rises. On `iocard_test` it holds 8 oscillator periods
+  (a whole clock). Run against the old equations, the watcher stops the
+  run: held 0 periods, the race it was made to find. Traces and cycle
+  counts equal `p32uemu -C`'s.
+- **The board** (held, not ordered): pin 8 of U23 (TIMDEC) joins net W1;
+  the one new connection routed on the routed card, every other track and
+  via kept: 6 tracks and 2 vias added (F.Cu, In2.Cu). DRC as before (the
+  LED footprint and the DE-9 outlines past the front edge, warnings only),
+  0 unconnected, 0 schematic differences. The GAL fuse files, the schematic
+  and the order zip are made again.
+- **Timing:** 0 failing at every corner, as before (docs/timing.md).

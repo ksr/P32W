@@ -120,30 +120,47 @@ static unsigned long long rtc_us;       /* emulated microseconds (timer ticks, i
    cycle wins; at 0 while enabled the edge reloads and sets pending -- one
    cycle after the count reached 0, so TCOUNT reads 0 for that cycle. */
 static void dma_step(void);             /* the disk card's DMA engine (D75), below: once a tick */
-static int t_hw, t_hw_en, t_hw_ps, t_wrcnt;
+static int t_hw, t_hw_en, t_hw_ps;
 static int t_hw_div = 3;                /* -C: the prescaler; 4 with -F, the 4 MHz clock jumper (D74) */
-static int t_rel_pend;                  /* -C: a TRELOAD write, taken at the cycle's end (D72) */
-static uint32_t t_rel_new;
+/* -C: a write to TCOUNT, TRELOAD or TCTRL takes two clocks (D163): W1, the I/O card's wait state, marks the
+   second. The reload latch takes the value at the first edge; TCOUNT and TCTRL act at the second (WRCNT and
+   WRCTL are gated with W1). Through both clocks of a TCOUNT or TRELOAD write the load bus carries the written
+   value (the 540s drive it, the reload latch's outputs are off), so a reload at expiry in either takes that. */
+enum { TW_NONE, TW_COUNT, TW_RELOAD, TW_CTRL };
+static int t_wr_kind, t_wr_edges;
+static uint32_t t_wr_val;
 static inline void io_hwedge(void)
 {
     int expire = t_hw_en && t_count == 0;
     int tick = t_hw_en && t_hw_ps == t_hw_div - 1;
-    if (!t_wrcnt) {
-        if (expire)
-            t_count = t_reload;
-        else if (tick)
-            t_count--;
-    }
+    int e = t_wr_kind ? ++t_wr_edges : 0;
+    int wrcnt = t_wr_kind == TW_COUNT && e == 2, wrctl = t_wr_kind == TW_CTRL && e == 2;
+    uint32_t ld = (t_wr_kind == TW_COUNT || t_wr_kind == TW_RELOAD) ? t_wr_val : t_reload;   /* the load bus */
+    if (wrcnt)
+        t_count = t_wr_val;
+    else if (expire)
+        t_count = ld;
+    else if (tick)
+        t_count--;
     if (expire)
         t_pending = 1;
+    else if (wrctl && (t_wr_val & 2))   /* write 1 to bit 1 = acknowledge */
+        t_pending = 0;
     dma_step();
     t_hw_ps = t_hw_en ? (t_hw_ps + 1) % t_hw_div : 0;
+    if (wrctl)
+        t_enable = t_wr_val & 1;
     t_hw_en = t_enable;
-    t_wrcnt = 0;
-    if (t_rel_pend) {                   /* (the reload latch clocks at this edge: a reload now used the old) */
-        t_reload = t_rel_new;
-        t_rel_pend = 0;
-    }
+    if (t_wr_kind == TW_RELOAD && e == 1)   /* (the reload latch clocks as the first clock ends) */
+        t_reload = t_wr_val;
+    if (e >= 2)
+        t_wr_kind = TW_NONE;
+}
+
+/* -C: a word write to the I/O card's timer or status words, the two-clock writes above (D163) */
+static inline int io_timer_write(uint32_t pa, int size)
+{
+    return size == 4 && ((pa >= TIM_COUNT && pa <= TIM_CTRL) || pa == 0xFFFFFFF4u);
 }
 
 /* -C: the I/O card's byte devices answer with one wait state (D72): a byte
@@ -2205,11 +2222,13 @@ static int io_write(uint32_t a, int size, uint32_t v)
     if (a >= TIM_COUNT && a <= TIM_CTRL + 3) {
         if (size != 4 || (a & 3))
             return 1;
-        if (a == TIM_COUNT) { t_count = v; t_wrcnt = 1; }
-        else if (a == TIM_RELOAD) {
-            if (t_hw) { t_rel_new = v; t_rel_pend = 1; }
-            else t_reload = v;
+        if (t_hw) {                             /* -C: at the access's edges (io_hwedge, D163) */
+            t_wr_kind = a == TIM_COUNT ? TW_COUNT : a == TIM_RELOAD ? TW_RELOAD : TW_CTRL;
+            t_wr_val = v; t_wr_edges = 0;
+            return 0;
         }
+        if (a == TIM_COUNT) t_count = v;
+        else if (a == TIM_RELOAD) t_reload = v;
         else { t_enable = v & 1; if (v & 2) t_pending = 0; }   /* write 1 to bit 1 = acknowledge */
         return 0;
     }
