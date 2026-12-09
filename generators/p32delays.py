@@ -115,8 +115,9 @@ part("SST39SF010A", SST + " (-55: the control store, D18)", tAA=55.0, tCE=55.0, 
 part("SST39SF020A", SST + " (-70: the boot ROM)", tAA=70.0, tCE=70.0, tOE=35.0)
 part("TL16C550", TI % "tl16c550c" + " (RD to data 45; address and CS 7 before the strobe, data 15 before WR ends)",
      tRVD=45.0, tDS=15.0, tAS=7.0)
-part("DS12C887", "ESTIMATE: its datasheet could not be fetched (Intel-mode read delay taken as 120)",
-     tDDR=120.0, tDSW=50.0, tASL=20.0)
+part("DS12C887", "Maxim / Analog Devices 19-5213 Rev 4 (DS12885-DS12C887A), p. 3, AC characteristics at 4.5-5.5 V "
+     "(read data 120 after -RD; data 100 before -WR rises; the number 30 before AS falls and 10 after: tAHL)",
+     tDDR=120.0, tDSW=100.0, tASL=30.0, tAHL=10.0, tDHW=0.0, PWASH=60.0, PWEH=125.0, tCS=20.0, tCYC=385.0)
 part("TIL311", "TI SODS001D (the latch: data 50 ns before the strobe rises and 40 ns after; the strobe low 40 ns)",
      tsu=50.0, th=40.0, tw=40.0)
 

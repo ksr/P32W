@@ -6600,6 +6600,22 @@ construction instead. GAL equations only; no part, board or zip changed.
     BCLK is high, when AS is already low, so there is no pulse.
   - **Accepted** (2026-12-08; Ken: "Accept P32's version (Recommended)"):
     `SRTCI & CWR & !BCLK & !W1` stays.
+  - **The data sheet's figures** (2026-12-08; Maxim / Analog Devices 19-5213
+    Rev 4, p. 3, in place of the estimate in `p32delays.py`): the number
+    held **10 ns** after AS falls (tAHL), set up 30 before (tASL); data
+    100 before `-WR` rises (tDSW); AS high 60 at least (PWASH).
+    - **The hold:** the number is held a whole clock after AS falls (333 ns
+      at 3 MHz; 8 oscillator periods in `iocard_test`): tAHL is met about
+      30 times over. Before this cure AS fell at the edge that ends the
+      cycle, so a 10 ns hold was a race.
+    - **The set-up:** the timing pass had still given paths through the
+      byte bus ID two clocks when AS captured them; it now times them in
+      one (`notclock` in `p32timing_config.py`). Slack 118 ns at 3 MHz
+      worst case, 120 ns at 4 MHz typical. 0 paths fail, as before.
+    - AS is high for half a clock (167 ns at 3 MHz, 125 at 4 MHz): PWASH
+      is met. The pin numbers are the data sheet's EDIP ones (D23's open
+      check); pin 21, tied high, is -RCLR on the DS12C887A and missing on
+      the DS12C887's EDIP.
   - **No access is longer:** a byte device's access is two clocks, as before.
   - The timing pass no longer gives AS two clocks (`p32timing_config.py`):
     the number's set-up to AS's fall is now timed in one clock.
