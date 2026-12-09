@@ -98,8 +98,7 @@ detail. Ken's decisions; nothing is changed yet.
    checks hazards. (io-card-theory §17)
 5. **The disk card's internal bus CD0-15 has no pull resistors**, and
    IORDY reaches the sequencer GAL's registers unsynchronised. (disk-card-theory §10)
-6. **The emulators against the hardware:** a TRELOAD write at the reload
-   edge (the gate level reloads the new value, p32io.h the old one); the
+6. **The emulators against the hardware:** the
    clock's interrupt (status bit 5, vector +5) is not modelled; a DMA bus
    error in DIR 0; BUSY in the PS/2 status. (io-, disk-, video-card-theory)
 7. **The backplane:** with no card in slot 2 nothing drives the grants or

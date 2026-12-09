@@ -247,8 +247,9 @@ it also pulls `-WAIT` (section 5).
 The UARTs, the RTC and the USB modules are ordinary peripheral chips with their own read strobe (`-RD`) and write strobe
 (`-WR`). They need the strobe held low for a minimum time, and a write's data held steady for a short time after the
 strobe ends. One 333 ns bus cycle is not enough for all of that, so **every byte register adds one wait state**: the
-access takes two clocks, 667 ns at 3 MHz. The word registers (the timer, the interrupt status) and the acknowledge cycle
-(section 12) need no wait: one clock.
+access takes two clocks, 667 ns at 3 MHz. A read of the word registers (the timer, the interrupt status) and the
+acknowledge cycle (section 12) need no wait: one clock. A **write** to a word register takes two clocks too (D163), so
+that the timer's reload register can take the new value as the first clock ends and still have it held a whole clock.
 
 ![The timing of a byte read and a byte write over two clocks, in four half clocks of 167 ns: 0, 167, 333, 500, 667 ns.
 CLK high in each clock's first half. The address and byte enables arrive on the bus at about 110 ns, with -MRD or -MWR.
@@ -581,8 +582,8 @@ Details are in section 16 of [the I/O card: theory of operation](io-card-theory.
   are models, behind the card's pins. The test program `iocard_test` exercises the timer (its registers, counting,
   reaching 0, reloading, PEND, `FFF4` bit 0 and the vectored interrupt `0x70` on level 0), the RTC's registers and
   memory, both USB modules, five bus errors and a write to the ID that is ignored. Every instruction's result and every
-  cycle matched the microcode emulator (`p32uemu -C`): 302 instructions, 1,178 cycles at 3 MHz; with `-FAST` low (4
-  MHz), 1,238 cycles. (More cycles at the faster clock because the test waits for the timer, which counts microseconds:
+  cycle matched the microcode emulator (`p32uemu -C`): 302 instructions, 1,192 cycles at 3 MHz; with `-FAST` low (4
+  MHz), 1,252 cycles. (More cycles at the faster clock because the test waits for the timer, which counts microseconds:
   a microsecond is four clocks at 4 MHz, three at 3 MHz.) A second program, `mbox_test`, sends a request through the
   mailbox and reads the Pico's reply. `make test` runs both.
 - The static timing check (`generators/p32timing.py`, D71) timed the card as wired from the datasheets, taking into

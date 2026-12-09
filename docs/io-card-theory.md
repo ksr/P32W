@@ -137,10 +137,10 @@ TCOUNT counts down, and its carry out (all ones) means TCOUNT = 0.
 
 | Access | Path | TIMDEC's signals |
 |---|---|---|
-| TCOUNT write | D → 540 → LD; the 163s load at the cycle's end | `D2LDN`; `ROEN` (the 374s off); `WRCNT`, to TIMCTL |
-| TRELOAD write | D → 540 → LD; the 374s take it as `RCLK` rises with CLK, at the cycle's end (D72) | `D2LDN`, `ROEN`, `RCLK` |
+| TCOUNT write (two clocks, D163) | D → 540 → LD; the 163s load at the second clock's end | `D2LDN`; `ROEN` (the 374s off); `WRCNT` (with `W1`), to TIMCTL |
+| TRELOAD write (two clocks, D163) | D → 540 → LD; the 374s take it as `RCLK` rises at the first clock's end, the value then held a whole clock | `D2LDN`, `ROEN`, `RCLK` (with `W1`) |
 | TCOUNT, TRELOAD read | the 163s → 540 → D; the 374s → LD → 540 → D | `RDCNTN`; `RDLDN` |
-| TCTRL write, read | D0, D1 straight into TIMCTL; TIMCTL → the status bus → D | `WRCTL`; `RDCTL`, `STOEN` |
+| TCTRL write (two clocks, D163), read | D0, D1 straight into TIMCTL, taken at the second clock's end; TIMCTL → the status bus → D | `WRCTL` (with `W1`); `RDCTL`, `STOEN` |
 
 **GAL TIMCTL**, on CLK and cleared by `-RES`, is `p32uemu -C`'s
 `io_hwedge()`:
@@ -316,7 +316,8 @@ ignored, as `p32io.h`.
 | What | How long |
 |---|---|
 | CLK | 333 ns at 3 MHz; 250 ns with the clock jumper (4 MHz, D74) |
-| a word register; an acknowledge cycle | one clock |
+| a word register read; an acknowledge cycle | one clock |
+| a word register write (the timer, the status word: D163) | two clocks, `-WAIT` holding the first |
 | a byte register (D72) | two clocks: `-RD` 1½ clocks to the cycle's end; `-WR` one clock, then ½ clock of hold |
 | the timer's tick | every third clock (every fourth at 4 MHz): 1 µs |
 | `RESET`; the Pico | one clock on `NRUN`, about 15 µs on RUN; it answers within a microsecond (net-mailbox.md §1) |
@@ -338,8 +339,9 @@ clock's `-IRQ` is not modelled. Against `p32uemu -C`:
   pending, `FFF4` bit 0, the vectored interrupt from `WAIT` (`0x70`, level
   0), the clock's RAM and registers, both USB controllers, five bus
   errors, a byte write to the ID ignored. Every instruction's state and
-  every cycle match: 302 instructions, 1,178 cycles; with `-FAST` low
-  (`p32uemu -C -F`), 1,238.
+  every cycle match: 302 instructions, 1,192 cycles; with `-FAST` low
+  (`p32uemu -C -F`), 1,252. `--holds` watches the reload latch: its
+  value held a whole clock after `RCLK` rises (D163).
 - **`mbox_test`** (`-N`): `READY`, a HELLO request and its reply through
   the latches on `TXE` and `RXF`, and `IEN`. Only the result is compared:
   the flags follow the coprocessor.
@@ -368,6 +370,9 @@ when it was built (D65).
    `io_hwedge()` says the old one. A scratch program writing TRELOAD while
    the timer ran parted the gate-level and `p32uemu -C` traces that way
    (`iocard_test` writes TRELOAD only when stopped). Which should change?
+   *Settled (2026-12-08, D163):* `io_hwedge()` now follows the card: the
+   load bus carries the written value through both clocks of a TCOUNT or
+   TRELOAD write, so an expiry in either reloads that value.
 5. **The strobes at clock 2's start:** IOSTB's `IORDN` and `IOWRN` both
    hold the term `BCLK & !W1`. BCLK rises and `W1` follows its register at
    that edge, so `-RD` or `-WR` might rise for an instant mid-access. The

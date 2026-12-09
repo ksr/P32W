@@ -409,7 +409,7 @@ if asm iocard_test; then
     elif [ $gs -ne 0 ]; then bad "four cards: iocard_test" "exit status $gs: $(tail -1 iocard_test.i.err)"
     elif ! cmp -s iocard_test.c.trace iocard_test.i.trace; then bad "four cards: iocard_test" "state differs at instruction $(cmp iocard_test.c.trace iocard_test.i.trace | sed 's/.*line //')"
     elif [ "$uc" != "$gc" ]; then bad "four cards: iocard_test" "$gc cycles, p32uemu -C $uc"
-    else ok "cpu + mmu + memory + I/O cards, gate level: iocard_test (timer, vectored interrupt, clock, USB, bus errors: $(wc -l < iocard_test.i.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C; the clock's AS: $(sed -n 's/.*; \([0-9]* clock AS\), the number held \([0-9]*\) periods.*/\1, the register number held \2 oscillator periods after it, D161/p' iocard_test.i.err))"; fi
+    else ok "cpu + mmu + memory + I/O cards, gate level: iocard_test (timer, vectored interrupt, clock, USB, bus errors: $(wc -l < iocard_test.i.trace | tr -d ' ') instructions, $gc cycles as p32uemu -C; the clock's AS: $(sed -n 's/.*; \([0-9]* clock AS\), the number held \([0-9]*\) periods.*/\1, the register number held \2 oscillator periods after it, D161/p' iocard_test.i.err); the reload latch: $(sed -n 's/.*; \([0-9]*\) reload latch clocks, the value held \([0-9]*\) periods.*/\1 clocks, the value held \2 periods after, D163/p' iocard_test.i.err))"; fi
 fi
 # the CPU card's clock jumper fitted (D74): -FAST low, the 4 MHz oscillator,
 # the I/O card's timer dividing by 4 (p32uemu -C -F)
