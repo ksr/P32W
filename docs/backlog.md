@@ -256,14 +256,14 @@ debug cards' open-drain gates). Still open, Ken's decisions:
      parts that can be bought, new layouts allowed** (Ken, 2026-11-20:
      "doing a new PCB layout is fine"; "Yes, both cards"; "Lay out both").
      As worked out that day (its D142, committed there on 2026-11-21 as
-     `9864bca`): the memory card's boot ROM as four 28-pin DIP EEPROMs or
+     `59eb84a`): the memory card's boot ROM as four 28-pin DIP EEPROMs or
      EPROMs with one wait state on a ROM read, and the debug card's 24
      RAMs as 55 ns parts in 0.6 inch sockets with its timing mode at
      6 MHz. Netlists, timing and
      gate-level simulation done, and both boards routed there, each with
      nothing open and `pcb-check --layers 6` with no failures. The memory
      card with PLCC-32 sockets (D139's board, the branch's D141) is that
-     branch's commit `3d0c135`. Nothing of it is on `main` but the two
+     branch's commit `9abdb8c`. Nothing of it is on `main` but the two
      faults its work found in the timing pass, put right here (D149).
 
 ### Found by the power-up tests (2026-11-25, D153): for the held cards, nothing changed
@@ -671,7 +671,7 @@ do, on top of them:
   Snapshot does it, D125; `view` shows the file.)
 
 **What a moving picture costs, measured (2026-11-20).** `flight.c` as it
-was first committed (`2a804ad`; D142 has since given it a bigger world
+was first committed (`e303b1f`; D142 has since given it a bigger world
 and a panel of dials, which cost more), flying itself (`cycles flight -a
 -t 100`, `cycles flight -t 300`) in `p32uemu -G` at 3 MHz: the count the
 gate-level simulations match, with the chip's time from its model. Frames

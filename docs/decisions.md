@@ -3522,7 +3522,7 @@ the kernel's driver, the debugger's Screen, the tests), then the netlist.
 - **Revision 0 leaves the tree** (D67; never built): its generator, its 18
   GALs' fuse files (88 GALs now, from 101), its gate-level helper and its
   runs in the timing pass. They are in the history, last in commit
-  `78473d7`. Its schematic and board in `hardware/video-card/kicad` stay
+  `359a342`. Its schematic and board in `hardware/video-card/kicad` stay
   until revision 2's layout replaces them.
 - **The timing pass leaves the video card out for now**: docs/timing.md's
   runs are the machine without it (0 failing, as before). The kept part is
@@ -3606,7 +3606,7 @@ review. The note's §4.9 has the tables.
   (`hardware/video-card/kicad/video-card.kicad_sch`). KiCad's rule check
   finds nothing; the netlist it reads back from the drawing is the
   generator's (351 nets). Revision 0's schematic and board, which had stayed
-  in that folder, are replaced (in the history, last in commit `5d447f7`).
+  in that folder, are replaced (in the history, last in commit `a3b1059`).
 - **The board:** 340 × 366.7 mm, six layers (D77), all through-hole (D21).
   730 connections routed in under five minutes, 59.5 m of track; DRC's one
   warning is the LED footprint's (D90). The layout rules: the power LED,
@@ -5696,13 +5696,13 @@ pcb-check's order list) at Unicorn Electronics, Digi-Key and Mouser.
   throughout, and nothing new for the bench (no PLCC adapter for the T48,
   no extractor).
 - **The memory card is the board of before D139, file for file.** Every
-  file D139's commit (`3d12fcf`) changed, but this log and the backlog, was
-  put back from the commit before it (`2681c38`): the library entry
+  file D139's commit (`c2c3970`) changed, but this log and the backlog, was
+  put back from the commit before it (`1bcc599`): the library entry
   (`SST39SF020A` on `DIP32-600`, and the unused `SST39SF010A_PLCC` as it
   was), sheet 5 of the schematic, the routed board, its order files,
   pictures and placement drawing, and the three documents. Nothing was
   placed or routed again: it is the board that was checked on 2026-11-18.
-  `git diff 2681c38` shows this log and the backlog, and no other file.
+  `git diff 1bcc599` shows this log and the backlog, and no other file.
 - **The CPU card was not changed.** Ken had asked for the same change there
   ("do the same plcc-32 change for the cpu card"), and it was being routed
   when he reversed it; none of it reached `main`. What it found, for the
@@ -5733,7 +5733,7 @@ pcb-check's order list) at Unicorn Electronics, Digi-Key and Mouser.
 - **The order's lists** (pcb-check's `orders/`, the IC order sheet): row 9,
   the memory card, back to the board checked on 2026-11-18; four DIP-32
   sockets where D139 had PLCC-32; the two parts marked as found by Ken.
-- **Checked:** the tree against `2681c38`, as above; KiCad's DRC on the
+- **Checked:** the tree against `1bcc599`, as above; KiCad's DRC on the
   memory card 0 errors, 0 unconnected, 0 differences from the schematic
   (its 1 warning D90's); `pcb-check --layers 6`: no failures, FRESH ZIP
   and FOOTPRINTS among those passing, and the one warning for files not
@@ -5747,7 +5747,7 @@ pcb-check's order list) at Unicorn Electronics, Digi-Key and Mouser.
 
 `/usr/examples/flight.c` is a small flight simulator drawn in lines on the
 video card's screen (`cc -o flight flight.c -lgfx`; written earlier the
-same day, `2a804ad`: the horizon, the ground's lines, two runways, a
+same day, `e303b1f`: the horizon, the ground's lines, two runways, a
 hangar, a tower, three hills and a panel of numbers). Ken flew it in the
 debugger's page and asked for more in three steps; this is what was
 chosen in each. (D141 is on branch `non-dip-memory`, not on `main`.)
@@ -6425,7 +6425,7 @@ first clock edge (with CLOCK at STEP, the first STEP press).
 
 ## D155 — The backplane's silk reads as drawn (2026-11-30; Ken: "Turn the silk", to the Product Manager)
 
-QA's pcb-check of the backplane (2026-11-29, at 4b4775f) warned LABELS: 65 silk
+QA's pcb-check of the backplane (2026-11-29, at 522e9ec) warned LABELS: 65 silk
 texts not at 0, the reading angle of a board with no bus edge. The 30 sockets'
 references and DIN41612 values stood at 90 beside each socket; FRONT, the name
 line, the cards note and the LED's +5V at 270; BACK at 90.
@@ -6445,7 +6445,7 @@ line, the cards note and the LED's +5V at 270; BACK at 90.
 - FRONT and the cards note (two lines) at the front's lower corner, below the
   name and under slot 0's sockets; BACK at the back edge, mid-height.
 - **Silk only:** tracks, vias, pads, parts, planes and outline compared with the
-  board at 4b4775f: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
+  board at 522e9ec: identical. DRC 0 violations, 0 unconnected, 0 parity issues.
   The backplane is not built or ordered (on the next order).
 
 ## D157 — The timing pass times every path (2026-12-08; Ken: "Fix the tool")

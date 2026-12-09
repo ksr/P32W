@@ -16,8 +16,8 @@ Ken's: §8's checks by hand, and the order (§9). It replaces the 6845
 description, [revision 1](video-card-6845.md) (D98), which never got past
 its description, and [revision 0](video-card.md) (D67), which was laid out
 and never built: revision 0's netlist and GALs are in the repository's
-history only (last in commit `78473d7`), and its schematic and board (last
-in commit `5d447f7`) have made way for this card's in
+history only (last in commit `359a342`), and its schematic and board (last
+in commit `a3b1059`) have made way for this card's in
 `hardware/video-card/kicad`.
 D103, D104, D105, D106, D107, D108, D109, D110; D50, D52, D53, D57, D72, D98.
 

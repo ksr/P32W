@@ -6,7 +6,7 @@ never ordered or built. The emulators and the kernel model revision 2 since
 D105 (2026-11-12), so §13's gate-level runs against them no longer exist;
 and `generators/card_video.py` is revision 2's netlist since D106
 (2026-11-12): the generator this page describes is in the repository's
-history, last in commit `78473d7`.
+history, last in commit `359a342`.
 
 Revision 2 explained with pictures, for a first reading: [video card: how it works](video-card-how-it-works.md).
 
