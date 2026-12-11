@@ -743,6 +743,41 @@ A handler that may itself trap, or that re-enables interrupts, must first
 save `EPC` and `STATUS` (they are overwritten by the next trap). **`WAIT`**
 idles until an enabled interrupt line is asserted — the kernel's idle loop.
 
+### 7.1 What is atomic on the P32W
+
+- **One instruction, against interrupts and other tasks.** Interrupts are
+  taken only between instructions (at an instruction's last microcycle),
+  and P32W Unix switches tasks only from a trap or interrupt. So no other
+  task or handler runs in the middle of an instruction. A trap (a fault)
+  aborts the faulting cycle with no effect, and the instruction is run
+  again from its start.
+- **A sequence of instructions is not atomic.** `x++` in C is a load, an
+  add and a store: an interrupt, and so another task or a signal handler,
+  can run between the load and the store.
+- **`SWAP rd, offset(rs)`** (D51) is the one read-modify-write that is
+  atomic against **other bus masters** too. A DMA master (the disk card's
+  engine, the debug card, a front panel) is kept off the bus by `-LOCK`
+  from the start of `SWAP`'s read to the end of its write (D54, D164). A
+  fault between them drops the lock; `SWAP` is then run again from its
+  start, its write not done. Use it for a flag or lock word shared with a
+  DMA master or, later, another processor: `SWAP` a 1 in; a 0 back means
+  the lock is yours; store 0 to let it go.
+- **In the kernel:** data that an interrupt handler also changes is
+  changed only between `splhi()` and `splx()` (interrupts off; there is
+  one level, so `splhi` holds off every device). A check followed by
+  `sleep()` is done under the same `splhi`: `sleep()` keeps interrupts off
+  until the process is asleep, and the scheduler turns them on while it
+  waits. The kernel uses no `SWAP`: on one processor `splhi` is enough,
+  and no DMA master shares a kernel variable. (Found 2026-12-11: the
+  signal state, `p->sig`, was changed outside `splhi` while the clock and
+  terminal interrupts change it too, so a signal could be lost; fixed on
+  its own branch, `fix/signal-races`.)
+- **In user programs:** processes share no memory (fork copies on write),
+  so nothing needs a lock between processes. A **signal handler** can run
+  between any two instructions of the program it interrupts: it should
+  only set a `volatile` flag (or call `_exit`), not call `malloc`,
+  `printf` or anything else in libc that keeps state of its own.
+
 ## 8. User mode and virtual memory
 
 User programs run with `STATUS.S` = 0: privileged instructions and the I/O
