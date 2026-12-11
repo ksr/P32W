@@ -768,10 +768,11 @@ idles until an enabled interrupt line is asserted — the kernel's idle loop.
   `sleep()` is done under the same `splhi`: `sleep()` keeps interrupts off
   until the process is asleep, and the scheduler turns them on while it
   waits. The kernel uses no `SWAP`: on one processor `splhi` is enough,
-  and no DMA master shares a kernel variable. (Found 2026-12-11: the
+  and no DMA master shares a kernel variable. (Until 2026-12-11 the
   signal state, `p->sig`, was changed outside `splhi` while the clock and
-  terminal interrupts change it too, so a signal could be lost; fixed on
-  its own branch, `fix/signal-races`.)
+  terminal interrupts change it too, so a signal could be lost; `pause`
+  and `wait` could sleep through one. Fixed in D165; the rule is in
+  kernel.md §3.)
 - **In user programs:** processes share no memory (fork copies on write),
   so nothing needs a lock between processes. A **signal handler** can run
   between any two instructions of the program it interrupts: it should

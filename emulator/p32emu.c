@@ -33,6 +33,10 @@
  *         (same format as p32uemu, for cross-checking)
  *   -l N  stop after N instructions (default 100000000, or no limit when
  *         the console is a terminal; 0 = no limit)
+ *   -Xkey ADDR:BYTE[:N]  (a test's: D165) as the instruction at ADDR is
+ *         about to run for the Nth time (default 1), BYTE arrives on the
+ *         console: its interrupt then comes between that instruction and
+ *         the next, if interrupts are on (a race made to happen on purpose)
  *   -d, -a, -A, -p: the I/O card's CF image, UART 1 files, input port (p32io.h)
  * Exit status: r1 & 0xFF on HALT; 255 on an unhandled exception, the
  * instruction limit, or a usage/load error.
@@ -80,6 +84,9 @@ static struct { uint32_t hi, lo; } tlb[2][TLB_N];  /* [0] D-TLB, [1] I-TLB;
 static uint8_t *rom, *ram;
 static uint32_t cur_pc, cur_ins;        /* instruction being executed */
 static unsigned long long icount;
+static uint32_t xkey_pc;                /* -Xkey: where, which byte, the how-manieth time */
+static int xkey_byte = -1;
+static unsigned long xkey_n = 1;
 static int trace;
 static FILE *strace;                    /* -s: architectural state per instruction */
 static FILE *kprof;                     /* -k: the kernel profile */
@@ -570,6 +577,13 @@ static void run(unsigned long long limit)
         cur_pc = pc;
         cur_ins = 0;
         icount++;
+        if (xkey_byte >= 0 && pc == xkey_pc && !--xkey_n) {     /* -Xkey: the byte arrives now */
+            if (uart[0].peeked < 0)
+                uart[0].peeked = xkey_byte;
+            fprintf(stderr, "Xkey: %02X on the console at %08X (instruction %llu)%s\n", xkey_byte, pc,
+                    (unsigned long long)icount, uart[0].peeked == xkey_byte ? "" : ", but a byte was waiting");
+            xkey_byte = -1;
+        }
         if (kcount) {
             if (!(status & ST_S)) kuser++;
             else if (pc - RAM_BASE < 0x00100000u) kcount[(pc - RAM_BASE) >> 2]++;
@@ -843,6 +857,16 @@ int main(int argc, char **argv)
             }
         } else if (!strcmp(argv[i], "-l") && i + 1 < argc)
             limit = strtoull(argv[++i], NULL, 0), limit_set = 1;
+        else if (!strcmp(argv[i], "-Xkey") && i + 1 < argc) {
+            char *e;
+            xkey_pc = (uint32_t)strtoul(argv[++i], &e, 0);
+            xkey_byte = *e == ':' ? (int)strtol(e + 1, &e, 0) & 0xFF : -1;
+            if (*e == ':') xkey_n = strtoul(e + 1, &e, 0);
+            if (xkey_byte < 0 || *e || !xkey_n) {
+                fprintf(stderr, "p32emu: -Xkey ADDR:BYTE[:N]\n");
+                return 255;
+            }
+        }
         else if ((used = io_option(argc, argv, i)) != 0) {
             if (used < 0)
                 return 255;
@@ -853,7 +877,7 @@ int main(int argc, char **argv)
             image = NULL, i = argc;     /* usage */
     }
     if (!image) {
-        fprintf(stderr, "usage: p32emu [-t] [-m] [-k FILE] [-M CARDS] [-s FILE] [-l N] [-d IMG] [-a OUT] [-A IN] [-p N] image.bin\n" IO_USAGE);
+        fprintf(stderr, "usage: p32emu [-t] [-m] [-k FILE] [-M CARDS] [-s FILE] [-l N] [-Xkey ADDR:BYTE[:N]] [-d IMG] [-a OUT] [-A IN] [-p N] image.bin\n" IO_USAGE);
         return 255;
     }
     io_init(trace);

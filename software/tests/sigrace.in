@@ -1,0 +1,27 @@
+b
+ken
+p32
+cat > sigrace.c <<END
+/* sigrace.c -- a signal posted by an interrupt while issig() clears another (D165) */
+#include <stdio.h>
+#include <signal.h>
+#include <unistd.h>
+volatile int nterm, nint;
+void onterm(int s) { nterm++; }
+void onint(int s) { nint++; }
+int main(void)
+{
+    int i;
+    signal(SIGTERM, onterm);
+    signal(SIGINT, onint);
+    kill(getpid(), SIGTERM);
+    for (i = 0; i < 100; i++) getpid();
+    printf("term %d int %d\n", nterm, nint);
+    return 0;
+}
+END
+cc -o sigrace sigrace.c
+./sigrace
+su
+root
+halt

@@ -765,6 +765,11 @@ if ../../software/tests/run_session.sh session1 uemu > session1.u.out 2>&1 && cm
 else bad "P32W Unix session (p32uemu)" "$(diff session1.u.out ../../software/tests/session1.expect | head -4)"; fi
 rm -f session1.u.out
 rm -f session1.out
+#     the signal race (D165), made to happen: ^C on the console (p32emu -Xkey)
+#     between issig()'s load and store of p->sig, as it takes a SIGTERM. The
+#     SIGINT that the terminal's interrupt posts there must not be lost
+if out=$(sh ../../software/tests/sigrace_test.sh 2>&1); then ok "signals: one posted by an interrupt in the middle of issig() is kept ($out; D165)"
+else bad "signals: the race of D165" "$out"; fi
 #     ... and two users at once (M4): logins on both terminals, wrong
 #     password, permissions between users, su, passwd refused, who
 if ../../software/tests/run_session.sh session2 > session2.out 2>&1 && cmp -s session2.out ../../software/tests/session2.expect; then

@@ -37,6 +37,8 @@ struct proc *allocproc(void)
         if (p->state == UNUSED) break;
     if (p == &proc[NPROC]) { splx(s); return NULL; }
     if (p >= proctop) proctop = p + 1;
+    p->killed = p->sig = 0;             /* (no signal, and no alarm, left from the slot's last owner: */
+    p->alarm = 0;                       /* the clock looks at an EMBRYO's alarm too, D165) */
     p->state = EMBRYO;
     splx(s);
     if (!(ks = frame_alloc())) { p->state = UNUSED; return NULL; }
@@ -267,10 +269,10 @@ int wait(uint statusp)
                 return pid;
             }
         }
+        if (!kids) { splx(s); return -ECHILD; }
+        if (me->killed) { splx(s); return -EINTR; }
+        sleep(me);                      /* (still under the scan's splhi: no signal or exit lost, D165) */
         splx(s);
-        if (!kids) return -ECHILD;
-        if (me->killed) return -EINTR;
-        sleep(me);
     }
 }
 
@@ -280,13 +282,16 @@ void psignal(struct proc *p, int sig)
     if (sig <= 0 || sig >= NSIG) return;
     if (p->sighandler[sig] == (uint)SIG_IGN && sig != SIGKILL && !p->traced) return;
     if (sig == SIGWINCH && p->sighandler[sig] == (uint)SIG_DFL) return;         /* (uncaught, it is nothing: no sleep */
+    int s = splhi();                    /* (the clock and the terminals post signals at interrupt level too: */
     if (p->state == STOPPED) {          /* is cut short for it) */          /* a stopped (traced) process: only SIGKILL moves it */
         if (sig == SIGKILL) { p->contsig = SIGKILL; p->state = RUNNABLE; }
+        splx(s);
         return;
     }
-    p->sig |= 1u << sig;                /* (pending: a set, one bit per signal) */
+    p->sig |= 1u << sig;                /* (pending: a set, one bit per signal; with interrupts off, D165) */
     p->killed = 1;
     if (p->state == SLEEPING) p->state = RUNNABLE;     /* interrupt its sleep */
+    splx(s);
 }
 
 int kill(int pid, int sig)
@@ -312,12 +317,14 @@ void issig(void)
     struct proc *p = curproc;
     int sig;
     uint h, sp;
-    p->killed = 0;
-    if (!p->sig) return;
+    int s = splhi();                    /* (pick and clear with interrupts off: psignal may run */
+    p->killed = 0;                      /* from the clock or a terminal at any instruction, D165) */
+    if (!p->sig) { splx(s); return; }
     if (p->sig & (1u << SIGKILL)) sig = SIGKILL;    /* (SIGKILL first, then the lowest) */
     else for (sig = 1; sig < NSIG && !(p->sig & (1u << sig)); sig++) ;
     p->sig &= ~(1u << sig);
     if (p->sig) p->killed = 1;          /* (more pending: the next return to user mode) */
+    splx(s);
     if (p->traced && sig != SIGKILL) {  /* traced: stop, and let the debugger decide */
         int s = splhi();
         p->stopsig = sig;

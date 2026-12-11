@@ -102,7 +102,7 @@ microcode images and the test outputs.
 ## 3. Running: the command line
 
 ```
-p32emu  [-t] [-m] [-k FILE] [-M N] [-s FILE] [-l N] [device options] image.bin
+p32emu  [-t] [-m] [-k FILE] [-M N] [-s FILE] [-l N] [-Xkey ADDR:BYTE[:N]] [device options] image.bin
 p32uemu [-u UCODE] [-s FILE] [-l N] [-c | -C] [-G [-q FILE]] [-W N] [-D ADDR:PERIOD] [-M N] [device options] image.bin
 ```
 
@@ -146,6 +146,7 @@ is **octal**, and anything else is decimal.
 | `-t` | Trace every instruction to stderr (address, mode S/U, the instruction word and its disassembly), every trap and interrupt, every `TLBW`, and every write to the output port. It also flushes UART output after every byte, so program output and trace lines appear in order. |
 | `-m` | TLB statistics at exit, on stderr: for the I-TLB and the D-TLB, the user-mode accesses, the misses (cold: the slot was empty; conflict: another page held it), the miss rate, protection faults, `TLBW`s and valid entries replaced. Then, for the same accesses, the misses of four "what if" TLBs that assume every miss is refilled: 128 entries direct-mapped, 64 entries 2-way, 128 entries 2-way (LRU), and 64 entries indexed by `VPN ^ VPN >> 6`. In scripts: `EMUFLAGS=-m software/tests/run_session.sh NAME` prints the report after the transcript. |
 | `-k FILE` | A kernel profile at exit, to FILE: how many instructions ran at each supervisor-mode address in the kernel's MiB (`0010_0000`–`001F_FFFF`), plus totals for user mode and for other supervisor code (the ROM). `tools/kprof.py` totals it by function. |
+| `-Xkey ADDR:BYTE[:N]` | **A test's** (D165): as the instruction at ADDR is about to run for the Nth time (default 1), BYTE arrives on the console's receive side, so its interrupt comes between that instruction and the next if interrupts are on. It makes a race between kernel code and the terminal's interrupt happen on purpose; `software/tests/sigrace_test.sh` uses it. A line `Xkey: …` on stderr says where it was taken. |
 
 ### `p32uemu` only
 

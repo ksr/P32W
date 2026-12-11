@@ -198,7 +198,14 @@ the switch happens in `trap()` on the way out. So kernel data needs no
 locks between processes, only protection from interrupt handlers.
 `splhi()` turns interrupts off and `splx()` restores them, around the few
 structures an interrupt handler also touches (terminal queues, the buffer
-list, the process table).
+list, the process table, a process's pending signals, the video ring).
+**The rule** (D165): kernel data that an interrupt handler also changes is
+read and written back only under `splhi`, and a test followed by `sleep()`
+is made under the same `splhi`. `sleep()` may be called so: it gives the
+processor to the scheduler, whose loop turns interrupts on, and the
+caller's `splx` after it puts back what was before. Between the test and
+the sleep no interrupt can then post the event (a signal, an exit, a
+wakeup) and find the process still running.
 
 **The scheduler** runs in its own context on the boot stack. It loops over
 the table **round-robin** from where it last stopped, picks the next

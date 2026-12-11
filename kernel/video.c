@@ -523,9 +523,9 @@ int vgclose(int minor)
     VH(VAR) = CCR; VH(VDATA) = 0x8000;
     VH(VAR) = CCR; VH(VDATA) = 0x0000;
     ien = 0;
-    splx(s);
-    vt_setup(vroom);
-    do {
+    vt_setup(vroom);                    /* (still with interrupts off: vw() moves vqh before it writes the word, and */
+    splx(s);                            /* the PS/2 interrupt without vectors runs vidintr's pump(), D165. vroom's */
+    do {                                /* sleep lets them in only while this process is asleep) */
         g = vgen;
         for (r = 0; r < ROWS; r++)
             for (c = 0; c < COLS; c++) {

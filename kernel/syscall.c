@@ -521,8 +521,9 @@ static int sys_sigreturn(void)
 }
 static int sys_pause(void)
 {
-    for (;;) {
-        if (curproc->killed) return -EINTR;
+    int s = splhi();                    /* (the check and the sleep as one: a signal between them */
+    for (;;) {                          /* would find it still running and be missed, D165) */
+        if (curproc->killed) { splx(s); return -EINTR; }
         sleep(&curproc->sig);
     }
 }

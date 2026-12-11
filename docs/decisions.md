@@ -6804,3 +6804,60 @@ construction instead. GAL equations only; no part, board or zip changed.
   the 74HC05 and `-LOCK` into ARB, arrives 67.5 ns into the bus clock at
   worst case (37.2 ns typical): 273.8 ns to spare at 3 MHz worst case (was
   292.3 ns from the register), 300.9 ns typical (was 312.0).
+
+## D165 — Signals and sleeps under `splhi`: four races in the kernel closed (2026-12-11; Ken: "Yes, fix them")
+
+- **Found** reviewing what the kernel relies on to be atomic, for the bus
+  lock (D164). P32W Unix runs one process in the kernel
+  at a time and switches only when it sleeps or returns to user mode, so
+  between processes nothing needs a lock; only interrupt handlers can come
+  in the middle of kernel code. Four places let one in where it mattered:
+  1. **A signal could be lost.** `issig()` took a pending signal off
+     `p->sig` (load, clear a bit, store) with interrupts on, and
+     `psignal()` sets a bit the same way, from system calls and from
+     interrupt handlers: the clock (`SIGALRM`) and the terminal (^C, ^\).
+     A signal posted between issig's load and store was wiped by its
+     store.
+  2. **A sleep could miss its wake.** `pause()` tested `killed` and then
+     slept; `wait()` turned interrupts back on after its scan, then
+     tested `killed` and slept. A signal posted in between found the
+     process running (nothing to wake) and the process then slept
+     through it: `pause` until another signal, `wait` until a child.
+  3. **A stale alarm.** `allocproc()` cleared `sig` and `killed` of a
+     reused slot, but `alarm` only after the slot was EMBRYO and its stack
+     made; the clock counts down every slot's `alarm`, so an alarm left by
+     the slot's last owner could post `SIGALRM` to the new process.
+  4. **The video ring.** `vgclose()` (a program giving the 63484 back to
+     the console) rebuilt the chip's state with `vt_setup()` with
+     interrupts on. `vw()` advances the ring's head before the word is in
+     it, and the PS/2 interrupt (no vector: `kbdintr(); vidintr();`) runs
+     the ring's `pump()` at every key or mouse byte, so a byte there could
+     send the chip a word not yet written.
+- **The cure,** in the kernel only (no ISA, card or emulator change):
+  `psignal`'s body and `issig`'s pick-and-clear under `splhi`; `pause`'s
+  test and sleep under one `splhi`; `wait`'s scan, test and sleep under
+  the scan's `splhi`; `allocproc` clears `sig`, `killed` and `alarm` with
+  the table under `splhi`; `vgclose` keeps `splhi` through `vt_setup`
+  (its `vroom()` may sleep, which lets interrupts in only while the
+  process is asleep). The rule is written in kernel.md §3: data an
+  interrupt handler also changes is changed only under `splhi`, and a
+  test and its `sleep()` are made under one `splhi`.
+- **How `sleep()` drops it:** `sleep()` marks the process SLEEPING and
+  calls `sched()`, which switches to the scheduler; the scheduler's loop
+  runs with interrupts on (and the idle `WAIT`). The process comes back
+  from `sched()` once woken, still at the `splhi` it slept with, and its
+  own `splx` restores what was before the test.
+- **The test** (`run_tests.sh`, after session 1): `p32emu -Xkey
+  ADDR:BYTE[:N]`, a test-only option, puts a byte on the console as the
+  instruction at ADDR is about to run the Nth time.
+  `software/tests/sigrace_test.sh` finds, in the kernel as built, the
+  instruction after issig's load of `p->sig` (an `lw` whose register is
+  then `and`ed and stored back to the same place), and boots a session
+  (`sigrace.in`) that compiles and runs a program sending itself SIGTERM
+  with handlers for SIGTERM and SIGINT. The ^C arrives as issig takes the
+  SIGTERM. On main: `term 1 int 0` (SIGINT lost). On this branch: `term 1
+  int 1`. Races 2–4 are not forced by a test: their cure is the same
+  `splhi` and the session tests show nothing else changed.
+- **Not changed:** the idle loop's `spl0` before `WAIT` (an interrupt
+  between them is taken at once; `WAIT` then waits for the next, at most
+  one clock tick of delay, not a loss).
