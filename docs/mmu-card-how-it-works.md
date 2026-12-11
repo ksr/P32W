@@ -460,9 +460,20 @@ the CPU card and this card, never ask. On the right the priority order: slot 0, 
 **The lock.** The `SWAP` instruction reads a word and writes a new one in its place. Programs use it to take turns:
 each swaps a 1 into a shared flag word, and only the one that gets 0 back may go ahead. For that to work, no other
 master (the disk card's DMA, or the debug card) may change the word between the read and the write. So `SWAP`'s read
-asks for the lock (`LOCKREQ`), GAL LOCKG sets **`LOCKED`** at the commit that ends the read and clears it at the
-commit that ends the write, and a 74HC05 (an inverter whose output can only pull low) puts it on the bus as `-LOCK`.
-While `-LOCK` is low, the arbiter grants nothing new. A fault ends the lock too.
+asks for the lock (`LOCKREQ`). GAL LOCKG's output **`LOCKED`** goes high as soon as the locked read begins, straight
+from the read's own command lines, and stays high through a flip-flop inside the GAL (`LOCKQ`) until the commit that
+ends the write. A 74HC05 (an inverter whose output can only pull low) puts it on the bus as `-LOCK`. While `-LOCK` is
+low, the arbiter grants nothing new. A fault ends the lock too.
+
+- **Why from the read's start.** The arbiter decides at the rising edge of `CLK`, and the read's commit is that same
+  edge. A lock that only began at the commit would come a moment too late: the arbiter would still see `-LOCK` high
+  there and could hand the bus to a waiting card between the read and the write. So `-LOCK` is already low while the
+  read runs. A card that asked before the read began still gets the bus at the read's first edge; the read then waits
+  for it, and no one else gets in until the write is done.
+- **Corrected 2026-12-11 (D164):** this page said the lock was set at the commit that ends the read, and so it was on
+  the GAL as first designed. That left exactly the gap above: one edge at which a request made during the read could
+  be granted. Found in the equations on 2026-12-08, closed on 2026-12-11 by changing LOCKG's equations alone (no new
+  part or wire), and now tested at gate level.
 
 **With no CPU card.** The debug card can run the machine with the CPU card pulled out. It then makes the bus clock
 `CLK` itself, so the arbiter still runs. Nothing drives the local link's commands, so a 10k resistor network (RN3, eight
@@ -481,7 +492,10 @@ Details are in section 3 of [the MMU/data card](mmu-card.md).
   programs. The state after every instruction matched the instruction-level emulator's (`p32emu`), and the cycle count
   matched the microcode emulator's (`p32uemu`).
 - The disk card's DMA was run through this card's arbiter in the same simulation (`diskdma_test`), with the CPU using
-  the bus between its cycles, and a slow card holding `-WAIT` (`disk_test`) (D75). The simulation of the whole
+  the bus between its cycles, and a slow card holding `-WAIT` (`disk_test`) (D75).
+- The lock was tested the same way (`generators/sim_lock.py`, D164): a borrowing card asks for the bus during a
+  `SWAP`'s read, just before it, and during an ordinary load, and the test checks the clock edge at which each is
+  granted. The simulation of the whole
   backplane (`generators/sim_backplane.py`, D152) runs every card's netlist together, and its test program ends with a
   DMA.
 - The static timing check (`generators/p32timing.py`, D71) timed the card as wired from the datasheets.
@@ -491,10 +505,9 @@ Details are in section 3 of [the MMU/data card](mmu-card.md).
 - **Not built, not ordered.** Every time on this page is a design figure from the datasheets.
 - **The silkscreen** is still to be turned so that every label reads upright with the card standing in the machine.
   The board will not be sent to be made until that is done (D150).
-- **The lock against a DMA master** is tested only on the microcode emulator (D54), not at gate level. Found
-  2026-12-08 in the GAL equations: the lock is set at the same clock edge at which the arbiter decides, so the arbiter
-  still sees the bus unlocked there. A request that arrives during `SWAP`'s read can therefore be granted between the
-  read and the write. It is with Ken.
+- **The lock against a DMA master:** the gap found on 2026-12-08 (the lock set at the very edge at which the arbiter
+  decides) is closed since 2026-12-11 (D164, section 12) and tested at gate level. It still needs a real card: the
+  new GAL fuse map is not yet in a chip.
 - **3 MHz with every part at its slowest** is being checked again (since 2026-12-08). The timing check times only the
   latest-arriving path into each line, and the I/O card's slower reads hid the memory card's. Timed on their own, with
   every part at its datasheet maximum, memory reads miss by about 20 to 30 ns. With typical parts they are in time

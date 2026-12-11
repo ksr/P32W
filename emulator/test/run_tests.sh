@@ -378,6 +378,21 @@ for t in isa_test vm_test irq_test; do
     else ok "cpu + mmu cards, gate level: $t ($(wc -l < $t.y.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu)"; fi
 done
 
+# 6c2b. the bus lock at gate level (D54, D164): lock_test's SWAPs and plain
+#      loads on the CPU and MMU / data cards, with a DMA master on slot 0
+#      (generators/sim_lock.py). A request that comes during a locked LOADW
+#      is granted only at the edge after its STOREW's commit; one pending
+#      before the LOADW is granted at its start edge (the LOADW waits); one
+#      during a plain load at the next edge. (Before D164 the first was
+#      granted at the LOADW's commit edge, between the read and the write.)
+if asm lock_test; then
+    lk=""; for sc in during before unlocked; do
+        python3 ../../generators/sim_lock.py $sc lock_test.bin >/dev/null 2>lock_test.$sc.err || lk="$lk $sc: $(tail -1 lock_test.$sc.err | sed 's/.*cycles); //')"
+    done
+    if [ -z "$lk" ]; then ok "the bus lock, gate level: lock_test (a request during a locked LOADW granted $(sed -n 's/.*during: \([0-9]*\) requests granted, \([0-9/]*\) edges.*/\1 times, \2 edges after it: at the edge after the STOREW/p' lock_test.during.err); pending before it, at its start edge; during a plain load, at the next edge; D164)"
+    else bad "the bus lock, gate level" "$lk"; fi
+fi
+
 # 6c3. the memory card (docs/mem-card.md): its GALs and netlist; then the
 #      CPU, MMU / data and memory cards together at gate level (the ROM and
 #      the RAM in its chips; only the devices modelled)

@@ -200,13 +200,21 @@ def gal_steer():
     return b.build()
 
 def gal_lock():
-    """The bus lock (D54): from a locked LOADW's commit to its STOREW's (or a
-    fault); and the TLB tag's match (all four comparators equal)."""
-    b = GB("LOCKG", "bus lock; TLB match", clock="CCLK", reset="RESN")
+    """The bus lock (D54, D164): -LOCK from the start of a locked LOADW to its
+    STOREW's commit (or a fault); and the TLB tag's match (all four
+    comparators equal). LOCKQ, a register on a pin wired nowhere, holds the
+    lock from the LOADW's commit to the STOREW's; LOCKED, the pin to the
+    74HC05, is LOCKQ or the locked LOADW itself, so -LOCK is already low
+    when the arbiter looks at the LOADW's commit edge. (D54 as first built
+    had the register on that pin: set at the very edge at which the arbiter
+    decides, so a request that came during the read could be granted
+    between the read and the write.)"""
+    b = GB("LOCKG", "bus lock; TLB match", clock="CCLK", reset="RESN", pins={"LOCKED": 18, "MATCH": 19, "LOCKQ": 17})
     b.inp(*MM).inp("LOCKREQ", "FAULT", "EQ0N", "EQ1N", "EQ2N", "EQ3N")
-    b.reg("LOCKED", MM + ["LOCKREQ", "FAULT", "LOCKED"],
-          lambda v: 0 if v["FAULT"] else 1 if (num(v, MM) == MEM["LOADW"] and v["LOCKREQ"])
-          else 0 if num(v, MM) == MEM["STOREW"] else v["LOCKED"])
+    locking = lambda v: num(v, MM) == MEM["LOADW"] and v["LOCKREQ"]
+    b.reg("LOCKQ", MM + ["LOCKREQ", "FAULT", "LOCKQ"],
+          lambda v: 0 if v["FAULT"] else 1 if locking(v) else 0 if num(v, MM) == MEM["STOREW"] else v["LOCKQ"])
+    b.com("LOCKED", MM + ["LOCKREQ", "LOCKQ"], lambda v: bool(v["LOCKQ"] or locking(v)))
     b.com("MATCH", ["EQ0N", "EQ1N", "EQ2N", "EQ3N"], lambda v: not (v["EQ0N"] or v["EQ1N"] or v["EQ2N"] or v["EQ3N"]))
     return b.build()
 
@@ -267,8 +275,8 @@ def build():
         for p, (num_, t) in DEV[c.parts[ref][0]]["pins"].items():
             if t in ("pwr", "gnd"):
                 continue
-            if p.startswith("NC") and t == "pas":
-                c.unused(ref, p)
+            if (p.startswith("NC") and t == "pas") or (p in netmap and netmap[p] is None):
+                c.unused(ref, p)                        # (None: an output fed back inside, its pin wired nowhere)
                 continue
             w(ref, p, netmap.get(p, p))
         return ref
@@ -341,7 +349,7 @@ def build():
             p = MAR(12 + t) if t < 20 else "ASID%d" % (t - 20) if t < 28 else "GND"
             w(x, "P%d" % j, p); w(x, "Q%d" % j, E(t) if t < 28 else "GND")
         w(x, "-P=Q", "EQ%dN" % k)
-    gal("LOCKG", "bus lock; TLB match", {"RESN": "-RES"})
+    gal("LOCKG", "bus lock; TLB match", {"RESN": "-RES", "LOCKQ": None})
     gal("FAULTA", "the access: misaligned, privilege, translated", {})
     gal("FAULTB", "faults before the bus; the bus cycle", {"V": E(E_V), "W": E(E_W), "X": E(E_X), "RESN": "-RES"})
     gal("FAULT2", "FAULT, its cause, STALL", {"ACKN": "-ACK", "WAITN": "-WAIT"})

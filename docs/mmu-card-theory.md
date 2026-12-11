@@ -227,11 +227,21 @@ reads. A further 74HCT138 decodes the `RSRC` codes this card serves:
 
 ## 9. The lock and the arbiter
 
-**The bus lock** (D51, D54): `SWAP` reads with `LOADW` and `LOCKREQ`, then
-writes with `STOREW`, and no DMA master may come between the two. GAL LOCKG
-registers **`LOCKED`** at the locked `LOADW`'s commit and clears it at the
-`STOREW`'s, or at a fault (a `SWAP` that faults is restarted whole). A
-74HC05 puts it on the backplane's open-drain **`-LOCK`**.
+**The bus lock** (D51, D54, D164): `SWAP` reads with `LOADW` and
+`LOCKREQ`, then writes with `STOREW`, and no DMA master may come between the
+two. GAL LOCKG's register **`LOCKQ`** (pin 17, wired nowhere: it is fed back
+inside) is set at the locked `LOADW`'s commit and cleared at the `STOREW`'s,
+or at a fault (a `SWAP` that faults is restarted whole). Its output
+**`LOCKED`** is `LOCKQ` or the locked `LOADW` itself (`MEM` = `LOADW` with
+`LOCKREQ`), combinationally, so the lock is already up while the read runs.
+A 74HC05 puts it on the backplane's open-drain **`-LOCK`**.
+
+> **Corrected 2026-12-11 (D164):** until then `LOCKED` was the register
+> itself, set at the read's commit: the same edge at which the arbiter
+> decides, so the arbiter still saw `-LOCK` high there, and a request that
+> came during the read could be granted between the read and the write. The
+> lock was not airtight at gate level; `p32uemu` already modelled it as it
+> is now.
 
 **The arbiter** (D50, D64), **GAL ARB**, clocked by `CLK`. Each slot from
 3 to 10, and the debug card's slot 0, has a radial pair, **`-BREQn`** in

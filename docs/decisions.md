@@ -1701,6 +1701,11 @@ Ken chose the console.
   next bus cycle on every path after it is its `STOREW`. The MMU / data card
   holds `-LOCK` from the locked read to the end of that store, or until
   either faults; while it is held the arbiter grants nothing.
+  - **Corrected 2026-12-11 (D164):** as first built it was not held at
+    the read's own commit edge. GAL LOCKG set the lock at that edge, the
+    edge at which the arbiter decides, so a request that came during the
+    read could be granted between the read and the write. Since D164
+    `-LOCK` is low from the locked read's start.
 - **`SWAP`'s read is the one locked cycle.** Nothing else in the ISA needs
   the lock.
 - **`STALL`** needs no microcode: the MMU / data card holds the sequencer
@@ -6733,3 +6738,69 @@ construction instead. GAL equations only; no part, board or zip changed.
   0 unconnected, 0 schematic differences. The GAL fuse files, the schematic
   and the order zip are made again.
 - **Timing:** 0 failing at every corner, as before (docs/timing.md).
+
+## D164 — The bus lock from the locked LOADW's start: `-LOCK` one edge early (2026-12-11; Ken: "Yes, close it")
+
+- **The gap** (found 2026-12-08 in the GAL equations; Ken then: "Leave it
+  for now"): GAL LOCKG set its register `LOCKED` on `CCLK` at the locked
+  `LOADW`'s commit, and GAL ARB decides on `CLK` at that same edge, so it
+  still saw `-LOCK` high there. A DMA request that came during the
+  `LOADW`'s microcycle was granted at its commit: between `SWAP`'s read and
+  its write, which D51 and D54 exist to prevent. Ken, 2026-12-11: "Have P32
+  close the bus lock gap on a branch, with a test?" — "Yes, close it".
+- **The two ways:** (a) `-LOCK` one edge early, made combinationally from a
+  `LOADW` with `LOCKREQ` in the pipeline register, or the lock register;
+  (b) the arbiter also refusing while `LOCKREQ` is up. **Chosen: (a).**
+  - (b) cannot be done in the GALs: ARB's eleven input pins and ten outputs
+    are all in use (nine requests, `-LOCK`, `-RES`; nine grants, `DMAOWN`),
+    and it would need `LOCKREQ` and the three `MEM` lines besides: a new
+    part or new wires.
+  - (a) fits in LOCKG as it is: its inputs already include `MEM0–2` and
+    `LOCKREQ`, and eight of its output pins were free. It also keeps the
+    rule on the bus, where every master sees it (the debug card listens to
+    `-LOCK`), not only inside the arbiter.
+- **The change, GAL LOCKG only:**
+  - **`LOCKQ`**, the register, on pin 17 (free until now, wired nowhere on
+    the board; a 22V10 feeds a register's output back inside, pin or no
+    pin): set at a locked `LOADW`'s commit, cleared at the `STOREW`'s or by
+    `FAULT`, as `LOCKED` was.
+  - **`LOCKED`** on pin 18, the pin already wired to the 74HC05:
+    combinational, `LOCKQ | (MEM = LOADW & LOCKREQ)`. `-LOCK` therefore goes
+    low while the locked `LOADW` runs, before its commit edge, and stays low
+    through `LOCKQ` to the `STOREW`'s commit.
+  - Every input and `MATCH` stay on their pins (held in `card_mmu.py`). No
+    part, no wire, no copper changes: only the fuse map
+    (`hardware/gal/mmu/LOCKG.jed`). Pin 17's name in the schematic (`NC17`)
+    and the unconnected pad's net name in the board file follow when the
+    card's KiCad files are next made again (not done on this branch: the
+    order zip stays as it is).
+- **What it does at each edge:** a request already up when the locked
+  `LOADW` begins is granted at that edge, as before (the `LOADW` then waits,
+  `STALL`, until the master lets go, and nothing new is granted meanwhile).
+  From then to the `STOREW`'s commit, nothing new is granted; the first edge
+  after that commit grants. Unlocked cycles are as before. A glitch on the
+  combinational term as `MEM` changes comes and goes just after an edge,
+  never at one, and only ever lets `-LOCK` up for a moment through its 1k
+  pull-up: the arbiter looks only at the next edge.
+- **Side effect:** a locked `LOADW` stretched by `-WAIT` is no longer
+  granted away in its middle (backlog item 1, the grant during a stretched
+  cycle, remains for every other cycle).
+- **The emulator:** `p32uemu -D` already decided at microcycle boundaries
+  with the lock set by the locked read itself, so it refused at the read's
+  end and granted at its start: the edges the card now has. Its comments
+  say so; no change in what it does.
+- **The test, at gate level:** `generators/sim_lock.py` runs
+  `lock_test.asm` (SWAPs and plain loads) on the CPU and MMU / data cards
+  as wired, with a DMA master on slot 0, and checks each grant against the
+  rule, tracked from the microcode's `MEM` and `LOCKREQ` and the commits
+  (never from `LOCKED` or `-LOCK`): a request during a locked `LOADW` is
+  granted 3 edges later, at the edge after the `STOREW`'s commit (4 of 4);
+  one pending before the `LOADW`, at its start edge, the `LOADW` waiting 2
+  clocks; one during a plain load, at the next edge. On the GAL as it was
+  the first case fails (granted at the `LOADW`'s commit edge, inside the
+  tenure); the other two pass on both.
+- **Timing** (docs/timing.md unchanged): 0 failing at every corner. The new
+  path, `LOCKREQ` from the CPU's pipeline register through LOCKG (10 ns),
+  the 74HC05 and `-LOCK` into ARB, arrives 67.5 ns into the bus clock at
+  worst case (37.2 ns typical): 273.8 ns to spare at 3 MHz worst case (was
+  292.3 ns from the register), 300.9 ns typical (was 312.0).

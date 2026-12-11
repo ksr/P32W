@@ -151,7 +151,10 @@ Address = rs1 + sext(imm). Misaligned halfword/word access → exception (D4).
 **`SWAP`** (D51) exchanges a register with an aligned word in memory
 as one indivisible operation: the read and the write are one bus
 tenure under `-LOCK` ([bus.md](bus.md)), so no DMA master (or,
-later, another processor) can come between them. It is the primitive for
+later, another processor) can come between them. (Corrected 2026-12-11,
+D164: the MMU / data card as first designed raised the lock one clock edge
+late, at the read's commit, where a DMA request could still be granted;
+`-LOCK` now holds from the read's start.) It is the primitive for
 locks: `SWAP` a 1 into the lock word; a 0 back means the lock was free and is
 now yours. Faults are taken as for a load and then a store of the same word
 (MISALIGNED, TLBMISS_R, then PROTECT if the page is read-only): the memory

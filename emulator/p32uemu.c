@@ -55,7 +55,8 @@
  *         sequencer holds the microcycle, so nothing else changes
  *   -D ADDR:PERIOD  a DMA master on the bus (D50), to test the bus lock
  *         (D51): every PERIOD microcycles it asks for the bus; the arbiter
- *         grants it at the next microcycle boundary unless -LOCK is held,
+ *         grants it at the next microcycle boundary unless -LOCK is held
+ *         (from a locked LOADW's start to its STOREW's commit, D164),
  *         and it adds 1 to the RAM word at physical ADDR (a read and a
  *         write: two bus clocks, which a CPU bus cycle waits for). At HALT
  *         it reports how many it added and the word's value. -Dnolock
@@ -836,6 +837,10 @@ static void cycle_body(unsigned long long limit)
         goto_internal(ISEQ_TRAP);
         return;
     }
+    /* The arbiter decides at the boundary that ends a microcycle (cycle() above), so -LOCK must already be
+     * held at the boundary that ends the locked read: it is, as on the MMU / data card since D164, where
+     * -LOCK comes from the locked LOADW itself while it runs, then from LOCKQ to its STOREW's commit. A
+     * request pending at the boundary that begins the read is still granted there (the read waits). */
     if (mem == MEM_LOADW && UF_LOCK(word))
         bus_locked = 1;                         /* LOCKREQ: -LOCK from this read ... */
     else if (mem == MEM_STOREW)

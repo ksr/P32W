@@ -278,6 +278,8 @@ drivers and their listeners (the bus page has every pin):
 
 **`-LOCK`** is for the CPU's `SWAP` instruction, which reads a word and writes it back as one step: while `-LOCK` is
 low the arbiter gives the bus to no one else, so no other master can come between the read and the write.
+(Corrected 2026-12-11, D164: as first designed, `-LOCK` went low only at the read's last clock edge, the edge at which
+the arbiter decides, so one request could still slip in there. It now goes low as the read begins.)
 
 **The lines with no pull-up** are those that one card drives totem-pole: `CLK`, `-CLK` and `-RES` from the CPU card,
 `XCLK` and `-XCLKEN` from the debug card. What holds them when that card is out:
