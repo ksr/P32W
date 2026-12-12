@@ -167,9 +167,18 @@ a description only.
 
   | Clock, waits | Cycles | Cycles / instruction | Speed |
   |---|---|---|---|
-  | 3 MHz, 0 | 22,427,463 | 3.18 | 0.94 MIPS |
-  | 5 MHz, 1 on every bus cycle | 32,868,985 | 4.66 | **1.07 MIPS** (+14%) |
-  | 5 MHz, 0 (translation moved earlier) | 22,427,463 | 3.18 | 1.57 MIPS (+67%) |
+  | 3 MHz, 0 | 20,368,341 | 3.17 | 0.95 MIPS |
+  | 5 MHz, 1 on every bus cycle | 29,815,731 | 4.64 | **1.08 MIPS** (+14%) |
+  | 5 MHz, 0 (translation moved earlier) | 20,368,341 | 3.17 | 1.58 MIPS (+67%) |
+
+  *Measured again 2026-12-11* (main a4b34b9, the same run: booted, root
+  logged in, `halt`): 6,429,310 instructions, 9% fewer than in October
+  (the software has changed since), 20,368,341 cycles with no wait state
+  and 29,815,731 with one on every bus cycle (46% of all cycles are bus
+  cycles). The table shows this run; the October run's figures were
+  22,427,463 and 32,868,985 cycles for 7,049,876 instructions (3.18 and
+  4.66 cycles an instruction: 0.94, 1.07 and 1.57 MIPS). The timing and
+  parts changes since (D157–D164) leave the cycle counts as they were.
 
   (With the address adder and the D59 instructions: 7,049,876 instructions;
   47% of all microcycles are bus cycles. Before them the run was 7,490,575

@@ -441,9 +441,14 @@ instructions; 47% of all microcycles are bus cycles):
 
 | Clock, waits | Cycles | Cycles / instruction | Speed |
 |---|---|---|---|
-| 3 MHz, 0 | 22,427,463 | 3.18 | 0.94 MIPS |
-| 5 MHz, 1 on every bus cycle | 32,868,985 | 4.66 | **1.07 MIPS** |
-| 5 MHz, 0 (translation earlier) | 22,427,463 | 3.18 | 1.57 MIPS (+47%) |
+| 3 MHz, 0 | 20,368,341 | 3.17 | 0.95 MIPS |
+| 5 MHz, 1 on every bus cycle | 29,815,731 | 4.64 | **1.08 MIPS** |
+| 5 MHz, 0 (translation earlier) | 20,368,341 | 3.17 | 1.58 MIPS (+46%) |
+
+*Measured again 2026-12-11* (main a4b34b9, the same run): 6,429,310
+instructions (the software has changed since October); bus cycles are 46%
+of all cycles. The October figures were 22,427,463 and 32,868,985 cycles
+for 7,049,876 instructions (0.94, 1.07 and 1.57 MIPS).
 
 **Moving the address translation earlier**, into the microcycle that loads
 MAR, removes the wait state and is worth another 47%. It changes the MMU /

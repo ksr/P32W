@@ -207,16 +207,24 @@ Every instruction (from `p32ucode.py --stats`): ALU and immediate ops 3,
 |---|---|---|---|---|---|
 | one internal bus | 47,030,356 | 6.28 | 0.48 MIPS | 0.65 MIPS | 0.80 MIPS |
 | three buses | 26,738,361 | 3.57 | 0.84 MIPS | 1.00 MIPS | 1.40 MIPS |
-| **three buses, the address adder and the D59 instructions** | **22,427,463** | **3.18** (7,049,876 instructions) | **0.94 MIPS** | **1.07 MIPS** | **1.57 MIPS** |
+| three buses, the address adder and the D59 instructions | 22,427,463 | 3.18 (7,049,876 instructions) | 0.94 MIPS | 1.07 MIPS | 1.57 MIPS |
+| **the same, measured again 2026-12-11 (main a4b34b9)** | **20,368,341** | **3.17** (6,429,310 instructions) | **0.95 MIPS** | **1.08 MIPS** | **1.58 MIPS** |
 
 The three-bus datapath does the same work in 57% of the cycles (1.76× at
 the same clock); the address adder and the D59 instructions take another
 16% off (the same boot in 84% of the cycles, 6% fewer instructions: 2.10×
 the single bus in all). MIPS here counts the instructions each version ran;
-for the same work the last row is 1.19× the one above it.
+for the same work the third row is 1.19× the one above it.
+
+*Measured again 2026-12-11* (the last row): the boot now runs 6,429,310
+instructions, 9% fewer than in October, because the software has changed;
+the cycles an instruction and the speeds are as they were (3.17 against
+3.18). The timing and parts changes since (D157–D164) did not change a
+cycle count; one wait state on every bus cycle gives 29,815,731 cycles.
 
 With loads and stores shorter, bus cycles are now **47%** of all cycles
-(one wait state on each adds 10.4 million), so memory and translation fast
+(one wait state on each adds 10.4 million; 46% and 9.4 million in the run
+of 2026-12-11), so memory and translation fast
 enough for 5 MHz without a wait state is the next lever.
 
 ## 5. Precise exceptions
