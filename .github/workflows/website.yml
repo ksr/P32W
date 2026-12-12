@@ -6,6 +6,7 @@
 #   unset / anything but "true"  build only - every push still proves the site builds; nothing is published
 #   "true"                        build and deploy (needs Settings -> Pages -> Source: GitHub Actions)
 # Run it by hand: Actions -> website -> Run workflow.
+# (2026-12-11: pushes started no run after the repository was made again; committed again so GitHub rereads the trigger.)
 name: website
 
 on:
