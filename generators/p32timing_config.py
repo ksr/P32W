@@ -12,6 +12,7 @@ READ_SETUP = 140.0
 
 OSC_3MHZ = 1e3 / 24.0          # the CPU card's 24 MHz: a 3 MHz microcycle
 OSC_4MHZ = 1e3 / 32.0          # its 32 MHz, with the clock jumper fitted (D74): 4 MHz
+OSC_5MHZ = 1e3 / 40.0          # explore/5mhz: a 40 MHz oscillator, a 5 MHz microcycle
 
 MACHINE_EXC = [
     # the debug card's capture SRAMs are read back, and its trigger RAMs set
@@ -151,6 +152,14 @@ RUNS = [
     # (worst case is 3 MHz, above), so only the typical corner is timed
     dict(name="the machine at 4 MHz (the clock jumper)", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_4MHZ, phases=8, corners=["typ"],
+         gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
+         virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
+         exceptions=MACHINE_EXC,
+         modes=["read", "write", "internal"],
+         launch_only={"cpu/U3": ([0], "GAL PANEL: the front panel's state changes at a commit, or with a button")}),
+    # explore/5mhz: the machine at 5 MHz, both corners (milestone 0: what fails as it stands)
+    dict(name="the machine at 5 MHz", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
+         root="cpu/OSC", period=OSC_5MHZ, phases=8,
          gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
          virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
          exceptions=MACHINE_EXC,
