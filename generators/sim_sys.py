@@ -520,12 +520,15 @@ class SystemSim(sim_cpu.CPU):
             self.stop("EXCEPTION: no handler (VBR = 0) at pc %08X" % (self.pc() - 4), 255)
         if self.iocard and pre == 7 and self.v("STALL") and not self.v("RESET"):
             self.cycles += 1                            # a wait state (-WAIT: STALL holds the microcycle)
+        elif pre == 7 and self.v("STALL") and not self.v("RESET") and (s.val.get("TW") or s.val.get("MMU.TW")):
+            self.cycles += 1                            # D166's translation wait (counted by p32uemu too)
         if self.iocard and pre == 7 and not self.v("STALL") and self.v("HOLD") and self.v("WAITHOLD") \
                 and not self.v("RESET"):
             self.cycles += 1                            # WAIT holds its microcycle (p32uemu -C)
             if self.timctl and not s.state.get(self.timctl, {}).get("EN"):
                 self.stop("STOP: WAIT with no possible wake-up", 255)
         self.osc_ticks += 1
+        tw = pre == 7 and (s.val.get("TW") or s.val.get("MMU.TW"))   # (D166's wait, in this microcycle)
         self.hook(pre)
         s._force(self.osc, 1)
         s.settle()
@@ -537,6 +540,8 @@ class SystemSim(sim_cpu.CPU):
             self.ps2_clock()                            # (every bus clock, a wait state's too: the ATmega's own time)
         if commit:
             self.after_commit(running)
+        elif pre == 7 and tw and not self.v("RESET"):
+            self.arm_bus()                              # (the microcycle after D166's wait: its bus cycle starts now)
         if self.pending_trace and self.phase() == 3:
             self.pending_trace = False
             if self.trace:
@@ -636,10 +641,15 @@ class SystemSim(sim_cpu.CPU):
         if self.iocard:
             s._poke.update(self.devs)                   # (the devices' state may have moved: input, the network)
         self.irq(lib.bm_ipend())
+        self.arm_bus()
+
+    def arm_bus(self):
+        """The bus cycle the MMU / data card runs in this microcycle, answered once. Also after the microcycle
+        D166's translation wait held (TW, no strobes out): its bus cycle starts in the next one."""
+        s, lib = self.sim, self.lib
         self.bus_d, self.bus_ack, self.bus_a = None, 0, None
         s._poke.add("BUS")
         s.settle()
-        # the bus cycle the MMU / data card runs in this microcycle, answered once
         g = self.sim.val.get
         a = sum((g("A%d" % i) or 0) << i for i in range(2, 32))
         be = sum((g("BE%d" % i) or 0) << i for i in range(4))
