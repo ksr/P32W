@@ -183,3 +183,15 @@ on a4b34b9's software (the sessions as recorded, on p32uemu):
 In user programs that compute (sessions 7 and 12) A costs 14-16% and B about 1%. **Ken, 2026-12-14:
 "Option B, and yes, use the J3 spares."** So milestone 3 is option B, with the base's six TLB-index
 bits on J3's spare pins C25-C30 (they join slots 0, 1 and 2 already, D99; no backplane change).
+
+## Every GAL the -7 grade (2026-12-14)
+
+Ken: "use the -7 GALs in the 5 MHz design". The parts check that day found
+the ATF22V10C-10PU out of stock at Digi-Key (34 weeks) and the
+ATF22V10C-7PX in stock (185, $2.99). The -7PX has the same DIP-24 package
+and pinout; tPD is 7.5 ns (10), tCO 5.5 (6.5), tSU 3.5 (4.5), and the same
+supply current (about 85 mA each). So every GAL on every card is now the
+-7PX, not just CKSEL. Timing at 5 MHz, worst case: 863 failing endpoints
+(906 with the -10s), the worst -111 ns; the typical corner is still 56. At
+3 and 4 MHz nothing fails. Hold times are no worse checked than before:
+neither grade's datasheet gives a minimum delay.
