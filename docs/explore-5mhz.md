@@ -195,3 +195,29 @@ supply current (about 85 mA each). So every GAL on every card is now the
 (906 with the -10s), the worst -111 ns; the typical corner is still 56. At
 3 and 4 MHz nothing fails. Hold times are no worse checked than before:
 neither grade's datasheet gives a minimum delay.
+
+## Option B timed (2026-12-14)
+
+With the base on J3, the TLB entry register and GAL XLAT in (98f9a38), and
+one new exception (a TLB write's index is TLBHI's alone: in the TLBWP cycle
+XLAT selects it whatever its other inputs do, so nothing else reaches the
+TLB's address while -WE is low):
+
+| | 3 MHz | 4 MHz | 5 MHz worst case | 5 MHz typical |
+|---|---|---|---|---|
+| before option B (-7 GALs) | 0 | 0 | 863 | 56 |
+| option B | 0 | 0 | 906 | 56 |
+
+- **Gone (16):** the disk card's read latches, whose worst path was the
+  TLB looked up within the cycle (ISFETCH → the TLB → the physical
+  address → the disk card's decode). The physical address now comes from
+  the entry register, loaded a cycle earlier: that is what option B is for.
+- **New (59):** the entry register's inputs (U132-U138), worst -80.5 ns,
+  every one of them through the abort: a late -ACK → FAULT → ABORT_N →
+  MARPC (gated by the abort on the CPU card) → XLAT's select → the index →
+  the TLB → the register. If the index moved that late at the edge, the
+  register could take a mixture of two entries, so these are real, not
+  false paths. They are the abort class, like most of the 863: milestone 2
+  (the bus error a cycle later) takes -ACK out of the abort, and these go
+  with it. Nothing else into the register fails; what margin it has
+  without the abort shows only once the abort is fixed.

@@ -80,6 +80,12 @@ MACHINE_EXC = [
     # file (CAUSE), not to the MAR: the MAR takes R only in a swap's LOADW
     Exc(None, "an acknowledge's vector goes to CAUSE in the register file, never to the MAR", mode="read",
         thru=["disk/VHIT"], tofn=["MAR bits*"]),
+    # (D166, explore/5mhz) the TLB is written only in the cycle after TLBW (TLBWP: its -WE), and in that cycle GAL
+    # XLAT selects TLBHI for the index and TLBHI8 for the half whatever its other inputs do: the index mux's other
+    # sources and XLAT's other inputs never reach the TLB's address while it is written
+    Exc(None, "a TLB write's index is TLBHI's alone (XLAT selects it while TLBWP, D166)", clock=["mmu/TLBWE_N"],
+        thru=["MARPC", "RDST[0-9]", "BASE*", "mmu/SPC*", "mmu/MAR[0-9]*", "mmu/XMATCH", "mmu/TW", "mmu/MATCH",
+              "mmu/ISFETCH", "mmu/ERHALF", "mmu/BUSK", "mmu/XL", "STALL", "mmu/STALL"]),
     # the ALU's result latches: clocked by the FPGA after an ALUGO commit, read
     # (RSRC = ALU) in a later microword, never the one that started it
     Exc(1, "the ALU's result: read in a later microcycle than ALUGO's (D21)", frmfn=["ALU result*"]),
