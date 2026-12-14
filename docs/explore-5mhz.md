@@ -110,3 +110,14 @@ to be checked on every path by `p32ucode`'s rules), `p32uemu`'s model of the abo
 analysis (the `-ACK` paths then end at the flag). No ISA change, no new card, no bus or
 connector change. The kernel's probe (`trap.c`, `epc += 4` on a probing bus error) relies on EPC
 being the faulting load's, which this keeps.
+
+## The PC counters in 74F (2026-12-14; Ken: "Yes, design them")
+
+`card_cpu.py` (the PC, 8 chips) and `card_mmu.py` (the shadow PC, 8 chips) now use the 74F161, as the
+MAR already did. Pin for pin with the 74HCT161, so no re-route. Timed again: 5 MHz worst case has **906
+failing** (from 920); typical is unchanged (56). **No failing path runs through a counter's carry (RCO) any
+more**: the carry chain (38 endpoints, -109 ns) is gone. What still fails at the counters comes from
+elsewhere: their `-LOAD` and `ENP` through the abort (`-ACK`, `FAULT`, `ABORT_N`: milestone 2, -78 and
+-68 ns), and the PC's data inputs from the address adder's 74F283 carry chain in an internal cycle
+(-17.2 ns: the adder class). Supply: the 74F161 is about 37 mA typical, 55 mA maximum (`p32power.py`),
+against well under 1 mA for the 74HCT161, so about +0.6 A typical, +0.9 A maximum for 16 chips.

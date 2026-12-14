@@ -298,7 +298,7 @@ def build():
                 w(x, "%dA" % ch, "GND"); w(x, "%dB" % ch, "GND"); c.unused(x, "%dY" % ch)
     for name, din, ld, inc, out in (("MAR", "MARIN", "MARLDN", "MARINC", "MAR"), ("shadow PC", "LR", "SPCLDN", "PCINC", "SPC")):
         for k in range(8):
-            x = U("74F161" if name == "MAR" else "74HCT161", "%s bits %d-%d" % (name, 4 * k + 2, 4 * k + 5), "%s%d" % (out.lower(), k))
+            x = U("74F161", "%s bits %d-%d" % (name, 4 * k + 2, 4 * k + 5), "%s%d" % (out.lower(), k))
             w(x, "CLK", "CCLK"); w(x, "-CLR", "VCC"); w(x, "-LOAD", ld); w(x, "ENP", inc)
             w(x, "ENT", "VCC" if k == 0 else "%sC%d" % (out, k))   # (the synchronous cascade: D71)
             if k < 7:

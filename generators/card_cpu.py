@@ -780,7 +780,7 @@ def build():
 
     # ---- PC (bits 31:2) and onto A
     for k in range(8):
-        x = U("74HCT161", "PC bits %d-%d" % (4 * k + 2, 4 * k + 5), "pc%d" % k)
+        x = U("74F161", "PC bits %d-%d" % (4 * k + 2, 4 * k + 5), "pc%d" % k)
         w(x, "CLK", "CCLK"); w(x, "-CLR", "VCC"); w(x, "-LOAD", "LOADPC_N"); w(x, "ENP", "PCINC")
         w(x, "ENT", "VCC" if k == 0 else "PCC%d" % k)          # (the synchronous cascade: the carry chain
                                                                # settles from the count, PCINC only enables: D71)
