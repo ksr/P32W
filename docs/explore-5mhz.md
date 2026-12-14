@@ -34,3 +34,28 @@ control store in SRAM loaded from the flash at reset (CPU card); the ALU's divis
 made faster (sequencer or FPGA); a 40 MHz oscillator with the I/O card's timer dividing by 5 (CPU
 and I/O cards' GALs); and now the PC counters in 74F. The debug card is checked by its own run; the
 front panel (design/front-panel) is noted, not changed.
+
+## Milestone 1: the decode tables (2026-12-14): no change needed
+
+The plan carried "the decode table latched with IR" over from `docs/speed.md` §1, which was written
+before every path was timed (D157). Measured now, at 5 MHz worst case, **no failing path starts at the
+IR**: of the 920 failing endpoints, 822 are launched by the pipeline register (`cpu/U14`, the `MEM`
+field), 40 by the register-write address latch (`cpu/U48`), 6 by the PC and shadow-PC counters, and
+the rest by the clocks. The IR (4 × 74ABT377) launches none, so neither decode table (`decop`,
+`deccr`, SST39SF010A) is on the worst path to any endpoint.
+
+The two kinds of path through the tables, and why they fit:
+
+- **A load's or a store's size and sign** (`SIZE0`, `SIZE1`, `SIGNED`) reach the byte enables and the
+  bus. They already have two cycles: the microcode starts no load, store or swap in the step after a
+  fetch, which `p32timing_config.py`'s `_no_access_after_fetch` checks at every run. Latching the
+  table with the IR would give them nothing more.
+- **The decode trap** in step 1, taken by hand from `p32delays.py` because a worse path to the
+  pipeline register hides it in the failing list: CCLK, the IR 7.3 ns, the opcode table 55 ns,
+  GAL DECODE 10 ns (`DECTRAP`), GAL EVENTS 10 ns, GAL NEXT 10 ns, the control store 55 ns, the pipeline
+  register's set-up 2.5 ns: **about 150 ns of the 200 ns cycle**, about 50 ns in hand. With the control store
+  in SRAM (milestone 4) the store's 55 ns becomes 15 ns. Once the paths in front of it are cured, the
+  analysis will show this path itself, and that will replace the estimate.
+
+So milestone 1 costs no chip. The work starts with milestone 2, the bus error a cycle later,
+which takes the round trip (158 endpoints, -123.5 ns) out of the microaddress.
