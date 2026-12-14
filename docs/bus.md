@@ -15,14 +15,14 @@ alternate supply pins down its middle. Active-low signals have a leading
 dash; `-ACK`, `-WAIT`, `-LOCK`
 and `-IRQn` are open-drain with backplane pull-ups. Spare pins on J1 and J2
 are bused to every slot (D68); J3's eight (B28, B30, C25–C30) join slots 0, 1
-and 2, as the local link does (D99): spare private lines. The backplane
+and 2, as the local link does (D99): spare private lines, now all used (D102, D166). The backplane
 itself: [backplane.md](backplane.md).
 
 The backplane does **not** carry the CPU's microcode fields: only
 physical memory cycles, so any card can be a bus master (DMA), any
 number of memory cards can answer, and a slow card can stretch a cycle.
 
-**Pins (per card):** 171 signal, 32 VCC, 60 GND, 25 spare (of 288).
+**Pins (per card):** 177 signal, 32 VCC, 60 GND, 19 spare (of 288).
 
 ## The bus cycle
 
@@ -226,12 +226,12 @@ card works in any slot; the slot only sets its bus-request priority.
 | 22 | LR19 | PCINC | CRSEL2 |
 | 23 | LR20 | GND | SUPER |
 | 24 | LR21 | MARPC | TLBW |
-| 25 | LR22 | GND | SPARE_J3C25 |
-| 26 | LR23 | MARINC | SPARE_J3C26 |
-| 27 | LR24 | GND | SPARE_J3C27 |
-| 28 | LR25 | -CPUIN | SPARE_J3C28 |
-| 29 | LR26 | GND | SPARE_J3C29 |
-| 30 | LR27 | -MMUIN | SPARE_J3C30 |
+| 25 | LR22 | GND | BASE12 |
+| 26 | LR23 | MARINC | BASE13 |
+| 27 | LR24 | GND | BASE14 |
+| 28 | LR25 | -CPUIN | BASE15 |
+| 29 | LR26 | GND | BASE16 |
+| 30 | LR27 | -MMUIN | BASE17 |
 | 31 | GND | GND | GND |
 | 32 | GND | GND | GND |
 
@@ -407,6 +407,12 @@ card works in any slot; the slot only sets its bus-request priority.
 | `PCINC` | J3 B22 | slots 0–2 only | CPU | MMU/data | the PC's +4 and MAR <- PC: the MMU / data card keeps a shadow PC (it loads from R with the PC and counts with it), so the next fetch's address needs no R cycle |
 | `MARPC` | J3 B24 | slots 0–2 only | CPU | MMU/data | the PC's +4 and MAR <- PC: the MMU / data card keeps a shadow PC (it loads from R with the PC and counts with it), so the next fetch's address needs no R cycle |
 | `MARINC` | J3 B26 | slots 0–2 only | CPU | MMU/data | MAR += 4 (MAR is a counter): LI32's value word, then the next fetch (D59) |
+| `BASE12` | J3 C25 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
+| `BASE13` | J3 C26 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
+| `BASE14` | J3 C27 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
+| `BASE15` | J3 C28 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
+| `BASE16` | J3 C29 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
+| `BASE17` | J3 C30 | slots 0–2 only | CPU | MMU/data | the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card looks the TLB up by them as MAR loads from R, a guess checked at the access (D166) |
 | `CCLK` | J3 B20 | slots 0–2 only | CPU | MMU/data | the CPU's clock: CLK's cycles in which the CPU commits (none while STALL, halted or between steps) |
 | `-CPUIN` | J3 B28 | slots 0–2 only | the CPU card: the pin tied to its ground | the debug card (slot 0) | low: a CPU card is in slot 1 (D102). While it is low the debug card drives nothing alone: no CLK, no -RES, none of its groups |
 | `-MMUIN` | J3 B30 | slots 0–2 only | the MMU / data card: the pin tied to its ground | the debug card (slot 0) | low: an MMU / data card is in slot 2 (D102). While it is low the debug card alone leaves that card's lines to it: D, the bus cycle's lines and the grants |

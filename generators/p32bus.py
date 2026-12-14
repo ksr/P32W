@@ -127,6 +127,9 @@ sig(["PCINC", "MARPC"], "local", "CPU", "MMU/data",
     "and counts with it), so the next fetch's address needs no R cycle")
 sig(["MARINC"], "local", "CPU", "MMU/data",
     "MAR += 4 (MAR is a counter): LI32's value word, then the next fetch (D59)")
+sig(group("BASE", 6, 12), "local", "CPU", "MMU/data",
+    "the base's page bits 17:12 (A, the register an address is formed from, or the PC): the MMU / data card "
+    "looks the TLB up by them as MAR loads from R, a guess checked at the access (D166)")
 sig(["CCLK"], "local", "CPU", "MMU/data",
     "the CPU's clock: CLK's cycles in which the CPU commits (none while STALL, halted or between steps)")
 # J3: who is in (D102). Each card ties its own line to its ground; the debug card pulls both up (10k).
@@ -153,7 +156,8 @@ ASSIGN = {
     ("J2", "B"): [],
     ("J3", "A"): group("LR", 28),
     ("J3", "C"): group("LR", 4, 28) + group("RSRC", 4) + group("RDST", 3) + group("MEM", 3) +
-                 ["SIZE0", "SIZE1", "SIGNED"] + group("CRSEL", 3) + ["SUPER", "TLBW"],
+                 ["SIZE0", "SIZE1", "SIGNED"] + group("CRSEL", 3) + ["SUPER", "TLBW"] +
+                 group("BASE", 6, 12),                                   # C25-C30 (D166, J3's last spares)
     ("J3", "B"): ["FAULT"] + group("FC", 4) + ["-WSTB", "STALL", "LOCKREQ", "CCLK", "PCINC", "MARPC", "MARINC",
                   "-CPUIN", "-MMUIN"],                                    # even B4-B30 (D102: B28, B30)
 }
@@ -383,7 +387,7 @@ def doc(path):
          "dash; `-ACK`, `-WAIT`, `-LOCK`",
          "and `-IRQn` are open-drain with backplane pull-ups. Spare pins on J1 and J2",
          "are bused to every slot (D68); J3's eight (B28, B30, C25–C30) join slots 0, 1",
-         "and 2, as the local link does (D99): spare private lines. The backplane",
+         "and 2, as the local link does (D99): spare private lines, now all used (D102, D166). The backplane",
          "itself: [backplane.md](backplane.md).", "",
          "The backplane does **not** carry the CPU's microcode fields: only",
          "physical memory cycles, so any card can be a bus master (DMA), any",

@@ -109,14 +109,18 @@ def gal_faulta():
 
 def gal_faultb():
     """The faults found before the bus (translate()), whether TLBHI takes
-    the fault, and whether the bus cycle runs."""
-    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "MATCH", "V", "W", "X"]
+    the fault, and whether the bus cycle runs. MATCH is XLAT's XMATCH: the
+    TLB entry register's tag, ASID and half against MAR (D166); V, W, X are
+    the register's. While TW (the register is being loaded from MAR, a
+    cycle's wait) nothing is decided: no fault, no bus cycle."""
+    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "MATCH", "V", "W", "X", "TW"]
     b = GB("FAULTB", "faults before the bus; the bus cycle").inp(*deps).inp("BUSK", "RESN")
+    oc = lambda v: (0, 0) if v["TW"] else outcome(v)
     for i in range(4):
-        b.com("C%d" % i, deps, lambda v, i=i: outcome(v)[0] >> i & 1)
-    b.com("PRE", deps, lambda v: outcome(v)[0] != 0)
-    b.com("TLBF", deps, lambda v: outcome(v)[1])
-    b.com("BUSCYC", deps + ["BUSK", "RESN"], lambda v: v["RESN"] and v["BUSK"] and outcome(v)[0] == 0)
+        b.com("C%d" % i, deps, lambda v, i=i: oc(v)[0] >> i & 1)
+    b.com("PRE", deps, lambda v: oc(v)[0] != 0)
+    b.com("TLBF", deps, lambda v: oc(v)[1])
+    b.com("BUSCYC", deps + ["BUSK", "RESN"], lambda v: v["RESN"] and v["BUSK"] and not v["TW"] and oc(v)[0] == 0)
     return b.build()
 
 def check_faults():
@@ -135,7 +139,7 @@ def gal_fault2():
     BEF selects BADADDR's source (the physical address for a bus error);
     STALL: the cycle waits (-WAIT) or a DMA master has the bus."""
     b = GB("FAULT2", "FAULT, its cause, STALL").inp("PRE", "C0", "C1", "C2", "C3", "BUSCYC", "ACKN", *MM)
-    b.inp("WAITN", "DMAOWN")
+    b.inp("WAITN", "DMAOWN", "TW")
     iack = lambda v: num(v, MM) == MEM["IACK"]
     berr = lambda v: not v["PRE"] and v["BUSCYC"] and not iack(v) and v["ACKN"]
     deps = ["PRE", "BUSCYC", "ACKN"] + MM
@@ -144,7 +148,8 @@ def gal_fault2():
     for i in range(4):
         b.com("FC%d" % i, deps + ["C%d" % i],
               lambda v, i=i: v["C%d" % i] if v["PRE"] else (CAUSES["BUSERROR"] >> i & 1 if berr(v) else 0))
-    b.com("STALL", ["BUSCYC", "WAITN", "DMAOWN"], lambda v: v["BUSCYC"] and (not v["WAITN"] or v["DMAOWN"]))
+    b.com("STALL", ["BUSCYC", "WAITN", "DMAOWN", "TW"],
+          lambda v: v["TW"] or (v["BUSCYC"] and (not v["WAITN"] or v["DMAOWN"])))     # (TW: D166)
     return b.build()
 
 def byte_enables(v):
@@ -218,6 +223,62 @@ def gal_lock():
     b.com("MATCH", ["EQ0N", "EQ1N", "EQ2N", "EQ3N"], lambda v: not (v["EQ0N"] or v["EQ1N"] or v["EQ2N"] or v["EQ3N"]))
     return b.build()
 
+def gal_xlat():
+    """The TLB entry register (D166): which index the TLB is looked up by (XS:
+    0 TLBHI for TLBW's write, 1 the shadow PC, 2 the base's page bits from J3,
+    3 MAR), which half (TA6), whether the register (7 x 74ABT377, on CLK)
+    loads, and the wait. Loaded, when the cycle commits (no STALL): from the
+    shadow PC with MARPC (the I half), from the base when MAR or PC and MAR
+    take R (the D half, the I half), from MAR in a cycle without the bus (the
+    half it holds; the I half if the PC takes MAR: its fetch is next). A user
+    access (XL) whose MAR the register does not hold (XMATCH: the tag and ASID
+    compared by the 74F521s, its half, valid) waits a cycle (TW, STALL) while
+    the TLB is indexed by MAR; TWQ, the cycle after, decides it (a TLB miss is
+    then a miss). The register is invalid after the cycle TLBW writes the TLB
+    in (TLBWP). Its index and load follow each CLK, also while the CPU is held
+    (the front panel, the debug card): the compare keeps every access to the
+    register's page, so a load then costs only another wait."""
+    b = GB("XLAT", "the TLB entry register: index, half, load, wait (D166)", clock="CLK", reset="RESN")
+    b.inp(*RD).inp("MARPC", "TLBWP", "MATCH", "XL", "BUSK", "ISFETCH", "TLBHI8", "ERHALF", "STALL")
+    rd = lambda v: num(v, RD)
+    fromr = lambda v: rd(v) in (RDST["MAR"], RDST["PCMAR"])
+    # (the outputs build on each other through their pins: XMATCH into TW, TW into the index, the half and the
+    # load, ERLDN into ERVALID; each equation then fits its pin. TW itself is late in any case, after the compare.)
+    b.com("XMATCH", ["MATCH", "ERVALID", "ERHALF", "ISFETCH"],
+          lambda v: bool(v["MATCH"] and v["ERVALID"] and v["ERHALF"] == v["ISFETCH"]))
+    TWD = ["XL", "BUSK", "XMATCH", "TWQ"]
+    b.com("TW", TWD, lambda v: bool(v["XL"] and v["BUSK"] and not v["XMATCH"] and not v["TWQ"]))
+    SD = ["TLBWP", "TW", "MARPC"] + RD
+    def sel(v):
+        if v["TLBWP"]:
+            return 0
+        if v["TW"]:
+            return 3
+        return 1 if v["MARPC"] else 2 if fromr(v) else 3
+    def load(v):
+        if v["TLBWP"]:
+            return 0
+        if v["TW"]:
+            return 1
+        return bool((v["MARPC"] or fromr(v) or not v["BUSK"]) and not v["STALL"])
+    def half(v):
+        if v["TLBWP"]:
+            return v["TLBHI8"]
+        if v["TW"]:
+            return v["ISFETCH"]
+        if v["MARPC"] or rd(v) in (RDST["PCMAR"], RDST["PC"]):
+            return 1
+        if rd(v) == RDST["MAR"]:
+            return 0
+        return v["ERHALF"]
+    b.com("XS0", SD, lambda v: sel(v) & 1)
+    b.com("XS1", SD, lambda v: sel(v) >> 1)
+    b.com("ERLDN", SD + ["BUSK", "STALL"], lambda v: not load(v))
+    b.com("TA6", SD + ["TLBHI8", "ISFETCH", "ERHALF"], half)
+    b.reg("TWQ", ["TW"], lambda v: v["TW"])
+    b.reg("ERVALID", ["TLBWP", "ERLDN", "ERVALID"], lambda v: 0 if v["TLBWP"] else 1 if not v["ERLDN"] else v["ERVALID"])
+    return b.build()
+
 SLOTS = [0] + list(range(3, 11))            # the requesters: the debug slot (D64) and slots 3-10
 def priority(s):
     """Higher wins: slot 0 (the debug card) first, then the higher slot."""
@@ -249,7 +310,7 @@ def gal_arb():
 def gals():
     check_faults()
     return {"MMUCTL": gal_mmuctl(), "FAULTA": gal_faulta(), "FAULTB": gal_faultb(), "FAULT2": gal_fault2(), "STROBE": gal_strobe(),
-            "STEER": gal_steer(), "LOCKG": gal_lock(), "ARB": gal_arb()}
+            "STEER": gal_steer(), "LOCKG": gal_lock(), "ARB": gal_arb(), "XLAT": gal_xlat()}
 
 # ---------------------------------------------------------------- the netlist
 # TLB entry bits in its seven SRAMs: 0-19 VPN (TLBHI 31:12), 20-27 ASID, 28-47 PFN (TLBLO 31:12), 48 V, 49 W, 50 X
@@ -284,6 +345,7 @@ def build():
     MAR = lambda i: "MAR%d" % i
     D = lambda i: "D%d" % i
     E = lambda i: "E%d" % i
+    ER = lambda i: "ER%d" % i                   # (the TLB entry register's copy of entry bit i: D166)
 
     # ---- MAR (bits 31:2 count by 4; 1:0 in MMUCTL) and the shadow PC
     gal("MMUCTL", "MAR control, TLB write pending", {"RESN": "-RES", "CRHWWN": "CRHWW_N"})
@@ -313,17 +375,16 @@ def build():
                     w(x, dp, "GND"); c.unused(x, qp)
 
     # ---- the TLB: index, seven SRAMs, the late write, the comparators
+    # the TLB's index (D166): TLBHI (TLBW's write), the shadow PC, the base (J3), MAR; the third 74F153 is U131
+    def index_mux(x, bits):
+        w(x, "S0", "XS0"); w(x, "S1", "XS1"); w(x, "-1E", "GND"); w(x, "-2E", "GND")
+        for h, j in zip((1, 2), bits):
+            for i, src in enumerate(("TLBHI%d", "SPC%d", "BASE%d", "MAR%d")):
+                w(x, "%dI%d" % (h, i), src % (12 + j))
+            w(x, "%dY" % h, "TA%d" % j)
     for m in range(2):
-        x = U("74ACT157", "TLB index: lookup or TLBW")
-        w(x, "S", "TLBWP"); w(x, "-E", "GND")
-        for ch in range(1, 5):
-            j = 4 * m + ch - 1
-            if j < 6:
-                w(x, "%dA" % ch, MAR(12 + j)); w(x, "%dB" % ch, "TLBHI%d" % (12 + j)); w(x, "%dY" % ch, "TA%d" % j)
-            elif j == 6:
-                w(x, "%dA" % ch, "ISFETCH"); w(x, "%dB" % ch, "TLBHI8"); w(x, "%dY" % ch, "TA6")
-            else:
-                w(x, "%dA" % ch, "GND"); w(x, "%dB" % ch, "GND"); c.unused(x, "%dY" % ch)
+        index_mux(U("74F153", "TLB index bits %d-%d: TLBHI, the shadow PC, the base, MAR (D166)" % (2 * m, 2 * m + 1)),
+                  (2 * m, 2 * m + 1))
     src = {}
     for j in range(20):
         src[E_VPN + j] = "TLBHI%d" % (12 + j)
@@ -347,11 +408,12 @@ def build():
         for j in range(8):
             t = 8 * k + j
             p = MAR(12 + t) if t < 20 else "ASID%d" % (t - 20) if t < 28 else "GND"
-            w(x, "P%d" % j, p); w(x, "Q%d" % j, E(t) if t < 28 else "GND")
+            w(x, "P%d" % j, p); w(x, "Q%d" % j, ER(t) if t < 28 else "GND")     # (the entry register: D166)
         w(x, "-P=Q", "EQ%dN" % k)
     gal("LOCKG", "bus lock; TLB match", {"RESN": "-RES", "LOCKQ": None})
     gal("FAULTA", "the access: misaligned, privilege, translated", {})
-    gal("FAULTB", "faults before the bus; the bus cycle", {"V": E(E_V), "W": E(E_W), "X": E(E_X), "RESN": "-RES"})
+    gal("FAULTB", "faults before the bus; the bus cycle", {"V": ER(E_V), "W": ER(E_W), "X": ER(E_X), "RESN": "-RES",
+                                                            "MATCH": "XMATCH"})
     gal("FAULT2", "FAULT, its cause, STALL", {"ACKN": "-ACK", "WAITN": "-WAIT"})
 
     # ---- the physical address and the bus
@@ -360,7 +422,7 @@ def build():
         w(x, "S", "SUPER"); w(x, "-E", "GND")
         for ch in range(1, 5):
             j = 4 * m + ch - 1
-            w(x, "%dA" % ch, E(E_PFN + j)); w(x, "%dB" % ch, MAR(12 + j)); w(x, "%dY" % ch, "PA%d" % (12 + j))
+            w(x, "%dA" % ch, ER(E_PFN + j)); w(x, "%dB" % ch, MAR(12 + j)); w(x, "%dY" % ch, "PA%d" % (12 + j))
     x = U("74HCT157", "A4:A2: the level in the acknowledge cycle")
     w(x, "S", "IACKSEL"); w(x, "-E", "GND")
     for ch in range(1, 5):
@@ -516,6 +578,19 @@ def build():
     w("RN3", "COM", "GND")
     for j, net in enumerate(["RSRC0", "RSRC1", "RSRC2", "RSRC3", "MEM0", "MEM1", "MEM2", "CCLK"]):
         w("RN3", "R%d" % (j + 1), net)
+    # ---- the TLB entry register (D166, explore/5mhz): the index's last two bits, the register, its GAL
+    index_mux(U("74F153", "TLB index bits 4-5: TLBHI, the shadow PC, the base, MAR (D166)"), (4, 5))
+    ebits = [E(e) for e in range(E_X + 1)] + ["TA6"]
+    for k in range(7):
+        x = U("74ABT377", "TLB entry register, entry bits %d-%d (D166)" % (8 * k, min(8 * k + 7, E_X + 1)), "er%d" % k)
+        w(x, "CLK", "CLK"); w(x, "-E", "ERLDN")
+        for j in range(8):
+            e = 8 * k + j
+            if e < len(ebits):
+                w(x, "D%d" % j, ebits[e]); w(x, "Q%d" % j, ER(e) if e <= E_X else "ERHALF")
+            else:
+                w(x, "D%d" % j, "GND"); c.unused(x, "Q%d" % j)
+    gal("XLAT", "the TLB entry register: index, half, load, wait (D166)", {"RESN": "-RES"})
     c.finish()
     # the layout (D80): a row per register, every slice low bits to high,
     # left to right, so a bit's lines run down the card; each register with
@@ -532,7 +607,8 @@ def build():
         us(124, 127) + us(50, 54),
         us(83, 87) + ["U55"],
         us(88, 91) + us(99, 102),
-        ["U26", "U27"] + us(42, 46) + ["U115"],
+        ["U26", "U27", "U131", "U139"] + us(42, 46) + ["U115"],
+        us(132, 138),
         ["U28", "U30", "U32", "U34", "U29", "U31", "U33"],
         ["U36", "U38", "U40", "U35", "U37", "U39", "U41"],
         us(75, 78) + us(107, 110),
@@ -558,6 +634,7 @@ def build():
         ("BADADDR", [us(83, 87), us(88, 91)]),
         ("Control registers onto R", [us(92, 94) + ["RN3"], us(95, 104), us(105, 114)]),
         ("Load steering", [["U115", "RN2"], us(116, 123), us(124, 127)]),
+        ("The TLB entry register (D166)", [["U131", "U139"], us(132, 138)]),
     ])
     CARDS[c.name] = c
     return c, G, role

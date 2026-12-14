@@ -1072,7 +1072,6 @@ def build():
     # oscillators, the CLOCK STEP button or the debug card's XCLK
     ck = gal("CKSEL", "the clock source: 24 / 32 MHz, CLOCK STEP, the debug card's XCLK (D76)",
              {"OSC": "OSC", "FASTN": "-FAST", "XCLKENN": "-XCLKEN"}, "cksel")
-    c.parts[ck] = (c.parts[ck][0], c.parts[ck][1], "ATF22V10C-7PX (CKSEL)")
     c.part("JP1", "JUMPER2", "CLOCK jumper: open 3 MHz, fitted 4 MHz (-FAST)")
     w("JP1", "1", "-FAST"); w("JP1", "2", "GND")
     # the front edge (D76): the CLOCK switch (RUN / STEP, labelled at each end)
@@ -1087,6 +1086,16 @@ def build():
     # the debug card's lines when no debug card is fitted: XCLK low, -XCLKEN high
     R("10k", "XCLK", "GND", "XCLK pull-down (no debug card)")
     R("10k", "VCC", "-XCLKEN", "-XCLKEN pull-up (no debug card)")
+    # the base's page bits to the MMU / data card on J3 (D166, explore/5mhz): A 17:12 as an address is formed (the
+    # base register, or the PC in a jump), by which the MMU / data card looks the TLB up as MAR loads. Always on: A
+    # has pull-downs, so with nothing on A the bits are 0, a guess like any other (checked at the access).
+    x = U("74ACT541", "the base's page bits onto J3, BASE12-BASE17 (D166)", "base")
+    w(x, "-OE1", "GND"); w(x, "-OE2", "GND")
+    for j in range(8):
+        if j < 6:
+            w(x, "A%d" % j, AB(12 + j)); w(x, "Y%d" % j, "BASE%d" % (12 + j))
+        else:
+            w(x, "A%d" % j, "GND"); c.unused(x, "Y%d" % j)
     c.finish()
     # the front panel (D48, D55, D76; D80 lists it): the buttons, the switches
     # and the LEDs (in the bank) down the front edge, each labelled; the DIP
@@ -1111,7 +1120,7 @@ def build():
         ("Register addresses", [us(39, 41), us(42, 44), us(45, 48)]),
         ("Register file, copy A", [["U49", "U50"], us(51, 62)]),
         ("Register file, copy B", [["U63", "U64"], us(65, 76)]),
-        ("PC", [us(77, 84), us(85, 88)]),
+        ("PC", [us(77, 84), us(85, 88), ["U196"]]),
         ("Immediate unit and address offset", [us(89, 94), us(95, 100)]),
         ("Index and the address adder", [us(101, 104), us(105, 112), us(113, 116)]),
         ("Compare", us(117, 126)),
