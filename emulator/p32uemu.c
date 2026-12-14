@@ -25,7 +25,7 @@
  * checked against the instruction-level reference emulator p32emu (D7) by
  * comparing their -s state traces instruction by instruction.
  *
- * Usage: p32uemu [-u ucode.bin] [-s FILE] [-l N] [-c] [-C [-F]] [-G [-q FILE]] [-W N] [-D ADDR:PERIOD] [-M CARDS] image.bin
+ * Usage: p32uemu [-u ucode.bin] [-s FILE] [-l N] [-c] [-C [-F]] [-G [-q FILE]] [-W N] [-T] [-D ADDR:PERIOD] [-M CARDS] image.bin
  *   -u F  control-store image (default ../microcode/p32ucode.bin)
  *   -s F  architectural state at every instruction start (as p32emu -s)
  *   -I F  an instruction trace: per instruction its PC, IR, microcycles
@@ -157,6 +157,15 @@ static uint32_t it_pc, it_flags;
 static unsigned long long it_cycles;
 static int cycle_ticks;
 static unsigned wait_states, bus_cycle;   /* -W N; did this microcycle use the bus */
+/* -T (explore/5mhz, milestone 3): translation in the cycle that loads MAR. A physical-address register is
+   loaded as MAR loads, translated from the shadow PC when MAR takes the PC (MARPC) and kept when MAR counts
+   within its page; when MAR takes R (or counts across a page, or the TLB, the mode or ASID changes) the
+   next bus cycle waits one cycle while the TLB translates, unless a cycle without the bus came between (it
+   translates the MAR it began with). Counted, and added to the cycles; the HALT line's -T line gives the causes,
+   and how many of the waits were in the page of the access's base register (or, for a jump, of the PC): the
+   ones a translation guessed from the base would save. */
+static int tmodel, par_stale = 1, tstall;
+static unsigned long long tstalls, tst_why[7];   /* (by cause: 1 R into MAR, 2 a jump, 3 a page, 4 the mode, 5 a CR, 6 R or a jump in the base's page) */
 static unsigned card_waits;             /* -C: the wait states the addressed card asks for (the disk card: 2, D66) */
 static int bus_locked;                      /* -LOCK held: a locked LOADW's tenure, to its STOREW (D51) */
 static uint32_t dma_addr;                   /* -D: the DMA master's word, its period, ... */
@@ -710,6 +719,14 @@ static void cycle(unsigned long long limit)
     if (t_hw)                                   /* and its IRQ as this microcycle begins) */
         vid_irq_seen = vid_fitted && vid_chip_irq();
     cycle_body(limit);
+    if (tstall) {                               /* -T: the access waited a cycle for its translation */
+        tstall = 0;
+        ucycles++;
+        if (t_hw)
+            io_hwedge();
+        else if (cycle_ticks)
+            io_tick();
+    }
     if (dma && bus_cycle) {                     /* STALL: the CPU's cycle waited two clocks */
         ucycles += 2;
         if (cycle_ticks && !t_hw) { io_tick(); io_tick(); }
@@ -797,6 +814,12 @@ static void cycle_body(unsigned long long limit)
     default:        stop("microcode: undefined B source");
     }
     int faulted = 0, size = mem == MEM_STORE ? ir_size() : 4;
+    if (tmodel && (mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_LOADW || mem == MEM_STORE || mem == MEM_STOREW)) {
+        if (par_stale)
+            tstall = 1, tstalls++, tst_why[par_stale < 7 ? par_stale : 0]++;
+        par_stale = 0;
+    } else if (tmodel)
+        par_stale = 0;                          /* (-T: a cycle without the bus translates the MAR it began with) */
     switch (rsrc) {
     case RSRC_NONE:    break;
     case RSRC_ALU:     r = alu(aluop, alua, alub); break;
@@ -857,19 +880,22 @@ static void cycle_body(unsigned long long limit)
         break;
     }
     case RDST_PC:    pc = r & ~3u; break;       /* the PC holds bits 31:2 */
-    case RDST_MAR:   mar = r; break;
-    case RDST_PCMAR: pc = r & ~3u; mar = pc; break;   /* (both bits 31:2: a fetch address, D15) */
+    case RDST_MAR:   mar = r; par_stale = rsrc == RSRC_AGU && (a >> 12) == (r >> 12) ? 6 : 1; break;
+    case RDST_PCMAR: par_stale = (pc >> 12) == (r >> 12) ? 6 : 2; pc = r & ~3u; mar = pc; break;   /* (both bits 31:2: a fetch address, D15) */
     case RDST_IR:    ir = r; break;
     case RDST_MDR:   mdr = r; break;
-    case RDST_CRHW:  crhw_write(r); break;
+    case RDST_CRHW:  crhw_write(r); par_stale = 5; break;
     default:         stop("microcode: undefined R destination");
     }
     if (UF_MDRB(word))
         mdr = b;
     if (UF_MARPC(word))
-        mar = pc;
-    if (UF_MARINC(word))
+        mar = pc, par_stale = 0;                /* (-T: translated from the shadow PC as MAR loads) */
+    if (UF_MARINC(word)) {
+        if ((mar & 0xFFCu) == 0xFFCu)
+            par_stale = 3;                      /* (-T: across a page) */
         mar += 4;                               /* MAR counts (D59) */
+    }
     if (UF_ALUGO(word)) {
         alua = a;
         alub = b;
@@ -878,6 +904,8 @@ static void cycle_body(unsigned long long limit)
     if (UF_PCINC(word))
         pc += 4;
 
+    if (mode != MODE_NONE)
+        par_stale = 4;                          /* (-T: the mode or the TLB changed) */
     switch (mode) {
     case MODE_NONE: break;
     case MODE_TRAPENTER:
@@ -904,6 +932,10 @@ static void cycle_body(unsigned long long limit)
         fflush(stdout);
         fprintf(stderr, "HALT at %08X, r1=%08X (%llu instructions, %llu cycles)\n",
                 pc - 4, rf[1], icount, ucycles);
+        if (tmodel)
+            fprintf(stderr, "-T: %llu accesses waited a cycle for their translation (MAR from R %llu, a jump %llu, "
+                    "a page %llu, the mode %llu, a CR %llu; MAR from the adder in its base's page %llu)\n", tstalls, tst_why[1] + tst_why[6],
+                    tst_why[2], tst_why[3], tst_why[4], tst_why[5], tst_why[6]);
         if (dma_period) {
             uint8_t *p = ram + (dma_addr - RAM_BASE);
             fprintf(stderr, "DMA: %llu added, the word is %u\n", dma_count,
@@ -1019,6 +1051,8 @@ int main(int argc, char **argv)
             limit = strtoull(argv[++i], NULL, 0), limit_set = 1;
         else if (!strcmp(argv[i], "-c"))
             cycle_ticks = 1;
+        else if (!strcmp(argv[i], "-T"))
+            tmodel = 1;
         else if (!strcmp(argv[i], "-W") && i + 1 < argc)
             wait_states = (unsigned)strtoul(argv[++i], NULL, 0);
         else if ((!strcmp(argv[i], "-D") || !strcmp(argv[i], "-Dnolock")) && i + 1 < argc) {
@@ -1053,7 +1087,7 @@ int main(int argc, char **argv)
             image = NULL, i = argc;
     }
     if (!image) {
-        fprintf(stderr, "usage: p32uemu [-u ucode.bin] [-s FILE] [-l N] [-c] [-C [-F]] [-G [-q FILE]] [-W N] [-D ADDR:PERIOD] [-M CARDS] [-d IMG] [-a OUT] [-A IN] [-p N] image.bin\n" IO_USAGE);
+        fprintf(stderr, "usage: p32uemu [-u ucode.bin] [-s FILE] [-l N] [-c] [-C [-F]] [-G [-q FILE]] [-W N] [-T] [-D ADDR:PERIOD] [-M CARDS] [-d IMG] [-a OUT] [-A IN] [-p N] image.bin\n" IO_USAGE);
         return 255;
     }
     io_init(0);

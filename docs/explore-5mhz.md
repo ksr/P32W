@@ -121,3 +121,48 @@ elsewhere: their `-LOAD` and `ENP` through the abort (`-ACK`, `FAULT`, `ABORT_N`
 -68 ns), and the PC's data inputs from the address adder's 74F283 carry chain in an internal cycle
 (-17.2 ns: the adder class). Supply: the 74F161 is about 37 mA typical, 55 mA maximum (`p32power.py`),
 against well under 1 mA for the 74HCT161, so about +0.6 A typical, +0.9 A maximum for 16 chips.
+
+## Milestone 3: translation in the MAR-load cycle (2026-12-14): measured; a choice for Ken
+
+**The idea.** A physical-address register on the MMU / data card (the PFN, 20 bits, and the entry's
+V, W, X and match) is loaded as MAR loads, so a bus cycle starts with its physical address and its
+TLB fault already known: the TLB SRAM, the tag compare and the PA mux leave the front of every bus
+cycle, and `-ACK` comes back about 40-60 ns sooner (milestone 2's condition).
+
+**When it can translate in time.** When MAR takes the PC (`MARPC`, the next fetch), the TLB is looked up
+from the shadow PC, which is a register: early, no time lost. When MAR counts within its page
+(`MARINC`), the frame is unchanged. But when MAR takes **R** (a load's or a store's address from the
+adder, a jump's target, RET's stack word), R comes late in the cycle (the adder's path already fails
+by itself at 5 MHz), and there is no time for the TLB after it. Those accesses wait one cycle for
+their translation, unless a cycle without the bus came between (it translates the MAR it began with).
+
+**Measured** with `p32uemu -T` (new, explore/5mhz: the waits counted and added; the boot, root
+logged in, halt, on a4b34b9's software and microcode):
+
+| | Cycles | Cycles an instruction | MIPS at 5 MHz |
+|---|---|---|---|
+| as now (no waits) | 20,368,341 | 3.17 | 1.58 |
+| translation in the MAR-load cycle, an R-loaded access waits a cycle | 24,122,967 (+18.4%) | 3.75 | 1.33 |
+| the same, and a translation guessed from the base register's page (below) | about 20.9 M (+3.2%) | about 3.27 | about 1.53 |
+| for comparison: 4 MHz (the jumper, typical delays only) | 20,368,341 | 3.17 | 1.26 |
+| for comparison: 3 MHz (worst case, as built) | 20,368,341 | 3.17 | 0.95 |
+
+Of the 3,754,626 waits, 3,732,554 follow a MAR loaded from R and 14,309 a jump outside the PC's page;
+page crossings, mode changes and control-register writes are 7,763 together. Loads and stores already
+take the cycle after the fetch for their address (`LW`: fetch, address, access), so there is no idle
+step in the microcode to hide the wait in.
+
+**The guess from the base.** 3,098,918 of the waits (83%) are accesses in the same page as their base
+register (or, for a jump, as the PC). If the TLB were indexed in the address cycle by the base's page
+bits (17:12, from the register file, early) rather than the sum's, its entry would be right for those,
+and checked against MAR's tag at the start of the access cycle (registered values: about 35 ns); a
+miss waits a cycle and translates MAR. That needs the base's six index bits on the MMU / data card:
+**J3 has exactly six spare pins** (C25-C30, `bus.md`), so it would use all of them. That is a
+connector-assignment change, and it needs the backplane's J3 to carry those pins between slots 1 and 2
+(to check: the backplane is uploaded and held).
+
+**Parts, roughly** (to be counted in the design): option A, the PFN and flags register (3-4 ×
+74ABT377), the TLB index from the shadow PC or MAR (the two 74ACT157s become 74ACT153s, or two more
+chips), the tag compare's VPN from the shadow PC or MAR (5 × 74ACT157) and GAL changes: about 8-10
+chips. Option B, with the guess: the TLB entry registered whole (about 7 chips in place of the 3-4),
+the index from J3, the compare after the register: about 12-14 chips, and the six J3 pins.
