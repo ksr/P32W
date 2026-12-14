@@ -157,15 +157,22 @@ static uint32_t it_pc, it_flags;
 static unsigned long long it_cycles;
 static int cycle_ticks;
 static unsigned wait_states, bus_cycle;   /* -W N; did this microcycle use the bus */
-/* -T (explore/5mhz, milestone 3): translation in the cycle that loads MAR. A physical-address register is
-   loaded as MAR loads, translated from the shadow PC when MAR takes the PC (MARPC) and kept when MAR counts
-   within its page; when MAR takes R (or counts across a page, or the TLB, the mode or ASID changes) the
-   next bus cycle waits one cycle while the TLB translates, unless a cycle without the bus came between (it
-   translates the MAR it began with). Counted, and added to the cycles; the HALT line's -T line gives the causes,
-   and how many of the waits were in the page of the access's base register (or, for a jump, of the PC): the
-   ones a translation guessed from the base would save. */
-static int tmodel, par_stale = 1, tstall;
-static unsigned long long tstalls, tst_why[7];   /* (by cause: 1 R into MAR, 2 a jump, 3 a page, 4 the mode, 5 a CR, 6 R or a jump in the base's page) */
+/* The TLB entry register (D166, explore/5mhz): the MMU / data card registers a TLB entry as MAR loads, so a
+   bus cycle starts with its physical address. Loaded at the commit from the entry the TLB gives for: the shadow
+   PC (MARPC: the I half), the base's page bits sent on J3 (MAR or PC and MAR from R: the D half, or the I half;
+   the base is the A bus, 0 when nothing drives it), MAR (a cycle without the bus: the half it holds); held in a
+   bus cycle. Its copy is made invalid by TLBW (that cycle and the next, in which the TLB is written). A user
+   access whose MAR the register does not hold (its tag, ASID and half) waits a cycle while the TLB is indexed
+   by MAR (twait). -T prints how many waited, by what had loaded the register. */
+static struct { uint32_t hi, lo; int half, valid, src; } er;
+static int er_block, tmodel, twait;
+static unsigned long long twaits, tw_by[5];     /* (by the register's last source: 0 none, 1 the shadow PC,
+                                                   2 the base, 3 MAR in a cycle without the bus, 4 a wait) */
+static void er_load(int half, uint32_t va, int src)
+{
+    unsigned idx = (va >> 12) & (TLB_N - 1);
+    er.hi = tlb[half][idx].hi, er.lo = tlb[half][idx].lo, er.half = half, er.valid = 1, er.src = src;
+}
 static unsigned card_waits;             /* -C: the wait states the addressed card asks for (the disk card: 2, D66) */
 static int bus_locked;                      /* -LOCK held: a locked LOADW's tenure, to its STOREW (D51) */
 static uint32_t dma_addr;                   /* -D: the DMA master's word, its period, ... */
@@ -214,8 +221,12 @@ static int translate(uint32_t va, int fetch, int store, uint32_t *pa)
     }
     if (va >= USER_TOP)
         return fault(EXC_PRIVILEGE, va);
-    unsigned idx = (va >> 12) & (TLB_N - 1);
-    uint32_t hi = tlb[fetch][idx].hi, lo = tlb[fetch][idx].lo;
+    if (!(er.valid && er.half == fetch && (er.hi >> 12) == (va >> 12) && (er.hi & 0xFF) == asid)) {
+        twait = 1;                              /* the register holds another page: a cycle's wait, */
+        twaits++, tw_by[er.valid ? er.src : 0]++;
+        er_load(fetch, va, 4);                  /* the TLB indexed by MAR (D166) */
+    }
+    uint32_t hi = er.hi, lo = er.lo;
     uint32_t fault_hi = (va & ~0xFFFu) | (fetch ? TLBHI_I : 0) | asid;
     if (!(lo & PTE_V) || (hi >> 12) != (va >> 12) || (hi & 0xFF) != asid) {
         tlbhi = fault_hi;
@@ -719,8 +730,8 @@ static void cycle(unsigned long long limit)
     if (t_hw)                                   /* and its IRQ as this microcycle begins) */
         vid_irq_seen = vid_fitted && vid_chip_irq();
     cycle_body(limit);
-    if (tstall) {                               /* -T: the access waited a cycle for its translation */
-        tstall = 0;
+    if (twait) {                                /* the access waited a cycle for its translation (D166) */
+        twait = 0;
         ucycles++;
         if (t_hw)
             io_hwedge();
@@ -741,6 +752,25 @@ static void cycle(unsigned long long limit)
             else if (cycle_ticks)
                 io_tick();
         }
+}
+
+/* The TLB entry register at a commit edge (D166): committed = the cycle's MAR loads were not cancelled. */
+static void er_edge(uint64_t word, unsigned mem, unsigned rdst, int committed, uint32_t a, uint32_t mar_begun)
+{
+    int bus = mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_STORE || mem == MEM_LOADW || mem == MEM_STOREW
+           || mem == MEM_IACK;
+    if (er_block)
+        er_block = 0, er.valid = 0;             /* (the TLB being written: no entry to take) */
+    else if (committed && UF_MARPC(word))
+        er_load(1, mar, 1);
+    else if (committed && rdst == RDST_MAR)
+        er_load(0, a, 2);
+    else if (committed && rdst == RDST_PCMAR)
+        er_load(1, a, 2);
+    else if (!bus)                              /* (a cycle that loads the PC from MAR: the next is its fetch) */
+        er_load(committed && rdst == RDST_PC ? 1 : er.half, mar_begun, 3);
+    if (committed && UF_MODE(word) == MODE_TLBW)
+        er_block = 1, er.valid = 0;
 }
 
 static void cycle_body(unsigned long long limit)
@@ -794,6 +824,7 @@ static void cycle_body(unsigned long long limit)
             cause_latch = code;
             mmufault = 0;
             ffault = 0;
+            er_edge(word, mem, rdst, 0, 0, mar);        /* (step 1 has no bus cycle) */
             goto_internal(ISEQ_TRAP);
             return;
         }
@@ -814,12 +845,7 @@ static void cycle_body(unsigned long long limit)
     default:        stop("microcode: undefined B source");
     }
     int faulted = 0, size = mem == MEM_STORE ? ir_size() : 4;
-    if (tmodel && (mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_LOADW || mem == MEM_STORE || mem == MEM_STOREW)) {
-        if (par_stale && !super())              /* (supervisor accesses are not translated: no wait) */
-            tstall = 1, tstalls++, tst_why[par_stale < 7 ? par_stale : 0]++;
-        par_stale = 0;
-    } else if (tmodel)
-        par_stale = 0;                          /* (-T: a cycle without the bus translates the MAR it began with) */
+    uint32_t mar_begun = mar;                   /* (the TLB entry register's index in a cycle without the bus) */
     switch (rsrc) {
     case RSRC_NONE:    break;
     case RSRC_ALU:     r = alu(aluop, alua, alub); break;
@@ -857,6 +883,7 @@ static void cycle_body(unsigned long long limit)
         mmu_badaddr = fault_addr;
         mmufault = 1;
         ffault = useq == 0 && ustep == 0;
+        er_edge(word, mem, rdst, 0, a, mar_begun);
         goto_internal(ISEQ_TRAP);
         return;
     }
@@ -880,22 +907,20 @@ static void cycle_body(unsigned long long limit)
         break;
     }
     case RDST_PC:    pc = r & ~3u; break;       /* the PC holds bits 31:2 */
-    case RDST_MAR:   mar = r; par_stale = rsrc == RSRC_AGU && (a >> 12) == (r >> 12) ? 6 : 1; break;
-    case RDST_PCMAR: par_stale = (pc >> 12) == (r >> 12) ? 6 : 2; pc = r & ~3u; mar = pc; break;   /* (both bits 31:2: a fetch address, D15) */
+    case RDST_MAR:   mar = r; break;
+    case RDST_PCMAR: pc = r & ~3u; mar = pc; break;   /* (both bits 31:2: a fetch address, D15) */
     case RDST_IR:    ir = r; break;
     case RDST_MDR:   mdr = r; break;
-    case RDST_CRHW:  crhw_write(r); par_stale = 5; break;
+    case RDST_CRHW:  crhw_write(r); break;
     default:         stop("microcode: undefined R destination");
     }
     if (UF_MDRB(word))
         mdr = b;
     if (UF_MARPC(word))
-        mar = pc, par_stale = 0;                /* (-T: translated from the shadow PC as MAR loads) */
-    if (UF_MARINC(word)) {
-        if ((mar & 0xFFCu) == 0xFFCu)
-            par_stale = 3;                      /* (-T: across a page) */
+        mar = pc;
+    if (UF_MARINC(word))
         mar += 4;                               /* MAR counts (D59) */
-    }
+    er_edge(word, mem, rdst, 1, a, mar_begun);
     if (UF_ALUGO(word)) {
         alua = a;
         alub = b;
@@ -904,8 +929,6 @@ static void cycle_body(unsigned long long limit)
     if (UF_PCINC(word))
         pc += 4;
 
-    if (mode != MODE_NONE)
-        par_stale = 4;                          /* (-T: the mode or the TLB changed) */
     switch (mode) {
     case MODE_NONE: break;
     case MODE_TRAPENTER:
@@ -933,9 +956,9 @@ static void cycle_body(unsigned long long limit)
         fprintf(stderr, "HALT at %08X, r1=%08X (%llu instructions, %llu cycles)\n",
                 pc - 4, rf[1], icount, ucycles);
         if (tmodel)
-            fprintf(stderr, "-T: %llu accesses waited a cycle for their translation (MAR from R %llu, a jump %llu, "
-                    "a page %llu, the mode %llu, a CR %llu; MAR from the adder in its base's page %llu)\n", tstalls, tst_why[1] + tst_why[6],
-                    tst_why[2], tst_why[3], tst_why[4], tst_why[5], tst_why[6]);
+            fprintf(stderr, "-T: %llu accesses waited a cycle for their translation (the register last loaded: "
+                    "none %llu, from the shadow PC %llu, the base %llu, MAR %llu, a wait %llu)\n",
+                    twaits, tw_by[0], tw_by[1], tw_by[2], tw_by[3], tw_by[4]);
         if (dma_period) {
             uint8_t *p = ram + (dma_addr - RAM_BASE);
             fprintf(stderr, "DMA: %llu added, the word is %u\n", dma_count,

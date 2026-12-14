@@ -120,7 +120,14 @@ def w(a="NONE", b="NONE", r="NONE", to="NONE", rsa="A", rsb="A", rsw="A", rconst
     """One microword. a / b / r: the sources of the three buses; to: R's
     destination; alu: the function latched (ALUGO) this cycle, or None;
     aoff: the address adder's offset (with r="AGU"); marinc: MAR += 4 at the
-    edge (MAR is a counter on the MMU / data card, D59)."""
+    edge (MAR is a counter on the MMU / data card, D59).
+
+    A word that loads the PC and MAR from R with nothing else on A puts the PC
+    on A: A's page bits go to the MMU / data card on J3 as the base of the
+    TLB lookup made as MAR loads (D166), and a jump's target is most often in
+    the PC's own page."""
+    if to == "PCMAR" and a == "NONE":
+        a = "PC"
     vals = dict(ASRC=ASRC[a], BSRC=BSRC[b], RSRC=RSRC[r], RDST=RDST[to], MDRB=mdrb, MARPC=marpc,
                 PCINC=pcinc, ALUGO=int(alu is not None), ALU=ALU[alu or "ADD"], RSA=RSEL[rsa],
                 RSB=RSEL[rsb], RSW=RSEL[rsw], RCONST=rconst, IMM=IMM[imm], MEM=MEM[mem], LOCK=lock,
