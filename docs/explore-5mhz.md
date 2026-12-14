@@ -59,3 +59,54 @@ The two kinds of path through the tables, and why they fit:
 
 So milestone 1 costs no chip. The work starts with milestone 2, the bus error a cycle later,
 which takes the round trip (158 endpoints, -123.5 ns) out of the microaddress.
+
+## Milestone 2: the bus error a cycle later (2026-12-14): designed, and it needs milestone 3 first
+
+**What fails today.** In the cycle of an access, `-ACK` goes to GAL FAULT2 (`FAULT`, a missing
+`-ACK` being a BUSERROR), then GAL EVENTS (`ABORT_N`), and `ABORT_N` cancels every write of that cycle:
+PC, MAR, MDR, IR, the control registers, the TLB, BADADDR, the cause latch and the next
+microaddress (microarch.md §5, D10). 172 failing endpoints at worst case have `-ACK` on their path.
+Grouped by what comes after `FAULT`: PCINC 17, the disk card's DMA counters 12, MARINC 9, the
+control-register write 8, the shadow PC 8, the PC's load 8, MARPC 8, the MDR 16, the IR 4, the
+rest one or two each.
+
+**Why a cycle later is not enough on its own.** `-ACK` itself arrives late. Measured from the
+pipeline register's edge at worst case:
+
+| From | `-ACK` arrives | Its path |
+|---|---|---|
+| the disk card | 205.5 ns | MEM → the MMU's address mux (74HCT157, 40 ns) → 74ACT541 → the card's 74HCT541 (29) → 74HCT85 (50) → two GALs → 74HC05 (33) |
+| the I/O card (an acknowledge) | 191.6 ns | MEM → the TLB's SRAM and 74F521 compare → GALs LOCKG, FAULTB, STROBE → `-IACK` → the card's 74HCT541 and GAL |
+
+The cycle is 200 ns, so `-ACK` cannot even be clocked into a register in the same cycle. Milestone
+3 (the TLB looked up as MAR loads, so the bus cycle starts with its physical address) takes the
+address mux and the TLB out of the front of this path: about 40 to 60 ns, which puts `-ACK` near
+145 to 165 ns. That leaves room to clock it, but nothing after it. **So milestone 3 goes first;**
+then a bus error can be decided one cycle later.
+
+**The design, keeping D10 exact** (a faulting instruction has no effect). What a bus cycle's
+microword commits besides the access, from the microcode (every bus word, `p32ucode`):
+
+| Bus words | Also commit | With the decision a cycle later |
+|---|---|---|
+| FETCH (4) | IR, PC += 4; one pair also MAR += 4 and a register | trap entry already takes EPC ← PC − 4 after a fetch; IR and MAR are overwritten by trap entry (MAR ← VBR) |
+| LOAD, LOADW, IACK (36) | a register (the late write, done in the next cycle's phases 0-2), or the MAR (RET's LOADW); 20 also MAR ← PC | the late write is cancelled by the fault flag, early in the next cycle; the MAR is scratch |
+| STORE, STOREW (24) | nothing but the ALU's latches (scratch); 12 also MAR ← PC | a store with no `-ACK` wrote nothing |
+
+So the faulting cycle may commit as it does now, if:
+
+1. a **fault flag** clocks "a bus cycle and no `-ACK`" at the commit edge (a GAL output register);
+2. the flag **aborts the next cycle** through today's `ABORT_N`, now from a register: its loads, its
+   bus strobe and its microaddress (to trap entry, the cause BUSERROR);
+3. the flag **cancels the late register write** (the register file is written in phases 0-2 of the
+   next cycle, from the latch `cpu/U48`), so a load's register is never changed;
+4. **BADADDR** keeps the faulting address. Today it loads in the faulting cycle on `FAULT`; it would load on every
+   bus cycle into a holding latch and copy across on the flag, or MAR's value at the commit would be kept.
+   That is to settle with milestone 3, where the physical address register exists anyway.
+
+What has to change: GAL FAULT2 (the flag), GAL EVENTS (abort from the flag), the late-write enable,
+BADADDR's loading, the microcode's trap entry (none expected: EPC is already PC − 4 after a fetch;
+to be checked on every path by `p32ucode`'s rules), `p32uemu`'s model of the abort, and the timing
+analysis (the `-ACK` paths then end at the flag). No ISA change, no new card, no bus or
+connector change. The kernel's probe (`trap.c`, `epc += 4` on a probing bus error) relies on EPC
+being the faulting load's, which this keeps.
