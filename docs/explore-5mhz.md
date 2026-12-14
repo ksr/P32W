@@ -166,3 +166,20 @@ connector-assignment change, and it needs the backplane's J3 to carry those pins
 chips), the tag compare's VPN from the shadow PC or MAR (5 × 74ACT157) and GAL changes: about 8-10
 chips. Option B, with the guess: the TLB entry registered whole (about 7 chips in place of the 3-4),
 the index from J3, the compare after the register: about 12-14 chips, and the six J3 pins.
+
+### Measured again, supervisor accesses untranslated; Ken's choice (2026-12-14)
+
+The first figures above made every access wait; but in supervisor mode the MMU / data card puts MAR
+itself on the bus (no translation, `pre_fault`), so only user-mode accesses can wait. `-T` corrected,
+on a4b34b9's software (the sessions as recorded, on p32uemu):
+
+| Run | Cycles as now | Option A: R-loaded user accesses wait | Option B: and the guess from the base |
+|---|---|---|---|
+| the boot to halt | 20,368,341 | +1.9% | +0.1% |
+| session 15 (MicroPython) | 49,614,095 | +2.9% | +0.3% |
+| session 12 | 1,022,342,539 | +13.9% | +1.1% |
+| session 7 | 4,311,570,961 | +15.9% | +1.3% |
+
+In user programs that compute (sessions 7 and 12) A costs 14-16% and B about 1%. **Ken, 2026-12-14:
+"Option B, and yes, use the J3 spares."** So milestone 3 is option B, with the base's six TLB-index
+bits on J3's spare pins C25-C30 (they join slots 0, 1 and 2 already, D99; no backplane change).

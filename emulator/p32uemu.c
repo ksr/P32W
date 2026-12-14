@@ -815,7 +815,7 @@ static void cycle_body(unsigned long long limit)
     }
     int faulted = 0, size = mem == MEM_STORE ? ir_size() : 4;
     if (tmodel && (mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_LOADW || mem == MEM_STORE || mem == MEM_STOREW)) {
-        if (par_stale)
+        if (par_stale && !super())              /* (supervisor accesses are not translated: no wait) */
             tstall = 1, tstalls++, tst_why[par_stale < 7 ? par_stale : 0]++;
         par_stale = 0;
     } else if (tmodel)
