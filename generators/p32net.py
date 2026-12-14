@@ -264,7 +264,7 @@ def gal_device(g):
             pins["NC%d" % pin] = (str(pin), "pas")
     name = "GAL_" + g.name
     assert name not in DEV or DEV[name]["pins"] == pins, "two different GALs named %s" % g.name
-    D(name, "DIP24", pins, value="ATF22V10C-10 (%s)" % g.name)
+    D(name, "DIP24", pins, value="ATF22V10C-7PX (%s)" % g.name)     # (every GAL the -7 grade: explore/5mhz, Ken 2026-12-14)
     return name
 
 D("DIN96", "DIN41612-C96-R", {"%s%d" % (r, n): ("%s%d" % (r.lower(), n), "pas")   # pad numbers as in the
