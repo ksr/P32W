@@ -6861,3 +6861,28 @@ construction instead. GAL equations only; no part, board or zip changed.
 - **Not changed:** the idle loop's `spl0` before `WAIT` (an interrupt
   between them is taken at once; `WAIT` then waits for the next, at most
   one clock tick of delay, not a loss).
+
+## D166 — Exploring 5 MHz: the PC counters in 74F, and translation guessed from the base on J3's spares (2026-12-14; Ken: "Yes, design them", "Option B, and yes, use the J3 spares", "Yes, option B")
+
+*On the branch explore/5mhz only (Ken, 2026-12-11: "since nothing is ordered lets explore the 5mhz in
+a branch and see if it passess all test"). Nothing here is built, ordered or merged; the work and its
+measurements are in [explore-5mhz.md](explore-5mhz.md).*
+
+- **The PC and the shadow PC in 74F161** (16 chips, pin for pin with the 74HCT161; Ken: "Yes, design
+  them"): their ripple carry no longer fails at 5 MHz worst case (920 failing endpoints → 906).
+- **Translation in the cycle that loads MAR, option B** (Ken: "Option B, and yes, use the J3 spares";
+  through the PM: "Yes, option B"). The MMU / data card registers the TLB entry as MAR loads, so a bus
+  cycle starts with its physical address and its TLB result, and `-ACK` comes back about 40-60 ns
+  sooner (the condition for deciding a bus error a cycle later, explore-5mhz.md milestone 2):
+  - when MAR takes the PC, the TLB is indexed from the shadow PC;
+  - when MAR takes R (an address from the adder, a jump's target), the TLB is indexed by the **base's**
+    page bits 17:12 (the register on A, or the PC), sent by the CPU card on **J3's six spare pins
+    C25-C30** (they join slots 0, 1 and 2 already, D99: no backplane change, as D102);
+  - the entry's tag is compared with MAR at the start of the bus cycle; if it differs (the access left
+    its base's page, MAR counted across a page, or the TLB was written), the cycle waits one clock
+    while the TLB is indexed from MAR. Supervisor accesses are not translated and never wait.
+- **Cost, measured** (`p32uemu -T`): +0.1% cycles on the boot, +0.3% on session 15, +1.1% and +1.3% on
+  sessions 12 and 7; option A (no guess, every R-loaded user access waits) was +1.9% to +15.9%. About
+  12-14 more chips on the MMU / data card, one buffer on the CPU card for the six bits.
+- **Still open:** whether 5 MHz may replace the 4 MHz jumper setting (the oscillator then 40 MHz, the
+  timer dividing by 5).
