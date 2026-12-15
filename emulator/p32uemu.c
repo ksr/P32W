@@ -755,13 +755,15 @@ static void cycle(unsigned long long limit)
 }
 
 /* The TLB entry register at a commit edge (D166): committed = the cycle's MAR loads were not cancelled. */
-static void er_edge(uint64_t word, unsigned mem, unsigned rdst, int committed, uint32_t a, uint32_t mar_begun)
+/* The entry register at the commit edge (XLAT's load); marpc, tlbw: the word's MARPC and MODE = TLBW. Also the
+   CPU-card bench's model of the MMU / data card (p32busmodel.c). */
+static void er_edge_f(int marpc, int tlbw, unsigned mem, unsigned rdst, int committed, uint32_t a, uint32_t mar_begun)
 {
     int bus = mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_STORE || mem == MEM_LOADW || mem == MEM_STOREW
            || mem == MEM_IACK;
     if (er_block)
         er_block = 0, er.valid = 0;             /* (the TLB being written: no entry to take) */
-    else if (committed && UF_MARPC(word))
+    else if (committed && marpc)
         er_load(1, mar, 1);
     else if (committed && rdst == RDST_MAR)
         er_load(0, a, 2);
@@ -769,8 +771,24 @@ static void er_edge(uint64_t word, unsigned mem, unsigned rdst, int committed, u
         er_load(1, a, 2);
     else if (!bus)                              /* (a cycle that loads the PC from MAR: the next is its fetch) */
         er_load(committed && rdst == RDST_PC ? 1 : er.half, mar_begun, 3);
-    if (committed && UF_MODE(word) == MODE_TLBW)
+    if (committed && tlbw)
         er_block = 1, er.valid = 0;
+}
+static void er_edge(uint64_t word, unsigned mem, unsigned rdst, int committed, uint32_t a, uint32_t mar_begun)
+{
+    er_edge_f((int)UF_MARPC(word), UF_MODE(word) == MODE_TLBW, mem, rdst, committed, a, mar_begun);
+}
+/* The cycle a bus error decided a cycle late aborts (milestone 2): XLAT, not told of the abort, may still wait
+   (and take the entry the access would need) if it is a user access the register does not hold. */
+static void er_berr_abort(unsigned mem, int marpc, int tlbw, unsigned rdst)
+{
+    int bus = mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_STORE || mem == MEM_LOADW || mem == MEM_STOREW;
+    if (bus && !super()) {
+        int fetch = mem == MEM_FETCH;
+        if (!(er.valid && er.half == fetch && (er.hi >> 12) == (mar >> 12) && (er.hi & 0xFF) == asid))
+            er_load(fetch, mar, 4);
+    } else
+        er_edge_f(marpc, tlbw, mem, rdst, 0, 0, mar);
 }
 
 /* Milestone 2 (explore/5mhz): a bus error is decided a cycle later. The cycle whose access had no -ACK commits
@@ -825,12 +843,7 @@ static void cycle_body(unsigned long long limit)
         mmu_badaddr = berr_addr;
         mmufault = 1;
         ffault = 0;                             /* (COND's FFLT: not with FC2; EPC = PC - 4, the faulting one) */
-        if (bus_cycle && mem != MEM_IACK && !super()) {       /* XLAT, not told of the abort, may still wait */
-            int fetch = mem == MEM_FETCH;
-            if (!(er.valid && er.half == fetch && (er.hi >> 12) == (mar >> 12) && (er.hi & 0xFF) == asid))
-                er_load(fetch, mar, 4);
-        } else
-            er_edge(word, mem, rdst, 0, 0, mar);
+        er_berr_abort(mem, (int)UF_MARPC(word), UF_MODE(word) == MODE_TLBW, rdst);
         goto_internal(ISEQ_TRAP);
         return;
     }

@@ -22,6 +22,8 @@ from card_cpu import fnet                               # noqa: E402
 import p32sim                                           # noqa: E402
 from p32sim import Sim                                  # noqa: E402
 import p32ucode as UC                                   # noqa: E402
+from p32isa import CAUSES                               # noqa: E402
+BUSERROR = CAUSES["BUSERROR"]
 
 EMU = os.path.join(ROOT, "emulator")
 LIB = os.path.join(EMU, "libp32bus.so")
@@ -40,7 +42,9 @@ def library():
     lib.bm_ipend.restype = U32
     lib.bm_wait.argtypes = [U32]
     lib.bm_cycle.argtypes = [ctypes.c_uint] * 5 + [U32, P32, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_uint)]
-    lib.bm_edge.argtypes = [ctypes.c_uint, U32] + [ctypes.c_int] * 4 + [ctypes.c_uint, ctypes.c_int]
+    lib.bm_edge.argtypes = [ctypes.c_uint, U32] + [ctypes.c_int] * 4 + [ctypes.c_uint, ctypes.c_int,
+                                                                        ctypes.c_uint, U32, ctypes.c_int]
+    lib.bm_twait.restype = ctypes.c_int
     return lib
 
 class CPU:
@@ -60,6 +64,7 @@ class CPU:
         self.limit = limit
         self.icount = self.cycles = 0
         self.fault = 0
+        self.berr = self.berr_abort = self.twait = 0     # (milestone 2's late bus error; D166's wait)
         self.pending_trace = False
         self.osc = "OSC24"                               # (through the clock jumper's mux, D74: 3 MHz)
         s._force(self.osc, 0)
@@ -170,11 +175,17 @@ class CPU:
             if running and (self.v("GOTRAP") or self.v("GOINTR")) and self.reg(19) == 0:
                 self.stop("EXCEPTION: no handler (VBR = 0) at pc %08X" % (self.pc() - 4), 255)
             edge = (self.word("RDST", 3), self.word("LR"), self.v("PCINC"), self.v("MARPC"), self.v("MARINC"),
-                    self.v("TLBW"), self.word("CRSEL", 3), self.fault)
+                    self.v("TLBW"), self.word("CRSEL", 3), self.fault, self.field("MEM"),
+                    sum(self.v("BASE%d" % i) << i for i in range(12, 18)), self.berr_abort)
         s._force(self.osc, 1)
         s.settle()
         s._force(self.osc, 0)
         s.settle()
+        if pre == 7 and self.twait and not commit:      # the microcycle D166's translation waited: STALL off
+            self.twait = 0
+            self.cycles += 1
+            s._force("STALL", 0)
+            s.settle()
         if commit:
             lib.bm_edge(*edge)
             if running:
@@ -189,7 +200,9 @@ class CPU:
         s, lib = self.sim, self.lib
         self.out_of_reset(running)
         lib.bm_super(self.v("SUPER"))
-        if running and not self.v("USEQ") and self.word("STEP", 4) == 0:     # an instruction starts
+        berr = self.berr and running    # (the cycle just committed had a bus error: this one aborts)
+        self.berr, self.berr_abort = 0, berr
+        if running and not self.v("USEQ") and self.word("STEP", 4) == 0 and not berr:     # an instruction starts
             if self.limit and self.icount >= self.limit:
                 self.stop("STOP: instruction limit reached", 255)
             self.icount += 1
@@ -206,8 +219,16 @@ class CPU:
         size = {0: 1, 1: 2}.get(self.bits(["SIZE0", "SIZE1"]), 4)
         out, drive, fc = ctypes.c_uint32(), ctypes.c_int(), ctypes.c_uint()
         lr_in = self.word("LR")
-        self.fault = lib.bm_cycle(mem, rsrc, size, self.v("SIGNED"), self.word("CRSEL", 3), lr_in,
-                                  ctypes.byref(out), ctypes.byref(drive), ctypes.byref(fc)) if running else 0
+        if berr:            # milestone 2: FAULT2's FC2, a cycle after the bus error; no bus cycle in it (FAULTB)
+            self.fault, fc.value = 1, BUSERROR
+        else:
+            self.fault = lib.bm_cycle(mem, rsrc, size, self.v("SIGNED"), self.word("CRSEL", 3), lr_in,
+                                      ctypes.byref(out), ctypes.byref(drive), ctypes.byref(fc)) if running else 0
+            if self.fault and fc.value == BUSERROR:     # decided at the commit: this cycle commits (less its
+                self.berr, self.fault = 1, 0            # register write, which FC2 cancels in the next)
+            if running and lib.bm_twait():              # a user access the entry register did not hold: TW
+                self.twait = 1
+                s._force("STALL", 1)
         if self.mmu_out != out.value:
             self.mmu_out = out.value
             s._poke.add("MMU")

@@ -67,11 +67,22 @@ int bm_cycle(unsigned mem, unsigned rsrc, unsigned size, unsigned sgn, unsigned 
 }
 
 /* The commit edge on the MMU / data card: the J3 lines as they were before
-   it (RDST and the PC / MAR lines already gated by the CPU card's abort). */
-void bm_edge(unsigned rdst, uint32_t lr, int pcinc, int marpc, int marinc, int tlbw, unsigned crsel, int faulted)
+   it (RDST and the PC / MAR lines already gated by the CPU card's abort).
+   mem: the word's MEM; base: BASE12-17 << 12 (D166); the TLB entry register
+   loads as p32uemu's does. berr: the cycle a bus error decided a cycle late
+   aborts (milestone 2; BADADDR loaded at the faulting cycle). */
+void bm_edge(unsigned rdst, uint32_t lr, int pcinc, int marpc, int marinc, int tlbw, unsigned crsel, int faulted,
+             unsigned mem, uint32_t base, int berr)
 {
+    uint32_t mar_begun = mar;
+    if (berr) {
+        mmu_badaddr = fault_addr;               /* (the faulting cycle's address: no access since) */
+        er_berr_abort(mem, marpc, tlbw, rdst);
+        return;
+    }
     if (faulted) {
-        mmu_badaddr = fault_addr;               /* (the fault's only effect here) */
+        mmu_badaddr = fault_addr;               /* (the fault's only effects here) */
+        er_edge_f(marpc, tlbw, mem, rdst, 0, base, mar_begun);
         return;
     }
     switch (rdst) {
@@ -96,6 +107,15 @@ void bm_edge(unsigned rdst, uint32_t lr, int pcinc, int marpc, int marinc, int t
         tlb[side][idx].hi = tlbhi & ~TLBHI_I;
         tlb[side][idx].lo = tlblo;
     }
+    er_edge_f(marpc, tlbw, mem, rdst, 1, base, mar_begun);
+}
+
+/* 1 if this microcycle's access waited a cycle for its translation (D166: XLAT's TW, STALL). */
+int bm_twait(void)
+{
+    int t = twait;
+    twait = 0;
+    return t;
 }
 
 /* ---- the system bus, for the two-card simulation (generators/sim_sys.py):
