@@ -111,6 +111,50 @@ analysis (the `-ACK` paths then end at the flag). No ISA change, no new card, no
 connector change. The kernel's probe (`trap.c`, `epc += 4` on a probing bus error) relies on EPC
 being the faulting load's, which this keeps.
 
+### Built (2026-12-15; Ken: "Yes, build step 2")
+
+As designed above, with option B (milestone 3's TLB entry register) already in, and no new
+parts or pins:
+
+- **MMU / data card.** GAL FAULT2 is clocked on CCLK. Its register FC2 holds "a bus cycle, not the
+  acknowledge cycle, and no `-ACK`"; FC2 is BUSERROR's cause bit (no fault found before the bus
+  has bit 2: `check_faults` checks it) and `FAULT` in the cycle after. FC0, FC1, FC3 pass C0, C1, C3.
+  STALL has no translation wait while FC2 (the cycle aborts). BADADDR loads at every bus cycle
+  (the physical address) and every fault before the bus (MAR): `BADLDN`, its mux selected by
+  BUSCYC; BEF and the FAULT inverter are gone. GAL FAULTB decides nothing while FC2.
+- **CPU card.** Two spare 74ACT32 gates: `RFWE_N = -WSTB | WEL_N | FC2` cancels the faulting load's
+  late register write, and COND's FIRSTN is `FIRST_N | FC2`, so a bus error is never "a fault in
+  the fetch" (EPC = PC − 4, the access that faulted; COND had no free pin for FC2 itself). GAL
+  EVENTS takes FC2: the fault cause wins over a decode trap, since the aborted cycle may be the
+  step after a fetch that had no `-ACK`.
+- **The microcode.** LI32 takes a 4th step: its immediate's load (a bus cycle that may fault) no
+  longer steps the PC in the same word, so a bus error there leaves the PC at the LI32. Cost:
+  +0.53% cycles (boot 20,374,336 → 20,482,672; session 15 49,733,857 → 49,998,985).
+- **The emulators and benches.** `p32uemu` commits the faulting cycle without its register write
+  and aborts the next; `sim_cpu` and `sim_sys` do the same, and skip the aborted fetch's trace
+  line and count (the reference `p32emu` has none). Found on the way: since bb514be the CPU-card
+  bench's MMU model (`p32busmodel.c`, which includes `p32uemu.c`) never drove the TLB entry
+  register's edge, so `trap_test` ran away there; the edge is now one function both use, and the
+  bench holds STALL for the translation wait.
+
+Checked: all 38 test programs give `p32emu`'s state trace on `p32uemu`; at gate level (both cards)
+`vm_test`, `isa_test`, `irq_test`, `trap_test` and `bus_test` are identical, cycles too; the CPU
+card alone (`sim_cpu`): `hello`, `isa_test`, `d59_test`, `trap_test`, `irq_test` identical, cycles as
+`p32uemu`; session 15 as recorded.
+
+Timed (5 MHz worst case; 3 and 4 MHz: 0; 5 MHz typical: 56, as before):
+
+| | failing | through `-ACK` |
+|---|---|---|
+| option B, before milestone 2 | 904 | 217, by `-ACK` → FAULT → the abort |
+| milestone 2 | 731 | 12 + 1, none through FAULT |
+
+No failing path goes through `FAULT` any more. What `-ACK` still reaches: the disk card's DMA
+counters (12, −2.5 ns: their enable sees the card's own `-ACK` in an acknowledge cycle) and the
+debug card's sample latch (1, with `-WAIT`). What is left at 5 MHz is milestone 3's and later:
+the translation wait's paths (TW, 160 + 39) and the rest (519: the register file's write data,
+the control store and decode flash, the adders).
+
 ## The PC counters in 74F (2026-12-14; Ken: "Yes, design them")
 
 `card_cpu.py` (the PC, 8 chips) and `card_mmu.py` (the shadow PC, 8 chips) now use the 74F161, as the

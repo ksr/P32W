@@ -90,7 +90,7 @@ MACHINE_EXC = [
     # bus cycle follows an acknowledge cycle directly (INTR's next step has none), so IACKSEL's fall after one
     # reaches no -ACK either
     Exc(None, "an acknowledge cycle's -ACK is no bus error (FAULT2 ignores ACKN in it)",
-        thru=["mmu/IACKSEL", "-IACK"], thrufn=["FAULT, its cause, STALL"]),
+        thru=["mmu/IACKSEL", "-IACK"], tofn=["FAULT, its cause, STALL*"]),     # (FC2's D ignores it: milestone 2)
     # the ALU's result latches: clocked by the FPGA after an ALUGO commit, read
     # (RSRC = ALU) in a later microword, never the one that started it
     Exc(1, "the ALU's result: read in a later microcycle than ALUGO's (D21)", frmfn=["ALU result*"]),
