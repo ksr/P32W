@@ -86,6 +86,11 @@ MACHINE_EXC = [
     Exc(None, "a TLB write's index is TLBHI's alone (XLAT selects it while TLBWP, D166)", clock=["mmu/TLBWE_N"],
         thru=["MARPC", "RDST[0-9]", "BASE*", "mmu/SPC*", "mmu/MAR[0-9]*", "mmu/XMATCH", "mmu/TW", "mmu/MATCH",
               "mmu/ISFETCH", "mmu/ERHALF", "mmu/BUSK", "mmu/XL", "STALL", "mmu/STALL"]),
+    # an acknowledge cycle's -ACK never makes a fault: FAULT2 ignores ACKN in it (no answer is vector FF), and no
+    # bus cycle follows an acknowledge cycle directly (INTR's next step has none), so IACKSEL's fall after one
+    # reaches no -ACK either
+    Exc(None, "an acknowledge cycle's -ACK is no bus error (FAULT2 ignores ACKN in it)",
+        thru=["mmu/IACKSEL", "-IACK"], thrufn=["FAULT, its cause, STALL"]),
     # the ALU's result latches: clocked by the FPGA after an ALUGO commit, read
     # (RSRC = ALU) in a later microword, never the one that started it
     Exc(1, "the ALU's result: read in a later microcycle than ALUGO's (D21)", frmfn=["ALU result*"]),

@@ -256,7 +256,10 @@ def gal_cond():
     means it: on the state AFTER this cycle's edge. A word that latches the
     ALU's operands (ALUGO) is tested on the live comparison of A and B; a
     later word on the flags latched then. FFLT / MMUFLT: the trap being
-    entered came from a fault in a fetch / from the MMU / data card."""
+    entered came from a fault in a fetch / from the MMU / data card. FIRSTN
+    is FIRST_N | FC2 (an OR gate): a bus error decided a cycle later is no
+    fault in this cycle's fetch, so EPC = PC - 4, the access that faulted.
+    (No pin was free for FC2 here; FIRSTN serves FFLT alone.)"""
     b = GB("COND", "the condition; compare flags; fault flags", clock="CCLK", reset="RESN")
     b.inp("CMPEQ", "CMPLT", "CMPLTU", "ALUGOK", *CONDS).inp("CRILL", "CRHW", "FAULT", "FIRSTN", "GOTRAP",
                                                         "GOINTR", "SEQNEXT")
@@ -333,9 +336,11 @@ def gal_events():
     and a pending enabled line as the cycle began, not at trap entry's end,
     D20), the commit of an ALUGO, WAIT holding, HALT, and the cause latch's
     load and source (0 RAISE, 1 the fault cause, 2 the decode cause, 3 the
-    interrupt level)."""
+    interrupt level). A bus error decided a cycle later (FAULT with FC2,
+    milestone 2) takes the fault cause ahead of a decode trap: the cycle it
+    aborts may be the step after a fetch that had no -ACK."""
     M = ["MODE0", "MODE1", "MODE2"]
-    deps = ["RESET", "DECTRAP", "FAULT", "SEQ0", "SEQ1"] + M + ["ALUGO", "IE", "ANYPN"]
+    deps = ["RESET", "DECTRAP", "FAULT", "FC2", "SEQ0", "SEQ1"] + M + ["ALUGO", "IE", "ANYPN"]
     b = GB("EVENTS", "abort, trap / interrupt entry, cause select").inp(*deps)
     def ab(v):
         return v["RESET"] or v["DECTRAP"] or v["FAULT"]
@@ -347,7 +352,7 @@ def gal_events():
         return (not ab(v) and seq(v) in (SEQ["END"], 3) and v["IE"] and not v["ANYPN"]
                 and num(v, M) != MODE["TRAPENTER"])
     def csel(v):
-        return 2 if v["DECTRAP"] else 1 if v["FAULT"] else 3 if gointr(v) else 0
+        return 1 if v["FAULT"] and v["FC2"] else 2 if v["DECTRAP"] else 1 if v["FAULT"] else 3 if gointr(v) else 0
     b.com("ABORTN", deps, lambda v: not ab(v))
     b.com("GOTRAP", deps, gotrap)
     b.com("GOINTR", deps, gointr)
@@ -685,7 +690,7 @@ def build():
             w(x, "%dI2" % h, "NISEQ%d" % bit if bit < 2 else "GND"); w(x, "%dI3" % h, "GND")
             w(x, "%dY" % h, "NOP%d" % bit)
     gal("COND", "the condition; compare and fault flags",
-        {"C0": fnet("COND", 0), "C1": fnet("COND", 1), "C2": fnet("COND", 2), "FIRSTN": "FIRST_N", "RESN": "-RES"})
+        {"C0": fnet("COND", 0), "C1": fnet("COND", 1), "C2": fnet("COND", 2), "FIRSTN": "FIRSTF_N", "RESN": "-RES"})
     gal("EVENTS", "abort, trap / interrupt entry, cause select",
         {"SEQ0": fnet("SEQ", 0), "SEQ1": fnet("SEQ", 1), "MODE0": fnet("MODE", 0), "MODE1": fnet("MODE", 1),
          "MODE2": fnet("MODE", 2), "ALUGO": fnet("ALUGO"), "ANYPN": "ANYP_N", "ABORTN": "ABORT_N",
@@ -935,14 +940,20 @@ def build():
     w(sy, "CLK", "-CLK"); w(sy, "-OE", "GND")
     for j in range(8):
         w(sy, "D%d" % j, "-IRQ%d" % j); w(sy, "Q%d" % j, "IRQS_N%d" % j)
-    ors = [U("74ACT32", "pending = IPEND & IMASK; the register file's -WE") for _ in range(3)]
+    ors = [U("74ACT32", "pending = IPEND & IMASK; the register file's -WE; FC2's") for _ in range(3)]
     gates = [(o, g) for o in ors for g in range(1, 5)]
     for nn in range(8):
         o, g = gates[nn]
         w(o, "%dA" % g, "IRQS_N%d" % nn); w(o, "%dB" % g, "IMN%d" % nn); w(o, "%dY" % g, "PI%d" % (7 - nn))
+    # (milestone 2: FC2, a bus error decided at the commit, cancels the faulting cycle's late register write,
+    # and is no fault in a fetch for COND's FFLT: the faulting access was the cycle before)
+    o, g = gates[9]
+    w(o, "%dA" % g, "WEL_N"); w(o, "%dB" % g, "FC2"); w(o, "%dY" % g, "WELF_N")
     o, g = gates[8]
-    w(o, "%dA" % g, "-WSTB"); w(o, "%dB" % g, "WEL_N"); w(o, "%dY" % g, "RFWE_N")
-    for o, g in gates[9:]:
+    w(o, "%dA" % g, "-WSTB"); w(o, "%dB" % g, "WELF_N"); w(o, "%dY" % g, "RFWE_N")
+    o, g = gates[10]
+    w(o, "%dA" % g, "FIRST_N"); w(o, "%dB" % g, "FC2"); w(o, "%dY" % g, "FIRSTF_N")
+    for o, g in gates[11:]:
         w(o, "%dA" % g, "GND"); w(o, "%dB" % g, "GND"); c.unused(o, "%dY" % g)
     pe = U("74HCT148", "interrupt priority: the lowest pending level (its number on -A2..0)", "prio")
     for k in range(8):

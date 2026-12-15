@@ -112,15 +112,18 @@ def gal_faultb():
     the fault, and whether the bus cycle runs. MATCH is XLAT's XMATCH: the
     TLB entry register's tag, ASID and half against MAR (D166); V, W, X are
     the register's. While TW (the register is being loaded from MAR, a
-    cycle's wait) nothing is decided: no fault, no bus cycle."""
-    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "MATCH", "V", "W", "X", "TW"]
+    cycle's wait) nothing is decided: no fault, no bus cycle. Nor in the
+    cycle after a bus error (FC2, milestone 2): that cycle aborts. No fault
+    found before the bus has cause bit 2 (only BUSERROR has), so there is no C2."""
+    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "MATCH", "V", "W", "X", "TW", "FC2"]
     b = GB("FAULTB", "faults before the bus; the bus cycle").inp(*deps).inp("BUSK", "RESN")
-    oc = lambda v: (0, 0) if v["TW"] else outcome(v)
-    for i in range(4):
+    oc = lambda v: (0, 0) if v["TW"] or v["FC2"] else outcome(v)
+    for i in (0, 1, 3):
         b.com("C%d" % i, deps, lambda v, i=i: oc(v)[0] >> i & 1)
     b.com("PRE", deps, lambda v: oc(v)[0] != 0)
     b.com("TLBF", deps, lambda v: oc(v)[1])
-    b.com("BUSCYC", deps + ["BUSK", "RESN"], lambda v: v["RESN"] and v["BUSK"] and not v["TW"] and oc(v)[0] == 0)
+    b.com("BUSCYC", deps + ["BUSK", "RESN"],
+          lambda v: v["RESN"] and v["BUSK"] and not v["TW"] and not v["FC2"] and oc(v)[0] == 0)
     return b.build()
 
 def check_faults():
@@ -132,24 +135,33 @@ def check_faults():
         u = dict(v, **access(v))
         if outcome(u) != pre_fault(v):
             raise SystemExit("FAULTA + FAULTB differ from translate() at %s" % v)
+        if outcome(u)[0] & 4:
+            raise SystemExit("a fault before the bus with cause bit 2 (FC2 is the bus error's alone) at %s" % v)
 
 def gal_fault2():
-    """FAULT and its cause to the CPU (a bus cycle with no -ACK is a bus
-    error, except the acknowledge cycle: no answer there is vector FF);
-    BEF selects BADADDR's source (the physical address for a bus error);
-    STALL: the cycle waits (-WAIT) or a DMA master has the bus."""
-    b = GB("FAULT2", "FAULT, its cause, STALL").inp("PRE", "C0", "C1", "C2", "C3", "BUSCYC", "ACKN", *MM)
+    """FAULT and its cause to the CPU, and STALL (the cycle waits: -WAIT, a
+    DMA master has the bus, or XLAT's TW). Milestone 2 (explore/5mhz): a bus
+    error is decided at the commit, not in its own cycle. FC2, a register on
+    CCLK, holds "a bus cycle, not the acknowledge cycle (no answer there is
+    vector FF), and no -ACK"; it is BUSERROR's cause bit, and FAULT in the
+    cycle after, which aborts (the faulting cycle commits, all but its late
+    register write: the CPU's FC2 cancels that). A fault found before the
+    bus (PRE) is still FAULT in its own cycle, its cause C0, C1, C3. No wait
+    in the aborted cycle (XLAT does not see FC2). BADLDN: BADADDR loads at
+    every bus cycle (the physical address) and every fault before the bus
+    (MAR), so after a bus error it holds the faulting cycle's address."""
+    b = GB("FAULT2", "FAULT, its cause, STALL; the bus error a cycle later", clock="CCLK", reset="RESN")
+    b.inp("PRE", "C0", "C1", "C3", "BUSCYC", "ACKN", *MM)
     b.inp("WAITN", "DMAOWN", "TW")
     iack = lambda v: num(v, MM) == MEM["IACK"]
-    berr = lambda v: not v["PRE"] and v["BUSCYC"] and not iack(v) and v["ACKN"]
-    deps = ["PRE", "BUSCYC", "ACKN"] + MM
-    b.com("FAULT", deps, lambda v: v["PRE"] or berr(v))
-    b.com("BEF", deps, berr)
-    for i in range(4):
-        b.com("FC%d" % i, deps + ["C%d" % i],
-              lambda v, i=i: v["C%d" % i] if v["PRE"] else (CAUSES["BUSERROR"] >> i & 1 if berr(v) else 0))
-    b.com("STALL", ["BUSCYC", "WAITN", "DMAOWN", "TW"],
-          lambda v: v["TW"] or (v["BUSCYC"] and (not v["WAITN"] or v["DMAOWN"])))     # (TW: D166)
+    b.reg("FC2", ["BUSCYC", "ACKN"] + MM, lambda v: bool(v["BUSCYC"] and not iack(v) and v["ACKN"]))
+    b.com("FAULT", ["PRE", "FC2"], lambda v: v["PRE"] or v["FC2"])
+    for i in (0, 1, 3):
+        b.com("FC%d" % i, ["C%d" % i], lambda v, i=i: v["C%d" % i])
+    b.com("STALL", ["BUSCYC", "WAITN", "DMAOWN", "TW", "FC2"],
+          lambda v: (v["TW"] and not v["FC2"]) or (v["BUSCYC"] and (not v["WAITN"] or v["DMAOWN"])))
+    b.com("BADLDN", ["BUSCYC", "PRE"], lambda v: not (v["BUSCYC"] or v["PRE"]))
+    assert CAUSES["BUSERROR"] == 4
     return b.build()
 
 def byte_enables(v):
@@ -414,7 +426,7 @@ def build():
     gal("FAULTA", "the access: misaligned, privilege, translated", {})
     gal("FAULTB", "faults before the bus; the bus cycle", {"V": ER(E_V), "W": ER(E_W), "X": ER(E_X), "RESN": "-RES",
                                                             "MATCH": "XMATCH"})
-    gal("FAULT2", "FAULT, its cause, STALL", {"ACKN": "-ACK", "WAITN": "-WAIT"})
+    gal("FAULT2", "FAULT, its cause, STALL; the bus error a cycle later", {"ACKN": "-ACK", "WAITN": "-WAIT", "RESN": "-RES"})
 
     # ---- the physical address and the bus
     for m in range(5):
@@ -483,13 +495,13 @@ def build():
     reg377("TLBLO bits %d-%d", lobits, LR, lambda b_: "TLBLO%d" % b_, "TLBLOW_N", "tlblo", dev="74ABT377")
     reg377("ASID bits %d-%d", list(range(8)), LR, lambda b_: "ASID%d" % b_, "ASIDW_N", "asid")
     for m in range(5):
-        x = U("74HCT157", "BADADDR input: MAR, or the physical address for a bus error")
-        w(x, "S", "BEF"); w(x, "-E", "GND")
+        x = U("74HCT157", "BADADDR input: MAR (a fault before the bus), or the physical address (a bus cycle)")
+        w(x, "S", "BUSCYC"); w(x, "-E", "GND")
         for ch in range(1, 5):
             j = 12 + 4 * m + ch - 1
             w(x, "%dA" % ch, MAR(j)); w(x, "%dB" % ch, "PA%d" % j); w(x, "%dY" % ch, "BADIN%d" % j)
     reg377("BADADDR bits %d-%d", list(range(32)), lambda b_: MAR(b_) if b_ < 12 else "BADIN%d" % b_,
-           lambda b_: "BAD%d" % b_, "FAULT_N", "bad")
+           lambda b_: "BAD%d" % b_, "BADLDN", "bad")
     cw = U("74HCT138", "hardware CR writes (RDST = CRHW): ASID, TLBHI, TLBLO")
     w(cw, "A", "CRSEL0"); w(cw, "B", "CRSEL1"); w(cw, "C", "CRSEL2"); w(cw, "G1", "VCC")
     w(cw, "-G2A", "CRHWW_N"); w(cw, "-G2B", "GND")
@@ -554,10 +566,9 @@ def build():
     w(ag, "2A", "MEM01"); w(ag, "2B", "MEM2"); w(ag, "2Y", "IACKSEL")
     w(ag, "3A", "TLBHIW_N"); w(ag, "3B", "TLBF_N"); w(ag, "3Y", "TLBHILD_N")
     w(ag, "4A", "GND"); w(ag, "4B", "GND"); c.unused(ag, "4Y")
-    ng = U("74HCT00", "inverters: TLBF, FAULT")
+    ng = U("74HCT00", "inverter: TLBF")
     w(ng, "1A", "TLBF"); w(ng, "1B", "TLBF"); w(ng, "1Y", "TLBF_N")
-    w(ng, "2A", "FAULT"); w(ng, "2B", "FAULT"); w(ng, "2Y", "FAULT_N")
-    for g in (3, 4):
+    for g in (2, 3, 4):
         w(ng, "%dA" % g, "GND"); w(ng, "%dB" % g, "GND"); c.unused(ng, "%dY" % g)
     og = U("74HCT32", "the TLB's -WE")
     w(og, "1A", "-WSTB"); w(og, "1B", "TLBWPN"); w(og, "1Y", "TLBWE_N")
