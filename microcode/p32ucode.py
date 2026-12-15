@@ -198,9 +198,14 @@ def store_p():
 def li32():
     """D59: the next word is the value. The fetch left MAR at this
     instruction and the PC past it: MAR steps to the value's word, which is
-    read as a fetch is (execute permission); then PC and MAR both step past it."""
+    read as a fetch is (execute permission), MAR stepping past it; then the
+    PC steps past it. (explore/5mhz, milestone 2: the PC steps after the
+    read, not in it: a bus error decided a cycle later then finds the PC at
+    this instruction + 4, and EPC = PC - 4 is this instruction. One cycle
+    more than reading and stepping in one word.)"""
     return [both(w(marinc=1)),
-            both(w(r="MEM", mem="FETCH", to="REG", rsw="B", pcinc=1, marinc=1, seq="END"))]   # may fault
+            both(w(r="MEM", mem="FETCH", to="REG", rsw="B", marinc=1)),           # may fault
+            both(w(pcinc=1, seq="END"))]
 
 def swap():
     """D51: t = M[a]; M[a] = rd; rd = t. The old word waits in scratch T0
@@ -386,7 +391,8 @@ def check_next_fetch(steps, name):
         if field(wd, "SEQ") != SEQ["END"]:
             continue
         to = field(wd, "RDST")
-        stepped = field(wd, "PCINC") and field(wd, "MARINC")             # (LI32: MAR = PC, both step)
+        stepped = field(wd, "PCINC") and (field(wd, "MARINC") or name.startswith("LI32"))   # (LI32: MAR stepped
+        #   past the value word as it was read; the PC steps in the END word)
         if not (field(wd, "MARPC") or to == RDST["PCMAR"] or (to == RDST["PC"] and field(wd, "RSRC") == RSRC["MAR"])
                 or stepped):
             errors.append("%s: an END word that does not set MAR to the next PC" % name)

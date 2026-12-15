@@ -773,6 +773,12 @@ static void er_edge(uint64_t word, unsigned mem, unsigned rdst, int committed, u
         er_block = 1, er.valid = 0;
 }
 
+/* Milestone 2 (explore/5mhz): a bus error is decided a cycle later. The cycle whose access had no -ACK commits
+   (GAL FAULT2 clocks "a bus cycle and no -ACK" at its edge), but FC2 cancels its late register write; the next
+   cycle aborts with BUSERROR, as a fault did in its own cycle before. */
+static int berr_q;                              /* FAULT2's flag: FC2 in the cycle after */
+static uint32_t berr_addr;
+
 static void cycle_body(unsigned long long limit)
 {
     if (useq == 0 && ustep == 0 && DBG_UNLIKELY(dbg_on)) {    /* -dbg: may stop here (a reset moves on) */
@@ -780,7 +786,7 @@ static void cycle_body(unsigned long long limit)
         dbg_boundary(pc);
         dbg_ipc = pc;
     }
-    if (useq == 0 && ustep == 0) {              /* instruction boundary: fetch begins */
+    if (useq == 0 && ustep == 0 && !berr_q) {   /* instruction boundary: fetch begins (not one the flag aborts) */
         if (limit && icount >= limit)
             stop("STOP: instruction limit reached");
         if (uprof)
@@ -811,6 +817,23 @@ static void cycle_body(unsigned long long limit)
     unsigned rconst = UF_RCONST(word), mem = UF_MEM(word), mode = UF_MODE(word);
     bus_cycle = mem == MEM_FETCH || mem == MEM_LOAD || mem == MEM_STORE
              || mem == MEM_LOADW || mem == MEM_STOREW || mem == MEM_IACK;
+
+    if (berr_q) {                               /* the flag: this cycle aborts, BUSERROR (ahead of a decode trap) */
+        berr_q = 0;
+        bus_locked = 0;
+        cause_latch = EXC_BUSERROR;
+        mmu_badaddr = berr_addr;
+        mmufault = 1;
+        ffault = 0;                             /* (COND's FFLT: not with FC2; EPC = PC - 4, the faulting one) */
+        if (bus_cycle && mem != MEM_IACK && !super()) {       /* XLAT, not told of the abort, may still wait */
+            int fetch = mem == MEM_FETCH;
+            if (!(er.valid && er.half == fetch && (er.hi >> 12) == (mar >> 12) && (er.hi & 0xFF) == asid))
+                er_load(fetch, mar, 4);
+        } else
+            er_edge(word, mem, rdst, 0, 0, mar);
+        goto_internal(ISEQ_TRAP);
+        return;
+    }
 
     /* Decode trap (D18): the decode table flags an illegal or (in user mode)
        privileged opcode during step 1, the first after the fetch. That step
@@ -877,6 +900,12 @@ static void cycle_body(unsigned long long limit)
     if (!faulted && rsrc != RSRC_MEM && mem != MEM_NONE)
         faulted = mem_cycle(mem, r, &raw);      /* a store (its data on R) or an alignment check */
 
+    int cancel_write = 0;
+    if (faulted && fault_cause == EXC_BUSERROR) {         /* decided a cycle later: this one commits ... */
+        faulted = 0;
+        berr_q = 1, berr_addr = fault_addr;
+        cancel_write = 1;                       /* ... but not its register write (FC2 stops -WE, phases 0-2) */
+    }
     if (faulted) {                              /* abort: no effect, enter the trap sequence */
         bus_locked = 0;                         /* (a fault ends a locked tenure) */
         cause_latch = fault_cause;
@@ -903,7 +932,8 @@ static void cycle_body(unsigned long long limit)
         unsigned rsw = UF_RSW(word), ad = reg_addr(rsw, rconst);
         if (rsw <= RSEL_C && field_val(rsw) == 0)
             ad = PR_SINK;                       /* writes to r0 go to the sink */
-        rf[ad] = r;
+        if (!cancel_write)
+            rf[ad] = r;
         break;
     }
     case RDST_PC:    pc = r & ~3u; break;       /* the PC holds bits 31:2 */
