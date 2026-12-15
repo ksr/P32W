@@ -1,4 +1,4 @@
-S 00000014 <reset+14>  li32 r2, 0xFFFFFF00   [stopped step, 3 instructions, 13 cycles]
+S 00000014 <reset+14>  li32 r2, 0xFFFFFF00   [stopped step, 3 instructions, 15 cycles]
 pc 00000014 <reset+14>  mode S  status 00000001 (S)  imask 00
 r0  00000000  r1  00000000  r2  00000320  r3  00000000
 r4  00000000  r5  00000000  r6  00000000  r7  00000000
@@ -14,7 +14,7 @@ reset:
    0000001C  2030000C  addi r3, r0, 12
    00000020  6100016D  call uart_init
 breakpoint at 00000644 <uart_puts>
-S 00000644 <uart_puts>  add r13, r2, r0   [stopped break, 19 instructions, 72 cycles]
+S 00000644 <uart_puts>  add r13, r2, r0   [stopped break, 19 instructions, 76 cycles]
 00000644 <uart_puts>
 000005FC <uart_init+24>  sb r0, 1(r2)
 00000600 <uart_init+28>  ret
@@ -22,7 +22,7 @@ S 00000644 <uart_puts>  add r13, r2, r0   [stopped break, 19 instructions, 72 cy
 0000002C <reset+2C>  call uart_puts
 no breakpoints
 4 queued
-S 000000BC <cmd_quit+4>  halt   [halted halt, 2114 instructions, 6488 cycles]
+S 000000BC <cmd_quit+4>  halt   [halted halt, 2114 instructions, 6501 cycles]
 
 P32W monitor -- ? for help
 > ?
@@ -44,13 +44,13 @@ microaddress 0:1:1:0  HALT step 1   word 0001000000000000
   MODE HALT  SEQ NEXT
   buses A 00000000  B 00000000  R 00000000   ALU ADD 00000000, 00000000 (EQ 1 LT 0 LTU 0)   MAR 000000BC  MDR 00000054  IR 01000000
   next 0:1:1:0  HALT step 1
-S 000000BC <cmd_quit+4>  halt   [halted halt, 2114 instructions, 6489 cycles]
+S 000000BC <cmd_quit+4>  halt   [halted halt, 2114 instructions, 6502 cycles]
 microaddress 0:1:1:0  HALT step 1   word 0001000000000000
   MODE HALT  SEQ NEXT
   buses A 00000000  B 00000000  R 00000000   ALU ADD 00000000, 00000000 (EQ 1 LT 0 LTU 0)   MAR 000000BC  MDR 00000054  IR 01000000
   next 0:1:1:0  HALT step 1
-S 00000000 <reset>  li32 sp, 0x1FFC00   [stopped reset, 2114 instructions, 6489 cycles]
-S 00000010 <reset+10>  mtcr vbr, r2   [stopped step, 2116 instructions, 6497 cycles]
+S 00000000 <reset>  li32 sp, 0x1FFC00   [stopped reset, 2114 instructions, 6502 cycles]
+S 00000010 <reset+10>  mtcr vbr, r2   [stopped step, 2116 instructions, 6512 cycles]
 001FFF00  50 33 32                                         P32
 001FFF00  50 33 32                                         P32
 001FFF00  50 33 32                                         P32
