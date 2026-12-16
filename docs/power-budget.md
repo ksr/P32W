@@ -21,8 +21,8 @@ chip for ACT on the dot or capture clock (10 mA at most).
 | Card | Typical | Maximum | The largest share |
 |---|---|---|---|
 | CPU | 5.62 A | 9.82 A | 36 × GAL: 4.68 A at most |
-| MMU / data | 2.40 A | 4.43 A | 9 × GAL: 1.17 A at most |
-| memory | 0.36 A | 0.88 A | 3 × GAL: 0.39 A at most |
+| MMU / data | 2.42 A | 4.47 A | 9 × GAL: 1.17 A at most |
+| memory | 0.37 A | 0.90 A | 3 × GAL: 0.39 A at most |
 | I/O | 2.28 A | 3.90 A | 16 × GAL: 2.08 A at most |
 | disk | 1.79 A | 2.86 A | 15 × GAL: 1.95 A at most |
 | video | 1.16 A | 2.28 A | 5 × GAL: 0.65 A at most |
@@ -34,7 +34,7 @@ chip for ACT on the dot or capture clock (10 mA at most).
 | Machine | Typical | Maximum |
 |---|---|---|
 | every card, 1 memory card | 16.9 A | 30.4 A |
-| every card, 4 memory cards | 18.0 A | 32.3 A |
+| every card, 4 memory cards | 18.0 A | 32.4 A |
 
 Wired from the supply directly, not through the backplane, but from the same +5 V rail (D78):
 
@@ -118,13 +118,13 @@ the timing pass against the datasheets (backlog).
 | 74F161 | 16 | 0.59 A | 0.88 A | datasheet: as the 74F163 |
 | 74ABT377 | 15 | 75 mA | 0.45 A | datasheet: 30 mA with its outputs low |
 | 74F253 | 8 | 96 mA | 0.16 A | datasheet |
+| 74ACT157 | 14 | 56 mA | 0.14 A | estimate: switching at 12.5-24 MHz |
 | 74F521 | 4 | 80 mA | 0.12 A | estimate: the F family's comparators |
 | 74ACT541 | 11 | 44 mA | 0.11 A | estimate: switching at 12.5-24 MHz |
 | 74HCT541 | 24 | 24 mA | 96 mA | estimate: switching at the bus clock |
 | 74F257 | 4 | 60 mA | 92 mA | datasheet |
-| 74ACT157 | 8 | 32 mA | 80 mA | estimate: switching at 12.5-24 MHz |
-| 74HCT157 | 19 | 19 mA | 76 mA | estimate: switching at the bus clock |
 | 74F153 | 3 | 36 mA | 60 mA | datasheet |
+| 74HCT157 | 13 | 13 mA | 52 mA | estimate: switching at the bus clock |
 | 74HCT377 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
 | 74HCT138 | 3 | 3 mA | 12 mA | estimate: switching at the bus clock |
 | 74ACT08 | 1 | 4 mA | 10 mA | estimate: switching at 12.5-24 MHz |
@@ -132,7 +132,7 @@ the timing pass against the datasheets (backlog).
 | 74HCT00 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HCT32 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HC05 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| **total** | | **2.40 A** | **4.43 A** | |
+| **total** | | **2.42 A** | **4.47 A** | |
 
 ## The memory card
 
@@ -143,10 +143,10 @@ the timing pass against the datasheets (backlog).
 | SST39SF020A | 4 | 0 mA | 0.12 A | datasheet: deselected after booting (30 uA); max: all four read |
 | 7406 | 1 | 30 mA | 51 mA | datasheet: its outputs off 30 mA typical, all on 51 mA at most (TI SDLS031A) |
 | 74ACT245 | 4 | 16 mA | 40 mA | estimate: switching at 12.5-24 MHz |
+| 74ACT541 | 3 | 12 mA | 30 mA | estimate: switching at 12.5-24 MHz |
 | 74F138 | 1 | 13 mA | 20 mA | datasheet |
-| 74HCT541 | 3 | 3 mA | 12 mA | estimate: switching at the bus clock |
 | LED | 1 | 3 mA | 5 mA | estimate: with its resistor |
-| **total** | | **0.36 A** | **0.88 A** | |
+| **total** | | **0.37 A** | **0.90 A** | |
 
 ## The I/O card
 

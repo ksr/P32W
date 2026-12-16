@@ -95,7 +95,8 @@ def build():
     gal("MWE", "write strobes, output enable", {})
     abuf, dbuf = [], []
     for k in range(3):
-        x = U("74HCT541", "address buffer, A%d-A%d" % (2 + 8 * k, min(9 + 8 * k, 20)))
+        x = U("74ACT541", "address buffer, A%d-A%d" % (2 + 8 * k, min(9 + 8 * k, 20)))
+        # (74ACT: explore/5mhz, milestone 5, Ken: "Yes, build both": the bus's address to the flash and the RAM)
         abuf.append(x)
         w(x, "-OE1", "GND"); w(x, "-OE2", "GND")
         for j in range(8):

@@ -384,3 +384,23 @@ fetch then about 214 ns from the boot flash and about 199 from the RAM, against 
 mux (U3 and its fellows, 74HCT157) in 74ACT157 (−26 on the stack read and every MAR load from R).
 
 **Power.** The machine with four memory cards, at most 31.9 → 32.3 A (typical 17.7 → 18.0).
+
+**Built: the two faster parts** (Ken, 2026-12-16, through the PM: "Yes, build both"). The MMU / data
+card's physical-address muxes (the five for PA12-31 and U55, A4:A2 in the acknowledge cycle) are
+74ACT157s, and the memory card's three address buffers 74ACT541s; MAR's input mux is left as it is (not
+asked). No chip counts change. Gate level: CPU + MMU (isa, vm, irq), with a memory card, the bus lock,
+all as p32uemu.
+
+| Run | After 1 and 3 | With the two faster parts |
+|---|---|---|
+| 3 MHz, worst case | 0 failing, 36.5 ns | 0 failing, 33.1 ns |
+| 3 and 4 MHz, typical; 5 MHz, typical | 0, 21.4 ns: 5.84 MHz | 0, 18.7 ns: 6.68 MHz |
+| **5 MHz, worst case** | 622 failing, 36.5 ns | **259 failing, 33.1 ns** |
+
+The fetch into the pipeline register is 214.2 ns from the boot flash (8.2 short, as estimated); the IR
+now passes (13.8 ns to spare). What is left at worst case: the device reads through the cards'
+74HCT buffers and decoders (item 2: MAR's stack-read path as timed through the disk card's vector, the
+register file's write data, the debug card's sample latch, IMASK, MMUCTL, the disk card's DMA word),
+the cause latch (item 5), the register file's address (40), the real-time clock's write (8).
+
+**Power.** At most 32.3 → 32.4 A with four memory cards (typical 18.0).

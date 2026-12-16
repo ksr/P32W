@@ -15,15 +15,15 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 36.5 ns: a **3.42 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 4 MHz) |
-| the machine at 5 MHz | worst case | 2915 | 622 | oscillator 36.5 ns: a **3.42 MHz** bus clock (design: 5 MHz) |
-| the machine at 5 MHz | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 5 MHz) |
+| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 4 MHz) |
+| the machine at 5 MHz | worst case | 2915 | 259 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 5 MHz) |
+| the machine at 5 MHz | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | worst case | 275 | 0 | oscillator 19.3 ns: a **6.47 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | typical | 275 | 0 | oscillator 11.3 ns: a **11.09 MHz** bus clock (design: 5 MHz) |
 | the disk card's DMA cycles (3 MHz) | worst case | 1297 | 0 | 236.5 ns (design 333.3 ns) |
-| the disk card's DMA cycles (3 MHz) | typical | 1297 | 0 | 138.1 ns (design 333.3 ns) |
+| the disk card's DMA cycles (3 MHz) | typical | 1297 | 0 | 128.1 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 38.0 ns (design 41.7 ns) |
 | the debug card alone (12 MHz timing mode) | typical | 536 | 0 | 20.8 ns (design 41.7 ns) |
 
@@ -62,14 +62,14 @@ one kind of bus cycle, with the edges' distance; its worst path in full
 
 ### the machine at 5 MHz, worst case
 
-- **mmu 74F161** (MAR bits 6-9), 30 endpoints, read cycle: needs an oscillator of 36.5 ns; mmu/U11.C, arriving 296 ns after its launching edge, 200 ns allowed:
+- **mmu 74F161** (MAR bits 6-9), 30 endpoints, read cycle: needs an oscillator of 33.1 ns; mmu/U11.C, arriving 269 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
   cpu/U14 74ACT574 () launches MEM1
      10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
      10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
      13.5  mmu/U56 74ACT541 A2->Y2  A4
      29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
      50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
@@ -81,74 +81,6 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      11.0  mmu/U120 74F253 1I3->1Y  LR8
      35.0  mmu/U3 74HCT157 3A->3Y  mmu/MARIN8
   ```
-- **cpu 74ACT574** (register copy A: the write data, bits 8-15), 120 endpoints, read cycle: needs an oscillator of 35.6 ns; cpu/U55.D0, arriving 290 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
-     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
-      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
-      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A8  D7
-     11.0  mmu/U119 74F253 2I0->2Y  LR7
-      7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
-     11.0  mmu/U120 74F253 1I3->1Y  LR8
-  ```
-- **debug 74ACT574** (slice 13: sample latch (LR8, LR9, LR10, LR11, LR12, LR13, LR14, LR15)), 65 endpoints, read cycle: needs an oscillator of 34.1 ns; debug/U70.D0, arriving 290 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
-     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
-      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
-      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A8  D7
-     11.0  mmu/U119 74F253 2I0->2Y  LR7
-      7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
-     11.0  mmu/U120 74F253 1I3->1Y  LR8
-  ```
-- **cpu GAL_IMASK** (IMASK register (inverted)), 8 endpoints, read cycle: needs an oscillator of 33.4 ns; cpu/U165.LR0, arriving 272 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
-     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
-      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
-      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A1  D0
-     11.0  mmu/U116 74F253 1I0->1Y  LR0
-  ```
-- **mmu GAL_MMUCTL** (MAR control, TLB write pending), 2 endpoints, read cycle: needs an oscillator of 33.4 ns; mmu/U1.LR0, arriving 272 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
-     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
-      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
-      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A1  D0
-     11.0  mmu/U116 74F253 1I0->1Y  LR0
-  ```
 - **cpu 74HCT377** (the cause latch: cause 3:0, IRQ (bit 31)), 3 endpoints, read cycle: needs an oscillator of 33.0 ns; cpu/U174.D0, arriving 126 ns after its launching edge, 100 ns allowed:
 
   ```
@@ -158,81 +90,73 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      49.0  cpu/U170 74HCT148 -I0->-A0  cpu/IRQN0
      43.0  cpu/U172 74HCT153 1I3->1Y  cpu/CIN0
   ```
-- **disk 74HCT574** (DMA word out: D0-D7 -> CD0-CD7), 32 endpoints, read cycle: needs an oscillator of 29.8 ns; disk/U76.D0, arriving 261 ns after its launching edge, 200 ns allowed:
+- **cpu 74ACT574** (register copy A: the write data, bits 8-15), 120 endpoints, read cycle: needs an oscillator of 32.2 ns; cpu/U55.D0, arriving 264 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
   cpu/U14 74ACT574 () launches MEM1
      10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
      10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
      13.5  mmu/U56 74ACT541 A2->Y2  A4
      29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
      50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
       7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
       7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A1  D0
-  ```
-- **cpu 74ABT377** (IR bits 8-15), 32 endpoints, read cycle: needs an oscillator of 29.3 ns; cpu/U29.D0, arriving 240 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  mem/U4 74HCT541 A2->Y2  mem/MA2
-     70.0  mem/U44 SST39SF020A A2->DQ7  mem/MD7
-     15.0  mem/U7 74ACT245 B8->A8  D7
+     70.0  disk/U11 74HCT245 -OE->A8  D7
      11.0  mmu/U119 74F253 2I0->2Y  LR7
       7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
      11.0  mmu/U120 74F253 1I3->1Y  LR8
   ```
-- **disk 74F163** (DMA address A2-A5), 18 endpoints, read cycle: needs an oscillator of 28.2 ns; disk/U46.A, arriving 261 ns after its launching edge, 200 ns allowed:
+- **debug 74ACT574** (slice 13: sample latch (LR8, LR9, LR10, LR11, LR12, LR13, LR14, LR15)), 40 endpoints, read cycle: needs an oscillator of 30.8 ns; debug/U70.D0, arriving 264 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
   cpu/U14 74ACT574 () launches MEM1
      10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
      10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
      13.5  mmu/U56 74ACT541 A2->Y2  A4
      29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
      50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
       7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
       7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A3  D2
+     70.0  disk/U11 74HCT245 -OE->A8  D7
+     11.0  mmu/U119 74F253 2I0->2Y  LR7
+      7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     11.0  mmu/U120 74F253 1I3->1Y  LR8
   ```
-- **io GAL_TIMCTL** (timer enable, pending, prescaler), 2 endpoints, read cycle: needs an oscillator of 28.0 ns; io/U24.D1, arriving 261 ns after its launching edge, 200 ns allowed:
+- **cpu GAL_IMASK** (IMASK register (inverted)), 8 endpoints, read cycle: needs an oscillator of 30.0 ns; cpu/U165.LR0, arriving 245 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
   cpu/U14 74ACT574 () launches MEM1
      10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
      10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
-     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
-      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
-      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
-     70.0  disk/U11 74HCT245 -OE->A2  D1
-  ```
-- **disk GAL_DKDCTL** (DMA control (DMACTL)), 6 endpoints, read cycle: needs an oscillator of 28.0 ns; disk/U41.D0, arriving 261 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
      13.5  mmu/U56 74ACT541 A2->Y2  A4
      29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
      50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
       7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
       7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
      70.0  disk/U11 74HCT245 -OE->A1  D0
+     11.0  mmu/U116 74F253 1I0->1Y  LR0
+  ```
+- **mmu GAL_MMUCTL** (MAR control, TLB write pending), 2 endpoints, read cycle: needs an oscillator of 30.0 ns; mmu/U1.LR0, arriving 245 ns after its launching edge, 200 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
+     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
+      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
+      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
+     70.0  disk/U11 74HCT245 -OE->A1  D0
+     11.0  mmu/U116 74F253 1I0->1Y  LR0
   ```
 - **cpu CY7C199** (register file copy A, bits 0-7), 40 endpoints, read cycle: needs an oscillator of 26.8 ns; cpu/U51.A4, arriving 62 ns after its launching edge, 50 ns allowed:
 
@@ -241,24 +165,27 @@ one kind of bus cycle, with the edges' distance; its worst path in full
   cpu/U48 74HCT574 () launches cpu/RWL4
       8.6  cpu/U50 74ACT157 1B->1Y  cpu/SAA4
   ```
+- **disk 74HCT574** (DMA word out: D0-D7 -> CD0-CD7), 8 endpoints, read cycle: needs an oscillator of 26.4 ns; disk/U76.D0, arriving 234 ns after its launching edge, 200 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     13.2  mmu/U55 74ACT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
+     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
+      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
+      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
+     70.0  disk/U11 74HCT245 -OE->A1  D0
+  ```
 - **io DS12C887** (real-time clock (FF40 register number, FF41 register)), 8 endpoints, write cycle: needs an oscillator of 26.0 ns; io/U58.AD0, arriving 122 ns after its launching edge, 100 ns allowed:
 
   ```
   [write cycle]
   io/U56 74HCT574 () launches io/PO0
      29.0  io/U57 74HCT541 A0->Y0  io/ID0
-  ```
-- **mem AS6C4008** (RAM bank 0, lane 0 (D0-D7)), 256 endpoints, write cycle: needs an oscillator of 25.2 ns; mem/U12.DQ0, arriving 196 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [write cycle]
-  cpu/U14 74ACT574 () launches MEM1
-     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
-     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
-     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
-     13.5  mmu/U56 74ACT541 A2->Y2  A4
-     29.0  mem/U4 74HCT541 A2->Y2  mem/MA2
-     70.0  mem/U44 SST39SF020A A2->DQ0  mem/MD0
   ```
 
 ## 3. What is not timed, and why

@@ -441,12 +441,13 @@ def build():
 
     # ---- the physical address and the bus
     for m in range(5):
-        x = U("74HCT157", "physical address: the TLB's PFN or MAR (supervisor), bits %d-%d" % (12 + 4 * m, 15 + 4 * m))
+        x = U("74ACT157", "physical address: the TLB's PFN or MAR (supervisor), bits %d-%d" % (12 + 4 * m, 15 + 4 * m))
+        # (74ACT: explore/5mhz, milestone 5, Ken: "Yes, build both": every bus cycle's address)
         w(x, "S", "SUPER"); w(x, "-E", "GND")
         for ch in range(1, 5):
             j = 4 * m + ch - 1
             w(x, "%dA" % ch, ER(E_PFN + j)); w(x, "%dB" % ch, MAR(12 + j)); w(x, "%dY" % ch, "PA%d" % (12 + j))
-    x = U("74HCT157", "A4:A2: the level in the acknowledge cycle")
+    x = U("74ACT157", "A4:A2: the level in the acknowledge cycle")      # (74ACT: milestone 5, as above)
     w(x, "S", "IACKSEL"); w(x, "-E", "GND")
     for ch in range(1, 5):
         if ch <= 3:
