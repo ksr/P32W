@@ -15,15 +15,15 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 4 MHz) |
-| the machine at 5 MHz | worst case | 2915 | 259 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 5 MHz) |
-| the machine at 5 MHz | typical | 2915 | 0 | oscillator 18.7 ns: a **6.68 MHz** bus clock (design: 5 MHz) |
+| the machine at 3 MHz | worst case | 2917 | 0 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2917 | 0 | oscillator 18.3 ns: a **6.83 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2917 | 0 | oscillator 18.3 ns: a **6.83 MHz** bus clock (design: 4 MHz) |
+| the machine at 5 MHz | worst case | 2917 | 203 | oscillator 33.1 ns: a **3.77 MHz** bus clock (design: 5 MHz) |
+| the machine at 5 MHz | typical | 2917 | 0 | oscillator 18.3 ns: a **6.83 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | worst case | 275 | 0 | oscillator 19.3 ns: a **6.47 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | typical | 275 | 0 | oscillator 11.3 ns: a **11.09 MHz** bus clock (design: 5 MHz) |
-| the disk card's DMA cycles (3 MHz) | worst case | 1297 | 0 | 236.5 ns (design 333.3 ns) |
-| the disk card's DMA cycles (3 MHz) | typical | 1297 | 0 | 128.1 ns (design 333.3 ns) |
+| the disk card's DMA cycles (3 MHz) | worst case | 1299 | 0 | 236.5 ns (design 333.3 ns) |
+| the disk card's DMA cycles (3 MHz) | typical | 1299 | 0 | 128.1 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 38.0 ns (design 41.7 ns) |
 | the debug card alone (12 MHz timing mode) | typical | 536 | 0 | 20.8 ns (design 41.7 ns) |
 
@@ -90,7 +90,7 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      49.0  cpu/U170 74HCT148 -I0->-A0  cpu/IRQN0
      43.0  cpu/U172 74HCT153 1I3->1Y  cpu/CIN0
   ```
-- **cpu 74ACT574** (register copy A: the write data, bits 8-15), 120 endpoints, read cycle: needs an oscillator of 32.2 ns; cpu/U55.D0, arriving 264 ns after its launching edge, 200 ns allowed:
+- **cpu 74ACT574** (register copy A: the write data, bits 8-15), 64 endpoints, read cycle: needs an oscillator of 32.2 ns; cpu/U55.D0, arriving 264 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
@@ -225,6 +225,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the memory card's boot ROM: two clocks, -WAIT holding the first (explore/5mhz, milestone 5) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - the control store is written only from the loader's count and the flash (milestone 4) (not a path).
@@ -249,6 +250,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the memory card's boot ROM: two clocks, -WAIT holding the first (explore/5mhz, milestone 5) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - the control store is written only from the loader's count and the flash (milestone 4) (not a path).
@@ -273,6 +275,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the memory card's boot ROM: two clocks, -WAIT holding the first (explore/5mhz, milestone 5) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - the control store is written only from the loader's count and the flash (milestone 4) (not a path).
@@ -297,6 +300,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the memory card's boot ROM: two clocks, -WAIT holding the first (explore/5mhz, milestone 5) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
 - the control store is written only from the loader's count and the flash (milestone 4) (not a path).

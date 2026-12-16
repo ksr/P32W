@@ -407,13 +407,14 @@ if out=$(python3 ../../generators/card_mem.py 2>&1); then ok "${out}"
 else bad "memory card" "$out"; fi
 for t in vm_test; do
     $EMU -s $t.r.trace $t.bin >/dev/null 2>&1; rs=$?
-    uc=$($UEMU $t.bin 2>&1 >/dev/null | sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p')
+    # (p32uemu -C: the memory card's boot ROM reads wait a clock, explore/5mhz milestone 5)
+    uc=$($UEMU -C $t.bin 2>&1 >/dev/null | sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p')
     python3 ../../generators/sim_sys.py --mem -s $t.m.trace $t.bin >$t.m.out 2>$t.m.err; gs=$?
     gc=$(sed -n 's/.*instructions, \([0-9]*\) cycles.*/\1/p' $t.m.err)
     if [ $rs -ne $gs ]; then bad "cpu + mmu + memory cards: $t" "exit status $gs, reference $rs: $(tail -1 $t.m.err)"
     elif ! cmp -s $t.r.trace $t.m.trace; then bad "cpu + mmu + memory cards: $t" "state differs at instruction $(cmp $t.r.trace $t.m.trace | sed 's/.*line //')"
-    elif [ "$uc" != "$gc" ]; then bad "cpu + mmu + memory cards: $t" "$gc cycles, p32uemu $uc"
-    else ok "cpu + mmu + memory cards, gate level: $t ($(wc -l < $t.m.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu)"; fi
+    elif [ "$uc" != "$gc" ]; then bad "cpu + mmu + memory cards: $t" "$gc cycles, p32uemu -C $uc"
+    else ok "cpu + mmu + memory cards, gate level: $t ($(wc -l < $t.m.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu -C)"; fi
 done
 
 # 6c4. the I/O card (docs/io-card.md): its GALs and netlist; then all four

@@ -40,6 +40,8 @@
  *   -c    timer ticks once per microcycle (hardware timing) instead of once
  *         per instruction (the reference emulator's timing, D11)
  *   -C    the I/O card's timer exactly: a tick every third microcycle (1 MHz)
+ *         (and the cards' wait states: the disk, I/O and video cards', and
+ *         explore/5mhz's boot ROM: a read of it one)
  *   -F    with -C: the CPU card's clock jumper fitted (D74), 4 MHz: a tick
  *         every fourth microcycle, 1 MHz still
  *   -G    the measuring gate (D85), which implies -C: while bit 7 of the
@@ -305,6 +307,8 @@ static int mem_cycle_sized(unsigned kind, int lsize, uint32_t store_data, uint32
     if (base < ROM_SIZE) {
         if (store)
             return fault(EXC_BUSERROR, pa);
+        if (t_hw)
+            card_waits = 1;             /* (the boot ROM's reads: one, explore/5mhz milestone 5) */
         p = rom + base;
     } else if (base >= RAM_BASE && ram_fitted(base)) {
         p = ram + (base - RAM_BASE);

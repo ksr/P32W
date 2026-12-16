@@ -404,3 +404,37 @@ register file's write data, the debug card's sample latch, IMASK, MMUCTL, the di
 the cause latch (item 5), the register file's address (40), the real-time clock's write (8).
 
 **Power.** At most 32.3 → 32.4 A with four memory cards (typical 18.0).
+
+**The boot ROM's wait state** (Ken, 2026-12-16, through the PM, asked to compare it with a two-speed
+clock: "The wait state"). Compared on paper first. A two-speed clock (slow from reset, a bit set by
+software for 5 MHz) needs a glitch-free switch between two unrelated oscillators (flip-flops and gates,
+or two GALs: a 22V10 has one clock pin), a speed bit, and the I/O card's timer prescaler following it;
+software must set it and never read the flash at 5 MHz (the monitor stays in the flash, and a booted
+program may RET to it); and the switch itself can be neither simulated nor timed (one root clock). A
+wait state needs no part, no software, and is tested like the others. Built:
+
+- **GAL MWE** (memory card) is a register on CLK as well: W1 marks a ROM read's second clock, WAIT is
+  high through the first, to `-WAIT` through the 7406's spare gate (as the I/O card's byte devices,
+  D72). The flash's data has a whole clock more; nothing else on the card waits.
+- **p32uemu -C** counts the wait on each ROM read; `sim_sys` counts the memory card's waits; the test
+  of the CPU, MMU and memory cards (vm_test) compares with `p32uemu -C`: 4796 cycles, both (3683 with
+  no wait: every fetch of a program in the ROM window waits).
+- **Timed** with a multicycle exception through the flash (`p32timing_config.py`); `-WAIT` itself, from
+  the ROM's select, is timed as it is, and meets the first clock.
+
+| Run | With the two faster parts | With the ROM's wait |
+|---|---|---|
+| 3 and 4 MHz; 5 MHz, typical | 0 failing | 0 failing; 5 MHz typical 18.3 ns, 6.83 MHz |
+| **5 MHz, worst case** | 259 failing, 33.1 ns | **203 failing, 33.1 ns** |
+| the fetch into the pipeline register | 214.2 ns (from the boot flash) | **204.5 ns, from the RAM: passes, 1.5 ns to spare** |
+| the IR | passes, 13.8 ns to spare | passes, 23.5 |
+
+**The fetch passes at worst case.** Its worst path is now a fetch from the RAM: MAR → the 74F521s →
+LOCKG → FAULTB's BUSCYC → STROBE's `-MRD` → the memory card's select → the AS6C4008's 55 ns → the
+74ACT245 → the steering → the opcode mux → the control store's SRAM. 1.5 ns is little: a slower RAM
+grade or another gate on that path takes it away.
+
+What is left at 5 MHz worst case (203): the device reads (item 2: through the cards' 74HCT buffers and
+decoders, the register file's write data, the debug card's sample latch, IMASK, MMUCTL, the disk card's
+DMA word; MAR's stack-read path as timed through the disk card's vector), the cause latch (item 5), the
+register file's address (40), the real-time clock's write (8). Power unchanged (32.4 A at most).

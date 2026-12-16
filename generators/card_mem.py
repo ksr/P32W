@@ -54,8 +54,16 @@ def gal_mbank():
 def gal_mwe():
     """Each lane's -WE in the bus clock's second half (CLK low: the address
     and data settled since the first), only for the enabled lanes; -OE for
-    a read."""
-    b = GB("MWE", "memory card: write strobes, output enable").inp("RAMWR", "BE0", "BE1", "BE2", "BE3", "CLK", "CARDRD")
+    a read. explore/5mhz, milestone 5 (Ken: "The wait state"): a read of
+    the boot ROM takes two clocks, as the I/O card's byte devices do (D72):
+    W1, a register on CLK, marks the second (set at the first clock's end,
+    cleared at the second's), WAIT (to -WAIT through the 7406) is high
+    through the first. The flash then has a whole clock more for its data."""
+    b = GB("MWE", "memory card: write strobes, output enable; the boot ROM's wait state", clock="CLK")
+    b.inp("RAMWR", "BE0", "BE1", "BE2", "BE3", "CLK", "CARDRD", "ROMCSN")
+    rom = lambda v: not v["ROMCSN"]
+    b.reg("W1", ["ROMCSN", "W1"], lambda v: rom(v) and not v["W1"])
+    b.com("WAIT", ["ROMCSN", "W1"], lambda v: rom(v) and not v["W1"])
     for i in range(4):
         b.com("WE%dN" % i, ["RAMWR", "BE%d" % i, "CLK"], lambda v, i=i: not (v["RAMWR"] and v["BE%d" % i] and not v["CLK"]))
     b.com("RDOEN", ["CARDRD"], lambda v: not v["CARDRD"])
@@ -131,9 +139,10 @@ def build():
         for j in range(8):
             w(s, "DQ%d" % j, "MD%d" % (8 * lane + j))
         w(s, "-CE", "ROMCSN"); w(s, "-OE", "RDOEN"); w(s, "-WE", "VCC"); c.unused(s, "NC1")
-    oc = U("7406", "-ACK (open collector)")      # (D128: a 7406, whose inputs take a GAL's high level; a 74HC05's do not)
+    oc = U("7406", "-ACK, -WAIT (open collector)")      # (D128: a 7406, whose inputs take a GAL's high level; a 74HC05's do not)
     w(oc, "1A", "ACK"); w(oc, "1Y", "-ACK")
-    for g in range(2, 7):
+    w(oc, "2A", "WAIT"); w(oc, "2Y", "-WAIT")            # (the boot ROM's wait state: explore/5mhz, milestone 5)
+    for g in range(3, 7):
         w(oc, "%dA" % g, "GND"); c.unused(oc, "%dY" % g)
     # the jumpers (at the card's edge): fitted = 0, open = 1 (pulled up)
     jumpers = [("WIN0", "window bit 0"), ("WIN1", "window bit 1"), ("BANKS0", "banks fitted - 1, bit 0"),

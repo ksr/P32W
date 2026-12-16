@@ -520,8 +520,9 @@ class SystemSim(sim_cpu.CPU):
                 self.pc() - 4, self.reg(1), self.icount, self.cycles), self.reg(1) & 0xFF)
         if running and (self.v("GOTRAP") or self.v("GOINTR")) and self.reg(19) == 0:
             self.stop("EXCEPTION: no handler (VBR = 0) at pc %08X" % (self.pc() - 4), 255)
-        if self.iocard and pre == 7 and self.v("STALL") and not self.v("RESET"):
-            self.cycles += 1                            # a wait state (-WAIT: STALL holds the microcycle)
+        if (self.iocard or self.memcard) and pre == 7 and self.v("STALL") and not self.v("RESET"):
+            self.cycles += 1                            # a wait state (-WAIT: STALL holds the microcycle; the memory
+                                                        # card's boot ROM reads too, explore/5mhz milestone 5)
         elif pre == 7 and self.v("STALL") and not self.v("RESET") and (s.val.get("TW") or s.val.get("MMU.TW")):
             self.cycles += 1                            # D166's translation wait (counted by p32uemu too)
         if self.iocard and pre == 7 and not self.v("STALL") and self.v("HOLD") and self.v("WAITHOLD") \

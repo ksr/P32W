@@ -33,6 +33,11 @@ MACHINE_EXC = [
         notclock=["io/RTCAS"]),     # (the clock's AS falls as the first clock ends, D161: the number on ID has one)
     Exc(1, "the I/O card's byte devices: two clocks, -WAIT holding the first (D72)",
         clock=["io/IOWRN", "io/REQCLK", "io/POCLK"]),     # (not the clock's AS: it falls as the first clock ends, D161)
+    # explore/5mhz, milestone 5 (Ken: "The wait state"): a read of the memory card's boot ROM takes two clocks,
+    # -WAIT holding the first (GAL MWE's W1, as D72): what comes through the flash has a clock more. (-WAIT
+    # itself, from the ROM's select, is timed as it is: it must be low before the first clock ends.)
+    Exc(1, "the memory card's boot ROM: two clocks, -WAIT holding the first (explore/5mhz, milestone 5)",
+        thrufn=["boot ROM*"]),
     # the register file is written in phases 0-2, its address multiplexers then
     # selecting the write address (WPH high): the read address does not reach it
     Exc(None, "a register-file write uses the write address (WPH selects it in phases 0-2)",
