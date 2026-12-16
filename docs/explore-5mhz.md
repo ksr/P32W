@@ -438,3 +438,66 @@ What is left at 5 MHz worst case (203): the device reads (item 2: through the ca
 decoders, the register file's write data, the debug card's sample latch, IMASK, MMUCTL, the disk card's
 DMA word; MAR's stack-read path as timed through the disk card's vector), the cause latch (item 5), the
 register file's address (40), the real-time clock's write (8). Power unchanged (32.4 A at most).
+
+## Track delays and a hold check (2026-12-16; Ken: "Yes, add both")
+
+`p32timing.py` takes two new options; without them it times exactly as before (5 MHz worst case: 203
+failing, checked).
+
+- `--tracks DIR`: each pin's own delay from the tracks that bring its net to it, from `board_tracks.py`'s
+  files (`<card>-card-tracks.json` for each card, `backplane-tracks.json`), at 5.9 ps/mm outer and 7.0
+  inner (D108). A net with one driver gets its track to each pin. A bus line gets the track from the
+  path's own driver, over its connector, the backplane between the two slots, and the far card to the
+  pin; the debug card, listening, is no driver. A clock pin's track delays its register's launch and its
+  capture alike, so the skew between two registers on one clock shows. The backplane line's old 3 ns
+  allowance is then dropped (its tracks are counted instead).
+- `--hold`: a hold check, a "min" run of each analysis. The datasheets publish no minimum delays, so
+  every delay is taken as `MIN_FRACTION` of its maximum (0.25; `--hold-fraction`), and each family's hold
+  time as in `p32delays.HOLD_FAMILY` (HCT 3 ns, ACT / ABT / LVC 1.5, F 2, GALs and SRAMs 0). The earliest
+  arrival at each register is checked against that clock's latest edge at or before the launch, plus its
+  hold. The capture's clock, where its route leaves the launch's (another chip, not the same chip's
+  other output), may be later by a factor (`--hold-late`): 1 for no spread between chips, up to 4 (every
+  chip on one side at its fastest, on the other at its slowest). Captures on strobes that the bus logic
+  makes (a GAL output from the bus clock, not a phase generator) are counted, not checked: which edge's
+  data each takes is the design's, and needs a rule for each.
+
+The track lengths used here are **estimates**: each card placed into a scratch directory by
+`p32kicad_pcb.py` (the MMU card without its hand-made rows, which leave out a part the branch added; the
+CPU card's placement overflows its card by 11 mm), and each net's pads joined by a spanning tree. Only
+the backplane is routed. A routed card can be shorter (a router chains pins in order) or longer (detours).
+
+Results, the machine at 5 MHz:
+
+| | Failing (worst case) | Phase needed | RAM fetch into the pipeline register |
+|---|---|---|---|
+| Without tracks | 203 | 33.1 ns | arrives 204.5 ns, slack +1.5 |
+| With tracks | 316 | 34.8 ns | arrives 243.3 ns, slack **-35.6** |
+
+The fetch's 38.8 ns: CCLK reaches MAR's counter (MMU card, U15) 8.1 ns after CLKGEN but the pipeline
+register (CPU card, U6) 0.8 ns after it, so 7.3 ns of skew; and 41.4 ns of tracks over its 15 steps, less
+the 9 ns the three bus lines were allowed before. The longest steps: LR31 from the MMU card to the CPU
+card's opcode mux, 1351 mm; -MRD to the memory card, 945 mm; BANK1_N to the SRAM, 710 mm; D31 to the MMU
+card, 703 mm.
+
+Hold, 5 MHz, 2861 endpoints, 56 on strobes not checked:
+
+| Spread between chips (`--hold-late`) | Failing | Worst |
+|---|---|---|
+| none (1) | 148 | -8.0 ns |
+| 2 | 447 | -19.4 ns |
+| full (4) | 1469 | -55.0 ns |
+
+With no spread, the failures:
+- the debug card (52): its sample latches take bus lines, CLK itself among them, on the bus clock, as a
+  logic analyser does; by design.
+- the ALU's result latches (most of the CPU and MMU cards' 93: into the PC, the shadow PC, TLBLO, the
+  ASID, the register copy's write data, the MDR, the IR): they are clocked by the FPGA's CKLO / CKHI,
+  modelled as "at most 200 ns after ACLK", a figure from 3 MHz. At 5 MHz the cycle is 200 ns, so the
+  latch closes at the commit edge itself. What it is at 5 MHz is the FPGA's divider's: its figure is
+  needed before these mean anything.
+- the bus grant: -BGNT5 from the arbiter (MMU card, U65) to the disk card's DMA GAL (U42), -5.2 ns: the
+  grant crosses the backplane from a GAL on the bus clock to a GAL on a later copy of it.
+- skew on a card, -0.1 to -1.9 ns: BADADDR from MAR (MMU card), the RTC's and the UART's chip selects.
+
+Each fix here would be a board or a part change (placement, the FPGA's strobes at 5 MHz, the grant's
+timing), so none is made: they are Ken's.

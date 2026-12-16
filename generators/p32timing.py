@@ -68,6 +68,88 @@ def shared(net):
 
 _BUILT = {}
 
+def system_net(card, n):
+    """A card's net as the machine's: a backplane line by its name, a card's own by card/net."""
+    if shared(n):
+        return n
+    if n in SIGNALS and SIGNALS[n][0] == "own":
+        return "%s%d" % (n, SLOTS[card])
+    return "%s/%s" % (card, n)
+
+# ---------------------------------------------------------------- the boards' tracks (explore/5mhz; Ken: "Yes, add both")
+# A track's delay, ns a mm: on an outer layer over its plane, and between the planes (sim_video_timing.NS_MM, D108).
+NS_MM = (0.0059, 0.0070)
+
+def track_ns(v):
+    """[mm, of them mm on inner layers] -> ns"""
+    return (v[0] - v[1]) * NS_MM[0] + v[1] * NS_MM[1]
+
+def load_tracks(d, cards, listening=("debug",)):
+    """Each pin's own delay from the tracks that bring its net to it: {(system net, "card/REF", pin): (min, max)},
+    over every pin that can drive the net (the earliest and the latest). The files are board_tracks.py's,
+    <card>-tracks.json for each card and backplane-tracks.json, in d. A source on the same card: its track to the
+    pin. A source on another card: its track to its own connector pin, the backplane's from that slot's socket
+    to this one's (on the backplane's own net: a radial line's two pins may differ), and this card's track from
+    its connector to the pin. A net or pin with no track (one pin, a plane) has none. A listening card (the debug
+    card in the machine, D64) drives no line it shares with another: its pins are no source of those. Every other
+    pin that can drive a line counts, so a bus line takes its farthest driver (a read from the farthest card)."""
+    import json
+    T_ = {c: json.load(open(os.path.join(d, "%s-card-tracks.json" % c)))["paths"] for c in cards}
+    bp = json.load(open(os.path.join(d, "backplane-tracks.json")))["paths"]
+    bpnet = {k: n for n, m in bp.items() for k in m}            # "S1J3.B20" -> the backplane's net
+    conn = {}
+    for c in cards:
+        cc = _BUILT[c][0]
+        conn[c] = {r for r, (dev, fn, val) in cc.parts.items() if dev == "DIN96"}
+    isconn = lambda c, key: key.split(".")[0] in conn[c]
+    occurs = collections.defaultdict(list)
+    for c in cards:
+        for n in _BUILT[c][0].nets:
+            occurs[system_net(c, n)].append((c, n))
+    wires, by = {}, {}
+    for c in cards:
+        cc, P = _BUILT[c][0], T_[c]
+        for n, pins in cc.nets.items():
+            sn = system_net(c, n)
+            if sn in ("VCC", "GND"):
+                continue
+            m = P.get(n, {})
+            quiet = c in listening and len({c2 for c2, n2 in occurs[sn]}) > 1
+            local = [] if quiet else [src for src in m if not isconn(c, src)]
+            mine = [k for k in m if isconn(c, k)]
+            remote = []                                         # (ns to the remote card's connector, its socket)
+            for c2, n2 in occurs[sn]:
+                if c2 == c or c2 in listening:
+                    continue
+                for src, to in T_[c2].get(n2, {}).items():
+                    if isconn(c2, src):
+                        continue
+                    for k, v in to.items():
+                        if isconn(c2, k):
+                            remote.append((track_ns(v), "S%d%s" % (SLOTS[c2], k), "%s/%s" % (c2, src.split(".")[0])))
+            for r, pin in pins:
+                key = "%s.%s" % (r, pin)
+                vals = []
+                for src in local:
+                    if key in m[src]:
+                        vals.append(track_ns(m[src][key]))
+                        by[(sn, "%s/%s" % (c, src.split(".")[0]), "%s/%s" % (c, r), pin)] = vals[-1]
+                for t2, sock2, drv in remote:
+                    bn = bpnet.get(sock2)
+                    for k in mine:
+                        sock = "S%d%s" % (SLOTS[c], k)
+                        if bn is None or bpnet.get(sock) != bn or key not in m.get(k, {}):
+                            continue
+                        b_ = 0.0 if sock == sock2 else track_ns(bp[bn][sock2][sock]) if sock in bp[bn].get(sock2, {}) else None
+                        if b_ is not None:
+                            vals.append(t2 + b_ + track_ns(m[k][key]))
+                            kk = (sn, drv, "%s/%s" % (c, r), pin)
+                            by[kk] = max(by.get(kk, 0.0), vals[-1])
+                if vals:
+                    wires[(sn, "%s/%s" % (c, r), pin)] = (min(vals), max(vals))
+    wires["by driver"] = by                                     # (net, driver, receiver, pin) -> ns
+    return wires
+
 def load_system(cards):
     """Every card's parts, with each pin's system net."""
     parts, pulls = [], {}
@@ -76,13 +158,7 @@ def load_system(cards):
             _BUILT[card] = importlib.import_module("card_" + card).build()
         c, G, role = _BUILT[card]
         bygal = {"GAL_" + g.name: g for g in G.values()}
-        slot = SLOTS[card]
-        def sysnet(n):
-            if shared(n):
-                return n
-            if n in SIGNALS and SIGNALS[n][0] == "own":
-                return "%s%d" % (n, slot)
-            return "%s/%s" % (card, n)
+        sysnet = lambda n, card=card: system_net(card, n)
         for ref, (dev, fn, val) in c.parts.items():
             if dev in ("DIN96",):
                 continue
@@ -350,8 +426,19 @@ def gal_model(p, m, t):
 class Graph:
     """Nodes are nets (and chips' internal nodes, 'CARD/REF~x'); arcs carry
     a delay and the part that makes them."""
-    def __init__(self, parts, pulls, drop=(), corner="max"):
+    def __init__(self, parts, pulls, drop=(), corner="max", wires=None):
+        """corner: "max" (worst case), "typ", or "min" (the hold check: every delay its maximum times
+        p32delays.MIN_FRACTION). wires: load_tracks()'s pin delays, or None (none: every pin of a net at once)."""
         self.corner = corner
+        self.wires = dict(wires or {})
+        self.byd = self.wires.pop("by driver", {})
+        nd = collections.defaultdict(set)
+        for (n_, d_, r_, pin_) in self.byd:
+            nd[n_].add(d_)
+        self.multi = {n_ for n_, ds in nd.items() if len(ds) > 1}   # (their tracks: the path's own driver's)
+        self.clkwire = {}                                  # part -> its clock pin's track delay (min, max)
+        self.pinwire = {}                                  # (part, data pin) -> its track delay (min, max)
+        self.holdtime = {}                                 # part -> its inputs' hold after the clock edge
         self.parts = parts
         self.part = {p.name: p for p in parts}
         self.pulls = pulls
@@ -363,7 +450,9 @@ class Graph:
             if p.name in drop:
                 continue
             m = model(p)
-            f = PD.typical(p.dev, p.value) if corner == "typ" else 1.0
+            f = PD.typical(p.dev, p.value) if corner == "typ" else PD.minimum(p.dev, p.value) if corner == "min" else 1.0
+            lo = corner == "min"
+            w = lambda net, pin: (0.0, 0.0) if net in self.multi else self.wires.get((net, p.name, pin), (0.0, 0.0))
             m.comb = [(a, b, d * f, inv) for a, b, d, inv in m.comb]
             m.regs = [(clk, edge, [(i, su * f) for i, su in ins], outs, tco * f) for clk, edge, ins, outs, tco in m.regs]
             node = lambda pin: self.node(p, pin)
@@ -371,7 +460,7 @@ class Graph:
                 na, nb = node(a), node(b)
                 if na is None or nb is None or na in ("VCC", "GND"):
                     continue
-                d = d + self.load(p, b, nb)
+                d = d + self.load(p, b, nb) + (w(na, a)[0] if lo else w(na, a)[1])
                 inv = PD.inverts(p.dev) if inv is None else inv
                 self.fanout[na].append((nb, d, p, a, b))
                 self.sense[(na, nb, p.name)] = inv
@@ -380,12 +469,28 @@ class Graph:
                 nc = node(clk)
                 if nc is None:
                     continue
-                dins = [(node(i), s, i) for i, s in ins if node(i) not in (None, "VCC", "GND")]
+                cpin = p.gal.clock if p.gal is not None and clk == "~CLK" else clk
+                wc = w(nc, cpin)
+                self.clkwire[p.name] = wc
+                self.holdtime[p.name] = PD.hold(p.dev, p.value)
+                for i, s in ins:
+                    if node(i) not in (None, "VCC", "GND"):
+                        self.pinwire[(p.name, i)] = w(node(i), i)     # (a net of several drivers: in the analysis)
+                # setup: the data later by its track to this pin, the clock by its own (the earliest of either)
+                dins = [(node(i), s if lo else s + w(node(i), i)[1] - wc[0], i) for i, s in ins
+                        if node(i) not in (None, "VCC", "GND")]
                 douts = [node(o) for o in outs if node(o) is not None]
-                douts_d = [(n, tco + self.load(p, o, n)) for o, n in zip([o for o in outs if node(o) is not None], douts)]
+                douts_d = [(n, tco + self.load(p, o, n) + (wc[0] if lo else wc[1]))
+                           for o, n in zip([o for o in outs if node(o) is not None], douts)]
                 self.regs.append((p, nc, edge, dins, douts_d, [o for o in outs if node(o) is not None]))
                 for n, d in douts_d:
                     self.drivers[n].append((p, None, "reg"))
+
+    def wire(self, net, drv, part, pin):
+        """A net of several drivers: its track from this driver to this pin (0 if not known)."""
+        if net not in self.multi or drv is None:
+            return 0.0
+        return self.byd.get((net, drv, part, pin), 0.0)
 
     def net_kind(self, net, depth=0):
         """'w' if the net can only be active in a write cycle (made, through
@@ -544,6 +649,8 @@ class Graph:
         pull-up (0.5 RC to reach 2.0 V)."""
         if net is None or "/" in net or "~" in net:
             return 0.0
+        f = PD.typical(p.dev) if self.corner == "typ" else PD.minimum(p.dev) if self.corner == "min" else 1.0
+        line = 3.0 if self.wires else 0.0                  # (the line's own 3 ns: its tracks, when they are counted)
         # a bused line reaches every socket; a radial or local one two or three
         cap = BUS_C if net in SIGNALS and SIGNALS[net][0] == "bus" or net.startswith("SPARE") else 50.0
         ty = DEV[p.dev]["pins"].get(pin, (0, "in"))[1]
@@ -551,8 +658,8 @@ class Graph:
             # an open-drain line is asserted by its driver pulling down (the
             # delay in the table is its pull-down's); its release, rising
             # through the pull-up, is checked on its own (releases())
-            return PD.bus_derate(p.dev, p.value, cap) * (PD.typical(p.dev) if self.corner == "typ" else 1.0)
-        return PD.bus_derate(p.dev, p.value, cap) * (PD.typical(p.dev) if self.corner == "typ" else 1.0)
+            return (PD.bus_derate(p.dev, p.value, cap) - line) * f
+        return (PD.bus_derate(p.dev, p.value, cap) - line) * f
 
 # ---------------------------------------------------------------- clocks
 class Clock:
@@ -673,7 +780,9 @@ class Result:
         self.excepted = collections.Counter()
 
 def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=None, launch_only=None, mode=None,
-            known_nets=None, master=("mmu",)):
+            known_nets=None, master=("mmu",), hold=False):
+    """hold: the hold check (on a "min" graph): the earliest arrival at each capture, against the capture's
+    edge at or before the launch, its clock late after its route leaves the launch's, plus its hold time."""
     clocks = Clocks(graph, root, period, gen_inputs, nphase)
     clocks.virtual.update(virtual or {})
     known, seqs = phase_nets(graph, root, gen_inputs, nphase, known_nets)
@@ -781,14 +890,24 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
         paths, never a net twice. A path an exception relaxes or excuses
         never hides a path it does not: they carry different tags."""
         arr, pred, last = {}, {}, {}
+        sg = -1.0 if hold else 1.0               # (the hold check keeps the earliest)
         def put(b, tg, t, how, by):
             d_ = arr.setdefault(b, {})
-            if t > d_.get(tg, -1e9) + 1e-9:
+            if sg * t > sg * d_.get(tg, -sg * 1e9) + 1e-9:
                 d_[tg] = t; pred[(b, tg)] = how
             if b in ownnets:                     # the latest arrival at an own net (below) by each last part
                 l = last.setdefault(b, {})
-                if t > l.get((by, tg), (-1e9,))[0] + 1e-9:
+                if sg * t > sg * l.get((by, tg), (-sg * 1e9,))[0] + 1e-9:
                     l[(by, tg)] = (t, how)
+        def drv_of(how):
+            if how is None:
+                return None
+            if how[0] == "launch":
+                return how[1].name
+            if how[0] == "arc":
+                return how[3].name
+            return how[2][-1][1].name if how[2] else drv_of(how[1][2])
+        wire = graph.wire
         for n, t, p, c in starts:
             put(n, tags.launch(p, n), t, ("launch", p, c), None)
         for ci in order:
@@ -798,9 +917,11 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                 if a not in arr:
                     continue
                 for tg, ta in list(arr[a].items()):
+                    dv = drv_of(pred.get((a, tg))) if a in graph.multi else None
                     for b, d, p, pa, pb in graph.fanout.get(a, ()):
                         if (a, b, p.name) in blocked:
                             continue
+                        d = d + wire(a, dv, p.name, pa)
                         put(b, tags.step(tg, p, b), ta + d, ("arc", a, tg, p, pa, pb, d), p.name)
                 continue
             inside = set(members)
@@ -810,9 +931,13 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                 budget[0] -= 1
                 if budget[0] < 0:
                     return
+                dv = None
+                if a in graph.multi:
+                    dv = steps[-1][1].name if steps else drv_of(entry[0][2])
                 for b, d, p, pa, pb in graph.fanout.get(a, ()):
                     if (a, b, p.name) in blocked:
                         continue
+                    d = d + wire(a, dv, p.name, pa)
                     tb = t + d
                     gb = tags.step(tg, p, b)
                     st = steps + ((a, p, pa, pb, d, b),)
@@ -831,7 +956,7 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                     nets.add(b); dfs(b, gb, tb, nets, h, st); nets.discard(b)
             entry = [None]
             saved = {(a, tg): pred.get((a, tg)) for t, a, tg in entries}
-            for t, a, tg in sorted(entries, key=lambda x: -x[0]):
+            for t, a, tg in sorted(entries, key=lambda x: -sg * x[0]):
                 sa = busstem.get(a)
                 entry[0] = (a, tg, saved[(a, tg)])
                 dfs(a, tg, t, {a}, (sa,) if sa else (), ())
@@ -846,6 +971,8 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
     # a 55 ns RAM's read-out came after the sample latch's data, and the debug card's data set-up went unchecked.)
     ownnets = {n for p, c, n, s, pin in capture if any(q is p for a_, d_, q in clocks.rev.get(n, ()))}
     worst = {}
+    if hold:
+        return hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode, period, H, res, gen_inputs)
     for e, starts in sorted(launch.items()):
         arr, pred, last = pass_from(e, starts)
         for p, c, n, s, pin in capture:
@@ -877,6 +1004,8 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
                 if extra:
                     ahead = sorted(later)
                     ce = ahead[min(extra, len(ahead) - 1)]
+                if n in graph.multi and path:       # (its track from the path's own driver)
+                    at += graph.wire(n, path[-1][1].name if path[-1][1] is not None else None, p.name, pin)
                 req = ce + c.ins - s
                 slack = req - at
                 # the oscillator period at which this path's slack is zero: the
@@ -890,6 +1019,85 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
             for why in why_here:
                 res.excepted[why] += 1
     res.ends = sorted(worst.values(), key=lambda x: -x[1])
+    return res
+
+def clock_steps(graph, clocks, via, gens=()):
+    """Each step of a clock's route (via: its nets from the oscillator), as the graph has it: (delay, the part
+    that makes it, a strobe?). A strobe is a step out of a register that is not a phase generator (a GAL's
+    output made from the bus clock: the RTC's AS, a write's -WE), a virtual clock's step none."""
+    out = []
+    for x, y in zip(via, via[1:]):
+        if y in clocks.virtual:
+            out.append((0.0, "virtual", False)); continue
+        ds = [(d, p.name, False) for a, d, p in clocks.rev.get(y, ()) if a == x]
+        ds += [(t, p.name, not (p.gal is not None and p.gal.name in gens)) for p, nc, t in clocks.regout.get(y, ())
+               if nc == x]
+        out.append(min(ds) if ds else (0.0, "?", False))
+    return out
+
+def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode, period, H, res, gens=()):
+    """The hold check's endpoints, worst first: (slack, arrival at the pin, part, pin, net, the edge it is held
+    against, its required time, path, launch edge). A path is a false one as the setup check has it (an
+    exception of None); a multicycle one is held against the same edge (its data are held: the hold check is
+    the launch edge's, whatever the setup's)."""
+    f = PD.MIN_FRACTION
+    worst = {}
+    # a virtual clock (one made off the board's logic: the FPGA's CKLO / CKHI, ACLK's 200 ns later) moves its
+    # edges, it is not a delay: the edges are compared at their ideal times, these offsets in
+    voff = lambda c: sum(clocks.virtual[x][1] for x in (c.via if c is not None else ()) if x in clocks.virtual)
+    res.strobes = set()                          # captures on a strobe: not checked (which edge's data each takes
+                                                 # is the design's: a rule each, as the setup check's exceptions)
+    for e, starts in sorted(launch.items()):
+        lclock = {n: c for n, t, p, c in starts}
+        arr, pred, last = pass_from(e, starts)
+        for p, c, n, s, pin in capture:
+            if n not in arr:
+                continue
+            csteps = clock_steps(graph, clocks, c.via, gens)
+            if any(x[2] for x in csteps):
+                res.strobes.add((p.name, pin))
+                continue
+            clocknet = c.via[-1] if c.via else None
+            for tg, at in arr[n].items():
+                path = trace(pred, n, tag=tg)
+                lc = lclock.get(path[0][0]) if path else None
+                # the edge it is held against: this clock's latest edge, at its ideal time, at or before the launch's
+                tl = e + voff(lc)
+                back = [ce + k * H for k in (-2, -1, 0, 1) for ce in c.edges if ce + k * H + voff(c) <= tl + 1e-9]
+                if not back:
+                    continue
+                he = max(back)
+                if path and path[-1][1] is p and path[-1][4] is not None:
+                    others = [x for (by, t2), x in last.get(n, {}).items() if by != p.name and t2 == tg]
+                    if not others:
+                        continue                  # (a chip's own output into its own capture)
+                    at, how = min(others, key=lambda x: x[0])
+                    path = trace(pred, n, how)
+                extra, why = tags.exception(tg, p, pin, mode, clocknet)
+                if extra is None:
+                    continue
+                # the capture's clock, late where its route is not the launch's: each such step at its maximum
+                if lc is not None and any(x[2] for x in clock_steps(graph, clocks, lc.via, gens)):
+                    continue                      # (launched by a strobe: as above)
+                share = 0                         # the steps both routes take (nets, or a step by the same chip)
+                if lc is not None:
+                    while share < min(len(lc.via), len(c.via)) and lc.via[share] == c.via[share]:
+                        share += 1
+                    ls = clock_steps(graph, clocks, lc.via, gens)
+                    while share < min(len(lc.via), len(c.via)) and ls[share - 1][1] == csteps[share - 1][1]:
+                        share += 1
+                steps = [x[0] for x in csteps]
+                late = sum(steps[max(0, share - 1):]) * (PD.late_factor() - 1.0)
+                cw = graph.clkwire.get(p.name, (0.0, 0.0))[1]
+                req = he + c.ins + late + cw + graph.holdtime.get(p.name, 0.0)
+                atp = at + graph.pinwire.get((p.name, pin), (0.0, 0.0))[0]
+                if n in graph.multi and path and path[-1][1] is not None:
+                    atp += graph.wire(n, path[-1][1].name, p.name, pin)
+                slack = atp - req
+                key = (p.name, pin)
+                if key not in worst or slack < worst[key][0]:
+                    worst[key] = (slack, atp - e, p, pin, n, he - e, req - e, path, e, he)
+    res.ends = sorted(worst.values(), key=lambda x: x[0])
     return res
 
 def phase_nets(graph, root, gen_inputs, n, extra=None):
@@ -1205,24 +1413,26 @@ def releases(g):
         out.append((net, g.pulls[net], cap, 0.51 * g.pulls[net] * cap * 1e-3))
     return out
 
-def run_modes(g, run):
+def run_modes(g, run, hold=False):
     """analyse() in each of the run's bus-cycle cases; the worse per endpoint."""
     merged = None
     for mode in run.get("modes", [None]):
         r = analyse(g, run["root"], run["period"], run.get("gen", {}), run.get("phases", 8), run.get("exceptions", ()),
-                    run.get("virtual"), run.get("launch_only"), mode, run.get("known"), run.get("master", ("mmu",)))
+                    run.get("virtual"), run.get("launch_only"), mode, run.get("known"), run.get("master", ("mmu",)), hold)
         for x in r.ends:
             x[7].insert(0, ("[%s cycle]" % mode, None, "", "", "mode")) if mode else None
         if merged is None:
             merged = r
             continue
         merged.dfs_cut += r.dfs_cut
+        if hold:
+            merged.strobes |= r.strobes
         best = {(x[2].name, x[3]): x for x in merged.ends}
         for x in r.ends:
             k = (x[2].name, x[3])
-            if k not in best or x[1] > best[k][1]:
+            if k not in best or (x[0] < best[k][0] if hold else x[1] > best[k][1]):
                 best[k] = x
-        merged.ends = sorted(best.values(), key=lambda x: -x[1])
+        merged.ends = sorted(best.values(), key=(lambda x: x[0]) if hold else (lambda x: -x[1]))
     return merged
 
 def describe(path):
@@ -1246,16 +1456,41 @@ def groups(res, period):
             g[(p.card, p.dev, mode, round(budget, 1))].append(x)
     return sorted(g.items(), key=lambda kv: -max(x[1] for x in kv[1]))
 
-def analyse_all(corners=("max", "typ")):
+def analyse_all(corners=("max", "typ"), tracks=None, hold=False, only=None):
+    """tracks: a directory of board_tracks.py files (load_tracks); hold: the hold check as well, a "min" run
+    of each analysis; only: the names of the runs to do (all if None)."""
     import p32timing_config as CFG
     out = []
     for run in CFG.RUNS:
+        if only and run["name"] not in only:
+            continue
         parts, pulls = load_system(run["cards"])
+        wires = load_tracks(tracks, run["cards"]) if tracks else None
         for corner in run.get("corners", corners):
-            g = Graph(parts, pulls, drop=run.get("drop", ()), corner=corner)
+            g = Graph(parts, pulls, drop=run.get("drop", ()), corner=corner, wires=wires)
             res = run_modes(g, run)
             out.append((run, corner, g, res))
+        if hold:
+            g = Graph(parts, pulls, drop=run.get("drop", ()), corner="min", wires=wires)
+            out.append((run, "hold", g, run_modes(g, run, hold=True)))
     return out
+
+def hold_report(results, n=12):
+    """The hold check's lines: each analysis's failures, and its worst paths."""
+    L = []
+    for run, corner, g, res in results:
+        if corner != "hold":
+            continue
+        bad = [x for x in res.ends if x[0] < -1e-9]
+        L.append("%s, hold (delays %.0f %% of their maximum): %d endpoints, %d failing%s; %d on strobes not checked"
+                 % (run["name"], 100 * PD.MIN_FRACTION, len(res.ends), len(bad),
+                    "; worst %.1f ns at %s %s" % (bad[0][0], bad[0][2].name, bad[0][3]) if bad else "",
+                    len(getattr(res, "strobes", ()))))
+        for x in bad[:n]:
+            slack, atp, p, pin, net, he, req, path, e, h_ = x
+            L.append("    %6.1f  %-16s %-6s %-24s from %s (at +%.1f, needed +%.1f)"
+                     % (slack, p.name, pin, net[:24], next((x[1].name for x in path if x[1] is not None), "?"), atp, req))
+    return L
 
 def summary_line(run, corner, res):
     bad = [x for x in res.ends if x[1] > run["period"] + 1e-6]
@@ -1460,7 +1695,16 @@ def failing(outpath, results):
 
 def main():
     args = sys.argv[1:]
-    results = analyse_all()
+    tracks = args[args.index("--tracks") + 1] if "--tracks" in args else None
+    if "--hold-fraction" in args:
+        PD.MIN_FRACTION = float(args[args.index("--hold-fraction") + 1])
+    if "--hold-late" in args:
+        PD.HOLD_LATE = float(args[args.index("--hold-late") + 1])
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    results = analyse_all(tracks=tracks, hold="--hold" in args, only=only)
+    for line in hold_report(results):
+        print(line)
+    results = [x for x in results if x[1] != "hold"]
     for run, corner, g, res in results:
         bad, tmin = summary_line(run, corner, res)
         print("%s, %s: %d endpoints, %d failing; fastest %.1f ns" % (run["name"], corner, len(res.ends), len(bad), tmin)

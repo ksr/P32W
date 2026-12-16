@@ -198,3 +198,44 @@ def typical(dev, value=""):
         if d.startswith(prefix):
             return f
     return 1.0
+
+# ---------------------------------------------------------------- the hold check (explore/5mhz; Ken: "Yes, add both")
+# Minimum delays. The datasheets give none (CMOS and bipolar alike give maximum and typical only; the GALs, the
+# SRAMs and the flash none either), so the hold check takes every delay as a fraction of its maximum. A quarter:
+# below the typical's half to two thirds (typical() above) by enough for a fast part on a cold day; the check
+# reports how its result moves at other fractions (p32timing.py --hold-fraction).
+MIN_FRACTION = 0.25
+
+def minimum(dev, value=""):
+    return MIN_FRACTION
+
+# The capture's clock, where its route leaves the launch's (another chip, another card): how much later than
+# the fast corner it may be, as a factor on its delays there. None: at its maximum (1 / MIN_FRACTION, every
+# chip on the launch's side at its fastest and on the capture's at its slowest: the bound with nothing assumed
+# of how chips of one board track each other); 1.0: no spread (both at the fast corner, only the tracks and the
+# circuit's own structure between them). p32timing.py --hold-late.
+HOLD_LATE = None
+
+def late_factor():
+    return 1.0 / MIN_FRACTION if HOLD_LATE is None else HOLD_LATE
+
+# Hold times, by family, where the part's own entry has none (th=): what its inputs need after the clock edge.
+# Assumed, from the families' usual figures, each on the safe side (to be checked against each datasheet before a
+# card is laid out): 74HC / HCT registers 3 ns (their -40..+85 °C hold at 4.5 V is at most this for the 374, 377,
+# 574, 161, 163 and 74 the cards use), 74ACT / ABT / LVC 1.5, 74F 2, the GALs 0 (Atmel: tH 0), and a memory's
+# data hold at -WE's rise 0 (the CY7C199's tHD and the AS6C4008's tDH are 0).
+HOLD_FAMILY = (("74HCT", 3.0), ("74HC", 3.0), ("74ACT", 1.5), ("74ABT", 1.5), ("74LVC", 1.5), ("74F", 2.0),
+               ("74LS", 3.0))
+HOLD_ZERO = ("CY7C199", "AS6C4008", "AS6C1008")
+
+def hold(dev, value=""):
+    if dev.startswith("GAL_") or dev in HOLD_ZERO:
+        return 0.0
+    t = T.get(dev) or T.get(family(dev)) or {}
+    if "th" in t:
+        return t["th"]
+    d = family(dev)
+    for prefix, h in HOLD_FAMILY:
+        if d.startswith(prefix):
+            return h
+    return 3.0
