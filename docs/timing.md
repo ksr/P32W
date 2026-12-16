@@ -15,11 +15,11 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 38.7 ns: a **3.23 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 4 MHz) |
-| the machine at 5 MHz | worst case | 2915 | 731 | oscillator 38.8 ns: a **3.23 MHz** bus clock (design: 5 MHz) |
-| the machine at 5 MHz | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 5 MHz) |
+| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 36.5 ns: a **3.42 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 4 MHz) |
+| the machine at 5 MHz | worst case | 2915 | 622 | oscillator 36.5 ns: a **3.42 MHz** bus clock (design: 5 MHz) |
+| the machine at 5 MHz | typical | 2915 | 0 | oscillator 21.4 ns: a **5.84 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | worst case | 275 | 0 | oscillator 19.3 ns: a **6.47 MHz** bus clock (design: 5 MHz) |
 | the control store's loader at 5 MHz | typical | 275 | 0 | oscillator 11.3 ns: a **11.09 MHz** bus clock (design: 5 MHz) |
 | the disk card's DMA cycles (3 MHz) | worst case | 1297 | 0 | 236.5 ns (design 333.3 ns) |
@@ -31,11 +31,11 @@ after the clock edge that takes it, less that register's setup time.
 lines this long before the cycle's last edge (the path from D through the
 MMU / data card's load steering to the register that takes it):
 
-- the machine at 3 MHz, worst case: **26 ns** (into cpu/U78 C)
-- the machine at 3 MHz, typical: **27 ns** (into cpu/U135 D0)
-- the machine at 4 MHz (the clock jumper), typical: **27 ns** (into cpu/U135 D0)
-- the machine at 5 MHz, worst case: **26 ns** (into cpu/U78 C)
-- the machine at 5 MHz, typical: **27 ns** (into cpu/U135 D0)
+- the machine at 3 MHz, worst case: **45 ns** (into cpu/U136 D0)
+- the machine at 3 MHz, typical: **26 ns** (into cpu/U136 D0)
+- the machine at 4 MHz (the clock jumper), typical: **26 ns** (into cpu/U136 D0)
+- the machine at 5 MHz, worst case: **45 ns** (into cpu/U136 D0)
+- the machine at 5 MHz, typical: **26 ns** (into cpu/U136 D0)
 
 A memory card's own reads, a fetch's (on through the opcode mux and the
 control store to the pipeline register, or into the IR) and a stack read's
@@ -62,48 +62,24 @@ one kind of bus cycle, with the edges' distance; its worst path in full
 
 ### the machine at 5 MHz, worst case
 
-- **mmu 74F161** (MAR bits 6-9), 30 endpoints, read cycle: needs an oscillator of 38.8 ns; mmu/U11.C, arriving 314 ns after its launching edge, 200 ns allowed:
+- **mmu 74F161** (MAR bits 6-9), 30 endpoints, read cycle: needs an oscillator of 36.5 ns; mmu/U11.C, arriving 296 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
-  mmu/U82 74HCT377 () launches mmu/ASID7
-     11.0  mmu/U45 74F521 P3->-P=Q  mmu/EQ3N
-      7.5  mmu/U46 GAL_LOCKG EQ3N->MATCH  mmu/MATCH
-      7.5  mmu/U139 GAL_XLAT MATCH->XMATCH  mmu/XMATCH
-      7.5  mmu/U139 GAL_XLAT XMATCH->TW  mmu/TW
-      7.5  mmu/U48 GAL_FAULTB TW->BUSCYC  mmu/BUSCYC
-     13.5  mmu/U60 GAL_STROBE BUSCYC->IACKN  -IACK
-     29.0  io/U2 74HCT541 A4->Y4  io/IACKN
-      7.5  io/U5 GAL_IOSEL IACKN->INTA  io/INTA
-      9.0  io/U78 74F138 G1->Y0  io/ACK0N
-      7.5  io/U83 GAL_IVE ACK0N->M8  io/M8
-      7.5  io/U84 GAL_IOPRI M8->VHIT  io/VHIT
-      7.5  io/U9 GAL_IOSTB VHIT->LE0N  io/LE0N
-     70.0  io/U10 74HCT245 -OE->A8  D7
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
+     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
+      7.5  disk/U36 GAL_DKIRQ EQ->IDOE  disk/IDOE
+      7.5  disk/U37 GAL_DKVEC IDOE->CD7  disk/CD7
+     40.0  disk/U11 74HCT245 B8->A8  D7
      11.0  mmu/U119 74F253 2I0->2Y  LR7
       7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
      11.0  mmu/U120 74F253 1I3->1Y  LR8
      35.0  mmu/U3 74HCT157 3A->3Y  mmu/MARIN8
-  ```
-- **cpu 74HCT377** (MDR bits 24-31), 24 endpoints, internal cycle: needs an oscillator of 36.9 ns; cpu/U138.D4, arriving 178 ns after its launching edge, 125 ns allowed:
-
-  ```
-  [internal cycle]
-  cpu/U2 GAL_CLKGEN (ATF22V10C-7PX (CLKGEN)) launches cpu/WPH
-     13.2  cpu/U63 74ACT157 S->4Y  cpu/SAB3
-     15.0  cpu/U65 CY7C199 A3->IO0  cpu/RFB0
-      7.5  cpu/U67 74ACT541 A0->Y0  cpu/BB0
-      7.5  cpu/U101 GAL_IDX0 BB0->O0  cpu/OFS0
-     10.5  cpu/U105 74F283 B1->C4  cpu/AGC1
-     10.5  cpu/U106 74F283 C0->C4  cpu/AGC2
-     10.5  cpu/U107 74F283 C0->C4  cpu/AGC3
-     10.5  cpu/U108 74F283 C0->C4  cpu/AGC4
-     10.5  cpu/U109 74F283 C0->C4  cpu/AGC5
-     10.5  cpu/U110 74F283 C0->C4  cpu/AGC6
-     10.5  cpu/U111 74F283 C0->C4  cpu/AGC7
-     10.5  cpu/U112 74F283 C0->S1  cpu/AGS28
-     10.5  cpu/U116 74ACT541 A4->Y4  LR28
-     35.0  cpu/U134 74HCT157 1A->1Y  cpu/MDRIN28
   ```
 - **cpu 74ACT574** (register copy A: the write data, bits 8-15), 120 endpoints, read cycle: needs an oscillator of 35.6 ns; cpu/U55.D0, arriving 290 ns after its launching edge, 200 ns allowed:
 
@@ -122,26 +98,6 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      11.0  mmu/U119 74F253 2I0->2Y  LR7
       7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
      11.0  mmu/U120 74F253 1I3->1Y  LR8
-  ```
-- **mmu 74ABT377** (TLBHI bits 27-31), 28 endpoints, internal cycle: needs an oscillator of 34.4 ns; mmu/U78.D1, arriving 178 ns after its launching edge, 125 ns allowed:
-
-  ```
-  [internal cycle]
-  cpu/U2 GAL_CLKGEN (ATF22V10C-7PX (CLKGEN)) launches cpu/WPH
-     13.2  cpu/U63 74ACT157 S->4Y  cpu/SAB3
-     15.0  cpu/U65 CY7C199 A3->IO0  cpu/RFB0
-      7.5  cpu/U67 74ACT541 A0->Y0  cpu/BB0
-      7.5  cpu/U101 GAL_IDX0 BB0->O0  cpu/OFS0
-     10.5  cpu/U105 74F283 B1->C4  cpu/AGC1
-     10.5  cpu/U106 74F283 C0->C4  cpu/AGC2
-     10.5  cpu/U107 74F283 C0->C4  cpu/AGC3
-     10.5  cpu/U108 74F283 C0->C4  cpu/AGC4
-     10.5  cpu/U109 74F283 C0->C4  cpu/AGC5
-     10.5  cpu/U110 74F283 C0->C4  cpu/AGC6
-     10.5  cpu/U111 74F283 C0->C4  cpu/AGC7
-     10.5  cpu/U112 74F283 C0->S1  cpu/AGS28
-     10.5  cpu/U116 74ACT541 A4->Y4  LR28
-     35.0  mmu/U73 74HCT157 2A->2Y  mmu/TLBHIIN28
   ```
 - **debug 74ACT574** (slice 13: sample latch (LR8, LR9, LR10, LR11, LR12, LR13, LR14, LR15)), 65 endpoints, read cycle: needs an oscillator of 34.1 ns; debug/U70.D0, arriving 290 ns after its launching edge, 200 ns allowed:
 
@@ -221,22 +177,19 @@ one kind of bus cycle, with the edges' distance; its worst path in full
 
   ```
   [read cycle]
-  mmu/U82 74HCT377 () launches mmu/ASID7
-     11.0  mmu/U45 74F521 P3->-P=Q  mmu/EQ3N
-      7.5  mmu/U46 GAL_LOCKG EQ3N->MATCH  mmu/MATCH
-      7.5  mmu/U139 GAL_XLAT MATCH->XMATCH  mmu/XMATCH
-      7.5  mmu/U139 GAL_XLAT XMATCH->TW  mmu/TW
-      7.5  mmu/U48 GAL_FAULTB TW->BUSCYC  mmu/BUSCYC
-     13.5  mmu/U60 GAL_STROBE BUSCYC->MRDN  -MRD
-      7.5  mem/U1 GAL_MSEL MRDN->CARDRD  mem/CARDRD
-      7.5  mem/U2 GAL_MBANK CARDRD->ROMCSN  mem/ROMCSN
-     70.0  mem/U44 SST39SF020A -CE->DQ7  mem/MD7
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  mem/U4 74HCT541 A2->Y2  mem/MA2
+     70.0  mem/U44 SST39SF020A A2->DQ7  mem/MD7
      15.0  mem/U7 74ACT245 B8->A8  D7
      11.0  mmu/U119 74F253 2I0->2Y  LR7
       7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
      11.0  mmu/U120 74F253 1I3->1Y  LR8
   ```
-- **disk 74F163** (DMA address A2-A5), 42 endpoints, read cycle: needs an oscillator of 28.2 ns; disk/U46.A, arriving 261 ns after its launching edge, 200 ns allowed:
+- **disk 74F163** (DMA address A2-A5), 18 endpoints, read cycle: needs an oscillator of 28.2 ns; disk/U46.A, arriving 261 ns after its launching edge, 200 ns allowed:
 
   ```
   [read cycle]
@@ -281,26 +234,32 @@ one kind of bus cycle, with the edges' distance; its worst path in full
       7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
      70.0  disk/U11 74HCT245 -OE->A1  D0
   ```
-- **cpu 74F161** (PC bits 26-29), 8 endpoints, internal cycle: needs an oscillator of 27.9 ns; cpu/U83.C, arriving 143 ns after its launching edge, 125 ns allowed:
+- **cpu CY7C199** (register file copy A, bits 0-7), 40 endpoints, read cycle: needs an oscillator of 26.8 ns; cpu/U51.A4, arriving 62 ns after its launching edge, 50 ns allowed:
 
   ```
-  [internal cycle]
-  cpu/U2 GAL_CLKGEN (ATF22V10C-7PX (CLKGEN)) launches cpu/WPH
-     13.2  cpu/U63 74ACT157 S->4Y  cpu/SAB3
-     15.0  cpu/U65 CY7C199 A3->IO0  cpu/RFB0
-      7.5  cpu/U67 74ACT541 A0->Y0  cpu/BB0
-      7.5  cpu/U101 GAL_IDX0 BB0->O0  cpu/OFS0
-     10.5  cpu/U105 74F283 B1->C4  cpu/AGC1
-     10.5  cpu/U106 74F283 C0->C4  cpu/AGC2
-     10.5  cpu/U107 74F283 C0->C4  cpu/AGC3
-     10.5  cpu/U108 74F283 C0->C4  cpu/AGC4
-     10.5  cpu/U109 74F283 C0->C4  cpu/AGC5
-     10.5  cpu/U110 74F283 C0->C4  cpu/AGC6
-     10.5  cpu/U111 74F283 C0->C4  cpu/AGC7
-     10.5  cpu/U112 74F283 C0->S1  cpu/AGS28
-     10.5  cpu/U116 74ACT541 A4->Y4  LR28
+  [read cycle]
+  cpu/U48 74HCT574 () launches cpu/RWL4
+      8.6  cpu/U50 74ACT157 1B->1Y  cpu/SAA4
   ```
-- and 8 smaller groups.
+- **io DS12C887** (real-time clock (FF40 register number, FF41 register)), 8 endpoints, write cycle: needs an oscillator of 26.0 ns; io/U58.AD0, arriving 122 ns after its launching edge, 100 ns allowed:
+
+  ```
+  [write cycle]
+  io/U56 74HCT574 () launches io/PO0
+     29.0  io/U57 74HCT541 A0->Y0  io/ID0
+  ```
+- **mem AS6C4008** (RAM bank 0, lane 0 (D0-D7)), 256 endpoints, write cycle: needs an oscillator of 25.2 ns; mem/U12.DQ0, arriving 196 ns after its launching edge, 200 ns allowed:
+
+  ```
+  [write cycle]
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  mem/U4 74HCT541 A2->Y2  mem/MA2
+     70.0  mem/U44 SST39SF020A A2->DQ0  mem/MD0
+  ```
 
 ## 3. What is not timed, and why
 

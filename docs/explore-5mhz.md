@@ -336,3 +336,51 @@ machine with four memory cards 17.0 → 17.7 A typical, **30.6 → 31.9 A at mos
 40 A is still the recommendation). The scope said 31.6: the budget counts the flash as reading, not in
 standby, 0.2-0.3 A more than it draws.
 
+
+## Milestone 5: what is left at worst case (2026-12-16; Ken: "start milestone 5", then "build 1 and 3 first")
+
+**Scoped.** After milestone 4, 731 endpoints failed at 5 MHz worst case. By the worst path into each:
+the interrupt acknowledge and other device reads (516), a memory card's reads, the fetch (88), the
+address adder (68), the rest (59: the cause latch, the PC). The causes, as numbered to Ken: 1, the TLB
+match in front of every bus strobe; 2, device registers read in one clock through 74HCT buffers; 3, the
+address adder; 4, the fetch; 5, the cause latch (74HCT148, 74HCT153); 6, the PC's top bits. A wait on the
+interrupt acknowledge alone was tried (a scratch exception): 731 → 718, so not enough by itself.
+
+**Built: 1 and 3.**
+
+- **1, the match.** It cannot be registered ahead of the edge as the scope hoped: MAR, one side of the
+  74F521s, is loaded at that edge, from R when it is a load's or store's address, and R is late. So
+  the chain is made shorter instead. The ASID register (U82) is a 74ABT377 (it was a 74HCT377: 48 ns
+  clock to output, the comparators' latest input). GAL FAULTB makes BUSCYC from LOCKG's MATCH itself
+  (with ERVALID, ERHALF and TWQ: XLAT's XMATCH and TW again), not from XLAT's pins: one GAL after the
+  comparators, not three. Its causes, PRE and TLBF still use XLAT's XMATCH (they are taken at the
+  commit); the GAL does not fit both from the raw inputs.
+- **3, the address adder.** The 74F283 has no carry generate and propagate for a lookahead (74F182,
+  obsolete at onsemi; its partner the 74F381 has no clear stock), so bits 16-31 are a carry-select:
+  U109-U112 add them with no carry in, four more 74F283s (U211-U214) with one, and four 74F257s
+  (U115, U116 in the two 74ACT541s' places, U215, U216) put the one AGC4 (the carry out of bit 15)
+  chooses onto R. The MDR's input muxes (CPU card) and TLBHI's (MMU card) are 74ACT157s, not 74HCT157s.
+
+The CPU card 210 → 216 ICs; the MMU card 139, unchanged (two part types). Gate level: the CPU card's
+five programs, CPU + MMU (isa, vm, irq), with a memory card (vm), the bus lock's three cases, all as
+p32uemu.
+
+**Timed.**
+
+| Run | After milestone 4 | After 1 and 3 |
+|---|---|---|
+| 3 MHz, worst case | 0 failing, 38.7 ns | 0 failing, 36.5 ns |
+| 3 and 4 MHz, typical | 0, 22.4 ns | 0, 21.4 ns |
+| 5 MHz, typical | 0, 22.4 ns: 5.58 MHz | 0, 21.4 ns: 5.84 MHz |
+| **5 MHz, worst case** | 731 failing, 38.8 ns | **622 failing, 36.5 ns** |
+
+Gone: the MDR (24) and TLBHI (28) endpoints, the adder's, and the match chain from the front of every
+read path. But the fetch is still 262.5 ns: as slow a path ran beside the match all along, through the
+physical-address mux's select, which the interrupt acknowledge drives (MEM → the two 74ACT08s →
+IACKSEL → **74HCT157 select (U55 and its fellows), 40 ns** → the backplane → the memory card's **74HCT541, 29 ns** → the
+flash, 70). The next steps, for Ken (part types, not yet built): the address mux in 74ACT157 (about
+−27 ns on every read and write path) and the memory card's address receivers in 74ACT541 (−21.5): the
+fetch then about 214 ns from the boot flash and about 199 from the RAM, against 200; MAR's own input
+mux (U3 and its fellows, 74HCT157) in 74ACT157 (−26 on the stack read and every MAR load from R).
+
+**Power.** The machine with four memory cards, at most 31.9 → 32.3 A (typical 17.7 → 18.0).

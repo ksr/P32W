@@ -862,6 +862,13 @@ def build():
         gal("IMM%d" % nimm, "immediate unit onto B, bits %d-%d" % (IMM_GROUPS[nimm][0], IMM_GROUPS[nimm][-1]), nm)
 
     # ---- the address adder (D59): A + offset onto R
+    def adder_select(b0):
+        """A 74F257 of the carry-select (milestone 5): bits b0..b0+3 onto R, with no carry in (A) or one (B), by AGC4."""
+        x = U("74F257", "address adder onto R, bits %d-%d: the carry-select" % (b0, b0 + 3))
+        w(x, "S", "AGC4"); w(x, "-OE", "RAGU_N")
+        for ch in range(1, 5):
+            b = b0 + ch - 1
+            w(x, "%dA" % ch, "AGS%d" % b); w(x, "%dB" % ch, "AGT%d" % b); w(x, "%dY" % ch, LR(b))
     for m in range(4):
         x = U("74HCT257", "address offset from IR, bits %d-%d" % (4 * m, 4 * m + 3))
         w(x, "S", fnet("AOFF", 0)); w(x, "-OE", fnet("AOFF", 1))
@@ -877,9 +884,11 @@ def build():
         nm = {"IDX": fnet("AOFF", 1)}
         nm.update({"O%d" % k: "OFS%d" % k for k in range(8 * nidx, 8 * nidx + 8)})
         gal("IDX%d" % nidx, "the index, B << IR[1:0], bits %d-%d" % (8 * nidx, 8 * nidx + 7), nm)
+    # (explore/5mhz, milestone 5: bits 16-31 a carry-select; these four add them with no carry in, AGS*, four more
+    # (at the card's end) with a carry in, AGT*, and four 74F257s choose by AGC4, the carry out of bit 15, onto R)
     for k in range(8):
-        x = U("74F283", "address adder bits %d-%d" % (4 * k, 4 * k + 3))
-        w(x, "C0", "GND" if k == 0 else "AGC%d" % k)
+        x = U("74F283", "address adder bits %d-%d%s" % (4 * k, 4 * k + 3, ", no carry in" if k >= 4 else ""))
+        w(x, "C0", "GND" if k in (0, 4) else "AGC%d" % k)
         if k < 7:
             w(x, "C4", "AGC%d" % (k + 1))
         else:
@@ -888,6 +897,9 @@ def build():
             b = 4 * k + j
             w(x, "A%d" % (j + 1), AB(b)); w(x, "B%d" % (j + 1), "OFS%d" % b); w(x, "S%d" % (j + 1), "AGS%d" % b)
     for k in range(4):
+        if k >= 2:                              # (U115, U116: two of the carry-select's 74F257s, bits 16-23)
+            adder_select(4 * k + 8)
+            continue
         x = U("74ACT541", "address adder onto R, bits %d-%d" % (8 * k, 8 * k + 7))
         w(x, "-OE1", "RAGU_N"); w(x, "-OE2", "GND")
         for j in range(8):
@@ -911,7 +923,7 @@ def build():
 
     # ---- MDR (the store data) and its lanes onto R
     for m in range(8):
-        x = U("74HCT157", "MDR input: R or B, bits %d-%d" % (4 * m, 4 * m + 3))
+        x = U("74ACT157", "MDR input: R or B, bits %d-%d" % (4 * m, 4 * m + 3))     # (74ACT: milestone 5)
         w(x, "S", "MDR_N"); w(x, "-E", "GND")
         for ch in range(1, 5):
             b = 4 * m + ch - 1
@@ -1199,6 +1211,20 @@ def build():
                 w(x, "%dA" % (h + 1), "GND"); w(x, "%dB" % (h + 1), "GND"); c.unused(x, "%dY" % (h + 1))
                 continue
             w(x, "%dA" % (h + 1), sa[a]); w(x, "%dB" % (h + 1), LDADDR[a]); w(x, "%dY" % (h + 1), "SA%d" % a)
+    # explore/5mhz, milestone 5: the address adder's carry-select, bits 16-31 added with a carry in (AGT*), and the
+    # last two of its 74F257s (bits 24-31; the first two are U115, U116)
+    for k in range(4, 8):
+        x = U("74F283", "address adder bits %d-%d, a carry in" % (4 * k, 4 * k + 3))
+        w(x, "C0", "VCC" if k == 4 else "AGD%d" % k)
+        if k < 7:
+            w(x, "C4", "AGD%d" % (k + 1))
+        else:
+            c.unused(x, "C4")
+        for j in range(4):
+            b = 4 * k + j
+            w(x, "A%d" % (j + 1), AB(b)); w(x, "B%d" % (j + 1), "OFS%d" % b); w(x, "S%d" % (j + 1), "AGT%d" % b)
+    adder_select(24)
+    adder_select(28)
     c.finish()
     # the front panel (D48, D55, D76; D80 lists it): the buttons, the switches
     # and the LEDs (in the bank) down the front edge, each labelled; the DIP
@@ -1227,6 +1253,7 @@ def build():
         ("PC", [us(77, 84), us(85, 88), ["U196"]]),
         ("Immediate unit and address offset", [us(89, 94), us(95, 100)]),
         ("Index and the address adder", [us(101, 104), us(105, 112), us(113, 116)]),
+        ("The address adder's carry-select", [us(211, 214), us(215, 216)]),
         ("Compare", us(117, 126)),
         ("MDR and store data", [us(127, 134), us(135, 138), us(139, 147)]),
         ("The ALU: Tang Nano 20K and its latches", [["U162", "U163", "C901", "U161"], us(148, 156), us(157, 160)]),

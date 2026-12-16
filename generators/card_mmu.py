@@ -109,21 +109,33 @@ def gal_faulta():
 
 def gal_faultb():
     """The faults found before the bus (translate()), whether TLBHI takes
-    the fault, and whether the bus cycle runs. MATCH is XLAT's XMATCH: the
-    TLB entry register's tag, ASID and half against MAR (D166); V, W, X are
-    the register's. While TW (the register is being loaded from MAR, a
-    cycle's wait) nothing is decided: no fault, no bus cycle. Nor in the
-    cycle after a bus error (FC2, milestone 2): that cycle aborts. No fault
-    found before the bus has cause bit 2 (only BUSERROR has), so there is no C2."""
-    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "MATCH", "V", "W", "X", "TW", "FC2"]
-    b = GB("FAULTB", "faults before the bus; the bus cycle").inp(*deps).inp("BUSK", "RESN")
-    oc = lambda v: (0, 0) if v["TW"] or v["FC2"] else outcome(v)
+    the fault, and whether the bus cycle runs. The match is XLAT's XMATCH:
+    the TLB entry register's tag and ASID against MAR (LOCKG's MATCH, the
+    74F521s), its half, valid (D166); V, W, X are the register's. While TW
+    (the register is being loaded from MAR, a cycle's wait) nothing is
+    decided: no fault, no bus cycle. Nor in the cycle after a bus error
+    (FC2, milestone 2): that cycle aborts. No fault found before the bus has
+    cause bit 2 (only BUSERROR has), so there is no C2.
+    explore/5mhz, milestone 5: BUSCYC makes XMATCH and TW again from their
+    own inputs (LOCKG's MATCH, the 74F521s; ERVALID, ERHALF, TWQ), so it is
+    one GAL after the comparators, not three. The causes, PRE and TLBF
+    (taken at the commit, not urgent) use XLAT's XMATCH pin and TW from it
+    and TWQ: both equal XLAT's, and the GAL's pins hold both forms."""
+    deps = ["MIS", "PRV", "XL", "ISFETCH", "ISSTORE", "XMATCH", "V", "W", "X", "TWQ", "FC2", "BUSK"]
+    fast = ["MATCH", "ERVALID", "ERHALF"]
+    b = GB("FAULTB", "faults before the bus; the bus cycle").inp(*deps).inp(*fast).inp("RESN")
+    tw = lambda v, m: bool(v["XL"] and v["BUSK"] and not m and not v["TWQ"])
+    oc = lambda v: (0, 0) if tw(v, v["XMATCH"]) or v["FC2"] else outcome(dict(v, MATCH=v["XMATCH"]))
+    xm = lambda v: bool(v["MATCH"] and v["ERVALID"] and v["ERHALF"] == v["ISFETCH"])
+    def busc(v):
+        m = xm(v)
+        return bool(v["RESN"] and v["BUSK"] and not tw(v, m) and not v["FC2"]
+                    and outcome(dict(v, MATCH=m))[0] == 0)
     for i in (0, 1, 3):
         b.com("C%d" % i, deps, lambda v, i=i: oc(v)[0] >> i & 1)
     b.com("PRE", deps, lambda v: oc(v)[0] != 0)
     b.com("TLBF", deps, lambda v: oc(v)[1])
-    b.com("BUSCYC", deps + ["BUSK", "RESN"],
-          lambda v: v["RESN"] and v["BUSK"] and not v["TW"] and not v["FC2"] and oc(v)[0] == 0)
+    b.com("BUSCYC", [d for d in deps if d != "XMATCH"] + fast + ["RESN"], busc)
     return b.build()
 
 def check_faults():
@@ -424,8 +436,7 @@ def build():
         w(x, "-P=Q", "EQ%dN" % k)
     gal("LOCKG", "bus lock; TLB match", {"RESN": "-RES", "LOCKQ": None})
     gal("FAULTA", "the access: misaligned, privilege, translated", {})
-    gal("FAULTB", "faults before the bus; the bus cycle", {"V": ER(E_V), "W": ER(E_W), "X": ER(E_X), "RESN": "-RES",
-                                                            "MATCH": "XMATCH"})
+    gal("FAULTB", "faults before the bus; the bus cycle", {"V": ER(E_V), "W": ER(E_W), "X": ER(E_X), "RESN": "-RES"})
     gal("FAULT2", "FAULT, its cause, STALL; the bus error a cycle later", {"ACKN": "-ACK", "WAITN": "-WAIT", "RESN": "-RES"})
 
     # ---- the physical address and the bus
@@ -470,7 +481,7 @@ def build():
     # ---- the hardware control registers: TLBHI, TLBLO, ASID; BADADDR
     hibits = list(range(0, 9)) + list(range(12, 32))
     for m in range(8):
-        x = U("74HCT157", "TLBHI input: R (MTCR) or the fault")
+        x = U("74ACT157", "TLBHI input: R (MTCR) or the fault")       # (74ACT: explore/5mhz, milestone 5)
         w(x, "S", "TLBF"); w(x, "-E", "GND")
         for ch in range(1, 5):
             j = 4 * m + ch - 1
@@ -493,7 +504,8 @@ def build():
     reg377("TLBHI bits %d-%d", hibits, lambda b_: "TLBHIIN%d" % b_, lambda b_: "TLBHI%d" % b_, "TLBHILD_N", "tlbhi", dev="74ABT377")
     lobits = [0, 1, 2] + list(range(12, 32))
     reg377("TLBLO bits %d-%d", lobits, LR, lambda b_: "TLBLO%d" % b_, "TLBLOW_N", "tlblo", dev="74ABT377")
-    reg377("ASID bits %d-%d", list(range(8)), LR, lambda b_: "ASID%d" % b_, "ASIDW_N", "asid")
+    reg377("ASID bits %d-%d", list(range(8)), LR, lambda b_: "ASID%d" % b_, "ASIDW_N", "asid",
+           dev="74ABT377")                     # (74ABT: explore/5mhz, milestone 5: the comparators' latest input)
     for m in range(5):
         x = U("74HCT157", "BADADDR input: MAR (a fault before the bus), or the physical address (a bus cycle)")
         w(x, "S", "BUSCYC"); w(x, "-E", "GND")
