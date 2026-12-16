@@ -265,3 +265,74 @@ TLB's address while -WE is low):
   (the bus error a cycle later) takes -ACK out of the abort, and these go
   with it. Nothing else into the register fails; what margin it has
   without the abort shows only once the abort is fixed.
+
+## Milestone 4: the control store in SRAM (2026-12-15; Ken: "Yes, start step 4", then "Yes, build it")
+
+**What it is.** The microword is read from seven CY7C199 (32K × 8, 15 ns) in place of the seven
+SST39SF010A (55 ns). The flash stays on the card, programmed as before; it is now the image the loader
+copies into the SRAMs at every reset. The decode tables stay in flash: no decode path fails at 5 MHz
+(milestone 1).
+
+**Parts added (CPU card, `generators/card_cpu.py`, U197-U210; no part number before them moved):**
+
+| Part | Count | What |
+|---|---|---|
+| CY7C199 | 7 | the control store (U197-U203); `-OE` = LOADING, `-WE` = `-SWE`, I/O on the microword lines UW |
+| 74HCT161 | 4 | the loader's count, 14 bits and DONE (U204-U207); clock LDCLK, clear `LDCLR_N` |
+| GAL LOADER | 1 | the count's clock and clear, `-SWE`, LOADING, BUSY (U208), on the oscillator |
+| 74ACT157 | 2 | the store's address bits NCOND, NSTEP0-3, NUSEQ: the sequencer's, or the count while LOADING (U209-U210) |
+
+196 → 210 ICs, 35 → 36 GALs. No part type changed: the scope had the opcode mux's four 74F153 becoming
+74F253, but a 74HCT161's outputs cannot be turned off, so the count reaches NOP0-7 through the 74F153's
+fourth input instead (it was tied to GND), and NEXT selects it in reset (OPS = 3). Nothing on the bus,
+J3 or the backplane. Changed GALs: CLKGEN (no CCLK while LOADING), PANEL (RESET held while the loader is
+BUSY), NEXT (OPS = 3 in reset).
+
+**At reset.** A reset's source (the RESET button, or PWROK low: power-on, the supervisor, the debug
+card's MRES) clears the count and sets BUSY, which holds RESET. Once it has gone, LOADING rises at phase
+4: the flash (addressed by the count, bit for bit as the SRAMs are) drives UW, `-SWE` writes the SRAMs in
+phases 6-7, the count steps at phase 1. Each loader signal changes at one phase only (LOADING and the
+count's clear at 4, the count at 1, `-SWE` at 6 and 0), at least three phases from the edges that take
+it, and the count's carry chain starts from VCC. CCLK does not rise while LOADING, so the pipeline register keeps
+the word it had; at a RESET press, the reset word read before the load began. At 16384 (DONE) the count
+stops, LOADING falls, and the machine stays in reset four more microcycles with the store read (its low
+8 bits 0: the reset sequence's address, ISEQ RESET = 0), so the pipeline register takes the reset word
+from the SRAMs; then BUSY falls. 16388 microcycles: **3.3 ms at 5 MHz**. `-SWE` and BUSY come up high
+from the GAL's power-up reset, so a power-up always loads, and writes nothing before its first edge.
+
+At power-on the SRAMs hold nothing yet: while PWROK is low the pipeline register takes whatever they
+give, as it took the flash's reset word before. Every card is held in -RES meanwhile.
+
+**Checked (gate level, `generators/sim_cpu.py`, `sim_sys.py`):** with the store preloaded (the SRAMs
+given the flash's bytes, the count jumped to DONE: `card_cpu.preload_store`), hello, isa_test, d59_test,
+trap_test and irq_test on the CPU card alone are identical to p32uemu, cycles too. `sim_cpu.py --load`
+runs the loader itself: 16384 words in 16388 microcycles, every SRAM byte as the flash has it, then hello
+as before (a test in `run_tests.sh`). The debug card's MRES and power-cycle tests allow the loader's few
+microcycles of reset (`card_cpu.RESET_TICKS`); its firmware needed no change (a comment).
+
+**Timed (`generators/p32timing.py`, `docs/timing.md`).** The runs now hold GAL LOADER idle while the
+machine runs (no reset, DONE), and a new run times the load itself: "the control store's loader at 5
+MHz", the CPU card alone, CCLK stopped, the count stepping. Two changes to the tool for it: a phase
+generator may take inputs from another's known nets (LOADER's phase is CLKGEN's P0-P2), and a run may give
+one a register state to start from (`_init`). One exception: the store's SRAMs are written only from the
+count and the flash, never from the sequencer's address sources (a false path, `p32timing_config.py`).
+
+| Run | Before milestone 4 | After |
+|---|---|---|
+| 3 MHz, worst case | 0 failing, oscillator 39.7 ns | 0 failing, 38.7 ns |
+| 3 MHz and 4 MHz, typical | 0 failing, 26.0 ns | 0 failing, 22.4 ns |
+| **5 MHz, typical** | 56 failing, 25.7 ns: 4.86 MHz | **0 failing, 22.4 ns: 5.58 MHz** |
+| 5 MHz, worst case | 731 failing, 38.8 ns | 731 failing, 38.8 ns (the MAR path, milestone 3) |
+| the loader at 5 MHz | | 0 failing: worst case 19.3 ns, typical 11.3 ns |
+
+The fetch into the pipeline register at 5 MHz worst case: **302 ns before, 262.5 ns now**, against 200
+(56.5 ns short), as the scope said (about 65). The SRAM's 15 ns for the flash's 55 takes 40 ns off; what
+is left is the boot ROM's 70 ns (the memory card's flash; a RAM fetch is 15 ns less) and the TLB match
+chain in front of BUSCYC (the ASID compare, LOCKG, XLAT's TW, FAULTB). The report lists those endpoints
+under "cpu 74ACT574" with the register file's write data, the same part.
+
+**Power (`docs/power-budget.md`).** The CPU card 4.74 → 5.40 A typical, 8.23 → 9.48 A at most; the
+machine with four memory cards 17.0 → 17.7 A typical, **30.6 → 31.9 A at most** (D78: "30 A at least";
+40 A is still the recommendation). The scope said 31.6: the budget counts the flash as reading, not in
+standby, 0.2-0.3 A more than it draws.
+

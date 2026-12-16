@@ -20,7 +20,7 @@ chip for ACT on the dot or capture clock (10 mA at most).
 
 | Card | Typical | Maximum | The largest share |
 |---|---|---|---|
-| CPU | 4.74 A | 8.23 A | 35 × GAL: 4.55 A at most |
+| CPU | 5.40 A | 9.48 A | 36 × GAL: 4.68 A at most |
 | MMU / data | 2.37 A | 4.36 A | 9 × GAL: 1.17 A at most |
 | memory | 0.36 A | 0.88 A | 3 × GAL: 0.39 A at most |
 | I/O | 2.28 A | 3.90 A | 16 × GAL: 2.08 A at most |
@@ -33,8 +33,8 @@ chip for ACT on the dot or capture clock (10 mA at most).
 
 | Machine | Typical | Maximum |
 |---|---|---|
-| every card, 1 memory card | 16.0 A | 28.7 A |
-| every card, 4 memory cards | 17.0 A | 30.6 A |
+| every card, 1 memory card | 16.6 A | 30.0 A |
+| every card, 4 memory cards | 17.7 A | 31.9 A |
 
 Wired from the supply directly, not through the backplane, but from the same +5 V rail (D78):
 
@@ -44,8 +44,8 @@ Wired from the supply directly, not through the backplane, but from the same +5 
 | 2 IDE hard drives, 3.5" (their +5 V; +12 V for the motor) | 1.0 A | 1.6 A |
 
 **The supply** (D78): a dedicated +5 V supply on the backplane's M4
-bolts. The full machine (four memory cards) is **17 A typical, 31 A at
-most** on +5 V; with its drives on the same rail, 18 A typical, 33 A
+bolts. The full machine (four memory cards) is **18 A typical, 32 A at
+most** on +5 V; with its drives on the same rail, 19 A typical, 34 A
 at most. So **30 A at least, 40 A recommended**: the worst case adds every
 part's datasheet maximum, which never happen together, but a cheap
 supply sags near its rating. The drives' +12 V (the hard drives' motors)
@@ -53,8 +53,8 @@ comes from the supply's own 12 V rail or a second, 12 V supply; it is
 not on the backplane.
 
 **The connectors carry it:** each card has 32 VCC and 60 GND pins (DIN
-41612 contacts, rated 1–2 A each), against the largest card's 8.2 A at
-most. The backplane takes its 31 A at most on two pairs of M4 bolts
+41612 contacts, rated 1–2 A each), against the largest card's 9.5 A at
+most. The backplane takes its 32 A at most on two pairs of M4 bolts
 (+5V and GND, one pair at each end, 10 AWG wire), about half each.
 
 **The 3.3 V regulators** (LD1117V33, 800 mA, TO-220): the CPU card's
@@ -64,7 +64,7 @@ regulator, no heatsink needed. The Picos and the Tang Nano make their
 own 3.3 V from 5 V.
 
 **Where the current goes:** the GALs (ATF22V10C, about 85 mA each,
-whether they switch or not) are 7.6 A of the 17.0 A typical. Microchip's
+whether they switch or not) are 7.7 A of the 17.7 A typical. Microchip's
 quarter-power and zero-power 22V10s (CQ, CQZ) draw a fraction of that
 but are slower (15–20 ns); which GALs could take them is a question for
 the timing pass against the datasheets (backlog).
@@ -73,8 +73,8 @@ the timing pass against the datasheets (backlog).
 
 | Part | Count | Typical | Maximum | Source |
 |---|---|---|---|---|
-| GAL | 35 | 2.98 A | 4.55 A | datasheet: ATF22V10C-7 / -10, ICC (commercial) |
-| CY7C199 | 8 | 0.64 A | 1.24 A | datasheet: max: CY7C199-15 at 1/tRC (66 MHz); typ: the CY7C199D's specified maximum |
+| GAL | 36 | 3.06 A | 4.68 A | datasheet: ATF22V10C-7 / -10, ICC (commercial) |
+| CY7C199 | 15 | 1.20 A | 2.33 A | datasheet: max: CY7C199-15 at 1/tRC (66 MHz); typ: the CY7C199D's specified maximum |
 | 74F283 | 8 | 0.29 A | 0.44 A | estimate: the F family's adders |
 | 74F161 | 8 | 0.30 A | 0.44 A | datasheet: as the 74F163 |
 | TANG_NANO_20K | 1 | 0.10 A | 0.30 A | estimate: the ALU bitstream, SDRAM idle, the BL616: to measure |
@@ -84,8 +84,8 @@ the timing pass against the datasheets (backlog).
 | 74ABT377 | 4 | 20 mA | 0.12 A | datasheet: 30 mA with its outputs low |
 | 74F153 | 4 | 48 mA | 80 mA | datasheet |
 | 74HCT541 | 16 | 16 mA | 64 mA | estimate: switching at the bus clock |
+| 74ACT157 | 6 | 24 mA | 60 mA | estimate: switching at 12.5-24 MHz |
 | 74LVC574 | 13 | 13 mA | 52 mA | estimate: switching at the bus clock, 3.3 V |
-| 74ACT157 | 4 | 16 mA | 40 mA | estimate: switching at 12.5-24 MHz |
 | 74HCT157 | 8 | 8 mA | 32 mA | estimate: switching at the bus clock |
 | 74HCT257 | 8 | 8 mA | 32 mA | estimate: switching at the bus clock |
 | 74HCT153 | 8 | 8 mA | 32 mA | estimate: switching at the bus clock |
@@ -96,6 +96,7 @@ the timing pass against the datasheets (backlog).
 | 74F138 | 1 | 13 mA | 20 mA | datasheet |
 | 74ACT08 | 2 | 8 mA | 20 mA | estimate: switching at 12.5-24 MHz |
 | 74HCT253 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
+| 74HCT161 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
 | 74HCT4002 | 4 | 4 mA | 16 mA | estimate: switching at the bus clock |
 | LED | 3 | 9 mA | 15 mA | estimate: with its resistor |
 | 74HCT138 | 3 | 3 mA | 12 mA | estimate: switching at the bus clock |
@@ -106,7 +107,7 @@ the timing pass against the datasheets (backlog).
 | 74HCT148 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HCT00 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
 | 74HCT14 | 1 | 1 mA | 4 mA | estimate: switching at the bus clock |
-| **total** | | **4.74 A** | **8.23 A** | |
+| **total** | | **5.40 A** | **9.48 A** | |
 
 ## The MMU / data card
 

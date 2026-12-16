@@ -179,6 +179,7 @@ class Sim:
         self._ctl = None
         self._wrote = set()                             # SRAM cells written since all last settled
         self._poke = set()                              # chips whose state a model changed: evaluate them
+        self.hooks = []                                 # called once the logic has settled; a hook may poke
 
     # ------------------------------------------------------------ pins
     def net(self, ref, pin):
@@ -285,7 +286,7 @@ class Sim:
     def _model(self, dev):
         if dev.startswith("GAL_"):
             return self._gal
-        models = {"74HCT163": self._163, "74HCT161": self._163, "74HCT374": self._374,
+        models = {"74HCT163": self._163, "74HCT161": self._161, "74HCT374": self._374,
                 "74HCT540": self._540, "74HCT541": self._541, "74HCT245": self._245,
                 "74HCT00": self._gate(lambda a, b: 1 - (a & b)), "74HCT08": self._gate(lambda a, b: a & b),
                 "74HCT32": self._gate(lambda a, b: a | b), "74HCT27": self._nor3, "74HCT30": self._nand8,
@@ -899,6 +900,9 @@ class Sim:
                 if v != self.val.get(n):
                     new[n] = v
             dirty = set()
+            if not new and not self._poke:
+                for h in self.hooks:
+                    h()
             if not new and self._poke:                  # a model changed another chip's state
                 queue, self._poke = self._poke, set()
                 continue

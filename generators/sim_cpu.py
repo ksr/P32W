@@ -48,7 +48,7 @@ def library():
     return lib
 
 class CPU:
-    def __init__(self, image, trace=None, limit=0):
+    def __init__(self, image, trace=None, limit=0, load=False):
         self.lib = library()
         if self.lib.bm_init(image.encode()):
             sys.exit("sim_cpu: no memory")
@@ -60,6 +60,9 @@ class CPU:
             s.rom[self.role["ucode%d" % k]] = open(os.path.join(mc, "u%d.bin" % k), "rb").read()
         s.rom[self.role["decop"]] = open(os.path.join(mc, "dec_op.bin"), "rb").read()
         s.rom[self.role["deccr"]] = open(os.path.join(mc, "dec_cr.bin"), "rb").read()
+        self.load = load                                 # milestone 4: run the loader itself, else the store preloaded
+        if not load:
+            card_cpu.preload_store(s, self.role)
         self.trace = open(trace, "w") if trace else None
         self.limit = limit
         self.icount = self.cycles = 0
@@ -165,7 +168,7 @@ class CPU:
     def tick(self):
         s, lib = self.sim, self.lib
         pre = self.phase()
-        commit = pre == 7 and not self.v("STALL") and not self.v("HOLD")
+        commit = pre == 7 and not self.v("STALL") and not self.v("HOLD") and not self.v("LOADING")
         if commit:
             running = not self.v("RESET")
             if running and self.v("HALTMODE"):
@@ -242,6 +245,16 @@ class CPU:
         for _ in range(3 * 8):                                  # power-on: PWROK low for three microcycles
             self.tick()
         self.sim._force("PWROK", 1)
+        ticks = 0
+        while self.v("LDBUSY"):                                 # the control store's loader (milestone 4)
+            self.tick()
+            ticks += 1
+        if self.load:
+            bad = card_cpu.store_matches(self.sim, self.role)
+            if bad:
+                self.stop("LOAD: %d control-store bytes not as the flash has them, first %s" % (len(bad), bad[:4]), 254)
+            print("LOAD: the control store loaded from the flash, %d words, in %d microcycles (%d ticks)"
+                  % (card_cpu.LOAD_WORDS, ticks // 8, ticks), file=sys.stderr)
         while True:
             self.tick()
 
@@ -249,9 +262,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-s", dest="trace")
     ap.add_argument("-l", dest="limit", type=int, default=0)
+    ap.add_argument("--load", action="store_true", help="run the control store's loader (else preloaded)")
     ap.add_argument("image")
     a = ap.parse_args()
-    CPU(a.image, a.trace, a.limit).run()
+    CPU(a.image, a.trace, a.limit, a.load).run()
 
 if __name__ == "__main__":
     main()

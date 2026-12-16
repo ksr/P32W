@@ -40,6 +40,12 @@ MACHINE_EXC = [
     # interrupt requests come when they come: IPEND samples them at a commit
     # (a synchronizer); a crossing, not a timed path
     Exc(None, "the -IRQ lines are asynchronous to the CPU (IPEND samples them)", thru=["-IRQ*"]),
+    # the control store's SRAMs are written only while the loader counts (explore/5mhz, milestone 4): their
+    # address is then the count, through the 74ACT157s' B inputs and the opcode mux's fourth (OPS = 3 in
+    # reset), and their data the flash's; the sequencer's address sources reach them only to be read
+    Exc(None, "the control store is written only from the loader's count and the flash (milestone 4)",
+        clock=["*SWE"], tofn=["control store, microword bits*"],
+        thru=["cpu/NCOND", "cpu/NSTEP[0-3]", "cpu/NUSEQ", "cpu/IR*", "LR*", "cpu/NISEQ*"]),
     # instructions are fetched from memory cards only: a device's read data never
     # reaches the instruction register or the opcode decode
     Exc(None, "instructions come only from memory: no fetch from a device card", mode="read",
@@ -148,10 +154,22 @@ DEBUG_EXC = [
 # Its chip and its ATmega328P have clocks of their own: nothing is timed into or out of them here. What the chip
 # asks of the card, at every phase of its clock, and the memory side and the dots (YACC1-D's video card V3, by
 # that card's own check at eight corners) are generators/sim_video_timing.py's.
+# the phase generators while the machine runs: CLKGEN, and (explore/5mhz, milestone 4) GAL LOADER idle -- no
+# reset, the store loaded (DONE): LOADING low, the count's clear let go, -SWE high; LDCLK runs but the count
+# cannot move (ENP = LOADING)
+MACHINE_GEN = {"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1, "LOADING": 0},
+               "LOADER": {"RESBTN": 0, "PWROK": 1, "DONE": 1}}
+MACHINE_KNOWN = {"cpu/RESBTN": [0] * 8, "PWROK": [1] * 8, "cpu/LDDONE": [1] * 8}   # (the same, edge by edge)
+LOADING_KNOWN = {"cpu/RESBTN": [0] * 8, "PWROK": [1] * 8, "cpu/LDDONE": [0] * 8}
+# ... and while it loads: the CPU card held in reset, BUSY and LOADING, CCLK not rising, the count stepping,
+# the flash read and the SRAMs written each microcycle
+LOADING_GEN = {"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1, "LOADING": 1},
+               "LOADER": {"RESBTN": 0, "PWROK": 1, "DONE": 0, "_init": {"BUSY": 1, "LDCLRN": 1, "LOADING": 1, "SWEN": 1}}}
+
 RUNS = [
     dict(name="the machine at 3 MHz", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_3MHZ, phases=8,
-         gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
+         gen=MACHINE_GEN, known=MACHINE_KNOWN,
          # the FPGA clocks the result latches (CKLO / CKHI) at most 200 ns after ACLK (D21: a division, 18 of its clocks)
          virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
          exceptions=MACHINE_EXC,
@@ -163,7 +181,7 @@ RUNS = [
     # (worst case is 3 MHz, above), so only the typical corner is timed
     dict(name="the machine at 4 MHz (the clock jumper)", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_4MHZ, phases=8, corners=["typ"],
-         gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
+         gen=MACHINE_GEN, known=MACHINE_KNOWN,
          virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
          exceptions=MACHINE_EXC,
          modes=["read", "write", "internal"],
@@ -171,10 +189,16 @@ RUNS = [
     # explore/5mhz: the machine at 5 MHz, both corners (milestone 0: what fails as it stands)
     dict(name="the machine at 5 MHz", cards=["cpu", "mmu", "mem", "io", "disk", "video", "debug"],
          root="cpu/OSC", period=OSC_5MHZ, phases=8,
-         gen={"CLKGEN": {"STALL": 0, "HOLD": 0, "ALUGOK": 1}},
+         gen=MACHINE_GEN, known=MACHINE_KNOWN,
          virtual={"cpu/CKLO": ("cpu/ACLK", 200.0), "cpu/CKHI": ("cpu/ACLK", 200.0)},
          exceptions=MACHINE_EXC,
          modes=["read", "write", "internal"],
+         launch_only={"cpu/U3": ([0], "GAL PANEL: the front panel's state changes at a commit, or with a button")}),
+    # explore/5mhz, milestone 4: the control store's loader, the CPU card alone, at 5 MHz (worst case and typical):
+    # the count into the flash and, through the 74ACT157s and the opcode mux, the SRAMs; the flash's data into
+    # the SRAMs at -SWE; the count's carry chain; DONE into GAL LOADER
+    dict(name="the control store's loader at 5 MHz", cards=["cpu"],
+         root="cpu/OSC", period=OSC_5MHZ, phases=8, gen=LOADING_GEN, known=LOADING_KNOWN, exceptions=MACHINE_EXC,
          launch_only={"cpu/U3": ([0], "GAL PANEL: the front panel's state changes at a commit, or with a button")}),
     # the disk card's DMA engine as master (D75): its read and write cycles,
     # the slave cards answering (the CPU and the MMU / data card are held and

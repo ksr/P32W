@@ -361,6 +361,13 @@ for t in hello isa_test d59_test trap_test irq_test; do
     elif [ "$uc" != "$gc" ]; then bad "cpu card: $t" "$gc cycles, p32uemu $uc"
     else ok "cpu card, gate level: $t ($(wc -l < $t.g.trace | tr -d ' ') instructions identical, $gc cycles as p32uemu)"; fi
 done
+# the control store's loader (explore/5mhz, milestone 4): above, the SRAMs preloaded with the flash's bytes;
+# here the loader itself copies every word at power-on (16384 microcycles), every SRAM byte is checked
+# against the flash, and hello then ends as it did with the store preloaded
+out=$(python3 ../../generators/sim_cpu.py --load hello.bin 2>&1 >/dev/null); st=$?
+if [ $st -eq 0 ] && echo "$out" | grep -q '^LOAD: ' && [ "$(echo "$out" | grep '^HALT')" = "$(grep '^HALT' hello.g.err)" ]; then
+    ok "cpu card, gate level: $(echo "$out" | grep '^LOAD: ' | sed 's/^LOAD: //'); then hello as with the store preloaded"
+else bad "cpu card: the control store's loader" "$(echo "$out" | tail -2)"; fi
 
 # 6c2. the MMU / data card (docs/mmu-card.md): its GALs and netlist; then
 #      the CPU card and the MMU / data card together at gate level (only

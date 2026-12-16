@@ -15,11 +15,13 @@ after the clock edge that takes it, less that register's setup time.
 
 | Analysis | Corner | Endpoints | Failing at the design clock | Fastest clock every path allows |
 |---|---|---|---|---|
-| the machine at 3 MHz | worst case | 2913 | 0 | oscillator 38.7 ns: a **3.23 MHz** bus clock (design: 3 MHz) |
-| the machine at 3 MHz | typical | 2913 | 0 | oscillator 25.7 ns: a **4.86 MHz** bus clock (design: 3 MHz) |
-| the machine at 4 MHz (the clock jumper) | typical | 2913 | 0 | oscillator 25.7 ns: a **4.86 MHz** bus clock (design: 4 MHz) |
-| the machine at 5 MHz | worst case | 2913 | 731 | oscillator 38.8 ns: a **3.23 MHz** bus clock (design: 5 MHz) |
-| the machine at 5 MHz | typical | 2913 | 56 | oscillator 25.7 ns: a **4.86 MHz** bus clock (design: 5 MHz) |
+| the machine at 3 MHz | worst case | 2915 | 0 | oscillator 38.7 ns: a **3.23 MHz** bus clock (design: 3 MHz) |
+| the machine at 3 MHz | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 3 MHz) |
+| the machine at 4 MHz (the clock jumper) | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 4 MHz) |
+| the machine at 5 MHz | worst case | 2915 | 731 | oscillator 38.8 ns: a **3.23 MHz** bus clock (design: 5 MHz) |
+| the machine at 5 MHz | typical | 2915 | 0 | oscillator 22.4 ns: a **5.58 MHz** bus clock (design: 5 MHz) |
+| the control store's loader at 5 MHz | worst case | 275 | 0 | oscillator 19.3 ns: a **6.47 MHz** bus clock (design: 5 MHz) |
+| the control store's loader at 5 MHz | typical | 275 | 0 | oscillator 11.3 ns: a **11.09 MHz** bus clock (design: 5 MHz) |
 | the disk card's DMA cycles (3 MHz) | worst case | 1297 | 0 | 236.5 ns (design 333.3 ns) |
 | the disk card's DMA cycles (3 MHz) | typical | 1297 | 0 | 138.1 ns (design 333.3 ns) |
 | the debug card alone (12 MHz timing mode) | worst case | 536 | 0 | 38.0 ns (design 41.7 ns) |
@@ -41,11 +43,11 @@ control store to the pipeline register, or into the IR) and a stack read's
 stack are only in memory (D159, Ken: the stack is never on a device card).
 Their data must be on D:
 
-- the machine at 3 MHz, worst case: **86 ns** (into cpu/U6 D0)
-- the machine at 3 MHz, typical: **66 ns** (into cpu/U6 D0)
-- the machine at 4 MHz (the clock jumper), typical: **66 ns** (into cpu/U6 D0)
-- the machine at 5 MHz, worst case: **86 ns** (into cpu/U6 D0)
-- the machine at 5 MHz, typical: **66 ns** (into cpu/U6 D0)
+- the machine at 3 MHz, worst case: **61 ns** (into mmu/U11 C)
+- the machine at 3 MHz, typical: **34 ns** (into mmu/U11 C)
+- the machine at 4 MHz (the clock jumper), typical: **34 ns** (into mmu/U11 C)
+- the machine at 5 MHz, worst case: **61 ns** (into mmu/U11 C)
+- the machine at 5 MHz, typical: **34 ns** (into mmu/U11 C)
 
 A device that answers from a clock of its own is held to `READ_SETUP`,
 140 ns (`p32timing_config.py`): the video card's chip, whose word is on D at
@@ -83,27 +85,6 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      11.0  mmu/U120 74F253 1I3->1Y  LR8
      35.0  mmu/U3 74HCT157 3A->3Y  mmu/MARIN8
   ```
-- **cpu 74ACT574** (pipeline register, microword bits 0-7), 120 endpoints, read cycle: needs an oscillator of 37.1 ns; cpu/U6.D0, arriving 302 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  mmu/U82 74HCT377 () launches mmu/ASID7
-     11.0  mmu/U45 74F521 P3->-P=Q  mmu/EQ3N
-      7.5  mmu/U46 GAL_LOCKG EQ3N->MATCH  mmu/MATCH
-      7.5  mmu/U139 GAL_XLAT MATCH->XMATCH  mmu/XMATCH
-      7.5  mmu/U139 GAL_XLAT XMATCH->TW  mmu/TW
-      7.5  mmu/U48 GAL_FAULTB TW->BUSCYC  mmu/BUSCYC
-     13.5  mmu/U60 GAL_STROBE BUSCYC->MRDN  -MRD
-      7.5  mem/U1 GAL_MSEL MRDN->CARDRD  mem/CARDRD
-      7.5  mem/U2 GAL_MBANK CARDRD->ROMCSN  mem/ROMCSN
-     70.0  mem/U44 SST39SF020A -CE->DQ7  mem/MD7
-     15.0  mem/U7 74ACT245 B8->A8  D7
-     11.0  mmu/U119 74F253 2I0->2Y  LR7
-      7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
-     10.0  mmu/U127 74F257 4B->4Y  LR31
-      8.0  cpu/U24 74F153 2I1->2Y  cpu/NOP7
-     55.0  cpu/U5 SST39SF010A A12->DQ0  cpu/UW0
-  ```
 - **cpu 74HCT377** (MDR bits 24-31), 24 endpoints, internal cycle: needs an oscillator of 36.9 ns; cpu/U138.D4, arriving 178 ns after its launching edge, 125 ns allowed:
 
   ```
@@ -123,6 +104,24 @@ one kind of bus cycle, with the edges' distance; its worst path in full
      10.5  cpu/U112 74F283 C0->S1  cpu/AGS28
      10.5  cpu/U116 74ACT541 A4->Y4  LR28
      35.0  cpu/U134 74HCT157 1A->1Y  cpu/MDRIN28
+  ```
+- **cpu 74ACT574** (register copy A: the write data, bits 8-15), 120 endpoints, read cycle: needs an oscillator of 35.6 ns; cpu/U55.D0, arriving 290 ns after its launching edge, 200 ns allowed:
+
+  ```
+  [read cycle]
+  cpu/U14 74ACT574 () launches MEM1
+     10.0  mmu/U128 74ACT08 1B->1Y  mmu/MEM01
+     10.0  mmu/U128 74ACT08 2A->2Y  mmu/IACKSEL
+     40.0  mmu/U55 74HCT157 S->3Y  mmu/ADR4
+     13.5  mmu/U56 74ACT541 A2->Y2  A4
+     29.0  disk/U1 74HCT541 A2->Y2  disk/BA4
+     50.0  disk/U39 74HCT85 B2->QA=B  disk/EQ
+      7.5  disk/U36 GAL_DKIRQ EQ->VHIT  disk/VHIT
+      7.5  disk/U9 GAL_DKSTB VHIT->LE0N  disk/LE0N
+     70.0  disk/U11 74HCT245 -OE->A8  D7
+     11.0  mmu/U119 74F253 2I0->2Y  LR7
+      7.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
+     11.0  mmu/U120 74F253 1I3->1Y  LR8
   ```
 - **mmu 74ABT377** (TLBHI bits 27-31), 28 endpoints, internal cycle: needs an oscillator of 34.4 ns; mmu/U78.D1, arriving 178 ns after its launching edge, 125 ns allowed:
 
@@ -303,30 +302,6 @@ one kind of bus cycle, with the edges' distance; its worst path in full
   ```
 - and 8 smaller groups.
 
-### the machine at 5 MHz, typical
-
-- **cpu 74ACT574** (pipeline register, microword bits 0-7), 56 endpoints, read cycle: needs an oscillator of 25.7 ns; cpu/U6.D0, arriving 209 ns after its launching edge, 200 ns allowed:
-
-  ```
-  [read cycle]
-  mmu/U82 74HCT377 () launches mmu/ASID7
-      6.9  mmu/U45 74F521 P3->-P=Q  mmu/EQ3N
-      4.5  mmu/U46 GAL_LOCKG EQ3N->MATCH  mmu/MATCH
-      4.5  mmu/U139 GAL_XLAT MATCH->XMATCH  mmu/XMATCH
-      4.5  mmu/U139 GAL_XLAT XMATCH->TW  mmu/TW
-      4.5  mmu/U48 GAL_FAULTB TW->BUSCYC  mmu/BUSCYC
-      8.1  mmu/U60 GAL_STROBE BUSCYC->MRDN  -MRD
-      4.5  mem/U1 GAL_MSEL MRDN->CARDRD  mem/CARDRD
-      4.5  mem/U2 GAL_MBANK CARDRD->ROMCSN  mem/ROMCSN
-     59.5  mem/U44 SST39SF020A -CE->DQ7  mem/MD7
-      9.0  mem/U7 74ACT245 B8->A8  D7
-      6.9  mmu/U119 74F253 2I0->2Y  LR7
-      4.5  mmu/U115 GAL_STEER LR7->FILL  mmu/FILL
-      6.3  mmu/U127 74F257 4B->4Y  LR31
-      5.0  cpu/U24 74F153 2I1->2Y  cpu/NOP7
-     46.8  cpu/U5 SST39SF010A A12->DQ0  cpu/UW0
-  ```
-
 ## 3. What is not timed, and why
 
 **Case analysis.** The machine is timed three times: a **read** (the
@@ -366,6 +341,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
+- the control store is written only from the loader's count and the flash (milestone 4) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
 - the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
 - a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).
@@ -389,6 +365,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
+- the control store is written only from the loader's count and the flash (milestone 4) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
 - the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
 - a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).
@@ -412,6 +389,31 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 - a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
 - the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
+- the control store is written only from the loader's count and the flash (milestone 4) (not a path).
+- instructions come only from memory: no fetch from a device card (not a path).
+- the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
+- a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).
+- a disk port access: three clocks (D66); its data taken at the end of clock 3 (2 more edges allowed).
+- a load's size never shapes a fetch, and a load's data never reaches the opcode mux (not a path).
+- a load's size never shapes a fetch, and a load's data never reaches the IR (not a path).
+- a load's or store's size from the IR: no access in the step after the fetch that loads the IR (1 more edge allowed).
+- a read step's data goes only to the IR, the register file or (LOADW) the MAR (not a path).
+- an acknowledge's vector goes to CAUSE in the register file, never to the MAR (not a path).
+- a TLB write's index is TLBHI's alone (XLAT selects it while TLBWP, D166) (not a path).
+- an acknowledge cycle's -ACK is no bus error (FAULT2 ignores ACKN in it) (not a path).
+- the ALU's result: read in a later microcycle than ALUGO's (D21) (1 more edge allowed).
+
+**the control store's loader at 5 MHz:**
+
+- cpu/U3 changes only at edge 0 of the frame: GAL PANEL: the front panel's state changes at a commit, or with a button.
+- the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped (not a path).
+- the opcode mux takes R only after a FETCH (a read cycle) (not a path).
+- the opcode mux takes R only after a FETCH (a read cycle) (not a path).
+- the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- a register-file write uses the write address (WPH selects it in phases 0-2) (not a path).
+- the -IRQ lines are asynchronous to the CPU (IPEND samples them) (not a path).
+- the control store is written only from the loader's count and the flash (milestone 4) (not a path).
 - instructions come only from memory: no fetch from a device card (not a path).
 - the video card's chip access: four clocks, U9 opens the buffers in clock 2, the data taken at clock 4's end (D104) (2 more edges allowed).
 - a disk port access: three clocks (D66); its data taken a clock after DKSEQ's strobe step begins (1 more edge allowed).

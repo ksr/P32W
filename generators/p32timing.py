@@ -562,17 +562,24 @@ class Clock:
     def __init__(self, root, edges, ins, via):
         self.root, self.edges, self.ins, self.via = root, edges, ins, via
 
-def phase_sequence(p, gen_inputs, n=8, warm=16):
+def phase_sequence(p, gen_inputs, n=8, warm=16, ext=None):
     """The value of each registered output of an oscillator-clocked GAL at
     each oscillator edge, its other inputs held: a list (one per edge) of
-    {output: value}, starting from all zero."""
+    {output: value}, starting from all zero (or from gen_inputs["_init"]:
+    a register's state to start from). ext: inputs that follow another
+    phase generator, name -> [value after edge k] (explore/5mhz: GAL
+    LOADER takes its phase from CLKGEN's P0-P2)."""
     g = p.gal
     regs = {o.name: o for o in g.outs.values() if o.kind == "reg"}
-    st = {k: 0 for k in regs}
-    gen_inputs = collections.defaultdict(int, gen_inputs)
+    init = gen_inputs.get("_init", {})
+    st = {k: int(init.get(k, 0)) for k in regs}
+    gen_inputs = collections.defaultdict(int, {k: v for k, v in gen_inputs.items() if k != "_init"})
     seq = []
     for step in range(warm + n):
-        v = collections.defaultdict(int, gen_inputs); v.update(st)
+        v = collections.defaultdict(int, gen_inputs)
+        for name, vals in (ext or {}).items():
+            v[name] = vals[(step - 1) % n]                  # (the value just before this edge)
+        v.update(st)
         nxt = {}
         for k, o in regs.items():
             r = o.spec(v)
@@ -670,6 +677,7 @@ def analyse(graph, root, period, gen_inputs, nphase=8, exceptions=(), virtual=No
     clocks = Clocks(graph, root, period, gen_inputs, nphase)
     clocks.virtual.update(virtual or {})
     known, seqs = phase_nets(graph, root, gen_inputs, nphase, known_nets)
+    clocks.gens.update(seqs)                     # (the clocks they make, from the same sequences)
     ph = clocks.ph = Phases(known, seqs, period, nphase)
     H = nphase * period
     res = Result()
@@ -889,14 +897,19 @@ def phase_nets(graph, root, gen_inputs, n, extra=None):
     oscillator): each one's register sequence over the n edges, and every
     net they drive: (known: net -> [value after edge k], seqs: part -> sequence)."""
     known, seqs = {}, {}
-    for p in graph.parts:
-        if p.gal is None or p.gal.name not in gen_inputs or p.pins.get(p.gal.clock) != root:
-            continue
-        seq = phase_sequence(p, gen_inputs[p.gal.name], n)
-        seqs[p.name] = seq
-        for name in seq[0]:
-            known[graph.node(p, name)] = [x[name] for x in seq]
-            known[graph.node(p, "~" + name)] = [x[name] for x in seq]
+    gens = [p for p in graph.parts
+            if p.gal is not None and p.gal.name in gen_inputs and p.pins.get(p.gal.clock) == root]
+    for rnd in range(3):            # (again with the inputs that follow another generator: LOADER on CLKGEN's phases)
+        for p in gens:
+            fixed = gen_inputs[p.gal.name]
+            regs = {o.name for o in p.gal.outs.values() if o.kind == "reg"}
+            ext = {} if rnd == 0 else {i: known[p.pins[i]] for i in p.gal.inputs
+                                       if i not in fixed and i not in regs and p.pins.get(i) in known}
+            seq = phase_sequence(p, fixed, n, ext=ext)
+            seqs[p.name] = seq
+            for name in seq[0]:
+                known[graph.node(p, name)] = [x[name] for x in seq]
+                known[graph.node(p, "~" + name)] = [x[name] for x in seq]
     known.update(extra or {})
     return known, seqs
 

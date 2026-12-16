@@ -803,7 +803,8 @@ static int alone_ok(uint8_t c0, int k, uint8_t v)
 
 /* The machine's reset (D136): TSAH's bit 7 pulls PWROK low through a spare 7406 gate, in DRIVE only (the mode
  * switch gates it), and the CPU card holds RESET while PWROK is low: -RES falls at its clock's next edge (on
- * XCLK, stopped, at the next XSTEP) and rises again after one once PWROK is let go. CRESN lets it go too. */
+ * XCLK, stopped, at the next XSTEP) and rises again once PWROK is let go and the CPU card's control store is
+ * loaded from its flash (explore/5mhz, milestone 4: 16388 microcycles, 3.3 ms at 5 MHz). CRESN lets it go too. */
 static void cmd_mres(int argc, char **argv)
 {
     int on = argc >= 2 && !strcmp(argv[1], "ON");

@@ -121,6 +121,8 @@ class SystemSim(sim_cpu.CPU):
             s.rom[self.role["ucode%d" % k]] = open(os.path.join(mc, "u%d.bin" % k), "rb").read()
         s.rom[self.role["decop"]] = open(os.path.join(mc, "dec_op.bin"), "rb").read()
         s.rom[self.role["deccr"]] = open(os.path.join(mc, "dec_cr.bin"), "rb").read()
+        self.load = False                                # (milestone 4: the store's SRAMs preloaded; sim_cpu.run)
+        card_cpu.preload_store(s, self.role, net=lambda n: "CPU." + n if "CPU." + n in self.card.nets else n)
         self.pull_up("-ACK", "-WAIT", "-LOCK")          # open-drain: the backplane's pull-ups
         self.pull_up("-MRD", "-MWR", "-IACK")           # three-state: its holds, which matter while a device
                                                         # is master (the disk card's DMA drives no -IACK)
@@ -510,7 +512,7 @@ class SystemSim(sim_cpu.CPU):
     def tick(self):
         s = self.sim
         pre = self.phase()
-        commit = pre == 7 and not self.v("STALL") and not self.v("HOLD")
+        commit = pre == 7 and not self.v("STALL") and not self.v("HOLD") and not self.v("LOADING")
         running = commit and not self.v("RESET")
         if running and self.v("HALTMODE"):
             self.cycles += 1

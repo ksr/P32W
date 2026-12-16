@@ -151,16 +151,17 @@ def gal_clkgen():
     b = GB("CLKGEN", "clock: phases, CLK, CCLK, ACLK, WPH, -WSTB", clock="OSC",
            pins={"P0": 23, "P1": 22, "P2": 18, "CLK": 19, "CLKN": 17, "CCLK": 20, "ACLK": 16,
                  "WPH": 14, "WPHN": 21, "WSTBN": 15})
-    b.inp("STALL", "HOLD", "ALUGOK")
+    b.inp("STALL", "HOLD", "ALUGOK", "LOADING")
     b.reg("P0", PH, lambda v: not v["P0"])
     b.reg("P1", PH, lambda v: v["P1"] ^ v["P0"])
     b.reg("P2", PH, lambda v: v["P2"] ^ (v["P1"] & v["P0"]))
     b.reg("CLK", PH, lambda v: phase(v) in (7, 0, 1, 2))
     b.reg("CLKN", PH, lambda v: phase(v) not in (7, 0, 1, 2), reset_high=True)
-    b.reg("CCLK", PH + ["STALL", "HOLD", "CCLK"],
-          lambda v: (phase(v) == 7 and not v["STALL"] and not v["HOLD"]) or (phase(v) in (0, 1, 2) and v["CCLK"]))
-    b.reg("ACLK", PH + ["STALL", "HOLD", "ALUGOK", "ACLK"],
-          lambda v: (phase(v) == 7 and not v["STALL"] and not v["HOLD"] and v["ALUGOK"])
+    b.reg("CCLK", PH + ["STALL", "HOLD", "LOADING", "CCLK"],
+          lambda v: (phase(v) == 7 and not v["STALL"] and not v["HOLD"] and not v["LOADING"])
+          or (phase(v) in (0, 1, 2) and v["CCLK"]))
+    b.reg("ACLK", PH + ["STALL", "HOLD", "LOADING", "ALUGOK", "ACLK"],
+          lambda v: (phase(v) == 7 and not v["STALL"] and not v["HOLD"] and not v["LOADING"] and v["ALUGOK"])
           or (phase(v) in (0, 1, 2) and v["ACLK"]))
     b.reg("WPH", PH, lambda v: phase(v) in (7, 0, 1))
     b.reg("WPHN", PH, lambda v: phase(v) not in (7, 0, 1), reset_high=True)
@@ -191,10 +192,10 @@ def gal_panel():
     (debounced) allows one commit (MICRO) or commits up to the next
     instruction boundary (INSTR); HALT stops the clock until reset."""
     b = GB("PANEL", "reset, run / step, halt", clock="OSC")
-    b.inp(*PH).inp("STALL", "STEPBTN", "RUNSW", "MODESW", "NBOUND", "RESBTN", "PWROK", "HALTMODE", "WAITHOLD")
+    b.inp(*PH).inp("STALL", "STEPBTN", "RUNSW", "MODESW", "NBOUND", "RESBTN", "PWROK", "HALTMODE", "WAITHOLD", "LDBUSY")
     def commit(v):
         return phase(v) == 7 and not v["STALL"] and not v["HOLD"]
-    b.reg("RESET", ["RESBTN", "PWROK"], lambda v: v["RESBTN"] or not v["PWROK"])
+    b.reg("RESET", ["RESBTN", "PWROK", "LDBUSY"], lambda v: v["RESBTN"] or not v["PWROK"] or v["LDBUSY"])
     b.reg("STEPS", ["STEPBTN"], lambda v: v["STEPBTN"])
     b.reg("STEPQ", ["RESET", "STEPBTN", "STEPS", "STEPQ", "STALL", "HOLD", "MODESW", "NBOUND"] + PH,
           lambda v: not v["RESET"] and ((v["STEPBTN"] and not v["STEPS"]) or
@@ -208,12 +209,58 @@ def gal_panel():
     b.com("HALTLEDN", ["HALTED"], lambda v: not v["HALTED"])
     return b.build()
 
+LDADDR = ["LDA8", "LDA9", "LDA10", "LDA11", "LDA12"] + ["LDA%d" % i for i in range(8)] + ["LDA13"]
+RESET_TICKS = 8 * 7     # oscillator periods from a reset's source let go to -RES high, the load preloaded (sims)
+LOAD_WORDS = 1 << 14                                    # the microaddress: 14 bits (NCOND, NSTEP, NOP, NUSEQ)
+
+def gal_loader():
+    """The control store's loader (milestone 4, explore/5mhz): the store is
+    seven CY7C199 (15 ns) in place of the flash's 55 ns, filled from the
+    seven flash chips at every reset. A reset (the RESET button, or PWROK
+    low: power-on, the supervisor, the debug card's reset) clears the
+    count and makes BUSY, which holds RESET (PANEL). Once the reset's
+    source has gone, LOADING rises at phase 4: the count (four 74HCT161,
+    LDCLK) is the address -- the flash's directly, the SRAMs' through the
+    opcode mux's fourth input (NEXT: OPS = 3 in reset) and two 74ACT157 --,
+    the flash drives the microword lines (UW) and -SWE writes the SRAMs in
+    phases 6-7; the count steps at phase 1. Every loader signal changes at
+    one phase only (the timing: LOADING and the clear at phase 4, the
+    count at 1, -SWE at 6 and 0), at least three phases from the edges
+    that take it; the count's carry chain starts from VCC, so it hangs on
+    the count alone. CCLK does not rise while
+    LOADING (CLKGEN): the pipeline register keeps the reset word it took
+    before. At 16384 (DONE) the count stops, LOADING falls, and for four
+    more microcycles the machine is held in reset with the store read
+    again, so the pipeline register takes the reset word from the SRAMs;
+    then BUSY falls. 16384 microcycles: 3.3 ms at 5 MHz."""
+    b = GB("LOADER", "control-store loader: count, -SWE, LOADING, BUSY", clock="OSC")
+    b.inp(*PH).inp("RESBTN", "PWROK", "DONE")
+    src = lambda v: v["RESBTN"] or not v["PWROK"]
+    nxt = lambda v: (phase(v) + 1) & 7                  # (the phase the register's new value is seen in)
+    post = lambda v: v["BUSY"] and v["DONE"] and not v["LOADING"] and nxt(v) == 0
+    D = ["RESBTN", "PWROK"]
+    b.reg("LDCLRN", D + PH + ["LDCLRN"], lambda v: (not src(v)) if nxt(v) == 4 else v["LDCLRN"])
+    b.reg("LDCLK", PH, lambda v: nxt(v) in (1, 2, 3, 4))
+    b.reg("LOADING", D + PH + ["BUSY", "DONE", "LOADING"],
+          lambda v: (v["BUSY"] and not src(v) and not v["DONE"]) if nxt(v) == 4 else v["LOADING"])
+    b.com("LOADN", ["LOADING"], lambda v: not v["LOADING"])
+    b.reg("SWEN", PH + ["LOADING"], lambda v: not (v["LOADING"] and nxt(v) in (6, 7)),
+          reset_high=True)                              # (high from power-up: no write before the first edge)
+    PD = D + PH + ["BUSY", "DONE", "LOADING"]
+    b.reg("LP0", PD + ["LP0"], lambda v: not src(v) and (v["LP0"] ^ post(v)))
+    b.reg("LP1", PD + ["LP0", "LP1"], lambda v: not src(v) and (v["LP1"] ^ (v["LP0"] and post(v))))
+    b.reg("BUSY", PD + ["LP0", "LP1"], lambda v: src(v) or (v["BUSY"] and not (post(v) and v["LP0"] and v["LP1"])),
+          reset_high=True)                              # (busy from power-up: the store is loaded however PWROK comes)
+    return b.build()
+
 STEPS4 = ["STEP0", "STEP1", "STEP2", "STEP3"]
 def nextstate(v):
     """(NUSEQ, NSTEP, NISEQ, OPS, NBOUND) for the next microaddress; None = don't care.
-    OPS: the opcode mux -- 0 IR[31:24], 1 R[31:24] (the instruction being fetched), 2 the sequence id."""
+    OPS: the opcode mux -- 0 IR[31:24], 1 R[31:24] (the instruction being fetched), 2 the sequence id,
+    3 the control-store loader's count (milestone 4): in reset, while it counts and once it has stopped
+    at 16384, whose low 8 bits are 0, the reset sequence's id (ISEQ RESET = 0)."""
     if v["RESET"]:
-        return 1, 0, ISEQ["RESET"], 2, 0
+        return 1, 0, ISEQ["RESET"], 3, 0
     if v["GOTRAP"]:
         return 1, 0, ISEQ["TRAP"], 2, 0
     if v["GOINTR"]:
@@ -605,7 +652,7 @@ def gals():
             "ABDEC": gal_abdec(), **{"IMM%d" % n: gal_imm(n) for n in range(6)},
             **{"IDX%d" % n: gal_idx(n) for n in range(4)},
             **{"CMP%d" % k: gal_cmpn(k) for k in range(7)}, "CMP7": gal_cmp7(), "CMPH": gal_cmph(), "CMPF": gal_cmpf(),
-            "ANYP": gal_anyp(), "CKSEL": gal_cksel()}
+            "ANYP": gal_anyp(), "CKSEL": gal_cksel(), "LOADER": gal_loader()}
 
 # ---------------------------------------------------------------- the netlist
 def build():
@@ -655,13 +702,15 @@ def build():
     for k in (5, 6):
         w(inv, "%dA" % k, "GND"); c.unused(inv, "%dY" % k)
 
-    # ---- control store: 7 flash chips, the pipeline register, the microaddress register
-    addr = ["NCOND"] + ["NSTEP%d" % i for i in range(4)] + ["NOP%d" % i for i in range(8)] + ["NUSEQ"]
+    # ---- control store: 7 flash chips (since milestone 4 the image the loader copies into the SRAMs, below),
+    # the pipeline register, the microaddress register. The flash is addressed by the loader's count, bit for
+    # bit as the SRAMs are while it counts (LDADDR), and drives the microword lines only while LOADING.
     for k in range(UC.WORD_BYTES):
-        f = U("SST39SF010A", "control store, microword bits %d-%d" % (8 * k, 8 * k + 7), "ucode%d" % k)
+        f = U("SST39SF010A", "control-store image, microword bits %d-%d (copied to the SRAMs at reset)"
+              % (8 * k, 8 * k + 7), "ucode%d" % k)
         for a in range(17):
-            w(f, "A%d" % a, addr[a] if a < len(addr) else "GND")
-        w(f, "-CE", "GND"); w(f, "-OE", "GND"); w(f, "-WE", "VCC"); c.unused(f, "NC1", "NC30")
+            w(f, "A%d" % a, LDADDR[a] if a < len(LDADDR) else "GND")
+        w(f, "-CE", "LOADING_N"); w(f, "-OE", "LOADING_N"); w(f, "-WE", "VCC"); c.unused(f, "NC1", "NC30")
         p = U("74ACT574", "pipeline register, microword bits %d-%d" % (8 * k, 8 * k + 7), "pipe%d" % k)
         w(p, "CLK", "CCLK"); w(p, "-OE", "GND")
         for j in range(8):
@@ -687,7 +736,7 @@ def build():
         for h in (1, 2):
             bit = 2 * m + h - 1
             w(x, "%dI0" % h, IR(24 + bit)); w(x, "%dI1" % h, LR(24 + bit))
-            w(x, "%dI2" % h, "NISEQ%d" % bit if bit < 2 else "GND"); w(x, "%dI3" % h, "GND")
+            w(x, "%dI2" % h, "NISEQ%d" % bit if bit < 2 else "GND"); w(x, "%dI3" % h, "LDA%d" % bit)
             w(x, "%dY" % h, "NOP%d" % bit)
     gal("COND", "the condition; compare and fault flags",
         {"C0": fnet("COND", 0), "C1": fnet("COND", 1), "C2": fnet("COND", 2), "FIRSTN": "FIRSTF_N", "RESN": "-RES"})
@@ -1107,6 +1156,49 @@ def build():
             w(x, "A%d" % j, AB(12 + j)); w(x, "Y%d" % j, "BASE%d" % (12 + j))
         else:
             w(x, "A%d" % j, "GND"); c.unused(x, "Y%d" % j)
+
+    # ---- milestone 4 (explore/5mhz): the control store in SRAM, loaded from the flash at reset (gal_loader)
+    # the store's address, SA0-SA13: NCOND, NSTEP0-3 and NUSEQ through two 74ACT157 (the count while
+    # LOADING), NOP0-7 from the opcode mux (whose fourth input is the count, NEXT's OPS = 3 in reset)
+    sa = {0: "NCOND", 1: "NSTEP0", 2: "NSTEP1", 3: "NSTEP2", 4: "NSTEP3", 13: "NUSEQ"}
+    for k in range(UC.WORD_BYTES):
+        x = U("CY7C199", "control store, microword bits %d-%d (15 ns, loaded at reset)" % (8 * k, 8 * k + 7),
+              "cs%d" % k)
+        for a in range(15):
+            w(x, "A%d" % a, "SA%d" % a if a in sa else "NOP%d" % (a - 5) if 5 <= a <= 12 else "GND")
+        w(x, "-CE", "GND"); w(x, "-OE", "LOADING"); w(x, "-WE", "-SWE")
+        for j in range(8):
+            w(x, "IO%d" % j, "UW%d" % (8 * k + j))
+    for m in range(4):
+        x = U("74HCT161", "control-store loader: the count, bits %d-%d" % (4 * m, 4 * m + 3), "ldc%d" % m)
+        w(x, "CLK", "LDCLK"); w(x, "-CLR", "LDCLR_N"); w(x, "-LOAD", "VCC"); w(x, "ENP", "LOADING")
+        w(x, "ENT", "VCC" if m == 0 else "LDRCO%d" % (m - 1))
+        for j, (i, q) in enumerate(zip("ABCD", ("QA", "QB", "QC", "QD"))):
+            w(x, i, "GND")
+            bit = 4 * m + j
+            if bit < 14:
+                w(x, q, "LDA%d" % bit)
+            elif bit == 14:
+                w(x, q, "LDDONE")
+            else:
+                c.unused(x, q)
+        if m < 3:
+            w(x, "RCO", "LDRCO%d" % m)
+        else:
+            c.unused(x, "RCO")
+    gal("LOADER", "control-store loader: the count's clock and clear, -SWE, LOADING, BUSY",
+        {"P0": "PH0", "P1": "PH1", "P2": "PH2", "BUSY": "LDBUSY", "DONE": "LDDONE", "LDCLRN": "LDCLR_N",
+         "SWEN": "-SWE", "LOADN": "LOADING_N"}, "loader")
+    for m in range(2):
+        x = U("74ACT157", "control-store address: the sequencer's bits or the loader's count (%s)"
+              % ("NCOND, NSTEP0-2" if m == 0 else "NSTEP3, NUSEQ"), "csmux%d" % m)
+        w(x, "S", "LOADING"); w(x, "-E", "GND")
+        for h in range(4):
+            a = [0, 1, 2, 3, 4, 13, None, None][4 * m + h]
+            if a is None:
+                w(x, "%dA" % (h + 1), "GND"); w(x, "%dB" % (h + 1), "GND"); c.unused(x, "%dY" % (h + 1))
+                continue
+            w(x, "%dA" % (h + 1), sa[a]); w(x, "%dB" % (h + 1), LDADDR[a]); w(x, "%dY" % (h + 1), "SA%d" % a)
     c.finish()
     # the front panel (D48, D55, D76; D80 lists it): the buttons, the switches
     # and the LEDs (in the bank) down the front edge, each labelled; the DIP
@@ -1125,7 +1217,8 @@ def build():
                                       ["S1", "R1", "C902", "S2", "R2", "C903", "S3", "R3", "R4"],
                                       ["S4", "S5", "R7", "C904", "R8", "R9", "JP1", "D1", "R5", "D2", "R6"]]),
         ("Control store and the pipeline register", [["U5", "U7", "U9", "U11", "U13", "U15", "U17"],
-                                                    ["U6", "U8", "U10", "U12", "U14", "U16", "U18"]]),
+                                                    us(197, 203), ["U6", "U8", "U10", "U12", "U14", "U16", "U18"]]),
+        ("The control store's loader", [us(204, 207), ["U208"], us(209, 210)]),
         ("Sequencer", [["U19", "U20"], us(21, 24), us(25, 27)]),
         ("Instruction register and decode", [us(28, 31), us(32, 38)]),
         ("Register addresses", [us(39, 41), us(42, 44), us(45, 48)]),
@@ -1142,6 +1235,41 @@ def build():
     ])
     CARDS[c.name] = c
     return c, G, role
+
+def preload_store(sim, role, net=lambda n: n, prefix=""):
+    """For the gate-level simulations: the control store's SRAMs hold at
+    once what the loader copies into them from the flash (the images in
+    sim.rom), and whenever LOADING rises the count jumps to 16384, DONE, so
+    a reset takes its few microcycles, not 16384 (the loader then runs its
+    end as built: LOADING falls, four microcycles of reset with the store
+    read, BUSY falls). The flash and the SRAMs are addressed bit for bit
+    alike (LDADDR), so SRAM address a holds flash byte a. sim_cpu.py --load
+    runs the loader itself and checks the SRAMs against this."""
+    role = {k: prefix + v for k, v in role.items()}
+    for k in range(UC.WORD_BYTES):
+        img = sim.rom.get(role["ucode%d" % k], b"")                 # (no image: an erased flash, nothing to copy)
+        sim.state[role["cs%d" % k]] = {"mem": {a: [img[a] >> i & 1 for i in range(8)]
+                                                for a in range(min(LOAD_WORDS, len(img)))}}
+    cnt = [role["ldc%d" % m] for m in range(4)]
+    loading, done = net("LOADING"), net("LDDONE")
+    def jump():
+        if sim.val.get(loading) == 1 and sim.val.get(done) == 0:
+            for m, ref in enumerate(cnt):
+                sim.state[ref] = {"q": (LOAD_WORDS >> 4 * m) & 15}
+            sim._poke.update(cnt)
+    sim.hooks.append(jump)
+
+def store_matches(sim, role):
+    """After a real load: every SRAM cell the microcode uses as the flash has it."""
+    bad = []
+    for k in range(UC.WORD_BYTES):
+        img = sim.rom[role["ucode%d" % k]]
+        mem = sim.state.get(role["cs%d" % k], {}).get("mem", {})
+        for a in range(min(LOAD_WORDS, len(img))):
+            got = mem.get(a)
+            if got is None or sum((b or 0) << i for i, b in enumerate(got)) != img[a] or None in got:
+                bad.append((k, a))
+    return bad
 
 def main():
     c, G, role = build()

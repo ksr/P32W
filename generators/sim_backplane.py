@@ -512,7 +512,7 @@ def byhand(m):
     ticks(24)
     want("PWROK and -RES with the debug card's reset", (at("CPU", "PWROK"), [at(t_, "-RES") for t_ in ("IO", "DSK", "VID", "MMU")]), (0, [0] * 4))
     wr(0x49, 0)
-    ticks(24)
+    ticks(card_cpu.RESET_TICKS)                         # (the control store's loader holds -RES a while: milestone 4)
     want("PWROK and -RES let go", (at("CPU", "PWROK"), at("IO", "-RES")), (1, 1))
 
 # ---------------------------------------------------------------- what a run moved

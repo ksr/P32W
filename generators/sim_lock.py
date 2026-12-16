@@ -70,7 +70,7 @@ class LockSim(sim_sys.SystemSim):
                 self.in_tenure = self.end_tenure = False
         locking = self.mm() == LOADW and v("LOCKREQ")
         if phase == 7:                                  # the state the arbiter is about to see
-            commit = not v("STALL") and not v("HOLD")
+            commit = not v("STALL") and not v("HOLD") and not v("LOADING")
             if self.granted_edges is not None and self.granted_edges < HOLD_EDGES and self.mm() != 0:
                 self.waits += 0 if commit else 1        # the CPU's cycle held while the master has the bus
                 if commit and self.mm() in (LOADW, STOREW, LOAD):

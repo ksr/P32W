@@ -644,6 +644,7 @@ def power():
         s._force(n, 0)
     s.pull["-FAST"] = 1
     s.pull["PWROK"] = 1                                 # (the backplane's 10k; its supervisor's output off: D78)
+    card_cpu.preload_store(s, rc, net=lambda n: "CPU." + n, prefix="CPU.")    # (milestone 4: no 16384-word load)
     pico = Pico(s, "DBG.A1")
     s.models["DBG.A1"] = pico.model
     s._force("DBG.DRIVE", 1)
@@ -674,8 +675,8 @@ def power():
            "the card let go of when its 5 V went: CRESN %s, XDIR %s" % (v("DBG.CRESN"), v("DBG.XDIR")))
     fw.vcc(5010)
     c.reply(fw, "ST", r"^OK status=.* mres=0$")         # (probed and reset again)
-    # the machine's reset, on the CPU card's own clock
-    cpu_clock()
+    # the machine's reset, on the CPU card's own clock (from power-up the control store's loader holds it a while)
+    cpu_clock(card_cpu.RESET_TICKS)
     c.want(v("-RES") == 1, "-RES with PWROK high, the CPU card's clock running: %s" % v("-RES"))
     c.reply(fw, "MRES ON", r"^OK PWROK low, -RES high \(the CPU card takes PWROK at its clock's next edge")
     cpu_clock()
@@ -686,8 +687,8 @@ def power():
     # ... and on XCLK, which needs it (D76): -RES follows PWROK at the next phase
     c.reply(fw, "XCLK ON", r"^OK the CPU card on the debug card's XCLK")
     c.reply(fw, "MRES OFF", r"^OK PWROK high, -RES low$")
-    c.reply(fw, "XSTEP 8", r"^OK")
-    c.want(v("-RES") == 1, "-RES after MRES OFF and eight phases on XCLK: %s" % v("-RES"))
+    c.reply(fw, "XSTEP %d" % card_cpu.RESET_TICKS, r"^OK")           # (the loader's reset: milestone 4)
+    c.want(v("-RES") == 1, "-RES after MRES OFF and %d phases on XCLK: %s" % (card_cpu.RESET_TICKS, v("-RES")))
     c.reply(fw, "XCLK OFF", r"^ERR -RES is high: hold the CPU card's RESET \(MRES ON, or its button\)")
     c.reply(fw, "MRES ON", r"^OK PWROK low, -RES high")
     c.reply(fw, "XSTEP 8", r"^OK")
@@ -753,6 +754,7 @@ def powercycle():
             s._force(n, 0)
         for n in ["-FAST", "PWROK", "-ACK", "-WAIT", "-LOCK"] + ["-IRQ%d" % i for i in range(8)]:   # (the backplane's pull-ups)
             s.pull[n] = 1
+        card_cpu.preload_store(s, rc, net=lambda n: "CPU." + n, prefix="CPU.")    # (milestone 4)
         pico = Pico(s, "DBG.A1")
         s.models["DBG.A1"] = pico.model
         s._force("DBG.DRIVE", 1)
@@ -789,7 +791,7 @@ def powercycle():
         fw.idle(polls)
         cpu_clock(8)
         s._force("PWROK", None); s.settle()             # let go: the card may still pull it
-        cpu_clock(8)
+        cpu_clock(card_cpu.RESET_TICKS)                 # (the control store's loader: milestone 4)
         return driven(s)
     n, bad_driven, dead, seen = 0, [], [], {}
     for drive in (0, 1):
