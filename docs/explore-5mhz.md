@@ -523,3 +523,41 @@ sampling (by design), the bus grant to the disk card (-5.2 ns: a real race, a bo
 the cause latch (-1.3 ns) and eight small ones on the MMU card (better than -1 ns). At 5 MHz 136, most of
 them the ALU result latches' (the FPGA's CKLO / CKHI at 5 MHz, still to be known). Setup is unchanged
 without tracks (203 failing at 5 MHz worst case).
+
+### The bus grant through U2 (2026-12-16; Ken: "Yes, do the grant fix on the disk card", then "All three")
+
+The race: -BGNT came from the backplane straight to DKENG (U42), whose registers sample it on BCLK, and
+BCLK reaches U42 through U2 (a 74HCT541 bus buffer) while -BGNT did not. At the minimum corner the grant
+could change before U42's clock edge had passed through U2, so a hold fault. The fix sends -BGNT through
+U2's spare eighth channel (A7, grounded before, to Y7, unused before), so the grant and the clock it is
+sampled on pass through the same chip: their delays track each other, part for part.
+
+- `card_disk.py`: U2.A7 is -BGNT, U2.Y7 is the new net BBGNTN, and DKENG's BGNTN input is BBGNTN. No part
+  is added or changed; the card is not ordered or built ("uploaded and held", D150).
+- The routed board was reworked, not re-routed: the old -BGNT track (5 segments, 45.6 mm on In2) and U2.A7's
+  ground were taken off, and Freerouting routed only the two new connections with every other wire and
+  via fixed (8209 wires, 360 vias; 2 nets, 0 unrouted, 0 violations, 12 s). The new tracks: -BGNT J2.A17 to
+  U2.A7 278.5 mm, BBGNTN U2.Y7 to U42 246.8 mm, 3 vias. Only three pads changed net (U2.9, U2.11, U42.7);
+  every other track and via is as it was. DRC with schematic parity: 0 errors, 0 unconnected (the five
+  LED footprint notes as before). pcb-check (scratch copy, its own zip): PASS but for the D150 hold and a
+  bus-pin step that could not find its tool from the scratch folder; no J1-J3 pad changed.
+- The schematic regenerated: KiCad ERC 0, KiCad's netlist the generator's (419 nets). The disk card's
+  `p32.kicad_sym` had a stale LED pin numbering (A 1, K 2) that the other six cards' libraries had already
+  lost; the boards all have K on pad 1 (D90), so it was schematic-only and the regeneration corrects it.
+  The regenerated sheets also took the GALs' values from the -7 grade's part table; they were put back to
+  the board's ATF22V10C-10 so the sheets and board agree, and the -7 values stay a question for every card.
+
+Timed on the branch, 3 MHz, hold with tracks (branch placement estimates, the disk card's routed tracks):
+
+| hold fraction | spread 1 | spread 2 | spread 4 |
+|---|---|---|---|
+| before, 25 % | -0.65 | -13.19 | -38.27 |
+| after, 25 % | **+5.90** | -6.04 | -29.92 |
+| before, 100 % | +3.48 | -30.81 | -99.39 |
+| after, 100 % | **+10.03** | -23.66 | -91.04 |
+
+(50 %, spread 1: +7.28.) With no spread the grant now passes at every fraction; the fix buys about 7 ns
+at each. With the capture clock taken 2 or 4 times late, the grant still fails: that spread is the
+check's pessimistic bound on U42's clock path after U2 (the 248 mm BCLK track), which the grant's own
+new track does not follow. Setup is unchanged: 3 MHz worst case with tracks, 0 failing. The hold count
+at 3 and 4 MHz is 30 (was 31: the grant gone).

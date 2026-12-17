@@ -459,7 +459,7 @@
     (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 165.10 0) (effects (font (size 1.27 1.27)) hide)))
   (global_label "S1" (shape passive) (at 86.36 167.64 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e7cd1a12-bf85-5bae-a5e8-315ec438d873")
     (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 167.64 0) (effects (font (size 1.27 1.27)) hide)))
-  (global_label "-BGNT" (shape passive) (at 86.36 172.72 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f5812737-37d2-596a-a77c-8ddd59267525")
+  (global_label "BBGNTN" (shape passive) (at 86.36 172.72 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f5812737-37d2-596a-a77c-8ddd59267525")
     (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 172.72 0) (effects (font (size 1.27 1.27)) hide)))
   (global_label "-WAIT" (shape passive) (at 86.36 175.26 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "46c1f20f-1647-5d2d-a93c-40ff11dfe618")
     (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 175.26 0) (effects (font (size 1.27 1.27)) hide)))

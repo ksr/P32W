@@ -406,7 +406,7 @@ def build():
 
     # ---- the bus interface: one load per line
     b1 = U("74HCT541", "bus buffer: A2-A7, BE0, BE1")
-    b2 = U("74HCT541", "bus buffer: BE2, BE3, -MRD, -MWR, -IACK, CLK, -RES")
+    b2 = U("74HCT541", "bus buffer: BE2, BE3, -MRD, -MWR, -IACK, CLK, -RES, -BGNT")
     for x in (b1, b2):
         w(x, "-OE1", "GND"); w(x, "-OE2", "GND")
     for j, (src, dst) in enumerate([("A%d" % i, "BA%d" % i) for i in range(2, 8)] + [("BE0", "BBE0"), ("BE1", "BBE1")]):
@@ -414,7 +414,11 @@ def build():
     for j, (src, dst) in enumerate([("BE2", "BBE2"), ("BE3", "BBE3"), ("-MRD", "MRDN"), ("-MWR", "MWRN"),
                                     ("-IACK", "IACKN"), ("CLK", "BCLK"), ("-RES", "BRESN")]):
         w(b2, "A%d" % j, src); w(b2, "Y%d" % j, dst)
-    gnd_unused(b2, ["A7"], ["Y7"])
+    # its eighth: the grant from the arbiter, through the clock's own buffer, so the DMA engine's BCLK and its
+    # -BGNT are as late as each other. Straight in, the grant could change at BCLK's edge and be taken a clock
+    # early (a hold race of 5.7 ns, main's routed boards, timed with their tracks: explore/5mhz; Ken: "Yes, do
+    # the grant fix on the disk card")
+    w(b2, "A7", "-BGNT"); w(b2, "Y7", "BBGNTN")
     for lo, out in ((16, "HI1N"), (24, "HI2N")):
         x = U("74HCT688", "A%d-A%d all ones" % (lo, lo + 7))
         w(x, "-G", "GND"); w(x, "-P=Q", out)
@@ -542,7 +546,7 @@ def build():
     # ---- the DMA engine (D75)
     gal("DKDMA", "DMA register selects", {})
     gal("DKDCTL", "DMA control (DMACTL)", {})
-    gal("DKENG", "DMA sequence", {"BREQN": "-BREQ", "BGNTN": "-BGNT", "WAITN": "-WAIT", "ACKN": "-ACK"})
+    gal("DKENG", "DMA sequence", {"BREQN": "-BREQ", "BGNTN": "BBGNTN", "WAITN": "-WAIT", "ACKN": "-ACK"})
     gal("DKEOUT", "DMA enables, latch clocks", {})
     gal("DKPSEL", "the port access's address (the CPU's or the DMA engine's)", {})
     gal("DKMWD", "multiword DMA (wired, reserved)", {"DRQ%d" % p: "P%d_DMARQ" % p for p in range(NPORT)})
