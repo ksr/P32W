@@ -430,6 +430,9 @@ def check_word(wd, name):
         errors.append("%s: MDR loaded twice" % name)
     if field(wd, "BSRC") == BSRC["IMM"] and r == RSRC["IMM"]:
         errors.append("%s: the immediate unit on B and R at once" % name)
+    if mem == MEM["IACK"] and to == RDST["CRHW"]:
+        # (the timing analysis takes an acknowledge cycle as writing no hardware CR: p32timing_config.MACHINE_EXC)
+        errors.append("%s: an acknowledge cycle that writes a hardware control register" % name)
     return errors
 
 def check_lock(steps, name):

@@ -1040,6 +1040,8 @@ def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode,
     against, its required time, path, launch edge). A path is a false one as the setup check has it (an
     exception of None); a multicycle one is held against the same edge (its data are held: the hold check is
     the launch edge's, whatever the setup's)."""
+    import p32timing_config as CFG
+    hold_rules = getattr(CFG, "HOLD_EXC", ())         # (the hold check's own: races that cannot happen)
     f = PD.MIN_FRACTION
     worst = {}
     # a virtual clock (one made off the board's logic: the FPGA's CKLO / CKHI, ACLK's 200 ns later) moves its
@@ -1075,6 +1077,10 @@ def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode,
                     path = trace(pred, n, how)
                 extra, why = tags.exception(tg, p, pin, mode, clocknet)
                 if extra is None:
+                    continue
+                hx, hwhy = exception(hold_rules, path, p, pin, mode, clocknet)
+                if hx is None:
+                    res.excepted[hwhy] += 1
                     continue
                 # the capture's clock, late where its route is not the launch's: each such step at its maximum
                 if lc is not None and any(x[2] for x in clock_steps(graph, clocks, lc.via, gens)):

@@ -15,6 +15,12 @@ OSC_4MHZ = 1e3 / 32.0          # its 32 MHz, with the clock jumper fitted (D74):
 OSC_5MHZ = 1e3 / 40.0          # explore/5mhz: a 40 MHz oscillator, a 5 MHz microcycle
 
 MACHINE_EXC = [
+    # An acknowledge cycle writes no hardware control register: its one microword (p32ucode.py, D57) puts the
+    # vector in CAUSE, in the register file, and p32ucode.check_word fails any IACK word whose RDST is CRHW. So
+    # ASIDW_N and TLBHIW_N stay high in it, whatever its -ACK does to ABORT (explore/5mhz; Ken: "Yes, add the
+    # tool rules on explore/5mhz first". Found by the track delays: on main, routed, -4.8 ns at 3 MHz worst case)
+    Exc(None, "an acknowledge cycle writes no hardware control register (its microword writes CAUSE)",
+        thru=["-IACK", "mmu/IACKSEL"], tofn=["ASID bits*", "TLBHI bits*"], pin=["-E"]),
     # the debug card's capture SRAMs are read back, and its trigger RAMs set
     # up, only while it captures nothing (D64)
     Exc(None, "the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped",
@@ -212,4 +218,20 @@ RUNS = [
          period=1e3 / 3.0, phases=1, master=("disk",), modes=["read", "write"], exceptions=DISK_DMA_EXC),
     dict(name="the debug card alone (12 MHz timing mode)", cards=["debug"], root="debug/OSC", period=OSC_3MHZ, phases=8,
          gen={"DBCLK": {"CLKRUN": 1, "STEPQ": 0, "CLKOE": 1}}, exceptions=DEBUG_EXC),
+]
+
+# ---------------------------------------------------------------- the hold check's own rules (p32timing --hold)
+# Paths the hold check takes for a race that cannot happen: at the edge where the capture acts, the launch's
+# register does not change. Used by the hold check only, never the setup check. (explore/5mhz; Ken: "Yes, add
+# the tool rules on explore/5mhz first".)
+HOLD_EXC = [
+    # BADADDR loads at a fault (its -E is FAULT_N); every fault aborts (GAL EVENTS: FAULT -> ABORT), and ABORT_N
+    # gates all that moves MAR: RDST (its load, cpu U191), MARINC and MARPC (U192). So MAR is held at that edge.
+    Exc(None, "MAR is held at the edge where BADADDR loads (a fault aborts: no MAR load, count or MARPC)",
+        frmfn=["MAR bits*", "MAR control*"], tofn=["BADADDR bits*"]),
+    # A byte device's strobes (D72, D161): the clock's AS falls at the end of an access's first clock, -IOWR rises
+    # in the middle of its second (BCLK falling with W1), half a clock or more before the bus moves on. The
+    # tool takes these strobes, made by a GAL from BCLK, as acting at every edge of BCLK.
+    Exc(None, "a byte device's strobes act within its access, at least half a clock before the bus moves (D72, D161)",
+        tofn=["real-time clock*", "UART *"]),
 ]

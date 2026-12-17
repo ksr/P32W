@@ -501,3 +501,25 @@ With no spread, the failures:
 
 Each fix here would be a board or a part change (placement, the FPGA's strobes at 5 MHz, the grant's
 timing), so none is made: they are Ken's.
+
+### The tool's rules (2026-12-16; Ken: "Yes, add the tool rules on explore/5mhz first")
+
+Main's routed boards, timed with tracks (on a scratch copy of main, 00ce2c6), showed three findings; two
+were the tool's, not the design's, and now have rules here first:
+
+- **An acknowledge cycle writes no hardware control register** (`MACHINE_EXC`, a false path): the IACK
+  microword writes CAUSE in the register file, so ASIDW_N and TLBHIW_N cannot move in it, whatever its
+  -ACK does to ABORT. `p32ucode.check_word` now fails an IACK word whose RDST is CRHW, so the rule cannot
+  go stale. (On main with routed tracks this path was -4.8 ns at 3 MHz worst case; without it the worst
+  path into those enables has +8.7 ns.)
+- **The hold check's own rules** (`HOLD_EXC`, used by `--hold` only, never by the setup check): MAR is held
+  at the edge where BADADDR loads (a fault aborts, and ABORT_N gates MAR's load, count and MARPC); a byte
+  device's strobes (the clock's AS, the UARTs' -WR: D72, D161) act within its access, at least half a
+  clock before the bus moves.
+- The clock's hold is its own address hold, tAHL 10 ns (it took the 3 ns default before).
+
+With them, branch at 3 and 4 MHz, hold with tracks (no spread): 31 failing (was 43): the debug card's
+sampling (by design), the bus grant to the disk card (-5.2 ns: a real race, a board fix proposed, Ken's),
+the cause latch (-1.3 ns) and eight small ones on the MMU card (better than -1 ns). At 5 MHz 136, most of
+them the ALU result latches' (the FPGA's CKLO / CKHI at 5 MHz, still to be known). Setup is unchanged
+without tracks (203 failing at 5 MHz worst case).

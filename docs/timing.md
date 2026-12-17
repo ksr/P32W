@@ -220,6 +220,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 **the machine at 3 MHz:**
 
 - cpu/U3 changes only at edge 0 of the frame: GAL PANEL: the front panel's state changes at a commit, or with a button.
+- an acknowledge cycle writes no hardware control register (its microword writes CAUSE) (not a path).
 - the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
@@ -245,6 +246,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 **the machine at 4 MHz (the clock jumper):**
 
 - cpu/U3 changes only at edge 0 of the frame: GAL PANEL: the front panel's state changes at a commit, or with a button.
+- an acknowledge cycle writes no hardware control register (its microword writes CAUSE) (not a path).
 - the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
@@ -270,6 +272,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 **the machine at 5 MHz:**
 
 - cpu/U3 changes only at edge 0 of the frame: GAL PANEL: the front panel's state changes at a commit, or with a button.
+- an acknowledge cycle writes no hardware control register (its microword writes CAUSE) (not a path).
 - the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
@@ -295,6 +298,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 **the control store's loader at 5 MHz:**
 
 - cpu/U3 changes only at edge 0 of the frame: GAL PANEL: the front panel's state changes at a commit, or with a button.
+- an acknowledge cycle writes no hardware control register (its microword writes CAUSE) (not a path).
 - the debug card's capture SRAMs are read back, and its trigger RAMs set up, only while stopped (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the opcode mux takes R only after a FETCH (a read cycle) (not a path).
@@ -319,7 +323,7 @@ in `generators/sim_video_timing.py` (docs/video-card-acrtc.md §4.8).
 
 **the disk card's DMA cycles (3 MHz):**
 
-- the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
+- the opcode mux takes R only after a FETCH (a read cycle) (not a path).
 - the I/O card's byte devices: two clocks, -WAIT holding the first (D72) (1 more edge allowed).
 
 **the debug card alone (12 MHz timing mode):**

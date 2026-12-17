@@ -234,6 +234,8 @@ def hold(dev, value=""):
     t = T.get(dev) or T.get(family(dev)) or {}
     if "th" in t:
         return t["th"]
+    if "tAHL" in t:
+        return t["tAHL"]                                # (the clock: its register number held after AS falls)
     d = family(dev)
     for prefix, h in HOLD_FAMILY:
         if d.startswith(prefix):
