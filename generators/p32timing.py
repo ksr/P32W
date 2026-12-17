@@ -1047,6 +1047,8 @@ def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode,
     # a virtual clock (one made off the board's logic: the FPGA's CKLO / CKHI, ACLK's 200 ns later) moves its
     # edges, it is not a delay: the edges are compared at their ideal times, these offsets in
     voff = lambda c: sum(clocks.virtual[x][1] for x in (c.via if c is not None else ()) if x in clocks.virtual)
+    res.shared = {}                              # (part, pin): the clock steps its worst path shares by passing them
+    res.shared_chips = {}                        # every chip whose clock step a path shared so, how many paths
     res.strobes = set()                          # captures on a strobe: not checked (which edge's data each takes
                                                  # is the design's: a rule each, as the setup check's exceptions)
     for e, starts in sorted(launch.items()):
@@ -1092,8 +1094,15 @@ def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode,
                     ls = clock_steps(graph, clocks, lc.via, gens)
                     while share < min(len(lc.via), len(c.via)) and ls[share - 1][1] == csteps[share - 1][1]:
                         share += 1
-                steps = [x[0] for x in csteps]
-                late = sum(steps[max(0, share - 1):]) * (PD.late_factor() - 1.0)
+                # a step of the capture clock's own route that the data pass through too, in the same package
+                # (one chip's two channels share its die, supply and temperature: HOLD_SHARE_BY_DATA): shared, as
+                # a step both clock routes take is; which steps, by endpoint, in res.shared (the report says)
+                inpath = {x[1].name for x in path if x[1] is not None} if PD.HOLD_SHARE_BY_DATA else set()
+                rest = csteps[max(0, share - 1):]
+                dropped = sorted({nm for d, nm, sb in rest if nm in inpath})
+                for nm in dropped:
+                    res.shared_chips[nm] = res.shared_chips.get(nm, 0) + 1
+                late = sum(d for d, nm, sb in rest if nm not in inpath) * (PD.late_factor() - 1.0)
                 cw = graph.clkwire.get(p.name, (0.0, 0.0))[1]
                 req = he + c.ins + late + cw + graph.holdtime.get(p.name, 0.0)
                 atp = at + graph.pinwire.get((p.name, pin), (0.0, 0.0))[0]
@@ -1103,7 +1112,9 @@ def hold_ends(graph, clocks, launch, capture, pass_from, tags, exceptions, mode,
                 key = (p.name, pin)
                 if key not in worst or slack < worst[key][0]:
                     worst[key] = (slack, atp - e, p, pin, n, he - e, req - e, path, e, he)
+                    res.shared[key] = dropped
     res.ends = sorted(worst.values(), key=lambda x: x[0])
+    res.shared = {k: v for k, v in res.shared.items() if v}
     return res
 
 def phase_nets(graph, root, gen_inputs, n, extra=None):
@@ -1433,11 +1444,17 @@ def run_modes(g, run, hold=False):
         merged.dfs_cut += r.dfs_cut
         if hold:
             merged.strobes |= r.strobes
+            for nm, k in r.shared_chips.items():
+                merged.shared_chips[nm] = merged.shared_chips.get(nm, 0) + k
         best = {(x[2].name, x[3]): x for x in merged.ends}
         for x in r.ends:
             k = (x[2].name, x[3])
             if k not in best or (x[0] < best[k][0] if hold else x[1] > best[k][1]):
                 best[k] = x
+                if hold:                         # (the shared steps go with the worst path)
+                    merged.shared.pop(k, None)
+                    if k in r.shared:
+                        merged.shared[k] = r.shared[k]
         merged.ends = sorted(best.values(), key=(lambda x: x[0]) if hold else (lambda x: -x[1]))
     return merged
 
@@ -1496,6 +1513,10 @@ def hold_report(results, n=12):
             slack, atp, p, pin, net, he, req, path, e, h_ = x
             L.append("    %6.1f  %-16s %-6s %-24s from %s (at +%.1f, needed +%.1f)"
                      % (slack, p.name, pin, net[:24], next((x[1].name for x in path if x[1] is not None), "?"), atp, req))
+        sh = getattr(res, "shared", {})
+        if sh and PD.late_factor() != 1.0:
+            L.append("    no spread on a clock step the data pass through in the same chip (%d endpoints): %s"
+                     % (len(sh), "; ".join("%s %s by %s" % (k[0], k[1], ", ".join(v)) for k, v in sorted(sh.items()))))
     return L
 
 def summary_line(run, corner, res):

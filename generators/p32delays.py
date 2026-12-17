@@ -215,6 +215,10 @@ def minimum(dev, value=""):
 # of how chips of one board track each other); 1.0: no spread (both at the fast corner, only the tracks and the
 # circuit's own structure between them). p32timing.py --hold-late.
 HOLD_LATE = None
+# A capture clock's step that its data pass through too, in the same chip (U42's BCLK through disk/U2, the bus
+# grant beside it in U2's eighth channel): no spread, as for a step both clock routes take. One package's channels
+# share its die, supply and temperature. (Ken, 2026-12-17: "Yes, add the rule".) False: every unshared step spread.
+HOLD_SHARE_BY_DATA = True
 
 def late_factor():
     return 1.0 / MIN_FRACTION if HOLD_LATE is None else HOLD_LATE

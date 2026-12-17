@@ -571,3 +571,33 @@ die, supply and temperature, so spread 1 is the physical case for this path. A r
 through the chip of the capture clock's unshared step counts it as shared, to the lesser of the two
 delays) is the tool's, and Ken's to say. Setup is unchanged: 3 MHz worst case with tracks, 0 failing. The
 hold count at 3 and 4 MHz is 30 (was 31: the grant gone).
+
+### A clock step the data pass through in the same chip (2026-12-17; Ken: "Yes, add the rule")
+
+The hold check's spread (`--hold-late`) takes the capture clock late on each step of its route that the
+launch's clock does not take. A step both routes take, or one made by the same chip, gets no spread. The
+new rule: a step made by a chip **the data path passes through too** gets no spread either. One package's
+channels share its die, supply and temperature, so its two channels cannot be 2 or 4 times apart.
+`p32delays.HOLD_SHARE_BY_DATA` turns it off. The hold report names every endpoint whose worst path it was
+used on ("no spread on a clock step the data pass through in the same chip"); `res.shared_chips` counts
+every chip it was used for, over all paths.
+
+Where it applies (branch, tracks, 25 %, spread 4, 5 MHz, over every path): five chips, each one package:
+cpu/U2 the clock generator GAL (2768 paths: launched by one of its registered outputs, WPH, and taken on
+another, -WSTB or a phase), disk/U2 the bus buffer (602: the grant, and the bus strobes beside BCLK), io/U23
+the timer GAL (96), io/U2 (66) and video/U2 (2) the bus buffers. No FPGA, no path across two chips.
+
+Hold, 3 MHz and 4 MHz alike, tracks, 25 %: failing without the rule / with it:
+
+| spread | without | with | the grant |
+|---|---|---|---|
+| 1 | 30 | 30 | +5.90 (no change: at spread 1 there is no spread to drop) |
+| 2 | 294 | 199 | -6.04 -> +5.90 |
+| 4 | 1314 (4 MHz 1315) | 1005 | -29.92 -> +5.90 |
+
+What turns from failing to passing: at spread 2, 93 CPU endpoints (76 with cpu/U2 on their worst path; 17
+where the worst path is now another one, no step shared on it), one MMU endpoint (cpu/U2) and the grant.
+At spread 4, 309 (310 at 4 MHz): 195 CPU (165 with cpu/U2 on the worst path, 30 another), 113 MMU (35 and
+78), the grant, and at 4 MHz one debug endpoint. The rule never lowers a slack. The debug card's
+sampling (23 + 4) and the I/O card's 32 paths through io/U23 still fail at spreads 2 and 4. The rule only
+narrows them.
