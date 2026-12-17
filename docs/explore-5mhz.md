@@ -547,17 +547,27 @@ sampled on pass through the same chip: their delays track each other, part for p
   The regenerated sheets also took the GALs' values from the -7 grade's part table; they were put back to
   the board's ATF22V10C-10 so the sheets and board agree, and the -7 values stay a question for every card.
 
-Timed on the branch, 3 MHz, hold with tracks (branch placement estimates, the disk card's routed tracks):
+Timed on the branch, 3 MHz, hold with tracks (branch placement estimates for the other cards, the disk
+card's routed tracks; "before" is the previous commit's netlist with the old routed board), slack in ns:
 
 | hold fraction | spread 1 | spread 2 | spread 4 |
 |---|---|---|---|
-| before, 25 % | -0.65 | -13.19 | -38.27 |
+| before, 25 % | -4.36 | -16.30 | -40.18 |
 | after, 25 % | **+5.90** | -6.04 | -29.92 |
-| before, 100 % | +3.48 | -30.81 | -99.39 |
+| before, 100 % | -21.98 | -55.68 | -123.05 |
 | after, 100 % | **+10.03** | -23.66 | -91.04 |
 
-(50 %, spread 1: +7.28.) With no spread the grant now passes at every fraction; the fix buys about 7 ns
-at each. With the capture clock taken 2 or 4 times late, the grant still fails: that spread is the
-check's pessimistic bound on U42's clock path after U2 (the 248 mm BCLK track), which the grant's own
-new track does not follow. Setup is unchanged: 3 MHz worst case with tracks, 0 failing. The hold count
-at 3 and 4 MHz is 30 (was 31: the grant gone).
+(After, 50 %, spread 1: +7.28. Before, 100 %, spread 4, from the same terms: not run.) The fix buys about
+10 ns at 25 % and 32 ns at 100 %: before, the race grew with the delays (U2 on the clock side only); now it
+shrinks (U2 on both sides).
+
+What the spread multiplies here: the capture clock's steps after its route leaves the launch's. The
+arbiter (mmu/U65) launches -BGNT on CLK; U42 takes it on BCLK, CLK through disk/U2; so the one step not
+shared is disk/U2 itself (11.94 ns at 25 %, 33.69 at 100 %, its tracks in), taken late by (spread - 1) times
+that. The grant now goes through the same package, at its minimum: one channel of a 74HCT541 at its fastest
+and another of the same chip at 2 or 4 times that. The tool's rule that a step by the same chip is shared
+looks at the two clock routes only, not at a data path through that chip; one package's channels share
+die, supply and temperature, so spread 1 is the physical case for this path. A rule for it (a data path
+through the chip of the capture clock's unshared step counts it as shared, to the lesser of the two
+delays) is the tool's, and Ken's to say. Setup is unchanged: 3 MHz worst case with tracks, 0 failing. The
+hold count at 3 and 4 MHz is 30 (was 31: the grant gone).
