@@ -281,7 +281,7 @@
   (symbol (lib_id "p32:GAL_VINT") (at 185.42 287.02 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "6f37cd12-cec2-5056-ae20-ecba5d928284")
     (property "Reference" "U58" (at 175.26 252.62 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (VINT)" (at 175.26 318.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (VINT)" (at 175.26 318.88 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 185.42 287.02 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 185.42 287.02 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "e63dfa27-4123-5315-b819-276a903f3468"))

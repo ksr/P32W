@@ -217,7 +217,7 @@
   (symbol (lib_id "p32:GAL_DBCAP") (at 99.06 342.90 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "b91682e3-7edd-58d2-ba94-85b3f5aba940")
     (property "Reference" "U103" (at 88.90 316.12 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (DBCAP)" (at 88.90 367.14 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (DBCAP)" (at 88.90 367.14 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 99.06 342.90 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 99.06 342.90 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "7a3f64e5-ea73-5034-9822-b338cd566a88"))

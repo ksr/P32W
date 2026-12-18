@@ -2599,7 +2599,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (STEER)"
+		(property "Value" "ATF22V10C-7PX (STEER)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "82bae770-b33d-4dbe-8857-3cb56dbb6c50")
@@ -3223,7 +3223,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (MMUCTL)"
+		(property "Value" "ATF22V10C-7PX (MMUCTL)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "408575b1-2b9a-45fd-8a50-2ae33be44b5c")
@@ -3658,7 +3658,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (FAULT2)"
+		(property "Value" "ATF22V10C-7PX (FAULT2)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6ad8f719-0ac6-4733-9ddf-01aee7eaed57")
@@ -18961,7 +18961,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (FAULTA)"
+		(property "Value" "ATF22V10C-7PX (FAULTA)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6e54c388-6905-49b4-b27e-38fb02277c10")
@@ -40484,7 +40484,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (FAULTB)"
+		(property "Value" "ATF22V10C-7PX (FAULTB)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6f2bd5a3-1250-48c0-96cc-e8c3ef9fcff6")
@@ -45650,7 +45650,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (STROBE)"
+		(property "Value" "ATF22V10C-7PX (STROBE)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "51d70653-fee3-44e7-bddf-296472992ef6")
@@ -54582,7 +54582,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (ARB)"
+		(property "Value" "ATF22V10C-7PX (ARB)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "db2136e7-4ef5-4858-ada2-b038d3182700")
@@ -68957,7 +68957,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (LOCKG)"
+		(property "Value" "ATF22V10C-7PX (LOCKG)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "3f5c82d8-c30a-495c-a8ac-18ac7caff674")

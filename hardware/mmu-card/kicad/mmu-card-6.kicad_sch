@@ -724,7 +724,7 @@
   (symbol (lib_id "p32:GAL_STROBE") (at 271.78 124.46 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "b03ee18f-409c-5f18-abf3-c42a7587d2dc")
     (property "Reference" "U60" (at 261.62 95.14 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (STROBE)" (at 261.62 151.24 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (STROBE)" (at 261.62 151.24 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 271.78 124.46 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 271.78 124.46 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "e85d5577-3779-5cbc-b1b4-7a347de31417"))

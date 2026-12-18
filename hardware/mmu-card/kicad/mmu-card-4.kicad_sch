@@ -869,7 +869,7 @@
   (symbol (lib_id "p32:GAL_LOCKG") (at 363.22 134.62 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "5ad0fa0c-dac4-5218-8222-ccc3d72072b9")
     (property "Reference" "U46" (at 353.06 97.68 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (LOCKG)" (at 353.06 169.02 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (LOCKG)" (at 353.06 169.02 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 363.22 134.62 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 363.22 134.62 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "402c4d65-e926-54e3-903e-00630bf9fa74"))

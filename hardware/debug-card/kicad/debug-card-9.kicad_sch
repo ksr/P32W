@@ -164,7 +164,7 @@
   (symbol (lib_id "p32:GAL_DBTRIG") (at 121.92 121.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "20047c66-7517-557b-8099-6a4766c4a895")
     (property "Reference" "U120" (at 111.76 87.52 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (DBTRIG)" (at 111.76 153.78 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (DBTRIG)" (at 111.76 153.78 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 121.92 121.92 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 121.92 121.92 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "fbe27159-5e5c-5485-9dd7-2cf057a5de72"))

@@ -546,6 +546,7 @@ sampled on pass through the same chip: their delays track each other, part for p
   lost; the boards all have K on pad 1 (D90), so it was schematic-only and the regeneration corrects it.
   The regenerated sheets also took the GALs' values from the -7 grade's part table; they were put back to
   the board's ATF22V10C-10 so the sheets and board agree, and the -7 values stay a question for every card.
+  (Answered 2026-12-17: every board the -7PX; see "The -7 GALs on the boards" below.)
 
 Timed on the branch, 3 MHz, hold with tracks (branch placement estimates for the other cards, the disk
 card's routed tracks; "before" is the previous commit's netlist with the old routed board), slack in ns:
@@ -601,3 +602,15 @@ At spread 4, 309 (310 at 4 MHz): 195 CPU (165 with cpu/U2 on the worst path, 30 
 78), the grant, and at 4 MHz one debug endpoint. The rule never lowers a slack. The debug card's
 sampling (23 + 4) and the I/O card's 32 paths through io/U23 still fail at spreads 2 and 4. The rule only
 narrows them.
+
+## The -7 GALs on the boards (2026-12-17)
+
+Ken: "Use the -7 GALs on the boards". All 88 GALs on the seven cards (CPU 35, MMU 8, memory 3, I/O 16, disk
+15, video 5, debug 6) are now ATF22V10C-7PX on the boards and in the sheets; the CPU card's CKSEL already
+was. Only the parts' Value fields changed (the silkscreen's type line, one character longer): no footprint,
+pad, track, via or zone moved. The I/O, disk, video and debug sheets were regenerated, the GAL values their
+only change. The CPU, MMU and memory sheets were edited in place: regenerating them brings in the circuit
+changes of milestones 4 and 5, which their boards (and their committed sheets) do not have yet, so their
+sheets stay matched to their boards. Timing is unchanged: the netlist has given every GAL the -7 since
+e13db33. `sim_video_timing.py` still models the video card's GALs with the -10's figures, slower than the
+-7's at every maximum and the same at every minimum it uses.

@@ -450,7 +450,7 @@
   (symbol (lib_id "p32:GAL_DBADR") (at 411.48 406.40 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "98602720-992f-54a8-b84f-c011c6b84da7")
     (property "Reference" "U2" (at 403.86 377.08 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (DBADR)" (at 403.86 435.72 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (DBADR)" (at 403.86 435.72 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 411.48 406.40 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 411.48 406.40 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "fd841b47-f5e3-5213-acdb-b3ea70776930"))

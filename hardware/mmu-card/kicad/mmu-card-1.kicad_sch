@@ -96,7 +96,7 @@
   (symbol (lib_id "p32:GAL_MMUCTL") (at 73.66 241.30 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "d69caeb4-e767-5a78-a977-7b71dec27d2e")
     (property "Reference" "U1" (at 63.50 211.98 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (MMUCTL)" (at 63.50 268.08 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (MMUCTL)" (at 63.50 268.08 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 73.66 241.30 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 73.66 241.30 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "45545351-3f68-5669-a267-8fda1847f5de"))

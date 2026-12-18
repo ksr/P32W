@@ -25241,7 +25241,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKENG)"
+		(property "Value" "ATF22V10C-7PX (DKENG)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6230bac7-47d2-4c5d-bb4c-e528f724a41c")
@@ -26474,7 +26474,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKEOUT)"
+		(property "Value" "ATF22V10C-7PX (DKEOUT)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "40068a41-bf0e-4e6e-aa70-93774d1ab48c")
@@ -28125,7 +28125,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKMWD)"
+		(property "Value" "ATF22V10C-7PX (DKMWD)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "052dc6ff-edf0-4ec1-a5ad-ea51f332e9e8")
@@ -28560,7 +28560,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKSEL)"
+		(property "Value" "ATF22V10C-7PX (DKSEL)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "da400769-4002-4996-a81e-ef6143c48f49")
@@ -35944,7 +35944,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKSTB)"
+		(property "Value" "ATF22V10C-7PX (DKSTB)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6c9ec0ec-9365-4acc-b44c-8997255e7a00")
@@ -41764,7 +41764,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKPORT0)"
+		(property "Value" "ATF22V10C-7PX (DKPORT0)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "5219ec8c-07a8-47ba-96ed-0401039dead0")
@@ -45135,7 +45135,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKPSEL)"
+		(property "Value" "ATF22V10C-7PX (DKPSEL)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "aa9e0e34-a2b3-4e87-be94-57a736ae671c")
@@ -47491,7 +47491,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKDEC)"
+		(property "Value" "ATF22V10C-7PX (DKDEC)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "04ada958-abd6-457b-9366-f6519c5565d3")
@@ -50416,7 +50416,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKIRQ)"
+		(property "Value" "ATF22V10C-7PX (DKIRQ)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "6fb3a5cb-518b-4a0f-8553-b6342d743d96")
@@ -57920,7 +57920,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKDCTL)"
+		(property "Value" "ATF22V10C-7PX (DKDCTL)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "f5a82462-261e-497c-8412-fdef52d6d569")
@@ -59884,7 +59884,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKSEQ)"
+		(property "Value" "ATF22V10C-7PX (DKSEQ)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "3491f6c9-73f8-4905-8a69-fdcf3302b875")
@@ -61130,7 +61130,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKVEC)"
+		(property "Value" "ATF22V10C-7PX (DKVEC)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "ec485073-6ea5-45c7-88ee-a5d53d08a31d")
@@ -62506,7 +62506,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKDMA)"
+		(property "Value" "ATF22V10C-7PX (DKDMA)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "b14c3c6d-0f04-471a-a787-c70ec7a83a83")
@@ -63130,7 +63130,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKPORT1)"
+		(property "Value" "ATF22V10C-7PX (DKPORT1)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "41b28bb1-2182-416c-8633-38bb4e46b6f4")
@@ -63933,7 +63933,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DKBE)"
+		(property "Value" "ATF22V10C-7PX (DKBE)"
 			(at 9.17 28.74 0)
 			(layer "F.SilkS")
 			(uuid "3ba7ab19-e961-44df-9076-29c65efce435")

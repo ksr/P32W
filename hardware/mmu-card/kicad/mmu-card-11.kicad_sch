@@ -116,7 +116,7 @@
   (symbol (lib_id "p32:GAL_STEER") (at 73.66 373.38 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "9d395b66-58bd-5941-93a5-1b66ae90d506")
     (property "Reference" "U115" (at 63.50 346.60 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (STEER)" (at 63.50 397.62 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (STEER)" (at 63.50 397.62 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 73.66 373.38 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 73.66 373.38 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "dbdfeb14-5c77-56f5-a2d7-24d5087ef5d4"))

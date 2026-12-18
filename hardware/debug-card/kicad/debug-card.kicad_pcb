@@ -33499,7 +33499,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBCLK)"
+		(property "Value" "ATF22V10C-7PX (DBCLK)"
 			(at 3.805 -3.965 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -38575,7 +38575,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBSEQ)"
+		(property "Value" "ATF22V10C-7PX (DBSEQ)"
 			(at 3.805 -3.965 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -78961,7 +78961,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBCAP)"
+		(property "Value" "ATF22V10C-7PX (DBCAP)"
 			(at 3.805 -3.965 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -80385,7 +80385,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBDRV)"
+		(property "Value" "ATF22V10C-7PX (DBDRV)"
 			(at 3.805 -3.965 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -84523,7 +84523,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBADR)"
+		(property "Value" "ATF22V10C-7PX (DBADR)"
 			(at 3.805 -3.965001 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -98436,7 +98436,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (DBTRIG)"
+		(property "Value" "ATF22V10C-7PX (DBTRIG)"
 			(at 3.805 -3.965 270)
 			(unlocked yes)
 			(layer "F.SilkS")

@@ -616,7 +616,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (MBANK)"
+		(property "Value" "ATF22V10C-7PX (MBANK)"
 			(at 3.805 -3.965001 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -12736,7 +12736,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (MSEL)"
+		(property "Value" "ATF22V10C-7PX (MSEL)"
 			(at 3.805 -3.965001 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -24600,7 +24600,7 @@
 				)
 			)
 		)
-		(property "Value" "ATF22V10C-10 (MWE)"
+		(property "Value" "ATF22V10C-7PX (MWE)"
 			(at 3.805 -3.965001 270)
 			(unlocked yes)
 			(layer "F.SilkS")

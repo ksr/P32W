@@ -100,7 +100,7 @@
   (symbol (lib_id "p32:GAL_ARB") (at 73.66 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "6c3fb6b4-38d1-5af4-8fae-b4c4627f61b7")
     (property "Reference" "U65" (at 63.50 44.34 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (ARB)" (at 63.50 95.36 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (ARB)" (at 63.50 95.36 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 73.66 71.12 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 73.66 71.12 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "2dc256fa-d4b3-56fd-a99d-89581570929b"))

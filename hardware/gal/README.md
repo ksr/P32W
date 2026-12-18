@@ -25,7 +25,8 @@ simulation from power-up.
 
 ## Programming (TL866II+ or T48, minipro)
 
-The parts are ATF22V10C in DIP-24 (the -10 grade, and the -7 for the CPU
+The parts are ATF22V10C in DIP-24, every one the -7PX grade (explore/5mhz,
+Ken 2026-12-14 and 2026-12-17; on main the -10, and the -7 for the CPU
 card's clock selector CKSEL). Both grades are the same device to the
 programmer:
 

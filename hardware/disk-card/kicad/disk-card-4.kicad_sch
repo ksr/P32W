@@ -201,7 +201,7 @@
   (symbol (lib_id "p32:GAL_DKPORT1") (at 38.10 55.88 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "8384fc08-3211-5757-bfd3-ca2c398d3329")
     (property "Reference" "U22" (at 27.94 29.10 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (DKPORT1)" (at 27.94 80.12 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (DKPORT1)" (at 27.94 80.12 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 38.10 55.88 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 38.10 55.88 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "48ef1f57-4dcf-5538-b740-0c717b9b6fdf"))

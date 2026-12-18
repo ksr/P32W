@@ -793,7 +793,7 @@
   (symbol (lib_id "p32:GAL_DECODE") (at 281.94 276.86 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid "9da7a5d8-5751-5487-8806-0209408004b8")
     (property "Reference" "U38" (at 271.78 245.00 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "ATF22V10C-10 (DECODE)" (at 271.78 306.18 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "ATF22V10C-7PX (DECODE)" (at 271.78 306.18 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_DIP:DIP-24_W7.62mm" (at 281.94 276.86 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 281.94 276.86 0) (effects (font (size 1.27 1.27)) hide))
     (pin "12" (uuid "20ba5861-1257-5224-982e-5a3c6769cc98"))
